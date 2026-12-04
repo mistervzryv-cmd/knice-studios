@@ -5365,10 +5365,10 @@
           <rect x="184" y="12" width="124" height="18" rx="4" fill="rgba(168,85,247,0.22)" stroke="rgba(168,85,247,0.45)" stroke-width="0.8"/>
           <text x="193" y="24" fill="#e9d5ff" font-family="monospace" font-size="9" font-weight="bold">OMNICHESS v1.0</text>
         </svg>`,
-        defaultUrl: 'omnichess/index.html',
+        defaultUrl: 'omnichess/',
         defaultTitle: 'OmniChess: Grand Wargame (v1.0 Master)',
         versions: [
-          { url: 'omnichess/index.html', label: '1.0.0 (Grand Wargame Master — 16 Boards, 40 Units & P2P)', category: 'latest', badge: 'Active Master' }
+          { url: 'omnichess/', label: '1.0.0 (Grand Wargame Master — 16 Boards, 40 Units & P2P)', category: 'latest', badge: 'Active Master' }
         ]
       }
     ];
@@ -5514,8 +5514,8 @@
       }
       if (launcherState.games['omnichess']) {
         if (!launcherState.games['omnichess'].selectedVersionUrl ||
-            launcherState.games['omnichess'].selectedVersionUrl !== 'omnichess/index.html') {
-          launcherState.games['omnichess'].selectedVersionUrl = 'omnichess/index.html';
+            launcherState.games['omnichess'].selectedVersionUrl !== 'omnichess/') {
+          launcherState.games['omnichess'].selectedVersionUrl = 'omnichess/';
           launcherState.games['omnichess'].selectedVersionLabel = '1.0.0 (Grand Wargame Master — 16 Boards, 40 Units & P2P)';
         }
       }
@@ -6960,7 +6960,7 @@
 
     function launchOmniChessLatest() {
       switchGame('omnichess');
-      selectVersion('omnichess/index.html', 'OmniChess: Grand Wargame (v1.0 Master)');
+      selectVersion('omnichess/', 'OmniChess: Grand Wargame (v1.0 Master)');
       launchActiveGame();
     }
 
