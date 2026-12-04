@@ -3590,13 +3590,13 @@
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
-            <input type="text" class="search-input" id="librarySearchInput" placeholder="Search 10 titles, tags..." oninput="handleLibrarySearch()" />
+            <input type="text" class="search-input" id="librarySearchInput" placeholder="Search 11 titles, tags..." oninput="handleLibrarySearch()" />
             <button class="search-clear" id="searchClearBtn" onclick="clearLibrarySearch()">✕</button>
           </div>
 
           <div class="filter-controls-row">
             <div class="filter-chips">
-              <button class="filter-chip active" id="filterChipAll" onclick="filterCategory('all', this)">All (10)</button>
+              <button class="filter-chip active" id="filterChipAll" onclick="filterCategory('all', this)">All (11)</button>
               <button class="filter-chip" id="filterChipStrategy" onclick="filterCategory('Strategy', this)">Strategy</button>
               <button class="filter-chip" id="filterChipSimulation" onclick="filterCategory('Simulation', this)">Simulation</button>
               <button class="filter-chip" id="filterChipAction" onclick="filterCategory('Action', this)">Action</button>
@@ -3635,7 +3635,7 @@
         <div class="sidebar-footer">
           <div class="sidebar-footer-stat">
             <span>●</span>
-            <span id="installedGamesCount">10 Engines Mounted</span>
+            <span id="installedGamesCount">11 Engines Mounted</span>
           </div>
           <span style="font-size:0.68rem; color:#475569">LOCAL SANDBOX</span>
         </div>
@@ -3647,7 +3647,7 @@
 
           <!-- Mobile Carousel Indicators & Dots -->
           <div class="mobile-carousel-indicators">
-            <div class="carousel-counter-pill" id="mobileCarouselCounter">1 OF 10</div>
+            <div class="carousel-counter-pill" id="mobileCarouselCounter">1 OF 11</div>
             <div class="carousel-dots" id="mobileCarouselDots">
               <!-- Dynamically populated dots -->
             </div>
@@ -4154,7 +4154,7 @@
             <div class="passport-section-title" id="studioTelemetryTitle" style="margin-bottom: 10px;">Studio Telemetry & Architecture</div>
             <div class="passport-stat-row">
               <div class="passport-stat-box">
-                <span class="passport-stat-num" style="color:var(--accent-color)">10</span>
+                <span class="passport-stat-num" style="color:var(--accent-color)">11</span>
                 <span class="passport-stat-lbl" id="telEnginesLbl">Mounted Engines</span>
               </div>
               <div class="passport-stat-box">
@@ -4182,11 +4182,11 @@
                 <span class="studio-eco-tag" id="ecoLauncherTag">Core Platform</span>
               </div>
               <p class="studio-eco-desc" id="ecoLauncherDesc">
-                The flagship hyper-optimized web portal hosting 10 diverse, standalone game engines spanning financial algorithmic simulations, real-time strategy, WW2 tactical combat, flight simulation, ancient 4X civilizations, and cybernetic repair sims.
+                The flagship hyper-optimized web portal hosting 11 diverse, standalone game engines spanning financial algorithmic simulations, real-time strategy, WW2 tactical combat, flight simulation, ancient 4X civilizations, cybernetic repair sims, and modular grand chess wargames.
               </p>
               <div class="studio-eco-actions">
                 <button class="btn-eco-action" onclick="closeStudioHubModal()">
-                  <span>🎮</span> <span id="ecoLauncherBtn">Explore 10 Games</span>
+                  <span>🎮</span> <span id="ecoLauncherBtn">Explore 11 Games</span>
                 </button>
               </div>
             </div>
@@ -4250,11 +4250,11 @@
             <div class="studio-timeline-item">
               <div class="studio-timeline-dot completed"></div>
               <div class="studio-timeline-head">
-                <span class="studio-timeline-title" id="roadP2Title">Phase 2: "The Great Finish" & 10 Game Engines</span>
+                <span class="studio-timeline-title" id="roadP2Title">Phase 2: "The Great Finish" & 11 Game Engines</span>
                 <span class="roadmap-badge completed" id="roadP2Badge">COMPLETED</span>
               </div>
               <p class="studio-timeline-desc" id="roadP2Desc">
-                Creation and master cut optimization of 10 complete games: Knice Bank 10.2, Frontline 1944 v4.1, Fracture of Empires, Hegemony v3, AETHERION, Ideal World 2026, Mega Evolution 3.0, Flight Sim 2.1, Ironbound RTS 2.1, and DIAG-OS v1.0.
+                Creation and master cut optimization of 11 complete games: Knice Bank 10.2, Frontline 1944 v4.1, Fracture of Empires, Hegemony v3, AETHERION, Ideal World 2026, Mega Evolution 3.0, Flight Sim 2.1, Ironbound RTS 2.1, DIAG-OS v1.0, and OmniChess: Grand Wargame v1.0.
               </p>
             </div>
 
@@ -5293,6 +5293,83 @@
         versions: [
           { url: 'diag-os.html', label: '1.0.0 (Field Ops, Node Graphs & Firmware Patching)', category: 'latest', badge: 'Active Master' }
         ]
+      },
+      {
+        id: 'omnichess',
+        title: 'OmniChess: Grand Wargame',
+        shortName: 'OmniChess',
+        icon: '♟️',
+        category: 'Strategy',
+        genreTag: 'Tactical Grand Wargame',
+        accentColor: '#a855f7',
+        accentRgb: '168, 85, 247',
+        bgGradient: 'radial-gradient(ellipse at 80% 20%, rgba(168, 85, 247, 0.28) 0%, rgba(56, 189, 248, 0.16) 45%, #030712 85%)',
+        badge: 'v1.0 GRAND MASTER',
+        desc: 'Modular 2–12 player tactical chess wargame engine: 40 piece types, BFS supply lines, national doctrines, terrain, fog of war, P2P multiplayer, and 2500 Elo AI.',
+        synopsis: 'Command armies across 16 board geometries from Classic 8×8, Tamerlane Citadels, Shogi, and Xiangqi to 8-sector Octagonal Stars and 12-player Super Circular arenas. Manage BFS supply lines, SP logistics, tactical orders, diplomacy pacts, Fog of War, and challenge bots up to 2500 Elo or play P2P online.',
+        synopsisRu: 'Командуйте армиями на 16 типах досок — от классики 8×8, шахмат Тамерлана, Сёги и Сянци до восьмиугольной звезды и супер-кольцевых арен на 12 игроков. Управляйте линиями снабжения BFS, логистикой ОП, тактическими приказами, дипломатией, туманом войны и сражайтесь против ботов до 2500 Эло или по сети P2P.',
+        tags: ['2–12 Players', '40 Units', 'BFS Supply', 'P2P Online', 'EN / RU'],
+        requiresLandscape: false,
+        techInfo: {
+          engine: '60 FPS HiDPI Canvas 2D Engine',
+          releaseState: 'Grand Master v1.0',
+          developer: 'Knice Strategic Labs',
+          input: 'Mouse, Touch & Hotkeys'
+        },
+        specs: [
+          { icon: '♟️', title: '40 Units & 16 Arenas', desc: 'Classic, Shogi, Xiangqi, Tamerlane, 3P Hex, 4P Cross, 5P Star, 8P Octagon, 12P Circular' },
+          { icon: '📦', title: 'BFS Supply & Tactical Orders', desc: 'Supply lines, encirclement penalties, Forced March, Entrench, Sapper Mines, 5 Doctrines' },
+          { icon: '🤝', title: 'Diplomacy & WEGO Mode', desc: '5-turn Non-Aggression Pacts, Supply Transit treaties, Simultaneous Planning, PeerJS P2P rooms' },
+          { icon: '🏆', title: '2500 Elo AI & Chess Suite', desc: 'Non-blocking 2-ply Grandmaster AI, Bot Ladder, Tactical Puzzles, Clocks, Premoves, FEN/JSON' }
+        ],
+        svg: `<svg viewBox="0 0 320 145" width="100%" height="100%">
+          <defs>
+            <radialGradient id="omniArenaGlow" cx="50%" cy="52%" r="55%">
+              <stop offset="0%" stop-color="#a855f7" stop-opacity="0.32"/>
+              <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.12"/>
+              <stop offset="100%" stop-color="#050312" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="320" height="145" fill="#070414"/>
+          <rect width="320" height="145" fill="url(#omniArenaGlow)"/>
+          <circle cx="155" cy="76" r="58" fill="none" stroke="rgba(168,85,247,0.16)" stroke-width="1" stroke-dasharray="4,4"/>
+          <circle cx="155" cy="76" r="38" fill="none" stroke="rgba(56,189,248,0.18)" stroke-width="1"/>
+          <polygon points="128,22 182,22 214,50 214,102 182,130 128,130 96,102 96,50" fill="rgba(17,12,38,0.9)" stroke="#a855f7" stroke-width="1.8"/>
+          <g opacity="0.88">
+            <rect x="123" y="44" width="16" height="16" fill="#2e1b5b"/>
+            <rect x="139" y="44" width="16" height="16" fill="#111827"/>
+            <rect x="155" y="44" width="16" height="16" fill="#2e1b5b"/>
+            <rect x="171" y="44" width="16" height="16" fill="#111827"/>
+            <rect x="123" y="60" width="16" height="16" fill="#111827"/>
+            <rect x="139" y="60" width="16" height="16" fill="#3b2170"/>
+            <rect x="155" y="60" width="16" height="16" fill="#15233d"/>
+            <rect x="171" y="60" width="16" height="16" fill="#2e1b5b"/>
+            <rect x="123" y="76" width="16" height="16" fill="#2e1b5b"/>
+            <rect x="139" y="76" width="16" height="16" fill="#15233d"/>
+            <rect x="155" y="76" width="16" height="16" fill="#3b2170"/>
+            <rect x="171" y="76" width="16" height="16" fill="#111827"/>
+            <rect x="123" y="92" width="16" height="16" fill="#111827"/>
+            <rect x="139" y="92" width="16" height="16" fill="#2e1b5b"/>
+            <rect x="155" y="92" width="16" height="16" fill="#111827"/>
+            <rect x="171" y="92" width="16" height="16" fill="#2e1b5b"/>
+          </g>
+          <path d="M 48 112 L 106 88 L 131 68 L 163 68" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4,2"/>
+          <path d="M 262 110 L 204 88 L 179 84" fill="none" stroke="#c084fc" stroke-width="2"/>
+          <circle cx="48" cy="112" r="5" fill="#0c4a6e" stroke="#38bdf8" stroke-width="1.5"/>
+          <circle cx="131" cy="68" r="6" fill="#38bdf8"/>
+          <circle cx="163" cy="68" r="7" fill="#a855f7" stroke="#f3e8ff" stroke-width="1.5"/>
+          <circle cx="179" cy="84" r="5" fill="#c084fc"/>
+          <polygon points="262,102 270,114 254,114" fill="#a855f7"/>
+          <text x="157" y="72" fill="#ffffff" font-size="10" font-weight="bold">♛</text>
+          <text x="125" y="104" fill="#38bdf8" font-size="11" font-weight="bold">♞</text>
+          <rect x="184" y="12" width="124" height="18" rx="4" fill="rgba(168,85,247,0.22)" stroke="rgba(168,85,247,0.45)" stroke-width="0.8"/>
+          <text x="193" y="24" fill="#e9d5ff" font-family="monospace" font-size="9" font-weight="bold">OMNICHESS v1.0</text>
+        </svg>`,
+        defaultUrl: 'omnichess/index.html',
+        defaultTitle: 'OmniChess: Grand Wargame (v1.0 Master)',
+        versions: [
+          { url: 'omnichess/index.html', label: '1.0.0 (Grand Wargame Master — 16 Boards, 40 Units & P2P)', category: 'latest', badge: 'Active Master' }
+        ]
       }
     ];
 
@@ -5435,6 +5512,13 @@
           launcherState.games['diag-os'].selectedVersionLabel = '1.0.0 (Field Ops, Node Graphs & Firmware Patching)';
         }
       }
+      if (launcherState.games['omnichess']) {
+        if (!launcherState.games['omnichess'].selectedVersionUrl ||
+            launcherState.games['omnichess'].selectedVersionUrl !== 'omnichess/index.html') {
+          launcherState.games['omnichess'].selectedVersionUrl = 'omnichess/index.html';
+          launcherState.games['omnichess'].selectedVersionLabel = '1.0.0 (Grand Wargame Master — 16 Boards, 40 Units & P2P)';
+        }
+      }
 
 
       ACHIEVEMENTS.forEach(a => {
@@ -5546,7 +5630,7 @@
     });
 
     function checkStrategistAchievement() {
-      const strategyGames = ['ancient4x', 'hegemony', 'aetherion', 'rasulworld', 'rts'];
+      const strategyGames = ['ancient4x', 'hegemony', 'aetherion', 'rasulworld', 'rts', 'omnichess'];
       let count = 0;
       strategyGames.forEach(gid => {
         if (launcherState.games[gid] && launcherState.games[gid].launchCount > 0) {
@@ -6874,6 +6958,12 @@
       launchActiveGame();
     }
 
+    function launchOmniChessLatest() {
+      switchGame('omnichess');
+      selectVersion('omnichess/index.html', 'OmniChess: Grand Wargame (v1.0 Master)');
+      launchActiveGame();
+    }
+
 
     function launchGame(url, title) {
       let matchedGame = GAMES.find(g => g.versions.some(v => v.url === url)) || GAMES[0];
@@ -6979,7 +7069,7 @@
         system_online: 'SYSTEM ONLINE',
         now_playing: 'NOW PLAYING:',
         resume: 'RESUME',
-        all: 'All (10)',
+        all: 'All (11)',
         strategy: 'Strategy',
         simulation: 'Simulation',
         action: 'Action',
@@ -7012,7 +7102,7 @@
         popout_hud: 'Popout Tab',
         minimize_hud: 'Minimize',
         exit_hud: 'Exit Session [ESC / Q]',
-        search_ph: 'Search 10 titles, tags...',
+        search_ph: 'Search 11 titles, tags...',
         studio_hub_btn: 'ℹ Studio Hub / About',
         studio_title: 'Knice Studios Terminal',
         studio_subtitle: 'Independent Game Engine Sandbox & Research Laboratory',
@@ -7036,8 +7126,8 @@
         studio_tel_version: 'Studio Version',
         studio_eco_launcher_t: 'Knice Game Launcher',
         studio_eco_launcher_tag: 'Core Platform',
-        studio_eco_launcher_d: 'The flagship hyper-optimized web portal hosting 10 diverse, standalone game engines spanning financial algorithmic simulations, real-time strategy, WW2 tactical combat, flight simulation, ancient 4X civilizations, and cybernetic repair sims.',
-        studio_eco_launcher_btn: 'Explore 10 Games',
+        studio_eco_launcher_d: 'The flagship hyper-optimized web portal hosting 11 diverse, standalone game engines spanning financial algorithmic simulations, real-time strategy, WW2 tactical combat, flight simulation, ancient 4X civilizations, cybernetic repair sims, and modular grand chess wargames.',
+        studio_eco_launcher_btn: 'Explore 11 Games',
         studio_eco_wiki_t: 'Knicepedia Wiki & Lore Codex',
         studio_eco_wiki_tag: 'Official Knowledge Base',
         studio_eco_wiki_d: 'The comprehensive community encyclopedia and lore repository documenting game mechanics, historical timelines, civilization trees, bank strategies, unit cards, and military tactics across the entire Knice Studios gaming multiverse.',
@@ -7048,8 +7138,8 @@
         studio_eco_rd_btn: 'Launch DIAG-OS Prototype',
         studio_road_p1_t: 'Phase 1: Core Foundation & Sandbox Runtime',
         studio_road_p1_d: 'Single-page client architecture, isolated iframe sandboxing, procedural Web Audio SFX engine, localStorage persistence, and Commander Dossier passport.',
-        studio_road_p2_t: 'Phase 2: "The Great Finish" & 10 Game Engines',
-        studio_road_p2_d: 'Creation and master cut optimization of 10 complete games: Knice Bank 10.2, Frontline 1944 v4.1, Fracture of Empires, Hegemony v3, AETHERION, Ideal World 2026, Mega Evolution 3.0, Flight Sim 2.1, Ironbound RTS 2.1, and DIAG-OS v1.0.',
+        studio_road_p2_t: 'Phase 2: "The Great Finish" & 11 Game Engines',
+        studio_road_p2_d: 'Creation and master cut optimization of 11 complete games: Knice Bank 10.2, Frontline 1944 v4.1, Fracture of Empires, Hegemony v3, AETHERION, Ideal World 2026, Mega Evolution 3.0, Flight Sim 2.1, Ironbound RTS 2.1, DIAG-OS v1.0, and OmniChess: Grand Wargame v1.0.',
         studio_road_p3_t: 'Phase 3: Touch Ergonomics & Power Efficiency',
         studio_road_p3_d: 'Ultra-responsive mobile layout, bottom-sheet version selectors, battery saver eco mode, dynamic neon glow accent lock, and surveillance snapshot gallery.',
         studio_road_p4_t: 'Phase 4: Knicepedia Deep-Linking & WASM Kernel',
@@ -7076,7 +7166,7 @@
         system_online: 'СИСТЕМА ОНЛАЙН',
         now_playing: 'СЕЙЧАС В ИГРЕ:',
         resume: 'ПРОДОЛЖИТЬ',
-        all: 'Все (10)',
+        all: 'Все (11)',
         strategy: 'Стратегии',
         simulation: 'Симуляторы',
         action: 'Экшен',
@@ -7109,7 +7199,7 @@
         popout_hud: 'Вкладка',
         minimize_hud: 'Свернуть',
         exit_hud: 'Выход [ESC / Q]',
-        search_ph: 'Поиск 10 игр, тегов...',
+        search_ph: 'Поиск 11 игр, тегов...',
         studio_hub_btn: 'ℹ О студии / Hub',
         studio_title: 'Терминал Knice Studios',
         studio_subtitle: 'Независимая лаборатория игровых движков и веб-песочниц',
@@ -7133,8 +7223,8 @@
         studio_tel_version: 'Версия студии',
         studio_eco_launcher_t: 'Knice Game Launcher',
         studio_eco_launcher_tag: 'Основная платформа',
-        studio_eco_launcher_d: 'Флагманский веб-портал, объединяющий 10 независимых игровых движков: финансовые симуляторы, стратегии в реальном времени, Вторую мировую, симуляторы полетов, 4X цивилизации и киберпанк-ремонт ОС.',
-        studio_eco_launcher_btn: 'Открыть 10 игр',
+        studio_eco_launcher_d: 'Флагманский веб-портал, объединяющий 11 независимых игровых движков: финансовые симуляторы, стратегии в реальном времени, Вторую мировую, симуляторы полетов, 4X цивилизации, киберпанк-ремонт ОС и модульные тактические шахматы-варгейм.',
+        studio_eco_launcher_btn: 'Открыть 11 игр',
         studio_eco_wiki_t: 'Вики Knicepedia и кодекс лора',
         studio_eco_wiki_tag: 'База знаний',
         studio_eco_wiki_d: 'Энциклопедия сообщества и база знаний: игровые механики, хронология событий, древа цивилизаций, банковские стратегии, карточки юнитов и военные доктрины.',
@@ -7145,8 +7235,8 @@
         studio_eco_rd_btn: 'Запустить прототип DIAG-OS',
         studio_road_p1_t: 'Этап 1: Базовая архитектура и среда исполнения',
         studio_road_p1_d: 'Архитектура одностраничного клиента, изолированные iframe-песочницы, процедурные звуки Web Audio, локальные сохранения и Досье Командующего.',
-        studio_road_p2_t: 'Этап 2: Релиз "The Great Finish" и 10 движков',
-        studio_road_p2_d: 'Создание и финализация 10 полноценных игр: Knice Bank 10.2, Frontline 1944 v4.1, Fracture of Empires, Hegemony v3, AETHERION, Ideal World 2026, Mega Evolution 3.0, Flight Sim 2.1, Ironbound RTS 2.1 и DIAG-OS v1.0.',
+        studio_road_p2_t: 'Этап 2: Релиз "The Great Finish" и 11 движков',
+        studio_road_p2_d: 'Создание и финализация 11 полноценных игр: Knice Bank 10.2, Frontline 1944 v4.1, Fracture of Empires, Hegemony v3, AETHERION, Ideal World 2026, Mega Evolution 3.0, Flight Sim 2.1, Ironbound RTS 2.1, DIAG-OS v1.0 и OmniChess: Grand Wargame v1.0.',
         studio_road_p3_t: 'Этап 3: Мобильная эргономика и энергосбережение',
         studio_road_p3_d: 'Адаптивный мобильный макет, шторка выбора версий, режим энергосбережения Eco Mode, фиксация неонового свечения и галерея скриншотов.',
         studio_road_p4_t: 'Этап 4: Интеграция Knicepedia и ядро WebAssembly',
