@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OmniChess: Grand Wargame</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <!-- TOP COMMAND BAR -->
+    <header id="top-bar">
+      <div class="brand-cluster">
+        <span class="brand-emblem">⚔</span>
+        <div>
+          <h1 data-i18n="appTitle">OMNICHESS</h1>
+          <span class="subtitle" data-i18n="appSubtitle">GRAND WARGAME ENGINE</span>
+        </div>
+      </div>
+
+      <div id="status-banner" class="status-pill">
+        <span id="status-dot" class="dot"></span>
+        <span id="status-text">Initializing Command Theatre...</span>
+      </div>
+
+      <div class="top-actions">
+        <div class="top-cluster primary-cluster">
+          <button id="btn-pause" class="btn btn-glass" title="Pause / Menu (Esc)" data-i18n="btnPause">⏸ Pause</button>
+          <button id="btn-lobby" class="btn btn-primary" title="Open Rule Builder & Variant Presets" data-i18n="btnLobby">⚙ Rule Builder</button>
+          <span class="toolbar-divider"></span>
+          <button id="btn-hint" class="btn" title="Show Best Move Hint" data-i18n="btnHint">💡 Hint</button>
+          <button id="btn-undo" class="btn" title="Undo Last Move" data-i18n="btnUndo">↩ Undo</button>
+          <button id="btn-draw" class="btn" title="Offer Mutual Draw" data-i18n="btnDraw">🤝 Draw</button>
+          <button id="btn-resign" class="btn btn-danger-soft" title="Resign Match" data-i18n="btnResign">🏳 Resign</button>
+          <button id="btn-diplomacy" class="btn hidden" title="Diplomacy & Alliances Matrix" data-i18n="btnDiplomacy">📜 Diplomacy</button>
+        </div>
+
+        <span class="toolbar-divider"></span>
+
+        <div class="top-cluster secondary-cluster">
+          <div class="btn-group">
+            <button id="btn-zoom-out" class="btn icon-btn" title="Zoom Out">−</button>
+            <button id="btn-fit" class="btn" title="Reset Camera Fit" data-i18n="btnFit">Fit</button>
+            <button id="btn-zoom-in" class="btn icon-btn" title="Zoom In">+</button>
+          </div>
+          <button id="btn-lang" class="btn icon-btn" title="Switch Language (EN / RU)">EN</button>
+          <div id="tools-menu-wrap" class="tools-dropdown-wrap">
+            <button id="btn-tools" class="btn btn-glass" type="button" title="Tactical Tools, Bots, Puzzles, Themes & Audio" data-i18n="btnTools">🧰 Tools ▾</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div id="quick-tools-menu" class="quick-tools-menu hidden">
+      <div class="tools-section-grid">
+        <button id="btn-ladder" class="btn" title="Bot Rating Ladder (400–2500 Elo)" data-i18n="btnLadder">🏆 Bots</button>
+        <button id="btn-puzzles" class="btn" title="Tactical Puzzles Theatre" data-i18n="btnPuzzles">🧩 Puzzles</button>
+        <button id="btn-codex" class="btn" title="Universal Piece Codex (40 Units)" data-i18n="btnCodex">📜 Codex</button>
+        <button id="btn-saveload" class="btn" title="Export / Import FEN & JSON" data-i18n="btnSaveLoad">💾 FEN/Save</button>
+        <button id="btn-threats" class="btn" title="Toggle Enemy Threat Heatmap" data-i18n="btnThreats">👁 Threats</button>
+        <button id="btn-audio" class="btn" title="Toggle Sound Effects">🔊 SFX</button>
+      </div>
+      <div class="tools-theme-row">
+        <label for="top-theme-select" data-i18n="lblTheme">Visual Theme</label>
+        <select id="top-theme-select" class="top-select" title="Board & Piece Theme">
+          <option value="abyss">Tactical Abyss</option>
+          <option value="chesscom">Chess.com Classic</option>
+          <option value="parchment">Imperial Parchment</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- MAIN WORKSPACE -->
+    <main id="workspace">
+      <!-- LEFT SIDEBAR: FACTIONS, ORDERS, REINFORCEMENTS -->
+      <aside id="left-panel" class="side-panel">
+        <div class="mobile-drawer-bar">
+          <button type="button" class="btn mobile-drawer-close" data-i18n="mobDrawerClose">✕ Close</button>
+        </div>
+        <section id="faction-section" class="panel-card" data-mobile-group="factions">
+          <div class="panel-header">
+            <h2 data-i18n="factionsTitle">Factions & Turn Order</h2>
+            <span id="turn-counter" class="badge">T1</span>
+          </div>
+          <div id="faction-list" class="faction-list"></div>
+          <div id="opening-row" class="opening-row hidden">
+            <span class="opening-lbl" data-i18n="openingLabel">Opening</span>
+            <span id="opening-name" class="opening-name"></span>
+          </div>
+          <div id="captured-tray" class="captured-tray"></div>
+        </section>
+
+        <section id="orders-section" class="panel-card" data-mobile-group="orders">
+          <div class="panel-header">
+            <h2 data-i18n="ordersTitle">Tactical Orders</h2>
+            <span class="badge badge-cyan" data-i18n="ordersBadge">DOCTRINE</span>
+          </div>
+          <div id="orders-bar" class="orders-grid">
+            <button class="order-btn" data-order="forced_march">
+              <span class="order-title" data-i18n="orderForcedMarch">⚡ Forced March</span>
+              <span class="order-cost" data-order-cost="forced_march">3 SP</span>
+            </button>
+            <button class="order-btn" data-order="entrench">
+              <span class="order-title" data-i18n="orderEntrench">🛡 Entrench</span>
+              <span class="order-cost" data-order-cost="entrench">2 SP</span>
+            </button>
+            <button class="order-btn" data-order="regroup">
+              <span class="order-title" data-i18n="orderRegroup">⇄ Regroup</span>
+              <span class="order-cost" data-order-cost="regroup">3 SP</span>
+            </button>
+            <button class="order-btn" data-order="forage">
+              <span class="order-title" data-i18n="orderForage">🌾 Forage</span>
+              <span class="order-cost" data-order-cost="forage">+4 SP</span>
+            </button>
+            <button class="order-btn order-span-2" data-order="plant_mine">
+              <span class="order-title" data-i18n="orderMine">💣 Plant Mine</span>
+              <span class="order-cost" data-order-cost="plant_mine">3 SP</span>
+            </button>
+          </div>
+          <div id="order-hint" class="order-hint" data-i18n="orderHintDefault">Select a unit to issue orders or inspect supply lines.</div>
+        </section>
+
+        <section id="pocket-section" class="panel-card hidden" data-mobile-group="orders">
+          <div class="panel-header">
+            <h2 data-i18n="pocketTitle">Crazyhouse Reserve</h2>
+            <span class="badge badge-amber" data-i18n="pocketBadge">DROP</span>
+          </div>
+          <div id="pocket-list" class="pocket-list"></div>
+        </section>
+
+        <section id="shop-section" class="panel-card grow-card" data-mobile-group="orders">
+          <div class="panel-header">
+            <h2 id="shop-title">Reinforcement Shop</h2>
+            <span id="shop-sp-badge" class="badge badge-emerald">0 SP</span>
+          </div>
+          <div id="draft-controls" class="draft-controls hidden">
+            <p class="small-note" data-i18n="draftNote">Click a unit below, then click a highlighted home square to deploy.</p>
+            <button id="btn-finish-draft" class="btn btn-primary full-width" data-i18n="draftFinish">✓ Ready & Start Battle</button>
+          </div>
+          <div id="shop-list" class="shop-list"></div>
+        </section>
+
+        <section id="mobile-orders-empty" class="panel-card hidden" data-mobile-group="orders">
+          <p class="small-note" data-i18n="mobOrdersEmpty">Tactical Orders, Supply & Reinforcement Shop are disabled in this preset. Enable Logistics in Rule Builder.</p>
+        </section>
+      </aside>
+
+      <!-- CENTER CANVAS STAGE -->
+      <section id="stage-container">
+        <div id="eval-bar-wrap" title="Live Evaluation">
+          <div id="eval-fill-white" style="height:50%"></div>
+          <span id="eval-score-label">0.0</span>
+        </div>
+
+        <div id="canvas-wrap">
+          <canvas id="game-canvas"></canvas>
+
+          <!-- FLOATING INTERACTIVE BANNERS -->
+          <div id="planning-banner" class="stage-banner hidden">
+            <div>
+              <strong id="planning-title">Simultaneous Planning Phase</strong>
+              <span id="planning-detail">Queue a move or order, then commit.</span>
+            </div>
+            <div class="banner-actions">
+              <button id="btn-clear-plan" class="btn" data-i18n="btnClear">Clear</button>
+              <button id="btn-commit-plan" class="btn btn-primary" data-i18n="btnCommit">Commit Order</button>
+            </div>
+          </div>
+
+          <div id="forced-step-banner" class="stage-banner hidden">
+            <div>
+              <strong data-i18n="forcedBannerTitle">⚡ Forced March Bonus Step</strong>
+              <span data-i18n="forcedBannerDesc">Move your unit 1 extra square (non-capturing) or finish turn.</span>
+            </div>
+            <button id="btn-skip-bonus" class="btn btn-primary" data-i18n="btnFinishTurn">Finish Turn</button>
+          </div>
+
+          <div id="duck-banner" class="stage-banner hidden">
+            <div>
+              <strong data-i18n="duckBannerTitle">🦆 Place Neutral Duck Blocker</strong>
+              <span data-i18n="duckBannerDesc">Click any glowing empty square to relocate the impassable Duck.</span>
+            </div>
+          </div>
+
+          <div id="puzzle-banner" class="stage-banner hidden">
+            <div>
+              <strong id="puzzle-banner-title">Puzzle</strong>
+              <span id="puzzle-banner-desc">Find the tactical solution.</span>
+            </div>
+            <button id="btn-next-puzzle" class="btn btn-primary hidden" data-i18n="btnNextPuzzle">Next Puzzle →</button>
+          </div>
+
+          <div id="replay-bar" class="stage-banner hidden">
+            <div class="banner-actions">
+              <button id="btn-rp-first" class="btn btn-tiny" title="Start">|&lt;</button>
+              <button id="btn-rp-prev" class="btn btn-tiny" title="Previous">&lt;</button>
+              <span id="replay-move-label" class="replay-label">Move 0/0</span>
+              <button id="btn-rp-next" class="btn btn-tiny" title="Next">&gt;</button>
+              <button id="btn-rp-last" class="btn btn-tiny" title="End">&gt;|</button>
+            </div>
+            <button id="btn-exit-review" class="btn btn-tiny btn-primary" data-i18n="reviewExitBtn">✕ Exit Review</button>
+          </div>
+
+          <div id="premove-banner" class="premove-pill hidden">
+            <span id="premove-banner-text">⚡ 1 Premove queued</span>
+            <button id="btn-clear-premoves" class="btn btn-tiny" data-i18n="btnClearPremoves">Clear</button>
+          </div>
+
+          <div id="ai-thinking-pill" class="ai-thinking-pill hidden">
+            <span class="ai-spinner"></span>
+            <span id="ai-thinking-text">🤖 AI Thinking...</span>
+          </div>
+
+          <div id="mobile-mini-inspector" class="mobile-mini-card hidden">
+            <div class="mini-header">
+              <strong id="mini-title">Piece</strong>
+              <div class="mini-btns">
+                <button type="button" id="btn-mini-full" class="btn btn-tiny" data-i18n="miniInspectFull">Inspect</button>
+                <button type="button" id="btn-mini-close" class="btn btn-tiny" data-i18n="miniDismiss">✕</button>
+              </div>
+            </div>
+            <div id="mini-body" class="mini-body"></div>
+          </div>
+
+          <div class="canvas-controls-hint" data-i18n="controlsHint">
+            LMB: Select / Move • Right-Drag / Long-Press: Arrows • Space+Drag / Middle: Pan • Wheel / Pinch: Zoom
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT SIDEBAR: PIECE INSPECTOR & MATCH LOG -->
+      <aside id="right-panel" class="side-panel">
+        <div class="mobile-drawer-bar">
+          <button type="button" class="btn mobile-drawer-close" data-i18n="mobDrawerClose">✕ Close</button>
+        </div>
+        <section class="panel-card">
+          <div class="panel-header">
+            <h2 data-i18n="inspectorTitle">Piece Inspector</h2>
+            <span id="inspector-branch" class="badge">HOVER</span>
+          </div>
+          <div id="inspector-body" class="inspector-body">
+            <div class="inspector-empty" data-i18n="inspectorEmpty">Hover or select any piece on the board to inspect movement vectors, SP cost, and supply line status.</div>
+          </div>
+        </section>
+
+        <section class="panel-card grow-card">
+          <div class="panel-header">
+            <h2 data-i18n="matchLogTitle">Match Log</h2>
+            <button id="btn-export-log" class="btn btn-tiny" data-i18n="btnCopy">Copy</button>
+          </div>
+          <div id="match-log" class="match-log"></div>
+        </section>
+      </aside>
+
+      <!-- MOBILE BOTTOM ACTION DOCK -->
+      <nav id="mobile-dock" aria-label="Mobile Tactical Tabs">
+        <button type="button" class="mobile-tab-btn" data-drawer="factions" data-i18n="mobTabFactions">👥 Factions</button>
+        <button type="button" class="mobile-tab-btn" data-drawer="orders" data-i18n="mobTabOrders">⚔ Orders & Shop</button>
+        <button type="button" class="mobile-tab-btn" data-drawer="inspector" data-i18n="mobTabInspector">🔍 Inspector & Log</button>
+      </nav>
+    </main>
+  </div>
+
+  <!-- RULE-BUILDER LOBBY MODAL -->
+  <div id="lobby-modal" class="modal-backdrop">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-header">
+        <div>
+          <h2 data-i18n="lobbyTitle">⚙ OmniChess Rule-Builder Lobby</h2>
+          <p data-i18n="lobbySubtitle">Configure presets, 2–12 players, board geometry, doctrines, terrain, fog, and online P2P rooms.</p>
+        </div>
+        <button id="btn-close-lobby" class="btn icon-btn">✕</button>
+      </div>
+
+      <div class="modal-body lobby-grid">
+        <!-- LEFT COLUMN: PRESETS & BOARD -->
+        <div class="lobby-col">
+          <h3 data-i18n="lobbySec1">1. Variant Presets</h3>
+          <div id="preset-buttons" class="preset-grid"></div>
+
+          <h3 data-i18n="lobbySec2">2. Board & Deployment</h3>
+          <div class="form-row">
+            <label for="cfg-player-count" data-i18n="lblPlayers">Players (2–12)</label>
+            <select id="cfg-player-count">
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+              <option value="8">8</option>
+              <option value="9">9</option>
+              <option value="10">10</option>
+              <option value="12">12</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="cfg-board" data-i18n="lblBoard">Board Geometry</label>
+            <select id="cfg-board"></select>
+          </div>
+          <div class="form-row">
+            <label for="cfg-theme" data-i18n="lblTheme">Visual Theme</label>
+            <select id="cfg-theme">
+              <option value="abyss">Tactical Abyss</option>
+              <option value="chesscom">Chess.com Classic</option>
+              <option value="parchment">Imperial Parchment</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="cfg-deployment" data-i18n="lblDeploy">Deployment Mode</label>
+            <select id="cfg-deployment">
+              <option value="standard">Standard Formation</option>
+              <option value="chess960">Chess960 (Fischer Random)</option>
+              <option value="draft">Army Draft (SP Budget)</option>
+            </select>
+          </div>
+          <div id="draft-budget-row" class="form-row hidden">
+            <label for="cfg-draft-budget" data-i18n="lblDraftBudget">Draft SP Budget</label>
+            <input id="cfg-draft-budget" type="number" min="20" max="150" step="5" value="60" />
+          </div>
+          <div class="form-row">
+            <label for="cfg-turn-mode" data-i18n="lblTurnMode">Turn State Machine</label>
+            <select id="cfg-turn-mode">
+              <option value="round_robin">Round-Robin Sequential</option>
+              <option value="simultaneous">Simultaneous Planning (WEGO)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="cfg-ai-difficulty" data-i18n="lblAiDifficulty">AI Difficulty</label>
+            <select id="cfg-ai-difficulty">
+              <option value="novice">Novice (0-Ply)</option>
+              <option value="tactician" selected>Tactician (1-Ply)</option>
+              <option value="grandmaster">Grandmaster (2-Ply)</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="cfg-time-control" data-i18n="lblTimeControl">Time Control</label>
+            <select id="cfg-time-control">
+              <option value="unlimited">Unlimited</option>
+              <option value="bullet_1_0">Bullet 1+0</option>
+              <option value="blitz_3_2">Blitz 3+2</option>
+              <option value="rapid_10_0">Rapid 10+0</option>
+              <option value="war_30_15">War Clock 30+15</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- MIDDLE COLUMN: FACTION SLOTS & ONLINE P2P -->
+        <div class="lobby-col">
+          <h3 data-i18n="lobbySec3">3. Factions, Doctrines & AI</h3>
+          <div id="lobby-players" class="lobby-players"></div>
+
+          <h3 data-i18n="lobbySec5">5. 🌐 Online Room (Host / Join)</h3>
+          <div class="online-room-box">
+            <div id="net-status-text" class="net-status">Local Mode (Offline / Hotseat)</div>
+            <div class="online-actions">
+              <button id="btn-net-host" class="btn btn-primary btn-tiny" data-i18n="netHostBtn">Host Online Room</button>
+              <button id="btn-net-copy" class="btn btn-tiny hidden" data-i18n="netCopyBtn">Copy Invite Link</button>
+              <button id="btn-net-leave" class="btn btn-tiny hidden" data-i18n="netLeaveBtn">Disconnect</button>
+            </div>
+            <div class="online-join-row">
+              <input id="net-room-input" type="text" placeholder="Enter Room Code (e.g. OMNI-1A2B)" />
+              <button id="btn-net-join" class="btn btn-tiny" data-i18n="netJoinBtn">Join Room</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: MODULAR RULES -->
+        <div class="lobby-col">
+          <h3 data-i18n="lobbySec4">4. Modular Rule Engine</h3>
+          <div id="rule-toggles" class="rule-toggles"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <span class="footer-note" data-i18n="lobbyFooterNote">Supports 60 FPS Canvas up to 20×20 with logistics, fog, terrain & AI bots.</span>
+        <button id="btn-start-match" class="btn btn-primary btn-lg" data-i18n="btnDeployBattle">▶ Deploy Battle</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIPLOMACY MATRIX MODAL -->
+  <div id="diplomacy-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div>
+          <h2 data-i18n="diplomacyTitle">📜 Diplomacy & Alliances Matrix</h2>
+          <p data-i18n="diplomacySubtitle">Negotiate 5-turn Non-Aggression Pacts, Supply Transit Treaties, and SP Tribute.</p>
+        </div>
+        <button id="btn-close-diplomacy" class="btn icon-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="diplomacy-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROMOTION MODAL -->
+  <div id="promo-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h2 data-i18n="promoTitle">Select Promotion Officer</h2>
+      </div>
+      <div id="promo-choices" class="promo-grid"></div>
+    </div>
+  </div>
+
+  <!-- PIECE CODEX MODAL -->
+  <div id="codex-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div>
+          <h2 data-i18n="codexTitle">📜 Universal Piece Roster (40 Units)</h2>
+          <p data-i18n="codexSubtitle">Declarative vector movement specifications, SP costs, and special branch abilities.</p>
+        </div>
+        <button id="btn-close-codex" class="btn icon-btn">✕</button>
+      </div>
+      <div id="codex-list" class="modal-body codex-grid"></div>
+    </div>
+  </div>
+
+  <!-- VICTORY MODAL -->
+  <div id="victory-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h2 id="victory-title">Victory Achieved!</h2>
+      </div>
+      <div class="modal-body">
+        <p id="victory-reason" class="victory-reason"></p>
+        <div id="victory-stats" class="victory-stats"></div>
+        <div class="victory-review-row">
+          <button id="btn-victory-review" class="btn full-width" data-i18n="reviewBoardBtn">🔍 Review on Board</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-victory-lobby" class="btn" data-i18n="btnLobby">⚙ Rule Builder</button>
+        <button id="btn-victory-rematch" class="btn btn-primary" data-i18n="victoryRematch">↻ Rematch</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAVE / LOAD FEN & JSON MODAL -->
+  <div id="saveload-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div>
+          <h2 data-i18n="saveLoadTitle">💾 Export / Import Match (FEN & JSON)</h2>
+        </div>
+        <button id="btn-close-saveload" class="btn icon-btn">✕</button>
+      </div>
+      <div class="modal-body saveload-body">
+        <div class="form-row">
+          <label for="saveload-fen-input">FEN Position String</label>
+          <textarea id="saveload-fen-input" rows="2"></textarea>
+          <div class="online-actions">
+            <button id="btn-copy-fen" class="btn btn-tiny" data-i18n="copyFenBtn">Copy FEN</button>
+            <button id="btn-load-fen" class="btn btn-tiny btn-primary" data-i18n="loadFenBtn">Load FEN Position</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="saveload-json-input">Full Match State (JSON — supports all variants up to 20×20 & logistics)</label>
+          <textarea id="saveload-json-input" rows="5"></textarea>
+          <div class="online-actions">
+            <button id="btn-download-json" class="btn btn-tiny" data-i18n="downloadJsonBtn">Export Full JSON</button>
+            <button id="btn-load-json" class="btn btn-tiny btn-primary" data-i18n="loadJsonBtn">Load JSON State</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOT RATING LADDER MODAL -->
+  <div id="ladder-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div>
+          <h2 data-i18n="ladderTitle">🏆 Bot Rating Ladder (400 → 2500 Elo)</h2>
+          <p data-i18n="ladderSubtitle">Defeat each Grand Wargame commander to earn your crown.</p>
+        </div>
+        <button id="btn-close-ladder" class="btn icon-btn">✕</button>
+      </div>
+      <div id="ladder-list" class="modal-body ladder-grid"></div>
+    </div>
+  </div>
+
+  <!-- TACTICAL PAUSE MENU MODAL (ESC) -->
+  <div id="pause-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog modal-sm pause-dialog">
+      <div class="modal-header">
+        <div>
+          <h2 id="pause-title" data-i18n="pauseTitle">⏸ Tactical Pause</h2>
+          <p id="pause-subtitle" data-i18n="pauseSubtitleFrozen">Offline Match — Chess clocks and AI deliberation are frozen.</p>
+        </div>
+        <button id="btn-close-pause" class="btn icon-btn" title="Resume (Esc)">✕</button>
+      </div>
+      <div class="modal-body pause-menu-actions">
+        <button id="btn-pause-resume" class="btn btn-primary btn-lg full-width" data-i18n="pauseResume">▶ Resume (Esc)</button>
+        <button id="btn-pause-restart" class="btn full-width" data-i18n="pauseRestart">↻ Restart Match</button>
+        <button id="btn-pause-saveload" class="btn full-width" data-i18n="pauseSaveLoad">💾 Save / Load FEN</button>
+        <button id="btn-pause-lobby" class="btn full-width" data-i18n="pauseLobby">⚙ Rule Builder</button>
+        <button id="btn-pause-resign" class="btn btn-danger full-width" data-i18n="pauseResign">🏳 Resign</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TACTICAL PUZZLES MODAL -->
+  <div id="puzzles-modal" class="modal-backdrop hidden">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div>
+          <h2 data-i18n="puzzlesTitle">🧩 Tactical Puzzles Theatre</h2>
+          <p data-i18n="puzzlesSubtitle">Find mates-in-1 and decisive forks across Classic, Capablanca, and Xiangqi!</p>
+        </div>
+        <button id="btn-close-puzzles" class="btn icon-btn">✕</button>
+      </div>
+      <div id="puzzles-list" class="modal-body puzzles-grid"></div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
