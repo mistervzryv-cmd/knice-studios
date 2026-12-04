@@ -1,0 +1,3119 @@
+/**
+ * OmniChess: Grand Wargame — Main Controller, Turn State Machine, Audio, i18n & P2P Sync
+ */
+
+import { PIECE_DEFS, PIECE_LIST, ALL_PIECE_LIST, RECRUITABLE_PIECES } from './pieces.js';
+import {
+  FACTION_TEMPLATES,
+  FACTION_DOCTRINES,
+  VARIANT_PRESETS,
+  BOARD_CATALOG,
+  defaultBoardForPlayerCount,
+  tileKey,
+  coordToAlgebraic
+} from './boards.js';
+import {
+  TIME_CONTROLS,
+  createMatchState,
+  cloneMatchState,
+  getLegalMovesForPiece,
+  getLegalActionsForFaction,
+  getAttackedSquareSet,
+  isFactionInCheck,
+  applyActionCore,
+  eliminateFaction,
+  checkTurnAvailability,
+  getCrazyhouseDropMoves,
+  buildOccupancyGrid,
+  computeVisibilitySet,
+  getLegalDuckSquares,
+  applyDuckPlacement,
+  getPremovePseudoMovesForPiece,
+  queuePremove,
+  clearPremoveQueue,
+  popAndValidatePremove,
+  tickFactionClock,
+  applyClockIncrement,
+  detectOpening,
+  exportMatchFEN,
+  importMatchFEN,
+  exportMatchJSON,
+  importMatchJSON
+} from './rules.js';
+import {
+  computeSupplyNetwork,
+  getActionSpCost,
+  canAffordAction,
+  applyTurnIncome,
+  spendActionSp,
+  getReinforcementSpawnTiles,
+  executeReinforcementDeploy,
+  getRegroupTargets,
+  executeTacticalOrder,
+  getForcedMarchBonusSteps,
+  getMinePlacementTiles,
+  getOrderSpCost,
+  getRecruitSpCost
+} from './logistics.js';
+import {
+  hasActiveNAP,
+  getNAPTurnsLeft,
+  hasSupplyTransit,
+  proposeNAP,
+  breakNAP,
+  proposeSupplyTransit,
+  sendTribute,
+  tickDiplomacyRound,
+  runAIDiplomacyTurn
+} from './diplomacy.js';
+import {
+  BOT_LADDER,
+  PUZZLE_CATALOG,
+  createPuzzleMatch,
+  chooseAIAction,
+  chooseAIActionAsync,
+  chooseDuckPlacement,
+  computeAIDeliberationMs,
+  executeAIDraft,
+  evaluatePosition,
+  computeMaterialSummary,
+  classifyPlayedMove,
+  shouldAIAcceptDraw
+} from './ai.js';
+import { BoardRenderer } from './renderer.js';
+import { OnlineRoomManager } from './net.js';
+import { t, getLanguage, setLanguage, getPieceText } from './i18n.js';
+
+// ======================== PROCEDURAL WEB AUDIO ========================
+class SoundFX {
+  constructor() {
+    this.enabled = true;
+    this.ctx = null;
+  }
+
+  _ensureCtx() {
+    if (!this.enabled) return null;
+    if (!this.ctx && typeof window !== 'undefined') {
+      const AudioCtor = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtor) this.ctx = new AudioCtor();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+    return this.ctx;
+  }
+
+  play(type) {
+    const ctx = this._ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    const tone = (freq, endFreq, dur, wave = 'triangle', gainVal = 0.14) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = wave;
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(30, endFreq), now + dur);
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur);
+    };
+
+    if (type === 'move') tone(240, 140, 0.08, 'triangle', 0.12);
+    else if (type === 'capture') {
+      tone(190, 75, 0.14, 'sawtooth', 0.16);
+      tone(340, 120, 0.09, 'square', 0.08);
+    } else if (type === 'ranged') {
+      tone(520, 180, 0.18, 'sawtooth', 0.14);
+    } else if (type === 'blast') {
+      tone(110, 32, 0.42, 'sawtooth', 0.25);
+    } else if (type === 'check') {
+      tone(660, 880, 0.16, 'sine', 0.13);
+    } else if (type === 'order') {
+      tone(440, 580, 0.11, 'triangle', 0.11);
+    } else if (type === 'tick') {
+      tone(980, 720, 0.04, 'sine', 0.07);
+    } else if (type === 'victory') {
+      [523, 659, 784, 1046].forEach((f, i) => {
+        setTimeout(() => tone(f, f * 1.01, 0.22, 'triangle', 0.14), i * 110);
+      });
+    }
+  }
+}
+
+const RULE_KEYS = [
+  'classicCheckmate',
+  'kingCapture',
+  'shatranj',
+  'kingOfTheHill',
+  'threeCheck',
+  'atomic',
+  'antichess',
+  'crazyhouse',
+  'shogi',
+  'xiangqi',
+  'duckChess',
+  'racingKings',
+  'horde',
+  'makruk',
+  'drawRules',
+  'vassalage',
+  'citadels',
+  'logistics',
+  'terrain',
+  'fogOfWar',
+  'castling',
+  'enPassant',
+  'doublePawnStep'
+];
+
+const TERRAIN_BOARDS = new Set([
+  'grand_12x12',
+  'hex_3p',
+  'cross_4p',
+  'pentagon_5p',
+  'circular_6p',
+  'octagon_8p',
+  'circular_8p',
+  'circular_9p',
+  'circular_10p',
+  'circular_12p'
+]);
+
+class OmniChessApp {
+  constructor() {
+    this.sfx = new SoundFX();
+    this.canvas = document.getElementById('game-canvas');
+    this.renderer = new BoardRenderer(this.canvas, {
+      onTileClick: (x, y) => this.handleTileClick(x, y),
+      onTileHover: (x, y) => this.handleTileHover(x, y),
+      onRightClickEmpty: () => this._handleRightClickPremoveCancel()
+    });
+    this.renderer.start();
+
+    this.state = null;
+    this.lastConfig = null;
+    this.aiTimer = null;
+    this.clockTimer = null;
+    this._lastClockTickAt = 0;
+    this._lastLowTimeBeepSec = -1;
+    this.isAIThinking = false;
+    this.isPaused = false;
+    this._aiDeadline = 0;
+    this._aiRemainingMs = 0;
+    this._aiPausedTask = null;
+    this.matchEpoch = 0;
+    this.activeMobileDrawer = null;
+
+    // Interactive state
+    this.selectedUid = null;
+    this.premoveSelectedUid = null;
+    this.legalMovesForSelected = [];
+    this.activeOrderMode = null; // null | 'regroup_target' | 'mine_target'
+    this.selectedShopType = null;
+    this.selectedPocketType = null;
+    this.forcedBonusUid = null;
+    this.inspectedPieceUid = null;
+    this.hoveredCoords = null;
+    this.supplyCache = new Map();
+    this.undoStack = [];
+    this.replayFrames = [];
+    this.replayIdx = -1;
+    this.isReviewing = false;
+    this.showThreats = false;
+
+    // Bot Ladder persistence
+    this.ladderWins = new Set();
+    try {
+      const rawWins = JSON.parse(localStorage.getItem('omnichess_ladder_wins') || '[]');
+      if (Array.isArray(rawWins)) this.ladderWins = new Set(rawWins);
+    } catch {}
+
+    // Simultaneous Planning tracking
+    this.planningQueue = [];
+    this.planningIdx = 0;
+
+    // Theme persistence
+    this.theme = 'abyss';
+    try {
+      const savedTheme = localStorage.getItem('omnichess_theme');
+      if (savedTheme === 'abyss' || savedTheme === 'chesscom' || savedTheme === 'parchment') {
+        this.theme = savedTheme;
+      }
+    } catch {}
+
+    // Online P2P Room Manager
+    this.net = new OnlineRoomManager({
+      onStatus: (info) => this._renderNetStatus(info),
+      onLobbyUpdate: (cfg) => {
+        if (cfg) {
+          this.lobbyConfig = cfg;
+          this._renderLobby();
+        }
+      },
+      onStartMatch: (cfg) => {
+        this._closeLobby();
+        this.launchNewMatch(cfg, { fromNetwork: true });
+      },
+      onActionPacket: (pkt) => this._handleRemotePacket(pkt)
+    });
+
+    // AI difficulty persistence
+    this.aiDifficulty = 'tactician';
+    try {
+      const savedDiff = localStorage.getItem('omnichess_ai_diff');
+      if (savedDiff === 'novice' || savedDiff === 'tactician' || savedDiff === 'grandmaster') {
+        this.aiDifficulty = savedDiff;
+      }
+    } catch {}
+
+    // Initial lobby config
+    this.lobbyConfig = this._clonePresetConfig('wargame_8p');
+    this._applyPresetToLobby('classic');
+
+    this._initUI();
+    this.applyTheme(this.theme);
+    this.applyLanguageUI();
+    this._renderLobby();
+    this.launchNewMatch(this.lobbyConfig);
+
+    // Auto-join if URL contains #room=XXXX
+    const hashRoom = OnlineRoomManager.getHashRoomCode();
+    if (hashRoom) {
+      document.getElementById('net-room-input').value = hashRoom;
+      this.net.joinRoom(hashRoom);
+    }
+  }
+
+  _clonePresetConfig(presetId) {
+    const p = VARIANT_PRESETS[presetId] || VARIANT_PRESETS.classic;
+    const players = Array.from({ length: 12 }, (_, idx) => ({
+      name: t(`factions.${idx}`) || FACTION_TEMPLATES[idx].name,
+      color: FACTION_TEMPLATES[idx].color,
+      doctrine: 'balanced',
+      isAI: idx > 0
+    }));
+    return {
+      presetId: p.id,
+      playerCount: p.playerCount,
+      boardId: p.boardId,
+      deployment: p.deployment,
+      turnMode: p.turnMode,
+      aiDifficulty: this.aiDifficulty || 'tactician',
+      timeControlId: 'unlimited',
+      draftBudget: 60,
+      seed: Date.now() & 0x7fffffff,
+      rules: { terrain: false, fogOfWar: false, ...p.rules },
+      players
+    };
+  }
+
+  _initUI() {
+    // Camera & Top Bar
+    document.getElementById('btn-zoom-in').addEventListener('click', () => {
+      this.renderer.zoomAt(this.renderer.viewWidth / 2, this.renderer.viewHeight / 2, 1.18);
+    });
+    document.getElementById('btn-zoom-out').addEventListener('click', () => {
+      this.renderer.zoomAt(this.renderer.viewWidth / 2, this.renderer.viewHeight / 2, 0.85);
+    });
+    document.getElementById('btn-fit').addEventListener('click', () => this.renderer.fitBoard());
+
+    document.getElementById('top-theme-select').addEventListener('change', (e) => {
+      this.applyTheme(e.target.value);
+    });
+    document.getElementById('cfg-theme').addEventListener('change', (e) => {
+      this.applyTheme(e.target.value);
+    });
+
+    document.getElementById('btn-lang').addEventListener('click', () => {
+      const next = getLanguage() === 'en' ? 'ru' : 'en';
+      setLanguage(next);
+      this.applyLanguageUI();
+      this._renderLobby();
+      this._refreshAllUI();
+    });
+
+    document.getElementById('btn-pause').addEventListener('click', () => this.togglePause());
+    document.getElementById('btn-close-pause').addEventListener('click', () => this.resumeGame());
+    document.getElementById('btn-pause-resume').addEventListener('click', () => this.resumeGame());
+    document.getElementById('btn-pause-restart').addEventListener('click', () => {
+      this._resetPauseState();
+      if (this.lastConfig) {
+        this.lastConfig.seed = Date.now() & 0x7fffffff;
+        if (this.net.isOnline() && !this.net.isHost()) return;
+        if (this.net.isHost()) this.net.broadcastStartMatch(this.lastConfig);
+        this.launchNewMatch(this.lastConfig);
+      }
+    });
+    document.getElementById('btn-pause-saveload').addEventListener('click', () => {
+      this.resumeGame();
+      this._openSaveLoadModal();
+    });
+    document.getElementById('btn-pause-lobby').addEventListener('click', () => {
+      this.resumeGame();
+      this._openLobby();
+    });
+    document.getElementById('btn-pause-resign').addEventListener('click', () => {
+      this._resetPauseState();
+      this._handleResign({ force: true });
+    });
+    document.getElementById('pause-modal').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('pause-modal')) this.resumeGame();
+    });
+
+    const toolsWrap = document.getElementById('tools-menu-wrap');
+    const toolsBtn = document.getElementById('btn-tools');
+    const toolsMenu = document.getElementById('quick-tools-menu');
+    toolsBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = toolsMenu.classList.contains('hidden');
+      if (willOpen) {
+        const rect = toolsBtn.getBoundingClientRect();
+        const menuW = Math.min(280, window.innerWidth - 16);
+        const top = Math.max(48, Math.round(rect.bottom + 6));
+        const right = Math.max(8, Math.min(window.innerWidth - menuW - 8, Math.round(window.innerWidth - rect.right)));
+        toolsMenu.style.top = `${top}px`;
+        toolsMenu.style.right = `${right}px`;
+      }
+      toolsMenu.classList.toggle('hidden', !willOpen);
+      toolsBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    });
+    document.addEventListener('click', (e) => {
+      if (!toolsMenu.classList.contains('hidden') && !toolsWrap.contains(e.target) && !toolsMenu.contains(e.target)) {
+        this._closeQuickToolsMenu();
+      }
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !e.defaultPrevented) {
+        this.handleEscapeKey();
+      }
+    });
+
+    document.getElementById('btn-undo').addEventListener('click', () => this.handleUndo());
+    document.getElementById('btn-hint').addEventListener('click', () => this._handleHint());
+    document.getElementById('btn-draw').addEventListener('click', () => this._handleOfferDraw());
+    document.getElementById('btn-resign').addEventListener('click', () => this._handleResign());
+    document.getElementById('btn-puzzles').addEventListener('click', () => {
+      this._closeQuickToolsMenu();
+      this._openPuzzlesModal();
+    });
+    document.getElementById('btn-close-puzzles').addEventListener('click', () => {
+      document.getElementById('puzzles-modal').classList.add('hidden');
+    });
+    document.getElementById('btn-ladder').addEventListener('click', () => {
+      this._closeQuickToolsMenu();
+      this._openLadderModal();
+    });
+    document.getElementById('btn-close-ladder').addEventListener('click', () => {
+      document.getElementById('ladder-modal').classList.add('hidden');
+    });
+    document.getElementById('btn-saveload').addEventListener('click', () => {
+      this._closeQuickToolsMenu();
+      this._openSaveLoadModal();
+    });
+    document.getElementById('btn-close-saveload').addEventListener('click', () => {
+      document.getElementById('saveload-modal').classList.add('hidden');
+    });
+    document.getElementById('btn-copy-fen').addEventListener('click', () => {
+      const fen = document.getElementById('saveload-fen-input').value;
+      navigator.clipboard?.writeText(fen).catch(() => {});
+    });
+    document.getElementById('btn-load-fen').addEventListener('click', () => {
+      try {
+        const fen = document.getElementById('saveload-fen-input').value;
+        const imported = importMatchFEN(fen, this.lobbyConfig);
+        document.getElementById('saveload-modal').classList.add('hidden');
+        this._loadImportedState(imported, 'FEN Position Loaded.');
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+    document.getElementById('btn-download-json').addEventListener('click', () => {
+      if (!this.state) return;
+      const json = exportMatchJSON(this.state);
+      document.getElementById('saveload-json-input').value = json;
+      const blob = new Blob([json], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `omnichess-turn${this.state.turnNumber}.json`;
+      a.click();
+    });
+    document.getElementById('btn-load-json').addEventListener('click', () => {
+      try {
+        const imported = importMatchJSON(document.getElementById('saveload-json-input').value);
+        document.getElementById('saveload-modal').classList.add('hidden');
+        this._loadImportedState(imported, 'Full JSON Match Loaded.');
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+    document.getElementById('btn-threats').addEventListener('click', () => {
+      this.showThreats = !this.showThreats;
+      this.renderer.showThreats = this.showThreats;
+      this._refreshAllUI();
+    });
+
+    document.getElementById('btn-diplomacy').addEventListener('click', () => this._openDiplomacyModal());
+    document.getElementById('btn-close-diplomacy').addEventListener('click', () => {
+      document.getElementById('diplomacy-modal').classList.add('hidden');
+    });
+
+    document.getElementById('btn-audio').addEventListener('click', () => {
+      this.sfx.enabled = !this.sfx.enabled;
+      this.applyLanguageUI();
+    });
+    document.getElementById('btn-lobby').addEventListener('click', () => this._openLobby());
+    document.getElementById('btn-close-lobby').addEventListener('click', () => this._closeLobby());
+    document.getElementById('btn-start-match').addEventListener('click', () => {
+      this.lobbyConfig.seed = Date.now() & 0x7fffffff;
+      if (this.net.isOnline() && !this.net.isHost()) return;
+      this._closeLobby();
+      if (this.net.isHost()) this.net.broadcastStartMatch(this.lobbyConfig);
+      this.launchNewMatch(this.lobbyConfig);
+    });
+
+    // Online Room buttons
+    document.getElementById('btn-net-host').addEventListener('click', () => {
+      this.net.hostRoom(() => this.lobbyConfig);
+    });
+    document.getElementById('btn-net-join').addEventListener('click', () => {
+      const code = document.getElementById('net-room-input').value;
+      this.net.joinRoom(code);
+    });
+    document.getElementById('btn-net-copy').addEventListener('click', () => {
+      const url = this.net.getInviteUrl();
+      if (url) navigator.clipboard?.writeText(url).catch(() => {});
+    });
+    document.getElementById('btn-net-leave').addEventListener('click', () => {
+      this.net.disconnect();
+      this._renderLobby();
+    });
+
+    // Codex Modal
+    document.getElementById('btn-codex').addEventListener('click', () => {
+      this._closeQuickToolsMenu();
+      this._openCodex();
+    });
+    document.getElementById('btn-close-codex').addEventListener('click', () => {
+      document.getElementById('codex-modal').classList.add('hidden');
+    });
+
+    // Victory & Review Scrubber
+    document.getElementById('btn-victory-review').addEventListener('click', () => {
+      document.getElementById('victory-modal').classList.add('hidden');
+      this._enterReviewMode();
+    });
+    document.getElementById('btn-exit-review').addEventListener('click', () => this._exitReviewMode());
+    document.getElementById('btn-rp-first').addEventListener('click', () => this._stepReplay(0));
+    document.getElementById('btn-rp-prev').addEventListener('click', () => this._stepReplay(this.replayIdx - 1));
+    document.getElementById('btn-rp-next').addEventListener('click', () => this._stepReplay(this.replayIdx + 1));
+    document.getElementById('btn-rp-last').addEventListener('click', () => this._stepReplay(this.replayFrames.length - 1));
+
+    document.getElementById('btn-clear-premoves').addEventListener('click', () => {
+      const pmFid = this._getPremoveHumanFactionId();
+      if (pmFid !== null && this.state) {
+        clearPremoveQueue(this.state, pmFid);
+        this.premoveSelectedUid = null;
+        this.renderer.premoveCandidateMoves = [];
+        this.renderer.premoveHighlights = [];
+        this._refreshAllUI();
+      }
+    });
+
+    document.getElementById('btn-next-puzzle').addEventListener('click', () => {
+      const curId = this.state?.puzzleMeta?.id;
+      const curIdx = PUZZLE_CATALOG.findIndex((p) => p.id === curId);
+      const nextPuz = PUZZLE_CATALOG[(curIdx + 1) % PUZZLE_CATALOG.length];
+      this._startPuzzle(nextPuz.id);
+    });
+
+    document.getElementById('btn-mini-close').addEventListener('click', () => {
+      document.getElementById('mobile-mini-inspector').classList.add('hidden');
+    });
+    document.getElementById('btn-mini-full').addEventListener('click', () => {
+      document.getElementById('mobile-mini-inspector').classList.add('hidden');
+      this._setMobileDrawer('inspector');
+    });
+
+    document.getElementById('btn-victory-lobby').addEventListener('click', () => {
+      document.getElementById('victory-modal').classList.add('hidden');
+      this._openLobby();
+    });
+    document.getElementById('btn-victory-rematch').addEventListener('click', () => {
+      document.getElementById('victory-modal').classList.add('hidden');
+      if (this.lastConfig) {
+        this.lastConfig.seed = Date.now() & 0x7fffffff;
+        if (this.net.isHost()) this.net.broadcastStartMatch(this.lastConfig);
+        this.launchNewMatch(this.lastConfig);
+      }
+    });
+
+    // Tactical Orders
+    document.querySelectorAll('.order-btn').forEach((btn) => {
+      btn.addEventListener('click', () => this._handleOrderButton(btn.dataset.order));
+    });
+
+    document.getElementById('btn-finish-draft').addEventListener('click', () => this._finishCurrentHumanDraft());
+    document.getElementById('btn-skip-bonus').addEventListener('click', () => this._finishForcedMarchBonus());
+
+    // Simultaneous Planning buttons
+    document.getElementById('btn-clear-plan').addEventListener('click', () => {
+      const fId = this.planningQueue[this.planningIdx];
+      if (fId !== undefined) {
+        this.state.plannedOrders[fId] = null;
+        this.renderer.plannedArrow = null;
+        this._updatePlanningBanner();
+      }
+    });
+    document.getElementById('btn-commit-plan').addEventListener('click', () => this._commitHumanPlan());
+
+    document.getElementById('btn-export-log').addEventListener('click', () => {
+      const lines = (this.state?.history || []).map((h) => `[T${h.turn} ${h.faction}] ${h.text}`);
+      navigator.clipboard?.writeText(lines.join('\n')).catch(() => {});
+    });
+
+    // Lobby selectors
+    document.getElementById('cfg-player-count').addEventListener('change', (e) => {
+      this.lobbyConfig.playerCount = Number(e.target.value);
+      const compatible = BOARD_CATALOG.filter((b) =>
+        b.supportedPlayers.includes(this.lobbyConfig.playerCount)
+      );
+      if (!compatible.some((b) => b.id === this.lobbyConfig.boardId)) {
+        this.lobbyConfig.boardId = defaultBoardForPlayerCount(this.lobbyConfig.playerCount);
+      }
+      if (this.lobbyConfig.playerCount > 2) {
+        this.lobbyConfig.rules.classicCheckmate = false;
+        this.lobbyConfig.rules.kingCapture = true;
+        this.lobbyConfig.rules.vassalage = true;
+      }
+      this.lobbyConfig.rules.terrain = TERRAIN_BOARDS.has(this.lobbyConfig.boardId);
+      if (this.net.isHost()) this.net.broadcastLobby(this.lobbyConfig);
+      this._renderLobby();
+    });
+
+    document.getElementById('cfg-board').addEventListener('change', (e) => {
+      this.lobbyConfig.boardId = e.target.value;
+      this.lobbyConfig.rules.terrain = TERRAIN_BOARDS.has(this.lobbyConfig.boardId);
+      if (this.net.isHost()) this.net.broadcastLobby(this.lobbyConfig);
+      this._renderLobby();
+    });
+
+    document.getElementById('cfg-deployment').addEventListener('change', (e) => {
+      this.lobbyConfig.deployment = e.target.value;
+      document.getElementById('draft-budget-row').classList.toggle('hidden', e.target.value !== 'draft');
+      if (this.net.isHost()) this.net.broadcastLobby(this.lobbyConfig);
+    });
+
+    document.getElementById('cfg-draft-budget').addEventListener('change', (e) => {
+      this.lobbyConfig.draftBudget = Math.max(20, Math.min(150, Number(e.target.value) || 60));
+      if (this.net.isHost()) this.net.broadcastLobby(this.lobbyConfig);
+    });
+
+    document.getElementById('cfg-turn-mode').addEventListener('change', (e) => {
+      this.lobbyConfig.turnMode = e.target.value;
+      if (this.net.isHost()) this.net.broadcastLobby(this.lobbyConfig);
+    });
+
+    document.getElementById('cfg-ai-difficulty').addEventListener('change', (e) => {
+      const diff = e.target.value;
+      this.aiDifficulty = diff;
+      this.lobbyConfig.aiDifficulty = diff;
+      try { localStorage.setItem('omnichess_ai_diff', diff); } catch {}
+      if (this.state) this.state.aiDifficulty = diff;
+      if (this.net.isHost()) this.net.broadcastLobby(this.lobbyConfig);
+    });
+
+    document.getElementById('cfg-time-control').addEventListener('change', (e) => {
+      this.lobbyConfig.timeControlId = e.target.value;
+      if (this.net.isHost()) this.net.broadcastLobby(this.lobbyConfig);
+    });
+
+    // Mobile bottom dock collapsible drawers
+    document.querySelectorAll('#mobile-dock .mobile-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.drawer;
+        this._setMobileDrawer(this.activeMobileDrawer === target ? null : target);
+      });
+    });
+    document.querySelectorAll('.mobile-drawer-close').forEach((btn) => {
+      btn.addEventListener('click', () => this._setMobileDrawer(null));
+    });
+  }
+
+  _setMobileDrawer(mode) {
+    this.activeMobileDrawer = mode;
+    const left = document.getElementById('left-panel');
+    const right = document.getElementById('right-panel');
+
+    left.classList.remove('mobile-drawer-open', 'drawer-mode-factions', 'drawer-mode-orders');
+    right.classList.remove('mobile-drawer-open');
+
+    if (mode === 'factions') {
+      left.classList.add('mobile-drawer-open', 'drawer-mode-factions');
+    } else if (mode === 'orders') {
+      left.classList.add('mobile-drawer-open', 'drawer-mode-orders');
+    } else if (mode === 'inspector') {
+      right.classList.add('mobile-drawer-open');
+    }
+
+    document.querySelectorAll('#mobile-dock .mobile-tab-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.drawer === mode);
+    });
+  }
+
+  applyTheme(themeId) {
+    if (themeId !== 'abyss' && themeId !== 'chesscom' && themeId !== 'parchment') return;
+    this.theme = themeId;
+    try {
+      localStorage.setItem('omnichess_theme', themeId);
+    } catch {}
+    document.body.classList.remove('theme-abyss', 'theme-chesscom', 'theme-parchment');
+    document.body.classList.add(`theme-${themeId}`);
+    document.getElementById('top-theme-select').value = themeId;
+    document.getElementById('cfg-theme').value = themeId;
+    this.renderer.setTheme(themeId);
+  }
+
+  applyLanguageUI() {
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const key = el.getAttribute('data-i18n');
+      const txt = t(key);
+      if (typeof txt === 'string') el.textContent = txt;
+    });
+
+    document.getElementById('btn-lang').textContent = getLanguage().toUpperCase();
+    document.getElementById('btn-audio').textContent = this.sfx.enabled ? t('btnAudioOn') : t('btnAudioOff');
+    document.getElementById('net-room-input').placeholder = t('netRoomPlaceholder');
+    document.getElementById('btn-pause').title = t('tipPause');
+    document.getElementById('btn-tools').title = t('tipTools');
+    const pauseSub = document.getElementById('pause-subtitle');
+    if (pauseSub) {
+      pauseSub.textContent = this.net.isOnline() ? t('pauseSubtitleOnline') : t('pauseSubtitleFrozen');
+    }
+
+    // Theme options
+    for (const selId of ['top-theme-select', 'cfg-theme']) {
+      const sel = document.getElementById(selId);
+      sel.options[0].textContent = t('themeAbyss');
+      sel.options[1].textContent = t('themeChesscom');
+      sel.options[2].textContent = t('themeParchment');
+    }
+
+    // Deployment & Turn mode options
+    const dep = document.getElementById('cfg-deployment');
+    dep.options[0].textContent = t('deployStandard');
+    dep.options[1].textContent = t('deploy960');
+    dep.options[2].textContent = t('deployDraft');
+
+    const tm = document.getElementById('cfg-turn-mode');
+    tm.options[0].textContent = t('turnRoundRobin');
+    tm.options[1].textContent = t('turnSimultaneous');
+
+    const diffSel = document.getElementById('cfg-ai-difficulty');
+    diffSel.options[0].textContent = t('diffNovice');
+    diffSel.options[1].textContent = t('diffTactician');
+    diffSel.options[2].textContent = t('diffGrandmaster');
+
+    const tcSel = document.getElementById('cfg-time-control');
+    if (tcSel) {
+      tcSel.options[0].textContent = t('tcUnlimited');
+      tcSel.options[1].textContent = t('tcBullet');
+      tcSel.options[2].textContent = t('tcBlitz');
+      tcSel.options[3].textContent = t('tcRapid');
+      tcSel.options[4].textContent = t('tcWar');
+    }
+
+    this._renderNetStatus({
+      status: this.net.status,
+      roomCode: this.net.roomCode,
+      localFactionId: this.net.localFactionId,
+      connectedCount: this.net.getConnectedCount()
+    });
+  }
+
+  _renderNetStatus(info) {
+    const el = document.getElementById('net-status-text');
+    const copyBtn = document.getElementById('btn-net-copy');
+    const leaveBtn = document.getElementById('btn-net-leave');
+    const startBtn = document.getElementById('btn-start-match');
+
+    if (info.status === 'hosting') {
+      el.textContent = t('netHosting', { code: info.roomCode, count: info.connectedCount });
+      copyBtn.classList.remove('hidden');
+      leaveBtn.classList.remove('hidden');
+      startBtn.disabled = false;
+    } else if (info.status === 'joined') {
+      el.textContent = t('netJoined', { code: info.roomCode, slot: (info.localFactionId ?? 0) + 1 });
+      copyBtn.classList.remove('hidden');
+      leaveBtn.classList.remove('hidden');
+      startBtn.disabled = true; // Host launches match
+    } else if (info.status === 'connecting') {
+      el.textContent = t('netConnecting');
+      copyBtn.classList.add('hidden');
+      leaveBtn.classList.remove('hidden');
+    } else if (info.status === 'unavailable') {
+      el.textContent = t('netUnavailable');
+      copyBtn.classList.add('hidden');
+      leaveBtn.classList.add('hidden');
+      startBtn.disabled = false;
+    } else {
+      el.textContent = t('netOfflineStatus');
+      copyBtn.classList.add('hidden');
+      leaveBtn.classList.add('hidden');
+      startBtn.disabled = false;
+    }
+  }
+
+  _applyPresetToLobby(presetId) {
+    const p = VARIANT_PRESETS[presetId];
+    if (!p) return;
+    this.lobbyConfig.presetId = p.id;
+    this.lobbyConfig.playerCount = p.playerCount;
+    this.lobbyConfig.boardId = p.boardId;
+    this.lobbyConfig.deployment = p.deployment;
+    this.lobbyConfig.turnMode = p.turnMode;
+    this.lobbyConfig.rules = { terrain: false, fogOfWar: false, ...p.rules };
+  }
+
+  _openLobby() {
+    this._renderLobby();
+    document.getElementById('lobby-modal').classList.remove('hidden');
+  }
+
+  _closeLobby() {
+    document.getElementById('lobby-modal').classList.add('hidden');
+  }
+
+  _renderLobby() {
+    // 1. Presets
+    const presetContainer = document.getElementById('preset-buttons');
+    presetContainer.innerHTML = '';
+    for (const preset of Object.values(VARIANT_PRESETS)) {
+      const btn = document.createElement('button');
+      btn.className = `preset-btn ${this.lobbyConfig.presetId === preset.id ? 'active' : ''}`;
+      btn.innerHTML = `<strong>${t(`presets.${preset.id}.name`)}</strong><span>${t(`presets.${preset.id}.desc`)}</span>`;
+      btn.addEventListener('click', () => {
+        this._applyPresetToLobby(preset.id);
+        if (this.net.isHost()) this.net.broadcastLobby(this.lobbyConfig);
+        this._renderLobby();
+      });
+      presetContainer.appendChild(btn);
+    }
+
+    // 2. Board select
+    document.getElementById('cfg-player-count').value = String(this.lobbyConfig.playerCount);
+    const boardSelect = document.getElementById('cfg-board');
+    boardSelect.innerHTML = '';
+    for (const b of BOARD_CATALOG) {
+      if (!b.supportedPlayers.includes(this.lobbyConfig.playerCount)) continue;
+      const opt = document.createElement('option');
+      opt.value = b.id;
+      opt.textContent = t(`boards.${b.id}`);
+      if (b.id === this.lobbyConfig.boardId) opt.selected = true;
+      boardSelect.appendChild(opt);
+    }
+    document.getElementById('cfg-deployment').value = this.lobbyConfig.deployment;
+    document.getElementById('cfg-draft-budget').value = String(this.lobbyConfig.draftBudget);
+    document.getElementById('draft-budget-row').classList.toggle('hidden', this.lobbyConfig.deployment !== 'draft');
+    document.getElementById('cfg-turn-mode').value = this.lobbyConfig.turnMode;
+    document.getElementById('cfg-ai-difficulty').value = this.lobbyConfig.aiDifficulty || this.aiDifficulty || 'tactician';
+    document.getElementById('cfg-time-control').value = this.lobbyConfig.timeControlId || 'unlimited';
+
+    // 3. Player slots (with National Doctrines)
+    const playersDiv = document.getElementById('lobby-players');
+    playersDiv.innerHTML = '';
+    const doctrineList = Object.values(FACTION_DOCTRINES);
+    for (let i = 0; i < this.lobbyConfig.playerCount; i++) {
+      const tpl = FACTION_TEMPLATES[i % FACTION_TEMPLATES.length];
+      const slot = this.lobbyConfig.players[i] || (this.lobbyConfig.players[i] = {
+        name: t(`factions.${i}`) || tpl.name,
+        color: tpl.color,
+        doctrine: 'balanced',
+        isAI: i > 0
+      });
+      const row = document.createElement('div');
+      row.className = 'player-slot-row';
+      const docOptions = doctrineList
+        .map((d) => `<option value="${d.id}" ${slot.doctrine === d.id ? 'selected' : ''}>${t(`doctrines.${d.id}.name`)}</option>`)
+        .join('');
+      row.innerHTML = `
+        <span class="faction-swatch" style="background:${slot.color}"></span>
+        <input type="text" value="${slot.name}" maxlength="22" />
+        <select class="doc-select" title="${t(`doctrines.${slot.doctrine || 'balanced'}.desc`)}">${docOptions}</select>
+        <select class="ai-select">
+          <option value="human" ${!slot.isAI ? 'selected' : ''}>${t('slotHuman')}</option>
+          <option value="ai" ${slot.isAI ? 'selected' : ''}>${t('slotAI')}</option>
+        </select>
+      `;
+      row.querySelector('input').addEventListener('input', (e) => {
+        slot.name = e.target.value || FACTION_TEMPLATES[i].name;
+      });
+      row.querySelector('.doc-select').addEventListener('change', (e) => {
+        slot.doctrine = e.target.value;
+        e.target.title = t(`doctrines.${slot.doctrine}.desc`);
+        if (this.net.isHost()) this.net.broadcastLobby(this.lobbyConfig);
+      });
+      row.querySelector('.ai-select').addEventListener('change', (e) => {
+        slot.isAI = e.target.value === 'ai';
+        if (this.net.isHost()) this.net.broadcastLobby(this.lobbyConfig);
+      });
+      playersDiv.appendChild(row);
+    }
+
+    // 4. Rule toggles
+    const rulesDiv = document.getElementById('rule-toggles');
+    rulesDiv.innerHTML = '';
+    for (const key of RULE_KEYS) {
+      const pair = t(`rules.${key}`);
+      const label = document.createElement('label');
+      label.className = 'rule-check';
+      label.innerHTML = `
+        <input type="checkbox" ${this.lobbyConfig.rules[key] ? 'checked' : ''} />
+        <div>
+          <strong>${pair[0]}</strong>
+          <span>${pair[1]}</span>
+        </div>
+      `;
+      const cb = label.querySelector('input');
+      cb.addEventListener('change', () => {
+        this.lobbyConfig.rules[key] = cb.checked;
+        if (key === 'kingCapture' && cb.checked) this.lobbyConfig.rules.classicCheckmate = false;
+        if (key === 'classicCheckmate' && cb.checked) this.lobbyConfig.rules.kingCapture = false;
+        if (key === 'antichess' && cb.checked) {
+          this.lobbyConfig.rules.classicCheckmate = false;
+          this.lobbyConfig.rules.kingCapture = true;
+        }
+        if (key === 'shogi') {
+          this.lobbyConfig.rules.crazyhouse = cb.checked;
+          this.lobbyConfig.rules.nifu = cb.checked;
+        }
+        if (key === 'xiangqi') {
+          this.lobbyConfig.rules.palace = cb.checked;
+          this.lobbyConfig.rules.flyingGeneral = cb.checked;
+          this.lobbyConfig.rules.riverBarrier = cb.checked;
+        }
+        if (key === 'duckChess' && cb.checked) {
+          this.lobbyConfig.rules.classicCheckmate = false;
+          this.lobbyConfig.rules.kingCapture = true;
+        }
+        if (this.net.isHost()) this.net.broadcastLobby(this.lobbyConfig);
+        this._renderLobby();
+      });
+      rulesDiv.appendChild(label);
+    }
+  }
+
+  _openCodex() {
+    const list = document.getElementById('codex-list');
+    list.innerHTML = '';
+    for (const p of ALL_PIECE_LIST) {
+      const text = getPieceText(p.id);
+      const card = document.createElement('div');
+      card.className = 'codex-card';
+      card.innerHTML = `
+        <div class="codex-head">
+          <strong>${text.name}</strong>
+          <span class="badge">${p.shortCode} · ${p.branch.toUpperCase()}</span>
+        </div>
+        <div class="vector-tags">
+          <span class="vector-tag">Val ${p.value}</span>
+          <span class="vector-tag">${p.spMoveCost} SP</span>
+          ${p.recruitCost > 0 ? `<span class="vector-tag">+${p.recruitCost} SP</span>` : '<span class="vector-tag">CMD</span>'}
+        </div>
+        <p class="inspector-desc">${text.desc}</p>
+      `;
+      list.appendChild(card);
+    }
+    document.getElementById('codex-modal').classList.remove('hidden');
+  }
+
+  // ======================== MATCH LIFECYCLE ========================
+  _closeQuickToolsMenu() {
+    document.getElementById('quick-tools-menu')?.classList.add('hidden');
+    document.getElementById('btn-tools')?.setAttribute('aria-expanded', 'false');
+  }
+
+  _resetPauseState() {
+    this.isPaused = false;
+    this._aiDeadline = 0;
+    this._aiRemainingMs = 0;
+    this._aiPausedTask = null;
+    document.getElementById('pause-modal')?.classList.add('hidden');
+    document.getElementById('btn-pause')?.classList.remove('active');
+  }
+
+  _schedulePausableTimer(delayMs, epoch, callback) {
+    const safeDelay = Math.max(0, delayMs || 0);
+    if (this.aiTimer) clearTimeout(this.aiTimer);
+    this.aiTimer = null;
+    this._aiPausedTask = { epoch, callback };
+    this._aiRemainingMs = safeDelay;
+    if (this.isPaused) {
+      this._aiDeadline = 0;
+      return;
+    }
+    this._aiDeadline = performance.now() + safeDelay;
+    this.aiTimer = setTimeout(() => {
+      this.aiTimer = null;
+      this._aiDeadline = 0;
+      this._aiRemainingMs = 0;
+      this._aiPausedTask = null;
+      if (epoch !== this.matchEpoch || !this.state) return;
+      callback();
+    }, safeDelay);
+  }
+
+  async _waitWhilePaused(epoch) {
+    while (this.isPaused && epoch === this.matchEpoch && this.state) {
+      await new Promise((r) => setTimeout(r, 80));
+    }
+  }
+
+  handleEscapeKey() {
+    const toolsMenu = document.getElementById('quick-tools-menu');
+    if (toolsMenu && !toolsMenu.classList.contains('hidden')) {
+      this._closeQuickToolsMenu();
+      return;
+    }
+    const secondaryModals = [
+      'lobby-modal',
+      'codex-modal',
+      'diplomacy-modal',
+      'saveload-modal',
+      'ladder-modal',
+      'puzzles-modal',
+      'victory-modal'
+    ];
+    for (const id of secondaryModals) {
+      const el = document.getElementById(id);
+      if (el && !el.classList.contains('hidden')) {
+        if (id === 'lobby-modal') this._closeLobby();
+        else el.classList.add('hidden');
+        return;
+      }
+    }
+    const promo = document.getElementById('promo-modal');
+    if (promo && !promo.classList.contains('hidden')) return;
+    this.togglePause();
+  }
+
+  togglePause() {
+    const modal = document.getElementById('pause-modal');
+    if (!modal) return;
+    if (modal.classList.contains('hidden')) {
+      this.pauseGame();
+    } else {
+      this.resumeGame();
+    }
+  }
+
+  pauseGame() {
+    this._closeQuickToolsMenu();
+    const online = this.net.isOnline();
+    if (!online) {
+      this.isPaused = true;
+      if (this.aiTimer && this._aiPausedTask) {
+        clearTimeout(this.aiTimer);
+        this.aiTimer = null;
+        this._aiRemainingMs = Math.max(40, this._aiDeadline - performance.now());
+        this._aiDeadline = 0;
+      }
+    }
+    const sub = document.getElementById('pause-subtitle');
+    if (sub) {
+      sub.textContent = online ? t('pauseSubtitleOnline') : t('pauseSubtitleFrozen');
+    }
+    document.getElementById('pause-modal')?.classList.remove('hidden');
+    document.getElementById('btn-pause')?.classList.add('active');
+    this._refreshAllUI();
+  }
+
+  resumeGame() {
+    const wasPaused = this.isPaused;
+    this.isPaused = false;
+    this._lastClockTickAt = performance.now();
+    document.getElementById('pause-modal')?.classList.add('hidden');
+    document.getElementById('btn-pause')?.classList.remove('active');
+
+    if (wasPaused && this._aiPausedTask && !this.aiTimer) {
+      const task = this._aiPausedTask;
+      if (task.epoch === this.matchEpoch && this.state && (this.state.phase === 'PLAYING' || this.state.phase === 'RESOLVING')) {
+        this._schedulePausableTimer(this._aiRemainingMs, task.epoch, task.callback);
+      } else {
+        this._aiPausedTask = null;
+      }
+    }
+    this._refreshAllUI();
+  }
+
+  launchNewMatch(config) {
+    if (this.aiTimer) clearTimeout(this.aiTimer);
+    if (this.clockTimer) clearInterval(this.clockTimer);
+    this.aiTimer = null;
+    this.isAIThinking = false;
+    this.isReviewing = false;
+    this._resetPauseState();
+    this.matchEpoch++;
+    this._setMobileDrawer(null);
+    document.getElementById('mobile-mini-inspector')?.classList.add('hidden');
+    document.getElementById('replay-bar')?.classList.add('hidden');
+    this.lastConfig = JSON.parse(JSON.stringify(config));
+    const st = createMatchState(this.lastConfig);
+    if (this.lastConfig.ladderBotId) st.ladderBotId = this.lastConfig.ladderBotId;
+    this._setupLoadedState(st, true);
+  }
+
+  _loadImportedState(importedState, msg) {
+    if (this.aiTimer) clearTimeout(this.aiTimer);
+    if (this.clockTimer) clearInterval(this.clockTimer);
+    this.aiTimer = null;
+    this.isAIThinking = false;
+    this.isReviewing = false;
+    this._resetPauseState();
+    this.matchEpoch++;
+    document.getElementById('replay-bar')?.classList.add('hidden');
+    this._setupLoadedState(importedState, true, msg);
+  }
+
+  _setupLoadedState(st, refit = true, customStartLog = null) {
+    this.state = st;
+    this.selectedUid = null;
+    this.premoveSelectedUid = null;
+    this.legalMovesForSelected = [];
+    this.activeOrderMode = null;
+    this.selectedShopType = null;
+    this.selectedPocketType = null;
+    this.forcedBonusUid = null;
+    this.inspectedPieceUid = null;
+    this.undoStack = [];
+    this.replayFrames = [];
+    this.replayIdx = -1;
+
+    this.renderer.lastMove = null;
+    this.renderer.lastMoveBadge = null;
+    this.renderer.hintMove = null;
+    this.renderer.plannedArrow = null;
+    this.renderer.premoveHighlights = [];
+    this.renderer.premoveCandidateMoves = [];
+    this.renderer.clearAnnotations();
+    this.renderer.orderTargetHighlight = [];
+    this.renderer.setState(this.state, { refit });
+    document.getElementById('match-log').innerHTML = '';
+
+    const presetName = t(`presets.${this.state.presetId}.name`) || this.state.presetId;
+    this._addLog(0, 'SYSTEM', customStartLog || `${presetName} (${this.state.width}×${this.state.height}, ${this.state.factions.length}P).`);
+    this._recordReplayFrame('Initial');
+    this._startClockTicker();
+
+    if (this.state.phase === 'DRAFT') {
+      this._beginDraftPhase();
+    } else if (this.state.turnMode === 'simultaneous') {
+      this._beginSimultaneousPlanning();
+    } else {
+      this._prepareActiveTurn();
+    }
+  }
+
+  _recordReplayFrame(note = '') {
+    if (!this.state) return;
+    const snap = cloneMatchState(this.state);
+    snap.tiles = this.state.tiles.map((row) => row.map((cell) => ({ ...cell })));
+    this.replayFrames.push({
+      state: snap,
+      lastMove: this.renderer.lastMove ? { ...this.renderer.lastMove } : null,
+      lastMoveBadge: this.renderer.lastMoveBadge ? { ...this.renderer.lastMoveBadge } : null,
+      note
+    });
+    if (this.replayFrames.length > 220) this.replayFrames.shift();
+  }
+
+  _startClockTicker() {
+    if (this.clockTimer) clearInterval(this.clockTimer);
+    if (!this.state || !this.state.timeControl || this.state.timeControl.id === 'unlimited') return;
+    this._lastClockTickAt = performance.now();
+    this._lastLowTimeBeepSec = -1;
+    this.clockTimer = setInterval(() => {
+      if (!this.state || this.state.phase !== 'PLAYING' || this.isReviewing || this.isPaused) {
+        this._lastClockTickAt = performance.now();
+        return;
+      }
+      const now = performance.now();
+      const dt = now - this._lastClockTickAt;
+      this._lastClockTickAt = now;
+      const active = this.getActiveFaction();
+      if (!active || active.eliminated) return;
+
+      const res = tickFactionClock(this.state, active.id, dt);
+      if (!active.isAI && active.clockMs > 0 && active.clockMs < 10000) {
+        const secLeft = Math.ceil(active.clockMs / 1000);
+        if (secLeft !== this._lastLowTimeBeepSec) {
+          this._lastLowTimeBeepSec = secLeft;
+          this.sfx.play('tick');
+        }
+      }
+
+      this._updateClockNodes();
+      if (res.flagged) {
+        if (this.aiTimer) clearTimeout(this.aiTimer);
+        this.aiTimer = null;
+        this._aiPausedTask = null;
+        this.isAIThinking = false;
+        this.matchEpoch++;
+        if (this.state.phase === 'GAME_OVER') {
+          this._addLog(this.state.turnNumber, active.name, '⏰ Time Flag-Fall!');
+          this._refreshAllUI();
+          this._showVictoryModal();
+        } else {
+          this._addLog(this.state.turnNumber, active.name, '⏰ Flagged!');
+          this._advanceTurnPointer();
+        }
+      }
+    }, 250);
+  }
+
+  _formatClock(ms) {
+    const safe = Math.max(0, ms || 0);
+    if (safe < 10000) return `${(safe / 1000).toFixed(1)}s`;
+    const totalSec = Math.floor(safe / 1000);
+    const mins = Math.floor(totalSec / 60);
+    const secs = totalSec % 60;
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+
+  _updateClockNodes() {
+    if (!this.state || this.state.timeControl?.id === 'unlimited') return;
+    const active = this.getActiveFaction();
+    document.querySelectorAll('[data-clock-fid]').forEach((el) => {
+      const fid = Number(el.dataset.clockFid);
+      const f = this.state.factions[fid];
+      if (!f) return;
+      el.textContent = this._formatClock(f.clockMs);
+      el.classList.toggle('clock-active', active?.id === fid && !f.eliminated);
+      el.classList.toggle('clock-low', !f.eliminated && f.clockMs > 0 && f.clockMs < 10000);
+    });
+  }
+
+  _getPremoveHumanFactionId() {
+    if (!this.state || this.state.turnMode === 'simultaneous') return null;
+    if (this.net.isOnline()) return this.net.localFactionId;
+    const humans = this.state.factions.filter((f) => !f.eliminated && !f.isAI);
+    return humans.length === 1 ? humans[0].id : null;
+  }
+
+  _handleRightClickPremoveCancel() {
+    const pmFid = this._getPremoveHumanFactionId();
+    if (pmFid !== null && this.state?.premoveQueues?.[pmFid]?.length > 0) {
+      clearPremoveQueue(this.state, pmFid);
+      this.premoveSelectedUid = null;
+      this.renderer.premoveCandidateMoves = [];
+      this.renderer.premoveHighlights = [];
+      this._refreshAllUI();
+      return true;
+    }
+    return false;
+  }
+
+  _canLocalControlFaction(faction) {
+    if (this.isPaused || this.isAIThinking) return false;
+    if (!faction || faction.eliminated || faction.isAI) return false;
+    if (this.net.isOnline()) {
+      return faction.id === this.net.localFactionId;
+    }
+    return true;
+  }
+
+  _pushUndoSnapshot() {
+    if (!this.state || this.net.isOnline()) return;
+    const snap = cloneMatchState(this.state);
+    snap.tiles = this.state.tiles.map((row) => row.map((cell) => ({ ...cell })));
+    this.undoStack.push({
+      state: snap,
+      logCount: this.state.history.length
+    });
+    if (this.undoStack.length > 30) this.undoStack.shift();
+  }
+
+  handleUndo() {
+    if (this.net.isOnline() || this.undoStack.length === 0 || this.isAIThinking || this.isPaused) return;
+    if (this.aiTimer) clearTimeout(this.aiTimer);
+    this.aiTimer = null;
+    this._resetPauseState();
+    this.isAIThinking = false;
+    this.matchEpoch++;
+    const snap = this.undoStack.pop();
+    this.state = snap.state;
+    this.state.history = this.state.history.slice(0, snap.logCount);
+
+    const logEl = document.getElementById('match-log');
+    while (logEl.children.length > snap.logCount) {
+      logEl.removeChild(logEl.lastChild);
+    }
+
+    this._clearSelection();
+    this.forcedBonusUid = null;
+    this.renderer.lastMove = null;
+    this.renderer.setState(this.state, { refit: false });
+    this._refreshAllUI();
+  }
+
+  _beginDraftPhase() {
+    if (!this.net.isOnline() || this.net.isHost()) {
+      for (const f of this.state.factions) {
+        if (f.isAI) {
+          const notes = executeAIDraft(this.state, f.id);
+          this._addLog(0, f.name, `AI drafted ${notes.length} units.`);
+        }
+      }
+    }
+    const firstHuman = this.state.factions.find((f) => !f.draftReady);
+    if (!firstHuman) {
+      this._finalizeAllDrafts();
+      return;
+    }
+    this.state.activeFactionIndex = firstHuman.id;
+    this._refreshAllUI();
+  }
+
+  _finishCurrentHumanDraft({ fromNetwork = false } = {}) {
+    const f = this.getActiveFaction();
+    if (!f || this.state.phase !== 'DRAFT') return;
+    if (!fromNetwork && !this._canLocalControlFaction(f)) return;
+    if (!fromNetwork && this.net.isOnline()) {
+      this.net.sendActionPacket({ kind: 'draft_ready', factionId: f.id });
+    }
+
+    f.draftReady = true;
+    this.selectedShopType = null;
+    this.renderer.orderTargetHighlight = [];
+    this._addLog(0, f.name, 'Deployment locked.');
+
+    const nextHuman = this.state.factions.find((fac) => !fac.draftReady);
+    if (nextHuman) {
+      this.state.activeFactionIndex = nextHuman.id;
+      this._refreshAllUI();
+    } else {
+      this._finalizeAllDrafts();
+    }
+  }
+
+  _finalizeAllDrafts() {
+    for (const f of this.state.factions) {
+      f.sp = this.state.rules.logistics ? (16 + (f.doctrine === 'balanced' ? 1 : 0)) : 0;
+    }
+    this.state.activeFactionIndex = 0;
+    if (this.state.turnMode === 'simultaneous') {
+      this.state.phase = 'PLANNING';
+      this._beginSimultaneousPlanning();
+    } else {
+      this.state.phase = 'PLAYING';
+      this._prepareActiveTurn();
+    }
+  }
+
+  getActiveFaction() {
+    if (!this.state) return null;
+    if (this.state.phase === 'PLANNING') {
+      const fId = this.planningQueue[this.planningIdx];
+      return this.state.factions[fId] || null;
+    }
+    return this.state.factions[this.state.activeFactionIndex] || null;
+  }
+
+  _getViewerFactionId() {
+    if (!this.state) return null;
+    if (this.net.isOnline() && this.net.localFactionId !== null) return this.net.localFactionId;
+    const active = this.getActiveFaction();
+    if (active && !active.isAI) return active.id;
+    const humans = this.state.factions.filter((f) => !f.eliminated && !f.isAI);
+    if (humans.length === 1) return humans[0].id;
+    if (humans.length > 1) return active?.id ?? humans[0].id;
+    return null; // All-AI observer sees whole board
+  }
+
+  _recomputeSupplyCaches() {
+    this.supplyCache.clear();
+    if (!this.state?.rules.logistics) {
+      this.renderer.supplyMap = null;
+      return;
+    }
+    const combined = new Map();
+    for (const f of this.state.factions) {
+      if (f.eliminated) continue;
+      const net = computeSupplyNetwork(this.state, f.id);
+      this.supplyCache.set(f.id, net);
+      for (const [uid, info] of net.suppliedPieces.entries()) {
+        combined.set(uid, info);
+      }
+    }
+    this.renderer.supplyMap = combined;
+  }
+
+  _prepareActiveTurn() {
+    if (this.state.phase === 'GAME_OVER') {
+      this._showVictoryModal();
+      return;
+    }
+
+    const faction = this.getActiveFaction();
+    if (!faction || faction.eliminated) {
+      this._advanceTurnPointer();
+      return;
+    }
+
+    for (const p of this.state.pieces) {
+      if (p.owner === faction.id) {
+        p.forcedMarch = false;
+        p.bonusStepReady = false;
+      }
+    }
+
+    if (this.state.turnNumber > 1 || faction.id > 0) {
+      applyTurnIncome(this.state, faction.id);
+    }
+
+    this._recomputeSupplyCaches();
+
+    const avail = checkTurnAvailability(this.state, faction.id);
+    if (avail.status !== 'ok') {
+      if (avail.events?.vassalized?.length) {
+        for (const v of avail.events.vassalized) {
+          this._addLog(
+            this.state.turnNumber,
+            this.state.factions[v.conquerorId].name,
+            `${this.state.factions[v.victimId].name} → Vassal (+${v.unitsTransferred}u)!`
+          );
+        }
+      }
+      if (this.state.phase === 'GAME_OVER') {
+        this._refreshAllUI();
+        this._showVictoryModal();
+        return;
+      }
+      this._advanceTurnPointer();
+      return;
+    }
+
+    if (faction.isAI && (!this.net.isOnline() || this.net.isHost())) {
+      this.isAIThinking = true;
+      this._refreshAllUI();
+      this._runAITurn(faction.id, this.matchEpoch);
+      return;
+    }
+
+    // Check and auto-execute queued Premoves on turn start!
+    this.premoveSelectedUid = null;
+    this.renderer.premoveCandidateMoves = [];
+    if (this._canLocalControlFaction(faction) && this.state.premoveQueues?.[faction.id]?.length > 0) {
+      const supNet = this.supplyCache.get(faction.id);
+      const pmRes = popAndValidatePremove(
+        this.state,
+        faction.id,
+        this.state.rules.logistics ? (m) => canAffordAction(this.state, faction.id, m, supNet) : null
+      );
+      this.renderer.premoveHighlights = this.state.premoveQueues[faction.id] || [];
+      if (pmRes.ok) {
+        this._refreshAllUI();
+        const epoch = this.matchEpoch;
+        this._schedulePausableTimer(25, epoch, () => {
+          if (epoch === this.matchEpoch && this.state && this.state.phase === 'PLAYING') {
+            this._finalizeHumanMove(pmRes.action, faction);
+          }
+        });
+        return;
+      }
+      this._addLog(this.state.turnNumber, faction.name, 'Queued premove invalidated & cleared.');
+    }
+
+    this._refreshAllUI();
+  }
+
+  _advanceTurnPointer() {
+    if (this.state.phase === 'GAME_OVER') {
+      this._refreshAllUI();
+      this._showVictoryModal();
+      return;
+    }
+    this.selectedUid = null;
+    this.legalMovesForSelected = [];
+    this.activeOrderMode = null;
+    this.selectedShopType = null;
+    this.selectedPocketType = null;
+    this.forcedBonusUid = null;
+    this.renderer.orderTargetHighlight = [];
+
+    const total = this.state.factions.length;
+    let wrappedRound = false;
+    for (let step = 1; step <= total; step++) {
+      const nextIdx = (this.state.activeFactionIndex + step) % total;
+      if (nextIdx <= this.state.activeFactionIndex) {
+        this.state.turnNumber++;
+        wrappedRound = true;
+      }
+      if (!this.state.factions[nextIdx].eliminated) {
+        this.state.activeFactionIndex = nextIdx;
+        break;
+      }
+    }
+    if (wrappedRound) {
+      const expired = tickDiplomacyRound(this.state);
+      for (const ex of expired) {
+        this._addLog(this.state.turnNumber, 'DIPLOMACY', `${this.state.factions[ex.a].name} ↔ ${this.state.factions[ex.b].name} NAP expired.`);
+      }
+    }
+    this._prepareActiveTurn();
+  }
+
+  // ======================== SIMULTANEOUS PLANNING (WEGO) ========================
+  _beginSimultaneousPlanning() {
+    this.state.phase = 'PLANNING';
+    this.state.plannedOrders = {};
+    this.planningQueue = this.state.factions
+      .filter((f) => !f.eliminated && !f.isAI && (!this.net.isOnline() || f.id === this.net.localFactionId))
+      .map((f) => f.id);
+    this.planningIdx = 0;
+
+    for (const f of this.state.factions) {
+      if (!f.eliminated && this.state.turnNumber > 1) applyTurnIncome(this.state, f.id);
+    }
+    this._recomputeSupplyCaches();
+
+    if (this.planningQueue.length === 0 && (!this.net.isOnline() || this.net.isHost())) {
+      this._resolveSimultaneousTurn();
+      return;
+    }
+    this._refreshAllUI();
+  }
+
+  _commitHumanPlan() {
+    const fId = this.planningQueue[this.planningIdx];
+    if (!this.state.plannedOrders[fId]) {
+      this.state.plannedOrders[fId] = { type: 'pass' };
+    }
+    if (this.net.isOnline()) {
+      this.net.sendActionPacket({ kind: 'wego_commit', factionId: fId, plan: this.state.plannedOrders[fId] });
+    }
+    this.selectedUid = null;
+    this.legalMovesForSelected = [];
+    this.renderer.plannedArrow = null;
+    this.planningIdx++;
+    if (this.planningIdx >= this.planningQueue.length && !this.net.isOnline()) {
+      this._resolveSimultaneousTurn();
+    } else if (this.net.isHost() && this._allOnlineWegoCommitted()) {
+      this._resolveSimultaneousTurn();
+    } else {
+      this._refreshAllUI();
+    }
+  }
+
+  _allOnlineWegoCommitted() {
+    return this.state.factions
+      .filter((f) => !f.eliminated && !f.isAI)
+      .every((f) => Boolean(this.state.plannedOrders[f.id]));
+  }
+
+  async _resolveSimultaneousTurn() {
+    this.state.phase = 'RESOLVING';
+    const epoch = this.matchEpoch;
+    const aiFactions = this.state.factions.filter((f) => !f.eliminated && f.isAI);
+    if (aiFactions.length > 0) {
+      this.isAIThinking = true;
+      this._refreshAllUI();
+      const delayMs = computeAIDeliberationMs(this.state, aiFactions[0].id);
+      for (const f of aiFactions) {
+        await this._waitWhilePaused(epoch);
+        if (epoch !== this.matchEpoch || !this.state) return;
+        const { action } = await chooseAIActionAsync(this.state, f.id);
+        this.state.plannedOrders[f.id] = action;
+      }
+      await this._waitWhilePaused(epoch);
+      if (epoch !== this.matchEpoch || !this.state) return;
+      await new Promise((res) => this._schedulePausableTimer(Math.min(1800, delayMs), epoch, res));
+      await this._waitWhilePaused(epoch);
+      if (epoch !== this.matchEpoch || !this.state) return;
+      this.isAIThinking = false;
+    }
+
+    const actions = Object.entries(this.state.plannedOrders)
+      .map(([fid, act]) => ({ fid: Number(fid), act }))
+      .filter((item) => item.act && item.act.type !== 'pass');
+
+    const prio = (item) => {
+      if (item.act.type === 'order') return 1;
+      if (item.act.type === 'move' && item.act.move.isRanged) return 2;
+      if (item.act.type === 'reinforce') return 3;
+      return 4;
+    };
+    actions.sort((a, b) => prio(a) - prio(b));
+
+    for (const item of actions) {
+      if (this.state.phase === 'GAME_OVER') break;
+      const faction = this.state.factions[item.fid];
+      if (!faction || faction.eliminated) continue;
+      const act = item.act;
+
+      if (act.type === 'order') {
+        const res = executeTacticalOrder(this.state, item.fid, act.orderType, act.params);
+        if (res.ok) this._addLog(this.state.turnNumber, faction.name, res.notation);
+      } else if (act.type === 'reinforce') {
+        const res = executeReinforcementDeploy(this.state, item.fid, act.pieceType, act.x, act.y);
+        if (res.ok) this._addLog(this.state.turnNumber, faction.name, res.notation);
+      } else if (act.type === 'move') {
+        const m = act.move;
+        const grid = buildOccupancyGrid(this.state.pieces, this.state.width, this.state.height);
+        if (m.kind === 'drop') {
+          if (grid[m.toY][m.toX]) {
+            this._addLog(this.state.turnNumber, faction.name, `Drop contested at ${coordToAlgebraic(m.toX, m.toY, this.state.height)}.`);
+            continue;
+          }
+        } else {
+          const piece = this.state.pieces.find((p) => p.uid === m.pieceUid && p.owner === item.fid);
+          if (!piece) continue;
+          const occ = grid[m.toY][m.toX];
+          if (occ && (occ.owner === item.fid || hasActiveNAP(this.state, item.fid, occ.owner))) continue;
+          if (occ && !m.isCapture) {
+            this._addLog(this.state.turnNumber, faction.name, `${PIECE_DEFS[piece.type].shortCode} clashed at ${coordToAlgebraic(m.toX, m.toY, this.state.height)}.`);
+            continue;
+          }
+          if (occ && m.capturedUid !== occ.uid) m.capturedUid = occ.uid;
+        }
+        this._executeMoveAndLog(m, { skipAdvance: true });
+      }
+    }
+
+    this.state.turnNumber++;
+    tickDiplomacyRound(this.state);
+    if (this.state.phase === 'GAME_OVER') {
+      this._refreshAllUI();
+      this._showVictoryModal();
+    } else {
+      this._schedulePausableTimer(320, epoch, () => this._beginSimultaneousPlanning());
+    }
+  }
+
+  // ======================== AI EXECUTION (NON-BLOCKING DELIBERATION) ========================
+  async _runAITurn(factionId, epoch) {
+    if (!this.state || this.state.phase !== 'PLAYING' || epoch !== this.matchEpoch) {
+      this.isAIThinking = false;
+      return;
+    }
+    if (this.getActiveFaction()?.id !== factionId) {
+      this.isAIThinking = false;
+      return;
+    }
+
+    await this._waitWhilePaused(epoch);
+    if (epoch !== this.matchEpoch || !this.state || this.state.phase !== 'PLAYING') return;
+
+    const { action, remainingMs } = await chooseAIActionAsync(this.state, factionId);
+    if (epoch !== this.matchEpoch || !this.state || this.state.phase !== 'PLAYING') {
+      return;
+    }
+
+    await this._waitWhilePaused(epoch);
+    if (epoch !== this.matchEpoch || !this.state || this.state.phase !== 'PLAYING') return;
+
+    this._schedulePausableTimer(remainingMs, epoch, () => {
+      if (epoch !== this.matchEpoch || !this.state || this.state.phase !== 'PLAYING') return;
+      this.isAIThinking = false;
+
+      const faction = this.state.factions[factionId];
+      if (!faction || faction.eliminated || this.getActiveFaction()?.id !== factionId) {
+        this._refreshAllUI();
+        return;
+      }
+
+      const dipMsg = runAIDiplomacyTurn(this.state, factionId);
+      if (dipMsg) this._addLog(this.state.turnNumber, 'DIPLOMACY', dipMsg);
+
+      if (action.type === 'order') {
+        const res = executeTacticalOrder(this.state, factionId, action.orderType, action.params);
+        if (res.ok) {
+          this.sfx.play('order');
+          this._addLog(this.state.turnNumber, faction.name, res.notation);
+          if (this.net.isHost()) {
+            this.net.sendActionPacket({ kind: 'order', factionId, orderType: action.orderType, params: action.params });
+          }
+          if (res.endsTurn) {
+            this._advanceTurnPointer();
+            return;
+          }
+        }
+        const followUp = chooseAIAction(this.state, factionId);
+        if (followUp.type === 'move') {
+          if (this.net.isHost()) this.net.sendActionPacket({ kind: 'move', move: followUp.move });
+          this._executeMoveAndLog(followUp.move);
+        } else {
+          this._advanceTurnPointer();
+        }
+        return;
+      }
+
+      if (action.type === 'reinforce') {
+        const res = executeReinforcementDeploy(this.state, factionId, action.pieceType, action.x, action.y);
+        if (res.ok) {
+          this.sfx.play('order');
+          this._addLog(this.state.turnNumber, faction.name, res.notation);
+          if (this.net.isHost()) {
+            this.net.sendActionPacket({ kind: 'reinforce', factionId, pieceType: action.pieceType, x: action.x, y: action.y });
+          }
+        }
+        this._advanceTurnPointer();
+        return;
+      }
+
+      if (action.type === 'move') {
+        applyClockIncrement(this.state, factionId);
+        if (this.net.isHost()) this.net.sendActionPacket({ kind: 'move', move: action.move });
+        this._executeMoveAndLog(action.move);
+        return;
+      }
+
+      applyClockIncrement(this.state, factionId);
+      this._addLog(this.state.turnNumber, faction.name, 'Holds position.');
+      this._advanceTurnPointer();
+    });
+  }
+
+  // ======================== REMOTE P2P HANDLER ========================
+  _handleRemotePacket(pkt) {
+    if (!this.state || !pkt) return;
+    if (pkt.kind === 'move') {
+      this._executeMoveAndLog(pkt.move, { fromNetwork: true, isForcedBonus: pkt.isForcedBonus });
+    } else if (pkt.kind === 'duck_place') {
+      const res = applyDuckPlacement(this.state, pkt.factionId, pkt.x, pkt.y);
+      if (res.ok) {
+        this.sfx.play('move');
+        this._addLog(this.state.turnNumber, this.state.factions[pkt.factionId].name, res.notation);
+        this.renderer.orderTargetHighlight = [];
+        if (this.state.phase === 'GAME_OVER') {
+          this._refreshAllUI();
+          this._showVictoryModal();
+        } else {
+          this._advanceTurnPointer();
+        }
+      }
+    } else if (pkt.kind === 'resign') {
+      this._applyResign(pkt.factionId, { fromNetwork: true });
+    } else if (pkt.kind === 'draw_agree') {
+      this.state.winner = { factionId: null, reason: t('drawAcceptedMsg') };
+      this.state.phase = 'GAME_OVER';
+      this._refreshAllUI();
+      this._showVictoryModal();
+    } else if (pkt.kind === 'order') {
+      const res = executeTacticalOrder(this.state, pkt.factionId, pkt.orderType, pkt.params);
+      if (res.ok) {
+        this.sfx.play('order');
+        this._addLog(this.state.turnNumber, this.state.factions[pkt.factionId].name, res.notation);
+        if (res.endsTurn) this._advanceTurnPointer();
+        else this._refreshAllUI();
+      }
+    } else if (pkt.kind === 'reinforce') {
+      const res = executeReinforcementDeploy(this.state, pkt.factionId, pkt.pieceType, pkt.x, pkt.y, { isDraft: pkt.isDraft });
+      if (res.ok) {
+        this.sfx.play('order');
+        this._addLog(this.state.turnNumber, this.state.factions[pkt.factionId].name, res.notation);
+        if (!pkt.isDraft) this._advanceTurnPointer();
+        else this._refreshAllUI();
+      }
+    } else if (pkt.kind === 'draft_ready') {
+      this._finishCurrentHumanDraft({ fromNetwork: true });
+    } else if (pkt.kind === 'skip_bonus') {
+      this._finishForcedMarchBonus({ fromNetwork: true });
+    } else if (pkt.kind === 'wego_commit') {
+      this.state.plannedOrders[pkt.factionId] = pkt.plan;
+      if (this.net.isHost() && this._allOnlineWegoCommitted()) {
+        this._resolveSimultaneousTurn();
+      }
+    } else if (pkt.kind === 'diplomacy') {
+      this._applyDiplomacyAction(pkt.action, pkt.fromId, pkt.toId, pkt.amount, { fromNetwork: true });
+    }
+  }
+
+  // ======================== INTERACTION HANDLERS ========================
+  handleTileHover(x, y) {
+    if (x === null || y === null || !this.state) {
+      this.hoveredCoords = null;
+      if (!this.selectedUid) this.renderer.selectedSupplyInfo = null;
+      this._updateInspector();
+      return;
+    }
+    this.hoveredCoords = { x, y };
+    if (!this.selectedUid && this.state.rules.logistics) {
+      const hoveredPiece = this.state.pieces.find((p) => p.x === x && p.y === y);
+      if (hoveredPiece && (!this.state.rules.fogOfWar || this.renderer.alliedViewerIds.has(hoveredPiece.owner))) {
+        this.renderer.selectedSupplyInfo = this.supplyCache.get(hoveredPiece.owner)?.suppliedPieces.get(hoveredPiece.uid) || null;
+      } else {
+        this.renderer.selectedSupplyInfo = null;
+      }
+    }
+    this._updateInspector();
+  }
+
+  handleTileClick(x, y) {
+    if (!this.state || this.state.phase === 'GAME_OVER' || this.state.phase === 'RESOLVING' || this.isReviewing || this.isPaused) return;
+    this.renderer.hintMove = null;
+    const faction = this.getActiveFaction();
+
+    // Out-of-turn Premove & Multi-Premove handling + Mobile Mini-Inspector on non-active turns
+    if (!this._canLocalControlFaction(faction)) {
+      const pmFid = this._getPremoveHumanFactionId();
+      if (pmFid !== null && this.state.phase === 'PLAYING' && !this.state.pendingDuckPlacement) {
+        if (x === null || y === null) {
+          this.premoveSelectedUid = null;
+          this.renderer.premoveCandidateMoves = [];
+          this._refreshAllUI();
+          return;
+        }
+        if (this.premoveSelectedUid) {
+          const pmMove = (this.renderer.premoveCandidateMoves || []).find((m) => m.toX === x && m.toY === y);
+          if (pmMove) {
+            queuePremove(this.state, pmFid, {
+              pieceUid: pmMove.pieceUid,
+              fromX: pmMove.fromX,
+              fromY: pmMove.fromY,
+              toX: pmMove.toX,
+              toY: pmMove.toY,
+              promoteTo: pmMove.promotes ? (pmMove.promoteChoices?.[0] || 'queen') : null
+            });
+            this.sfx.play('order');
+            this.premoveSelectedUid = null;
+            this.renderer.premoveCandidateMoves = [];
+            this.renderer.premoveHighlights = this.state.premoveQueues[pmFid] || [];
+            this._refreshAllUI();
+            return;
+          }
+        }
+        const clickedOwn = this.state.pieces.find((p) => p.x === x && p.y === y && p.owner === pmFid);
+        if (clickedOwn) {
+          this.premoveSelectedUid = clickedOwn.uid;
+          this.renderer.selectedUid = clickedOwn.uid;
+          this.renderer.premoveCandidateMoves = getPremovePseudoMovesForPiece(
+            this.state, pmFid, this.state.premoveQueues[pmFid] || [], clickedOwn.uid
+          );
+          this._refreshAllUI();
+          return;
+        }
+        this.premoveSelectedUid = null;
+        this.renderer.premoveCandidateMoves = [];
+      }
+      if (x !== null && y !== null && window.innerWidth <= 768) {
+        this._maybeShowMobileMiniInspector(x, y, pmFid ?? 0);
+      }
+      return;
+    }
+
+    if (x === null || y === null) {
+      this._clearSelection();
+      document.getElementById('mobile-mini-inspector')?.classList.add('hidden');
+      this._refreshAllUI();
+      return;
+    }
+
+    // 0. Duck Chess mandatory Step-2 Neutral Blocker Placement
+    if (this.state.rules.duckChess && this.state.pendingDuckPlacement === faction.id) {
+      const res = applyDuckPlacement(this.state, faction.id, x, y);
+      if (res.ok) {
+        this.sfx.play('move');
+        applyClockIncrement(this.state, faction.id);
+        this._addLog(this.state.turnNumber, faction.name, res.notation);
+        this.renderer.orderTargetHighlight = [];
+        if (this.net.isOnline()) {
+          this.net.sendActionPacket({ kind: 'duck_place', factionId: faction.id, x, y });
+        }
+        if (this.state.phase === 'GAME_OVER') {
+          this._refreshAllUI();
+          this._showVictoryModal();
+        } else {
+          this._advanceTurnPointer();
+        }
+      }
+      return;
+    }
+
+    // 1. Draft placement
+    if (this.state.phase === 'DRAFT') {
+      if (this.selectedShopType) {
+        this._pushUndoSnapshot();
+        const res = executeReinforcementDeploy(this.state, faction.id, this.selectedShopType, x, y, { isDraft: true });
+        if (res.ok) {
+          this.sfx.play('order');
+          this._addLog(0, faction.name, res.notation);
+          if (this.net.isOnline()) {
+            this.net.sendActionPacket({ kind: 'reinforce', factionId: faction.id, pieceType: this.selectedShopType, x, y, isDraft: true });
+          }
+          this._updateDraftHighlights();
+          this._refreshAllUI();
+        }
+      }
+      return;
+    }
+
+    // 2. Active Regroup target selection
+    if (this.activeOrderMode === 'regroup_target' && this.selectedUid) {
+      this._pushUndoSnapshot();
+      const params = { pieceUid: this.selectedUid, toX: x, toY: y };
+      const res = executeTacticalOrder(this.state, faction.id, 'regroup', params);
+      if (res.ok) {
+        this.sfx.play('order');
+        this._addLog(this.state.turnNumber, faction.name, res.notation);
+        if (this.net.isOnline()) {
+          this.net.sendActionPacket({ kind: 'order', factionId: faction.id, orderType: 'regroup', params });
+        }
+        this.activeOrderMode = null;
+        this.renderer.orderTargetHighlight = [];
+        if (this.state.phase === 'PLANNING') {
+          this.state.plannedOrders[faction.id] = { type: 'pass' };
+          this._commitHumanPlan();
+        } else {
+          this._advanceTurnPointer();
+        }
+      }
+      return;
+    }
+
+    // 3. Active Plant Mine target selection
+    if (this.activeOrderMode === 'mine_target' && this.selectedUid) {
+      this._pushUndoSnapshot();
+      const params = { pieceUid: this.selectedUid, toX: x, toY: y };
+      const res = executeTacticalOrder(this.state, faction.id, 'plant_mine', params);
+      if (res.ok) {
+        this.sfx.play('order');
+        this._addLog(this.state.turnNumber, faction.name, res.notation);
+        if (this.net.isOnline()) {
+          this.net.sendActionPacket({ kind: 'order', factionId: faction.id, orderType: 'plant_mine', params });
+        }
+        this.activeOrderMode = null;
+        this.renderer.orderTargetHighlight = [];
+        const sel = this.state.pieces.find((p) => p.uid === this.selectedUid);
+        if (sel) this._selectFriendlyPiece(sel, faction.id);
+        this._refreshAllUI();
+      }
+      return;
+    }
+
+    // 4. Forced March / Zealot Bonus 1-step phase
+    if (this.forcedBonusUid) {
+      const bonusMove = this.legalMovesForSelected.find((m) => m.toX === x && m.toY === y);
+      if (bonusMove) {
+        this._pushUndoSnapshot();
+        if (this.net.isOnline()) {
+          this.net.sendActionPacket({ kind: 'move', move: bonusMove, isForcedBonus: true });
+        }
+        this._executeMoveAndLog(bonusMove, { isForcedBonus: true });
+      }
+      return;
+    }
+
+    // 5. Reinforcement Shop deployment click
+    if (this.selectedShopType) {
+      const spawns = getReinforcementSpawnTiles(this.state, faction.id, this.selectedShopType);
+      if (spawns.some((t) => t.x === x && t.y === y)) {
+        if (this.state.phase === 'PLANNING') {
+          this.state.plannedOrders[faction.id] = {
+            type: 'reinforce',
+            pieceType: this.selectedShopType,
+            x,
+            y
+          };
+          this.renderer.plannedArrow = { fromX: x, fromY: y, toX: x, toY: y, color: faction.rim };
+          this.selectedShopType = null;
+          this.renderer.orderTargetHighlight = [];
+          this._refreshAllUI();
+          return;
+        }
+        this._pushUndoSnapshot();
+        const res = executeReinforcementDeploy(this.state, faction.id, this.selectedShopType, x, y);
+        if (res.ok) {
+          this.sfx.play('order');
+          this._addLog(this.state.turnNumber, faction.name, res.notation);
+          if (this.net.isOnline()) {
+            this.net.sendActionPacket({ kind: 'reinforce', factionId: faction.id, pieceType: this.selectedShopType, x, y, isDraft: false });
+          }
+          this.selectedShopType = null;
+          this.renderer.orderTargetHighlight = [];
+          this._advanceTurnPointer();
+        }
+        return;
+      }
+    }
+
+    // 6. Crazyhouse Pocket drop click
+    if (this.selectedPocketType) {
+      const grid = buildOccupancyGrid(this.state.pieces, this.state.width, this.state.height);
+      const drops = getCrazyhouseDropMoves(this.state, faction.id, grid).filter(
+        (d) => d.dropType === this.selectedPocketType
+      );
+      const dropMove = drops.find((d) => d.toX === x && d.toY === y);
+      if (dropMove) {
+        this.selectedPocketType = null;
+        this.renderer.orderTargetHighlight = [];
+        this._handleHumanChosenMove(dropMove, faction);
+        return;
+      }
+    }
+
+    // 7. Execute Legal Move for currently selected piece
+    if (this.selectedUid) {
+      const chosen = this.legalMovesForSelected.find((m) => m.toX === x && m.toY === y);
+      if (chosen) {
+        this._handleHumanChosenMove(chosen, faction);
+        return;
+      }
+    }
+
+    // 8. Select friendly piece on tile
+    const clickedPiece = this.state.pieces.find((p) => p.x === x && p.y === y);
+    if (clickedPiece && clickedPiece.owner === faction.id) {
+      document.getElementById('mobile-mini-inspector')?.classList.add('hidden');
+      this._selectFriendlyPiece(clickedPiece, faction.id);
+    } else {
+      this._clearSelection();
+      if (window.innerWidth <= 768) {
+        this._maybeShowMobileMiniInspector(x, y, faction.id);
+      }
+    }
+    this._refreshAllUI();
+  }
+
+  _maybeShowMobileMiniInspector(x, y, viewerId) {
+    if (!this.state) return;
+    const card = document.getElementById('mobile-mini-inspector');
+    if (!card) return;
+    const tile = this.state.tiles[y]?.[x];
+    let piece = this.state.pieces.find((p) => p.x === x && p.y === y);
+    if (
+      piece &&
+      this.state.rules.fogOfWar &&
+      this.renderer.visibleSet &&
+      !this.renderer.alliedViewerIds.has(piece.owner) &&
+      !this.renderer.visibleSet.has(tileKey(piece.x, piece.y))
+    ) {
+      piece = null;
+    }
+    const isDuck = Boolean(this.state.rules.duckChess && this.state.duck && this.state.duck.x === x && this.state.duck.y === y);
+    const hasSpecialTile = tile && ((this.state.rules.terrain && tile.terrain !== 'none') || tile.type === 'citadel' || tile.type === 'hill');
+
+    if (piece && piece.owner !== viewerId) {
+      const disguised = this.state.rules.fogOfWar && piece.type === 'decoy_king';
+      const displayType = disguised ? 'king' : piece.type;
+      const pText = getPieceText(displayType);
+      const def = PIECE_DEFS[displayType];
+      const fac = this.state.factions[piece.owner];
+      document.getElementById('mini-title').innerHTML = `<span style="color:${fac.color}">${def.glyph} ${pText.name}</span>`;
+      document.getElementById('mini-body').textContent = `${fac.name} · ${coordToAlgebraic(x, y, this.state.height)} — ${pText.desc}`;
+      card.classList.remove('hidden');
+      return;
+    }
+    if (isDuck) {
+      document.getElementById('mini-title').textContent = '🦆 Neutral Duck Blocker';
+      document.getElementById('mini-body').textContent = `${coordToAlgebraic(x, y, this.state.height)} — Impassable neutral blocker (leapers can jump over).`;
+      card.classList.remove('hidden');
+      return;
+    }
+    if (hasSpecialTile) {
+      const label = tile.type === 'citadel'
+        ? `Citadel (${this.state.factions[tile.citadelOwner]?.name || 'Depot'})`
+        : tile.type === 'hill'
+          ? 'Hill Summit (King of the Hill objective)'
+          : t(`terrain${tile.terrain[0].toUpperCase()}${tile.terrain.slice(1)}`);
+      document.getElementById('mini-title').textContent = `${coordToAlgebraic(x, y, this.state.height)} · Terrain`;
+      document.getElementById('mini-body').textContent = label;
+      card.classList.remove('hidden');
+      return;
+    }
+    card.classList.add('hidden');
+  }
+
+  _selectFriendlyPiece(piece, factionId) {
+    this.selectedShopType = null;
+    this.selectedPocketType = null;
+    this.activeOrderMode = null;
+    this.renderer.orderTargetHighlight = [];
+
+    this.selectedUid = piece.uid;
+    this.inspectedPieceUid = piece.uid;
+
+    const allLegal = getLegalActionsForFaction(this.state, factionId);
+    const supNet = this.supplyCache.get(factionId);
+    let pieceMoves = getLegalMovesForPiece(this.state, piece.uid);
+
+    if (this.state.rules.logistics) {
+      pieceMoves = pieceMoves.filter((m) =>
+        canAffordAction(this.state, factionId, m, supNet, allLegal)
+      );
+    }
+
+    this.legalMovesForSelected = pieceMoves;
+    this.renderer.selectedUid = piece.uid;
+    this.renderer.legalMovesForSelected = pieceMoves;
+    this.renderer.selectedSupplyInfo = supNet?.suppliedPieces.get(piece.uid) || null;
+  }
+
+  _clearSelection() {
+    this.selectedUid = null;
+    this.legalMovesForSelected = [];
+    this.activeOrderMode = null;
+    this.selectedShopType = null;
+    this.selectedPocketType = null;
+    this.renderer.selectedUid = null;
+    this.renderer.legalMovesForSelected = [];
+    this.renderer.selectedSupplyInfo = null;
+    this.renderer.orderTargetHighlight = [];
+  }
+
+  _handleHumanChosenMove(move, faction) {
+    if (move.promotes && move.promoteChoices && move.promoteChoices.length > 1) {
+      this._openPromotionModal(move.promoteChoices, (chosenOfficer) => {
+        move.promoteTo = chosenOfficer;
+        this._finalizeHumanMove(move, faction);
+      });
+      return;
+    }
+    if (move.promotes && move.promoteChoices?.length === 1) {
+      move.promoteTo = move.promoteChoices[0];
+    }
+    this._finalizeHumanMove(move, faction);
+  }
+
+  _finalizeHumanMove(move, faction) {
+    if (this.state.phase === 'PLANNING') {
+      this.state.plannedOrders[faction.id] = { type: 'move', move };
+      this.renderer.plannedArrow = {
+        fromX: move.fromX,
+        fromY: move.fromY,
+        toX: move.toX,
+        toY: move.toY,
+        color: faction.rim
+      };
+      this._clearSelection();
+      this._refreshAllUI();
+      return;
+    }
+
+    this._pushUndoSnapshot();
+    if (this.net.isOnline()) {
+      this.net.sendActionPacket({ kind: 'move', move });
+    }
+    this._executeMoveAndLog(move);
+  }
+
+  _executeMoveAndLog(move, opts = {}) {
+    const preSnap = cloneMatchState(this.state);
+    const clsInfo = classifyPlayedMove(preSnap, move);
+    const faction = this.state.factions[move.owner];
+    const supNet = this.supplyCache.get(move.owner);
+    const spCost = opts.isForcedBonus ? 0 : getActionSpCost(this.state, move, supNet);
+    if (spCost > 0) spendActionSp(this.state, move.owner, spCost);
+
+    if (!move.isRanged && move.pieceUid) {
+      this.renderer.animatePieceMove(move.pieceUid, move.fromX, move.fromY, move.toX, move.toY, move.isLeap);
+    }
+
+    const events = applyActionCore(this.state, move, { checkEndGame: true });
+    this.renderer.lastMove = { fromX: move.fromX, fromY: move.fromY, toX: move.toX, toY: move.toY };
+    this.renderer.lastMoveBadge = clsInfo.badge ? { x: move.toX, y: move.toY, ...clsInfo } : null;
+
+    if (events.atomicBlastCenter) {
+      this.renderer.triggerBlast(events.atomicBlastCenter.x, events.atomicBlastCenter.y);
+      this.sfx.play('blast');
+    } else if (events.mineTriggered) {
+      this.renderer.triggerBlast(events.mineTriggered.x, events.mineTriggered.y);
+      this.sfx.play('blast');
+    } else if (move.isRanged) {
+      this.sfx.play('ranged');
+    } else if (events.captured.length > 0) {
+      this.sfx.play('capture');
+    } else {
+      this.sfx.play('move');
+    }
+
+    if (events.checkTargets.length > 0) this.sfx.play('check');
+
+    const spTag = spCost > 0 ? ` (-${spCost} SP)` : '';
+    this._addLog(this.state.turnNumber, faction.name, `${events.notation}${spTag}`, clsInfo);
+    this._recordReplayFrame(events.notation);
+
+    if (events.mineTriggered) {
+      const mt = events.mineTriggered;
+      const mPos = coordToAlgebraic(mt.x, mt.y, this.state.height);
+      const outcome = mt.royalStun ? 'Royal Stun (-4 SP)!' : 'Unit Destroyed!';
+      this._addLog(this.state.turnNumber, 'MINE', `💣 Sapper Mine at ${mPos} — ${outcome}`);
+    }
+
+    for (const asc of events.princeAscended) {
+      this._addLog(this.state.turnNumber, this.state.factions[asc.factionId].name, '👑 Prince inherited the Royal Crown!');
+    }
+    for (const vas of events.vassalized) {
+      this._addLog(
+        this.state.turnNumber,
+        this.state.factions[vas.conquerorId].name,
+        `⚔ ${this.state.factions[vas.victimId].name} → Vassal (+${vas.unitsTransferred}u, +${vas.tribute} SP)!`
+      );
+    }
+
+    // Tactical Puzzle completion check
+    if (this.state.puzzleMeta && !this.state.puzzleMeta.solved && move.owner === 0) {
+      const puz = this.state.puzzleMeta;
+      const matchedCoords = move.fromX === puz.solutionFrom.x && move.fromY === puz.solutionFrom.y && move.toX === puz.solutionTo.x && move.toY === puz.solutionTo.y;
+      const availOpp = checkTurnAvailability(this.state, 1);
+      const deliveredMate = availOpp.status === 'checkmate' || this.state.winner?.factionId === 0;
+      if (deliveredMate || (!puz.requireMate && matchedCoords)) {
+        puz.solved = true;
+        this.sfx.play('victory');
+        this._addLog(this.state.turnNumber, 'PUZZLE', t('puzzleSolvedMsg'));
+      } else {
+        this._addLog(this.state.turnNumber, 'PUZZLE', t('puzzleWrongMsg'));
+      }
+    }
+
+    if (this.state.phase === 'GAME_OVER') {
+      this._clearSelection();
+      this._refreshAllUI();
+      this._showVictoryModal();
+      return;
+    }
+
+    // Duck Chess: handle AI automatic Duck placement OR prompt human Step 2
+    if (this.state.pendingDuckPlacement === move.owner && !opts.fromNetwork) {
+      if (faction.isAI) {
+        const duckSq = chooseDuckPlacement(this.state, move.owner);
+        if (duckSq) {
+          const dRes = applyDuckPlacement(this.state, move.owner, duckSq.x, duckSq.y);
+          if (dRes.ok) {
+            this._addLog(this.state.turnNumber, faction.name, dRes.notation);
+            if (this.net.isHost()) {
+              this.net.sendActionPacket({ kind: 'duck_place', factionId: move.owner, x: duckSq.x, y: duckSq.y });
+            }
+          }
+        }
+      } else {
+        this._clearSelection();
+        this.renderer.orderTargetHighlight = getLegalDuckSquares(this.state);
+        this._refreshAllUI();
+        return;
+      }
+    }
+
+    if (!opts.isForcedBonus && !opts.skipAdvance && !opts.fromNetwork && move.pieceUid) {
+      const movedPiece = this.state.pieces.find((p) => p.uid === move.pieceUid);
+      if (movedPiece && movedPiece.bonusStepReady) {
+        const bonusSteps = getForcedMarchBonusSteps(this.state, movedPiece.uid);
+        if (bonusSteps.length > 0) {
+          movedPiece.bonusStepReady = false;
+          this.forcedBonusUid = movedPiece.uid;
+          this.selectedUid = movedPiece.uid;
+          this.legalMovesForSelected = bonusSteps;
+          this.renderer.selectedUid = movedPiece.uid;
+          this.renderer.legalMovesForSelected = bonusSteps;
+          this._refreshAllUI();
+          return;
+        }
+      }
+    }
+
+    applyClockIncrement(this.state, move.owner);
+    this.forcedBonusUid = null;
+    if (!opts.skipAdvance) {
+      this._advanceTurnPointer();
+    }
+  }
+
+  _finishForcedMarchBonus({ fromNetwork = false } = {}) {
+    if (!fromNetwork && this.net.isOnline()) {
+      this.net.sendActionPacket({ kind: 'skip_bonus' });
+    }
+    this.forcedBonusUid = null;
+    this._clearSelection();
+    this._advanceTurnPointer();
+  }
+
+  _handleOrderButton(orderType) {
+    const faction = this.getActiveFaction();
+    if (!this._canLocalControlFaction(faction) || !this.state.rules.logistics) return;
+
+    if (orderType === 'forage') {
+      if (this.state.phase === 'PLANNING') {
+        this.state.plannedOrders[faction.id] = { type: 'order', orderType: 'forage', params: {} };
+        this._refreshAllUI();
+        return;
+      }
+      this._pushUndoSnapshot();
+      const params = { pieceUid: this.selectedUid };
+      const res = executeTacticalOrder(this.state, faction.id, 'forage', params);
+      if (res.ok) {
+        this.sfx.play('order');
+        this._addLog(this.state.turnNumber, faction.name, res.notation);
+        if (this.net.isOnline()) {
+          this.net.sendActionPacket({ kind: 'order', factionId: faction.id, orderType: 'forage', params });
+        }
+        if (res.zealotBonusUid) {
+          const bonusSteps = getForcedMarchBonusSteps(this.state, res.zealotBonusUid);
+          const zPiece = this.state.pieces.find((p) => p.uid === res.zealotBonusUid);
+          if (zPiece) zPiece.bonusStepReady = false;
+          if (bonusSteps.length > 0) {
+            this.forcedBonusUid = res.zealotBonusUid;
+            this.selectedUid = res.zealotBonusUid;
+            this.legalMovesForSelected = bonusSteps;
+            this.renderer.selectedUid = res.zealotBonusUid;
+            this.renderer.legalMovesForSelected = bonusSteps;
+            this._refreshAllUI();
+            return;
+          }
+        }
+        this._advanceTurnPointer();
+      } else {
+        document.getElementById('order-hint').textContent = res.error;
+      }
+      return;
+    }
+
+    if (!this.selectedUid) {
+      document.getElementById('order-hint').textContent = t('orderHintSelectFirst');
+      return;
+    }
+
+    if (orderType === 'regroup') {
+      const targets = getRegroupTargets(this.state, this.selectedUid);
+      if (targets.length === 0) {
+        document.getElementById('order-hint').textContent = t('orderNoRegroup');
+        return;
+      }
+      this.activeOrderMode = 'regroup_target';
+      this.renderer.orderTargetHighlight = targets;
+      document.getElementById('order-hint').textContent = t('orderHintRegroup');
+      if (window.innerWidth <= 768) this._setMobileDrawer(null);
+      this._renderOrdersBar();
+      return;
+    }
+
+    if (orderType === 'plant_mine') {
+      const sel = this.state.pieces.find((p) => p.uid === this.selectedUid);
+      if (!sel || PIECE_DEFS[sel.type]?.branch !== 'infantry') {
+        document.getElementById('order-hint').textContent = t('orderHintSelectInfantry');
+        return;
+      }
+      const mTiles = getMinePlacementTiles(this.state, this.selectedUid);
+      if (mTiles.length === 0) {
+        document.getElementById('order-hint').textContent = t('orderNoMineTiles');
+        return;
+      }
+      this.activeOrderMode = 'mine_target';
+      this.renderer.orderTargetHighlight = mTiles;
+      document.getElementById('order-hint').textContent = t('orderHintMine');
+      if (window.innerWidth <= 768) this._setMobileDrawer(null);
+      this._renderOrdersBar();
+      return;
+    }
+
+    // Forced March or Entrench
+    this._pushUndoSnapshot();
+    const params = { pieceUid: this.selectedUid };
+    const res = executeTacticalOrder(this.state, faction.id, orderType, params);
+    if (res.ok) {
+      this.sfx.play('order');
+      this._addLog(this.state.turnNumber, faction.name, res.notation);
+      if (this.net.isOnline()) {
+        this.net.sendActionPacket({ kind: 'order', factionId: faction.id, orderType, params });
+      }
+      const sel = this.state.pieces.find((p) => p.uid === this.selectedUid);
+      if (sel) this._selectFriendlyPiece(sel, faction.id);
+      this._refreshAllUI();
+    } else {
+      document.getElementById('order-hint').textContent = res.error;
+    }
+  }
+
+  // ======================== DIPLOMACY MATRIX MODAL ========================
+  _openDiplomacyModal() {
+    this._renderDiplomacyBody();
+    document.getElementById('diplomacy-modal').classList.remove('hidden');
+  }
+
+  _renderDiplomacyBody() {
+    const container = document.getElementById('diplomacy-body');
+    if (!this.state || this.state.factions.length < 3) {
+      container.innerHTML = `<p class="small-note">${t('dipUnavailable2P')}</p>`;
+      return;
+    }
+    const actor = this.net.isOnline() ? this.state.factions[this.net.localFactionId] : this.getActiveFaction();
+    if (!actor || actor.eliminated) return;
+
+    const rows = this.state.factions
+      .filter((f) => f.id !== actor.id && !f.eliminated)
+      .map((other) => {
+        const napTurns = getNAPTurnsLeft(this.state, actor.id, other.id);
+        const transit = hasSupplyTransit(this.state, actor.id, other.id);
+        const statusBadges = [];
+        if (other.vassalOf === actor.id) statusBadges.push(`<span class="tag-vassal">${t('dipVassal')}</span>`);
+        if (napTurns > 0) statusBadges.push(`<span class="badge badge-emerald">${t('dipNap', { turns: napTurns })}</span>`);
+        if (transit) statusBadges.push(`<span class="badge badge-cyan">${t('dipTransit')}</span>`);
+        if (statusBadges.length === 0) statusBadges.push(`<span class="badge">${t('dipNeutral')}</span>`);
+
+        const canAct = this._canLocalControlFaction(actor);
+        const napBtn = napTurns > 0
+          ? `<button class="btn btn-tiny" data-dip="break_nap" data-target="${other.id}" ${!canAct ? 'disabled' : ''}>${t('dipBreakNap')}</button>`
+          : `<button class="btn btn-tiny btn-primary" data-dip="nap" data-target="${other.id}" ${!canAct ? 'disabled' : ''}>${t('dipProposeNap')}</button>`;
+        const trBtn = `<button class="btn btn-tiny" data-dip="transit" data-target="${other.id}" ${!canAct ? 'disabled' : ''}>${t('dipOfferTransit')}</button>`;
+        const sp3Btn = `<button class="btn btn-tiny" data-dip="sp3" data-target="${other.id}" ${!canAct || actor.sp < 3 ? 'disabled' : ''}>${t('dipSend3')}</button>`;
+        const sp5Btn = `<button class="btn btn-tiny" data-dip="sp5" data-target="${other.id}" ${!canAct || actor.sp < 5 ? 'disabled' : ''}>${t('dipSend5')}</button>`;
+
+        return `
+          <tr>
+            <td><span class="faction-swatch" style="display:inline-block;background:${other.color};margin-right:6px;"></span><strong>${other.name}</strong> (${other.sp} SP)</td>
+            <td>${statusBadges.join(' ')}</td>
+            <td class="dip-actions">${napBtn} ${trBtn} ${sp3Btn} ${sp5Btn}</td>
+          </tr>
+        `;
+      })
+      .join('');
+
+    container.innerHTML = `
+      <table class="dip-table">
+        <thead>
+          <tr>
+            <th>${t('dipColFaction')}</th>
+            <th>${t('dipColStatus')}</th>
+            <th>${t('dipColActions')}</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+
+    container.querySelectorAll('button[data-dip]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const action = btn.dataset.dip;
+        const targetId = Number(btn.dataset.target);
+        const amount = action === 'sp3' ? 3 : (action === 'sp5' ? 5 : 0);
+        this._applyDiplomacyAction(action, actor.id, targetId, amount);
+      });
+    });
+  }
+
+  _applyDiplomacyAction(action, fromId, toId, amount = 0, { fromNetwork = false } = {}) {
+    if (!fromNetwork && this.net.isOnline()) {
+      this.net.sendActionPacket({ kind: 'diplomacy', action, fromId, toId, amount });
+    }
+    let res;
+    if (action === 'nap') res = proposeNAP(this.state, fromId, toId);
+    else if (action === 'break_nap') res = breakNAP(this.state, fromId, toId);
+    else if (action === 'transit') res = proposeSupplyTransit(this.state, fromId, toId);
+    else if (action === 'sp3' || action === 'sp5') res = sendTribute(this.state, fromId, toId, amount);
+
+    if (res) {
+      if (res.ok) {
+        this.sfx.play('order');
+        this._addLog(this.state.turnNumber, 'DIPLOMACY', res.message);
+      } else if (res.message || res.error) {
+        this._addLog(this.state.turnNumber, 'DIPLOMACY', res.message || res.error);
+      }
+    }
+    this._renderDiplomacyBody();
+    this._refreshAllUI();
+  }
+
+  _openPromotionModal(choices, cb) {
+    const modal = document.getElementById('promo-modal');
+    const grid = document.getElementById('promo-choices');
+    grid.innerHTML = '';
+    for (const typeId of choices) {
+      const def = PIECE_DEFS[typeId];
+      if (!def) continue;
+      const btn = document.createElement('button');
+      btn.className = 'promo-btn';
+      btn.textContent = `${def.glyph} ${getPieceText(typeId).name}`;
+      btn.addEventListener('click', () => {
+        modal.classList.add('hidden');
+        cb(typeId);
+      });
+      grid.appendChild(btn);
+    }
+    modal.classList.remove('hidden');
+  }
+
+  _showVictoryModal() {
+    this._resetPauseState();
+    this.sfx.play('victory');
+    if (this.clockTimer) clearInterval(this.clockTimer);
+
+    const modal = document.getElementById('victory-modal');
+    const win = this.state.winner;
+    if (win?.factionId === 0 && this.state.ladderBotId) {
+      this.ladderWins.add(this.state.ladderBotId);
+      try {
+        localStorage.setItem('omnichess_ladder_wins', JSON.stringify(Array.from(this.ladderWins)));
+      } catch {}
+    }
+
+    const winnerFaction = win?.factionId !== null && win?.factionId !== undefined
+      ? this.state.factions[win.factionId]
+      : null;
+
+    document.getElementById('victory-title').textContent = winnerFaction
+      ? t('victoryTitleWin', { name: winnerFaction.name })
+      : t('victoryTitleDraw');
+    document.getElementById('victory-reason').textContent = win?.reason || '';
+    document.getElementById('victory-stats').innerHTML = `
+      <div>Turns: ${this.state.turnNumber}</div>
+      <div>Units: ${this.state.pieces.length}</div>
+      <div>Preset: ${t(`presets.${this.state.presetId}.name`) || this.state.presetId}</div>
+    `;
+    modal.classList.remove('hidden');
+  }
+
+  // ======================== CHESS.COM SUITE (HINT / RESIGN / DRAW / FEN / LADDER / PUZZLES / REVIEW) ========================
+  _handleHint() {
+    if (!this.state || this.state.phase !== 'PLAYING') return;
+    const faction = this.getActiveFaction();
+    if (!this._canLocalControlFaction(faction)) return;
+    const best = chooseAIAction(this.state, faction.id, { difficulty: 'grandmaster', skipPreOrders: true });
+    if (best?.type === 'move' && best.move) {
+      this.renderer.hintMove = {
+        fromX: best.move.fromX,
+        fromY: best.move.fromY,
+        toX: best.move.toX,
+        toY: best.move.toY
+      };
+      this.sfx.play('order');
+      const fromStr = coordToAlgebraic(best.move.fromX, best.move.fromY, this.state.height);
+      const toStr = coordToAlgebraic(best.move.toX, best.move.toY, this.state.height);
+      const hintEl = document.getElementById('order-hint');
+      if (hintEl) hintEl.textContent = `💡 Hint: ${fromStr} → ${toStr}`;
+    }
+  }
+
+  _handleResign({ force = false } = {}) {
+    if (!this.state || this.state.phase !== 'PLAYING') return;
+    if (!force && (this.isAIThinking || this.isPaused)) return;
+    if (force && this.isAIThinking) {
+      if (this.aiTimer) clearTimeout(this.aiTimer);
+      this.aiTimer = null;
+      this.isAIThinking = false;
+      this._aiPausedTask = null;
+      this.matchEpoch++;
+    }
+    const faction = this.getActiveFaction();
+    const fallbackHuman = this.state.factions.find((f) => !f.eliminated && !f.isAI);
+    const resignId = this.net.isOnline()
+      ? this.net.localFactionId
+      : (faction && !faction.eliminated && !faction.isAI ? faction.id : (this._getPremoveHumanFactionId() ?? fallbackHuman?.id ?? faction?.id));
+    if (resignId === null || resignId === undefined) return;
+    if (this.net.isOnline()) this.net.sendActionPacket({ kind: 'resign', factionId: resignId });
+    this._applyResign(resignId);
+  }
+
+  _applyResign(factionId, { fromNetwork = false } = {}) {
+    if (!this.state || this.state.phase === 'GAME_OVER') return;
+    const f = this.state.factions[factionId];
+    if (!f || f.eliminated) return;
+    const survivors = this.state.factions.filter((x) => !x.eliminated && x.id !== factionId);
+    if (survivors.length <= 1) {
+      this.state.winner = { factionId: survivors[0]?.id ?? null, reason: `${f.name} Resigned` };
+      this.state.phase = 'GAME_OVER';
+      this._refreshAllUI();
+      this._showVictoryModal();
+      return;
+    }
+    const ev = { eliminatedFactions: [], vassalized: [] };
+    eliminateFaction(this.state, factionId, survivors[0].id, ev, 'Resigned');
+    this._addLog(this.state.turnNumber, f.name, 'Resigned.');
+    if (!fromNetwork && this.getActiveFaction()?.id === factionId) {
+      this._advanceTurnPointer();
+    } else {
+      this._refreshAllUI();
+    }
+  }
+
+  _handleOfferDraw() {
+    if (!this.state || this.state.phase !== 'PLAYING' || this.isAIThinking || this.isPaused) return;
+    const human = this.getActiveFaction();
+    if (!human) return;
+    const aiOpp = this.state.factions.find((f) => !f.eliminated && f.id !== human.id && f.isAI);
+    const living = this.state.factions.filter((f) => !f.eliminated);
+    if (living.length === 2 && aiOpp) {
+      if (shouldAIAcceptDraw(this.state, aiOpp.id)) {
+        this.state.winner = { factionId: null, reason: t('drawAcceptedMsg') };
+        this.state.phase = 'GAME_OVER';
+        this._refreshAllUI();
+        this._showVictoryModal();
+      } else {
+        this._addLog(this.state.turnNumber, aiOpp.name, t('drawDeclinedMsg', { name: aiOpp.name }));
+      }
+      return;
+    }
+    if (this.net.isOnline()) this.net.sendActionPacket({ kind: 'draw_agree' });
+    this.state.winner = { factionId: null, reason: t('drawAcceptedMsg') };
+    this.state.phase = 'GAME_OVER';
+    this._refreshAllUI();
+    this._showVictoryModal();
+  }
+
+  _openSaveLoadModal() {
+    if (this.state) {
+      document.getElementById('saveload-fen-input').value = exportMatchFEN(this.state);
+      document.getElementById('saveload-json-input').value = exportMatchJSON(this.state);
+    }
+    document.getElementById('saveload-modal').classList.remove('hidden');
+  }
+
+  _openLadderModal() {
+    const list = document.getElementById('ladder-list');
+    list.innerHTML = '';
+    for (const bot of BOT_LADDER) {
+      const won = this.ladderWins.has(bot.id);
+      const card = document.createElement('div');
+      card.className = 'ladder-card';
+      card.innerHTML = `
+        <div class="ladder-card-head">
+          <strong>${bot.badge} ${bot.name}</strong>
+          <span class="badge badge-amber">${bot.elo} Elo</span>
+        </div>
+        <div class="vector-tags">
+          <span class="vector-tag">${t(`doctrines.${bot.doctrine}.name`)}</span>
+          <span class="vector-tag">${bot.difficulty.toUpperCase()}</span>
+          ${won ? `<span class="badge badge-emerald">${t('ladderDefeated')}</span>` : ''}
+        </div>
+        <button class="btn btn-primary btn-tiny full-width">${t('ladderChallenge')}</button>
+      `;
+      card.querySelector('button').addEventListener('click', () => {
+        document.getElementById('ladder-modal').classList.add('hidden');
+        this._challengeBot(bot);
+      });
+      list.appendChild(card);
+    }
+    document.getElementById('ladder-modal').classList.remove('hidden');
+  }
+
+  _challengeBot(bot) {
+    const cfg = this._clonePresetConfig('classic');
+    cfg.aiDifficulty = bot.difficulty;
+    cfg.ladderBotId = bot.id;
+    cfg.players[0].name = 'Challenger';
+    cfg.players[0].isAI = false;
+    cfg.players[1].name = `${bot.name} (${bot.elo})`;
+    cfg.players[1].isAI = true;
+    cfg.players[1].doctrine = bot.doctrine;
+    this.aiDifficulty = bot.difficulty;
+    this.launchNewMatch(cfg);
+  }
+
+  _openPuzzlesModal() {
+    const list = document.getElementById('puzzles-list');
+    list.innerHTML = '';
+    for (const puz of PUZZLE_CATALOG) {
+      const card = document.createElement('div');
+      card.className = 'puzzle-card';
+      card.innerHTML = `
+        <div class="puzzle-card-head">
+          <strong>${puz.title}</strong>
+          <span class="badge badge-cyan">${(puz.presetId || 'classic').toUpperCase()}</span>
+        </div>
+        <p class="small-note">${puz.objective}</p>
+        <button class="btn btn-primary btn-tiny full-width">${t('puzzlesSolveBtn')}</button>
+      `;
+      card.querySelector('button').addEventListener('click', () => {
+        document.getElementById('puzzles-modal').classList.add('hidden');
+        this._startPuzzle(puz.id);
+      });
+      list.appendChild(card);
+    }
+    document.getElementById('puzzles-modal').classList.remove('hidden');
+  }
+
+  _startPuzzle(puzzleId) {
+    const st = createPuzzleMatch(puzzleId);
+    this._loadImportedState(st, `Puzzle: ${st.puzzleMeta.title}`);
+  }
+
+  _enterReviewMode() {
+    if (!this.replayFrames || this.replayFrames.length === 0) return;
+    this.isReviewing = true;
+    this._replayRestoreState = this.state;
+    this.replayIdx = this.replayFrames.length - 1;
+    document.getElementById('replay-bar').classList.remove('hidden');
+    this._stepReplay(this.replayIdx);
+  }
+
+  _stepReplay(idx) {
+    if (!this.isReviewing || this.replayFrames.length === 0) return;
+    const clamped = Math.max(0, Math.min(this.replayFrames.length - 1, idx));
+    this.replayIdx = clamped;
+    const frame = this.replayFrames[clamped];
+    this.renderer.lastMove = frame.lastMove;
+    this.renderer.lastMoveBadge = frame.lastMoveBadge;
+    this.renderer.setState(frame.state, { refit: false });
+    document.getElementById('replay-move-label').textContent = `Ply ${clamped}/${this.replayFrames.length - 1}${frame.note ? ` · ${frame.note}` : ''}`;
+    const ev = evaluatePosition(frame.state, 0);
+    document.getElementById('eval-fill-white').style.height = `${ev.percent}%`;
+    document.getElementById('eval-score-label').textContent = ev.display;
+  }
+
+  _exitReviewMode() {
+    this.isReviewing = false;
+    document.getElementById('replay-bar').classList.add('hidden');
+    if (this._replayRestoreState) {
+      this.state = this._replayRestoreState;
+      this.renderer.setState(this.state, { refit: false });
+      this._refreshAllUI();
+    }
+  }
+
+  // ======================== HUD & INSPECTOR RENDERING ========================
+  _refreshAllUI() {
+    if (!this.state) return;
+    this._recomputeSupplyCaches();
+
+    // Fog of War visibility & Threat Heatmap
+    const viewerId = this._getViewerFactionId();
+    if (this.state.rules.fogOfWar && viewerId !== null) {
+      const viewerSupply = this.supplyCache.get(viewerId)?.suppliedTiles || null;
+      const allied = new Set([viewerId]);
+      for (const f of this.state.factions) {
+        if (hasActiveNAP(this.state, viewerId, f.id) || hasSupplyTransit(this.state, viewerId, f.id)) {
+          allied.add(f.id);
+        }
+      }
+      this.renderer.viewerFactionId = viewerId;
+      this.renderer.alliedViewerIds = allied;
+      this.renderer.visibleSet = computeVisibilitySet(this.state, viewerId, viewerSupply);
+    } else {
+      this.renderer.viewerFactionId = viewerId ?? 0;
+      this.renderer.alliedViewerIds = new Set(this.state.factions.map((f) => f.id));
+      this.renderer.visibleSet = null;
+    }
+
+    const threatBtn = document.getElementById('btn-threats');
+    threatBtn.classList.toggle('btn-threat-on', this.showThreats);
+    if (this.showThreats) {
+      const targetViewer = viewerId ?? this.getActiveFaction()?.id ?? 0;
+      this.renderer.threatSquares = getAttackedSquareSet(this.state, targetViewer);
+    } else {
+      this.renderer.threatSquares = new Set();
+    }
+
+    document.getElementById('btn-diplomacy').classList.toggle('hidden', this.state.factions.length < 3);
+    document.getElementById('btn-undo').disabled = this.isPaused || this.isAIThinking || this.net.isOnline() || this.undoStack.length === 0;
+
+    // Check halos
+    const checkSet = new Set();
+    for (const f of this.state.factions) {
+      if (!f.eliminated && isFactionInCheck(this.state, f.id)) {
+        for (const p of this.state.pieces) {
+          if (p.owner === f.id && p.isRoyal) checkSet.add(tileKey(p.x, p.y));
+        }
+      }
+    }
+    this.renderer.inCheckSquares = checkSet;
+
+    const faction = this.getActiveFaction();
+    const statusBanner = document.getElementById('status-banner');
+    const statusText = document.getElementById('status-text');
+    const statusDot = document.getElementById('status-dot');
+    const aiPill = document.getElementById('ai-thinking-pill');
+    const aiPillText = document.getElementById('ai-thinking-text');
+    document.getElementById('turn-counter').textContent = `T${this.state.turnNumber}`;
+
+    statusBanner.classList.toggle('thinking', Boolean(this.isAIThinking && !this.isPaused));
+    aiPill.classList.toggle('hidden', !this.isAIThinking || this.isPaused);
+
+    if (this.isPaused) {
+      statusText.textContent = t('statusPaused', { name: faction?.name || '' });
+    } else if (this.isAIThinking && faction) {
+      statusText.textContent = t('aiThinkingStatus', { name: faction.name });
+      aiPillText.textContent = t('aiThinkingBadge', { name: faction.name });
+    } else if (this.state.phase === 'DRAFT') {
+      statusText.textContent = t('statusDraft', { name: faction?.name || '', sp: faction?.sp ?? 0 });
+    } else if (this.state.phase === 'PLANNING') {
+      statusText.textContent = t('statusPlanning', { name: faction?.name || '' });
+    } else if (this.state.phase === 'GAME_OVER') {
+      statusText.textContent = t('statusGameOver', { reason: this.state.winner?.reason || '' });
+    } else {
+      statusText.textContent = t('statusTurn', {
+        name: faction?.name || '',
+        aiTag: faction?.isAI ? ' (AI)' : '',
+        turn: this.state.turnNumber
+      });
+    }
+    if (faction) statusDot.style.background = faction.color;
+
+    document.getElementById('planning-banner').classList.toggle('hidden', this.state.phase !== 'PLANNING');
+    if (this.state.phase === 'PLANNING') this._updatePlanningBanner();
+
+    document.getElementById('forced-step-banner').classList.toggle('hidden', !this.forcedBonusUid);
+    document.getElementById('duck-banner').classList.toggle('hidden', !(this.state.rules.duckChess && this.state.pendingDuckPlacement !== null && !this.isAIThinking));
+
+    // Puzzle banner
+    const puzBanner = document.getElementById('puzzle-banner');
+    if (this.state.puzzleMeta) {
+      puzBanner.classList.remove('hidden');
+      document.getElementById('puzzle-banner-title').textContent = this.state.puzzleMeta.title;
+      document.getElementById('puzzle-banner-desc').textContent = this.state.puzzleMeta.solved
+        ? t('puzzleSolvedMsg')
+        : this.state.puzzleMeta.objective;
+      document.getElementById('btn-next-puzzle').classList.toggle('hidden', !this.state.puzzleMeta.solved);
+    } else {
+      puzBanner.classList.add('hidden');
+    }
+
+    // Premove queue banner
+    const pmFid = this._getPremoveHumanFactionId();
+    const pmLen = pmFid !== null ? (this.state.premoveQueues?.[pmFid]?.length || 0) : 0;
+    const pmBanner = document.getElementById('premove-banner');
+    if (pmLen > 0) {
+      pmBanner.classList.remove('hidden');
+      document.getElementById('premove-banner-text').textContent = t('premoveQueued', { count: pmLen });
+    } else {
+      pmBanner.classList.add('hidden');
+    }
+
+    // Live Evaluation Bar, Opening Explorer & Captured Material Tray
+    const ev = evaluatePosition(this.state, 0);
+    const evalFill = document.getElementById('eval-fill-white');
+    const evalLbl = document.getElementById('eval-score-label');
+    if (evalFill && evalLbl) {
+      evalFill.style.height = `${ev.percent}%`;
+      evalLbl.textContent = ev.display;
+    }
+
+    const openingName = detectOpening(this.state);
+    const openRow = document.getElementById('opening-row');
+    if (openRow) {
+      openRow.classList.toggle('hidden', !openingName);
+      document.getElementById('opening-name').textContent = openingName;
+    }
+
+    this._renderCapturedTray();
+    this._renderFactionList();
+    this._renderOrdersBar();
+    this._renderPocket();
+    this._renderShop();
+    const hasAnyOrdersGroup =
+      !document.getElementById('orders-section').classList.contains('hidden') ||
+      !document.getElementById('pocket-section').classList.contains('hidden') ||
+      !document.getElementById('shop-section').classList.contains('hidden');
+    document.getElementById('mobile-orders-empty')?.classList.toggle('hidden', hasAnyOrdersGroup);
+    this._updateInspector();
+  }
+
+  _renderCapturedTray() {
+    const tray = document.getElementById('captured-tray');
+    if (!tray || !this.state) return;
+    const summary = computeMaterialSummary(this.state);
+    tray.innerHTML = '';
+    for (const f of this.state.factions) {
+      const info = summary[f.id];
+      if (!info) continue;
+      if (info.captured.length === 0 && info.lead <= 0) continue;
+      const icons = info.captured.map((tid) => PIECE_DEFS[tid]?.glyph || tid).join('');
+      const row = document.createElement('div');
+      row.className = 'captured-row';
+      row.innerHTML = `
+        <span style="color:${f.color};font-weight:700;">${f.short}</span>
+        <span class="captured-glyphs">${icons || '—'}</span>
+        <span>${info.lead > 0 ? `+${Number.isInteger(info.lead) ? info.lead : info.lead.toFixed(1)}` : ''}</span>
+      `;
+      tray.appendChild(row);
+    }
+  }
+
+  _updatePlanningBanner() {
+    const f = this.getActiveFaction();
+    if (!f) return;
+    const plan = this.state.plannedOrders[f.id];
+    document.getElementById('planning-title').textContent = t('planningTitleFor', { name: f.name });
+    document.getElementById('planning-detail').textContent = plan
+      ? t('planningQueued', {
+          desc: plan.type === 'move'
+            ? `${PIECE_DEFS[plan.move.dropType || this.state.pieces.find((p) => p.uid === plan.move.pieceUid)?.type]?.shortCode} → ${coordToAlgebraic(plan.move.toX, plan.move.toY, this.state.height)}`
+            : plan.type.toUpperCase()
+        })
+      : t('planningDetailEmpty');
+  }
+
+  _renderFactionList() {
+    const list = document.getElementById('faction-list');
+    list.innerHTML = '';
+    const active = this.getActiveFaction();
+    const viewerId = this._getViewerFactionId();
+
+    for (const f of this.state.factions) {
+      const row = document.createElement('div');
+      row.className = `faction-row ${active?.id === f.id && this.state.phase !== 'GAME_OVER' ? 'active-turn' : ''} ${f.eliminated ? 'eliminated' : ''}`;
+      const inCheck = !f.eliminated && isFactionInCheck(this.state, f.id);
+      const count = this.state.pieces.filter((p) => p.owner === f.id).length;
+      const docName = t(`doctrines.${f.doctrine || 'balanced'}.name`);
+
+      let tags = '';
+      if (inCheck) tags += '<span class="tag-check">CHK</span>';
+      if (viewerId !== null && hasActiveNAP(this.state, viewerId, f.id)) {
+        tags += `<span class="badge badge-emerald">NAP</span>`;
+      }
+      if (f.vassalOf !== null) tags += `<span class="tag-vassal">VAS→${this.state.factions[f.vassalOf].short}</span>`;
+      else if (f.eliminated) tags += '<span class="tag-check">OUT</span>';
+
+      const clockHtml = this.state.timeControl && this.state.timeControl.id !== 'unlimited'
+        ? `<span class="clock-pill ${active?.id === f.id && !f.eliminated ? 'clock-active' : ''} ${!f.eliminated && f.clockMs > 0 && f.clockMs < 10000 ? 'clock-low' : ''}" data-clock-fid="${f.id}">${this._formatClock(f.clockMs)}</span>`
+        : '';
+
+      row.innerHTML = `
+        <div class="faction-id">
+          <span class="faction-swatch" style="background:${f.color}"></span>
+          <span class="faction-name" title="${f.name} · ${docName}">${f.name}${f.isAI ? ' 🤖' : ''}</span>
+        </div>
+        <div class="faction-meta">
+          ${tags}
+          ${this.state.rules.threeCheck ? `<span>✓${f.checksDelivered}/3</span>` : ''}
+          ${this.state.rules.logistics ? `<span>${f.sp}SP</span>` : `<span>${count}u</span>`}
+          ${clockHtml}
+        </div>
+      `;
+      list.appendChild(row);
+    }
+  }
+
+  _renderOrdersBar() {
+    const sec = document.getElementById('orders-section');
+    const enabled = this.state.rules.logistics && (this.state.phase === 'PLAYING' || this.state.phase === 'PLANNING');
+    sec.classList.toggle('hidden', !this.state.rules.logistics);
+    if (!this.state.rules.logistics) return;
+
+    const faction = this.getActiveFaction();
+    document.querySelectorAll('.order-btn').forEach((btn) => {
+      const orderId = btn.dataset.order;
+      const cost = faction ? getOrderSpCost(this.state, faction.id, orderId) : 0;
+      const costBadge = btn.querySelector('[data-order-cost]');
+      if (costBadge) costBadge.textContent = orderId === 'forage' ? '+4 SP' : `${cost} SP`;
+
+      const isHuman = this._canLocalControlFaction(faction) && enabled;
+      const disabledByTerrain = orderId === 'plant_mine' && !this.state.rules.terrain;
+      btn.disabled = !isHuman || disabledByTerrain || faction.sp < cost;
+      btn.classList.toggle(
+        'active',
+        (orderId === 'regroup' && this.activeOrderMode === 'regroup_target') ||
+        (orderId === 'plant_mine' && this.activeOrderMode === 'mine_target')
+      );
+    });
+  }
+
+  _renderPocket() {
+    const sec = document.getElementById('pocket-section');
+    const faction = this.getActiveFaction();
+    const show = this.state.rules.crazyhouse && this._canLocalControlFaction(faction);
+    sec.classList.toggle('hidden', !show);
+    if (!show) return;
+
+    const list = document.getElementById('pocket-list');
+    list.innerHTML = '';
+    const pocket = this.state.pockets[faction.id] || [];
+    if (pocket.length === 0) {
+      list.innerHTML = `<span class="small-note">${t('pocketEmpty')}</span>`;
+      return;
+    }
+
+    const counts = new Map();
+    for (const tId of pocket) counts.set(tId, (counts.get(tId) || 0) + 1);
+    for (const [typeId, cnt] of counts.entries()) {
+      const def = PIECE_DEFS[typeId];
+      const chip = document.createElement('button');
+      chip.className = `pocket-chip ${this.selectedPocketType === typeId ? 'active' : ''}`;
+      chip.textContent = `${def.glyph} ${def.shortCode} ×${cnt}`;
+      chip.addEventListener('click', () => {
+        this.selectedPocketType = this.selectedPocketType === typeId ? null : typeId;
+        this.selectedShopType = null;
+        this.selectedUid = null;
+        if (this.selectedPocketType) {
+          const grid = buildOccupancyGrid(this.state.pieces, this.state.width, this.state.height);
+          this.renderer.orderTargetHighlight = getCrazyhouseDropMoves(this.state, faction.id, grid)
+            .filter((d) => d.dropType === typeId)
+            .map((d) => ({ x: d.toX, y: d.toY }));
+          if (window.innerWidth <= 768) this._setMobileDrawer(null);
+        } else {
+          this.renderer.orderTargetHighlight = [];
+        }
+        this._renderPocket();
+      });
+      list.appendChild(chip);
+    }
+  }
+
+  _updateDraftHighlights() {
+    const f = this.getActiveFaction();
+    if (!f || !this.selectedShopType) {
+      this.renderer.orderTargetHighlight = [];
+      return;
+    }
+    this.renderer.orderTargetHighlight = getReinforcementSpawnTiles(
+      this.state, f.id, this.selectedShopType, { isDraft: this.state.phase === 'DRAFT' }
+    );
+  }
+
+  _renderShop() {
+    const sec = document.getElementById('shop-section');
+    const isDraft = this.state.phase === 'DRAFT';
+    const show = this.state.rules.logistics || isDraft;
+    sec.classList.toggle('hidden', !show);
+    if (!show) return;
+
+    const faction = this.getActiveFaction();
+    document.getElementById('shop-title').textContent = isDraft ? t('draftTitle') : t('shopTitle');
+    document.getElementById('shop-sp-badge').textContent = `${faction ? faction.sp : 0} SP`;
+    document.getElementById('draft-controls').classList.toggle('hidden', !isDraft || !this._canLocalControlFaction(faction));
+
+    const list = document.getElementById('shop-list');
+    list.innerHTML = '';
+
+    for (const def of RECRUITABLE_PIECES) {
+      const btn = document.createElement('button');
+      const cost = faction && !isDraft ? getRecruitSpCost(this.state, faction.id, def.id) : def.recruitCost;
+      const canBuy = this._canLocalControlFaction(faction) && faction.sp >= cost;
+      const pName = getPieceText(def.id).name;
+      btn.className = `shop-card ${this.selectedShopType === def.id ? 'selected' : ''}`;
+      btn.disabled = !canBuy;
+      btn.innerHTML = `
+        <div class="shop-card-top">
+          <span>${def.shortCode}</span>
+          <span style="color:var(--accent-emerald)">${cost} SP</span>
+        </div>
+        <div class="shop-card-name" title="${pName}">${pName}</div>
+      `;
+      btn.addEventListener('click', () => {
+        this.selectedShopType = this.selectedShopType === def.id ? null : def.id;
+        this.selectedPocketType = null;
+        this.selectedUid = null;
+        this.renderer.legalMovesForSelected = [];
+        this._updateDraftHighlights();
+        if (this.selectedShopType && window.innerWidth <= 768) this._setMobileDrawer(null);
+        this._renderShop();
+      });
+      list.appendChild(btn);
+    }
+  }
+
+  _updateInspector() {
+    const body = document.getElementById('inspector-body');
+    const branchBadge = document.getElementById('inspector-branch');
+    if (!this.state) return;
+
+    let piece = null;
+    let hoveredTile = null;
+    if (this.hoveredCoords) {
+      hoveredTile = this.state.tiles[this.hoveredCoords.y]?.[this.hoveredCoords.x] || null;
+      piece = this.state.pieces.find((p) => p.x === this.hoveredCoords.x && p.y === this.hoveredCoords.y);
+      if (
+        piece &&
+        this.state.rules.fogOfWar &&
+        this.renderer.visibleSet &&
+        !this.renderer.alliedViewerIds.has(piece.owner) &&
+        !this.renderer.visibleSet.has(tileKey(piece.x, piece.y))
+      ) {
+        piece = null;
+      }
+    }
+    if (!piece && this.selectedUid) {
+      piece = this.state.pieces.find((p) => p.uid === this.selectedUid);
+    }
+
+    if (!piece) {
+      branchBadge.textContent = t('inspectorIdle');
+      const terrainNote = hoveredTile && this.state.rules.terrain && hoveredTile.terrain !== 'none'
+        ? `<div class="vector-tag" style="margin-bottom:6px;">${t(`terrain${hoveredTile.terrain[0].toUpperCase()}${hoveredTile.terrain.slice(1)}`)}</div>`
+        : '';
+      const fogNote = hoveredTile && this.state.rules.fogOfWar && this.renderer.visibleSet && !this.renderer.visibleSet.has(tileKey(hoveredTile.x, hoveredTile.y))
+        ? `<div class="supply-pill supply-cut" style="margin-bottom:6px;">${t('fogHiddenMsg')}</div>`
+        : '';
+      body.innerHTML = `${fogNote}${terrainNote}<div class="inspector-empty">${t('inspectorEmpty')}</div>`;
+      return;
+    }
+
+    // Disguise enemy Decoy King in Fog of War mode
+    const disguised =
+      this.state.rules.fogOfWar &&
+      piece.type === 'decoy_king' &&
+      !this.renderer.alliedViewerIds.has(piece.owner);
+
+    const displayType = disguised ? 'king' : piece.type;
+    const def = PIECE_DEFS[displayType];
+    const pText = getPieceText(displayType);
+    const faction = this.state.factions[piece.owner];
+    branchBadge.textContent = def.branch.toUpperCase();
+
+    const supNet = this.supplyCache.get(piece.owner);
+    const supInfo = supNet?.suppliedPieces.get(piece.uid);
+    const effectiveCost = this.state.rules.logistics
+      ? getActionSpCost(this.state, { pieceUid: piece.uid, spExtra: 0 }, supNet)
+      : 0;
+
+    const tags = [];
+    for (const s of def.vectors.slides) tags.push(`Slide: ${s.dirs}${s.minDist > 1 ? ` (≥${s.minDist})` : ''}`);
+    for (const l of def.vectors.leaps) tags.push(`Leap: (${l.dx},${l.dy})`);
+    for (const st of def.vectors.steps) tags.push(`Step: ${st.dirs} ×${st.dist}${!st.canCapture ? ' (No Cap)' : ''}`);
+    for (const r of def.vectors.ranged) tags.push(`Ranged: ${r.dirs} ${r.minDist}–${r.maxDist + (displayType === 'catapult' && faction.doctrine === 'siege' ? 1 : 0)}`);
+    if (piece.isRoyal || disguised) tags.push('ROYAL');
+    if (piece.entrenched) tags.push('ENTRENCHED');
+    if (piece.forcedMarch) tags.push('FORCED MARCH');
+
+    const tile = this.state.tiles[piece.y]?.[piece.x];
+    if (tile && this.state.rules.terrain && tile.terrain !== 'none') {
+      tags.push(t(`terrain${tile.terrain[0].toUpperCase()}${tile.terrain.slice(1)}`));
+    }
+
+    let supplyHtml = '';
+    if (this.state.rules.logistics && supInfo && this.renderer.alliedViewerIds.has(piece.owner)) {
+      if (supInfo.supplied) {
+        supplyHtml = `<div class="supply-pill supply-ok">${t('inspectorSupplied', {
+          anchor: supInfo.anchorLabel,
+          dist: supInfo.distance,
+          unit: supInfo.distance === 1 ? t('tileUnit') : t('tilesUnit')
+        })}</div>`;
+      } else {
+        const zealotExempt = faction.doctrine === 'zealot' && def.branch === 'infantry';
+        supplyHtml = `<div class="supply-pill supply-cut">${zealotExempt ? t('inspectorCutoffZealot') : t('inspectorCutoff')}</div>`;
+      }
+    }
+
+    body.innerHTML = `
+      <div class="inspector-title">
+        <h3 style="color:${faction.color}">${def.glyph} ${pText.name}</h3>
+        <span class="badge">${coordToAlgebraic(piece.x, piece.y, this.state.height)}</span>
+      </div>
+      <div class="inspector-stats">
+        <div class="stat-box">
+          <div class="stat-label">${t('inspectorFaction')}</div>
+          <div class="stat-value" style="color:${faction.color}">${faction.short} · ${t(`doctrines.${faction.doctrine || 'balanced'}.name`).split(' ')[0]}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">${t('inspectorSpCost')}</div>
+          <div class="stat-value">${this.state.rules.logistics ? `${effectiveCost} SP (Base ${def.spMoveCost})` : t('inspectorFree')}</div>
+        </div>
+      </div>
+      ${supplyHtml}
+      <div class="vector-tags">
+        ${tags.map((tag) => `<span class="vector-tag">${tag}</span>`).join('')}
+      </div>
+      <p class="inspector-desc">${pText.desc}</p>
+    `;
+  }
+
+  _addLog(turn, factionName, text, clsInfo = null) {
+    if (!this.state) return;
+    const badgeStr = clsInfo?.badge ? ` [${clsInfo.badge}]` : '';
+    this.state.history.push({ turn, faction: factionName, text: `${text}${badgeStr}` });
+    const log = document.getElementById('match-log');
+    const div = document.createElement('div');
+    div.className = 'log-entry';
+    const badgeHtml = clsInfo?.badge
+      ? `<span class="log-badge log-badge-${clsInfo.cls}" title="${clsInfo.label}">${clsInfo.badge}</span>`
+      : '';
+    div.innerHTML = `<span class="log-turn">[T${turn} ${factionName}]</span> ${text}${badgeHtml}`;
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  window.__OMNICHESS = new OmniChessApp();
+});
