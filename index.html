@@ -2563,6 +2563,8 @@
     body.eco-mode .studio-feedback-box,
     body.eco-mode .studio-shortcuts-card,
     body.eco-mode .studio-privacy-card,
+    body.eco-mode .passport-cloud-card,
+    body.eco-mode .auth-signedin-card,
     body.eco-mode .hero-discord-banner {
       background-color: #0b1120ee !important;
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6) !important;
@@ -3932,6 +3934,598 @@
       }
     }
 
+    /* ==========================================================================
+       FIREBASE AUTHENTICATION & CLOUD FIRESTORE SYNC UI
+       ========================================================================== */
+    .avatar-photo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
+    }
+
+    /* Header Cloud Auth Pill */
+    .cloud-header-btn {
+      background: rgba(14, 165, 233, 0.14);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: #e0f2fe;
+      white-space: nowrap;
+      max-width: 220px;
+      position: relative;
+    }
+    .cloud-header-btn:hover {
+      background: rgba(56, 189, 248, 0.24);
+      border-color: #38bdf8;
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.35);
+      transform: translateY(-1px);
+    }
+    .cloud-header-btn.logged-in {
+      background: rgba(15, 23, 42, 0.85);
+      border-color: rgba(34, 197, 94, 0.45);
+      padding: 4px 10px 4px 6px;
+    }
+    .cloud-header-btn.logged-in:hover {
+      border-color: #4ade80;
+      box-shadow: 0 0 16px rgba(34, 197, 94, 0.3);
+    }
+    .cloud-header-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.2);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .cloud-header-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 135px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .cloud-sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748b;
+      flex-shrink: 0;
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+    .cloud-sync-dot.synced {
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.9);
+    }
+    .cloud-sync-dot.syncing {
+      background: #38bdf8;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.95);
+      animation: pulseGlow 0.9s infinite ease-in-out;
+    }
+    .cloud-sync-dot.offline {
+      background: #f59e0b;
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.85);
+    }
+
+    /* Commander Dossier Cloud Sync Panel */
+    .passport-cloud-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .passport-cloud-card {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .passport-cloud-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .passport-cloud-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .passport-cloud-email {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .passport-cloud-sub {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .passport-cloud-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-cloud-primary {
+      background: linear-gradient(135deg, var(--accent-color), rgba(var(--accent-rgb), 0.8));
+      border: none;
+      border-radius: var(--radius-sm);
+      color: #030712;
+      padding: 8px 14px;
+      min-height: 36px;
+      font-size: 0.76rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: var(--transition-standard);
+      box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.28);
+    }
+    .btn-cloud-primary:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+      box-shadow: 0 0 20px rgba(var(--accent-rgb), 0.45);
+    }
+    .btn-cloud-primary:active {
+      transform: scale(0.97);
+    }
+
+    /* Footer Cloud Status Pill */
+    .sys-cloud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      color: #cbd5e1;
+      border-color: rgba(56, 189, 248, 0.28);
+    }
+    .sys-cloud-pill.synced {
+      color: #4ade80;
+      border-color: rgba(34, 197, 94, 0.35);
+      background: rgba(34, 197, 94, 0.1);
+    }
+    .sys-cloud-pill.syncing {
+      color: #38bdf8;
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .sys-cloud-pill.offline {
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.38);
+      background: rgba(245, 158, 11, 0.1);
+    }
+
+    /* Cyber-Terminal Auth Modal */
+    .auth-modal-card {
+      max-width: 480px;
+      border: 1px solid rgba(var(--accent-rgb), 0.38);
+      box-shadow: 0 25px 65px rgba(0, 0, 0, 0.94), 0 0 36px rgba(var(--accent-rgb), 0.22);
+      position: relative;
+    }
+    .auth-modal-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent-color), transparent);
+      box-shadow: 0 0 12px var(--accent-color);
+      z-index: 2;
+      pointer-events: none;
+    }
+    .auth-view-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .auth-feedback-banner {
+      display: none;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.45;
+      border: 1px solid transparent;
+      animation: fadeIn 0.2s ease-out;
+    }
+    .auth-feedback-banner.visible {
+      display: block;
+    }
+    .auth-feedback-banner.error {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+    .auth-feedback-banner.success {
+      background: rgba(34, 197, 94, 0.14);
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
+    .auth-feedback-banner.info {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #bae6fd;
+    }
+
+    .btn-google-signin {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: var(--transition-standard);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+    .btn-google-signin:hover:not(:disabled) {
+      background: #f8fafc;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 22px rgba(255, 255, 255, 0.22);
+    }
+    .btn-google-signin:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+    .btn-google-signin:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+    .google-g-svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #64748b;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+    .auth-divider::before,
+    .auth-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border-subtle);
+    }
+
+    .auth-mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: rgba(3, 7, 18, 0.6);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+    .auth-mode-tab {
+      background: transparent;
+      border: none;
+      border-radius: var(--radius-sm);
+      color: #94a3b8;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition-standard);
+      min-height: 36px;
+    }
+    .auth-mode-tab:hover {
+      color: #fff;
+    }
+    .auth-mode-tab.active {
+      background: rgba(var(--accent-rgb), 0.18);
+      color: var(--accent-color);
+      border: 1px solid rgba(var(--accent-rgb), 0.4);
+      box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.16);
+    }
+
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .auth-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .auth-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .auth-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .auth-input {
+      width: 100%;
+      background: rgba(3, 7, 18, 0.7);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      color: #f8fafc;
+      font-family: var(--font-stack);
+      font-size: 0.86rem;
+      padding: 10px 12px;
+      min-height: 44px;
+      outline: none;
+      transition: var(--transition-standard);
+    }
+    .auth-input:focus {
+      border-color: var(--accent-color);
+      box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.25);
+    }
+    .btn-auth-eye {
+      position: absolute;
+      right: 8px;
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      cursor: pointer;
+      font-size: 0.9rem;
+      padding: 6px;
+    }
+    .btn-auth-eye:hover {
+      color: #fff;
+    }
+    .auth-helper-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+    .btn-auth-link {
+      background: transparent;
+      border: none;
+      color: #38bdf8;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 4px;
+      text-decoration: underline;
+    }
+    .btn-auth-link:hover {
+      color: #7dd3fc;
+    }
+    .btn-auth-submit {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--accent-color), rgba(var(--accent-rgb), 0.8));
+      border: none;
+      color: #030712;
+      font-size: 0.88rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: var(--transition-standard);
+      box-shadow: 0 0 22px rgba(var(--accent-rgb), 0.3);
+    }
+    .btn-auth-submit:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+      box-shadow: 0 0 28px rgba(var(--accent-rgb), 0.5);
+    }
+    .btn-auth-submit:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    /* Signed-In Account Card */
+    .auth-signedin-card {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .auth-identity-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .auth-user-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(var(--accent-rgb), 0.18);
+      border: 2px solid var(--accent-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .auth-user-details {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      flex: 1;
+    }
+    .auth-user-email {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .auth-uid-badge {
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      color: #94a3b8;
+      background: rgba(3, 7, 18, 0.6);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 2px 6px;
+      align-self: flex-start;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .auth-sync-telemetry {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .auth-sync-state-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 800;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #4ade80;
+    }
+    .auth-sync-state-pill.syncing {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #38bdf8;
+    }
+    .auth-sync-state-pill.offline {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fbbf24;
+    }
+    .auth-last-sync {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: #94a3b8;
+    }
+    .auth-conflict-box {
+      display: none;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.42);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .auth-conflict-box.visible {
+      display: flex;
+    }
+    .auth-conflict-title {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #fbbf24;
+    }
+    .auth-conflict-desc {
+      font-size: 0.74rem;
+      color: #cbd5e1;
+      line-height: 1.4;
+    }
+    .auth-conflict-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .auth-account-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn-auth-signout {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      border-radius: var(--radius-md);
+      color: #fca5a5;
+      padding: 10px 14px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition-standard);
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-auth-signout:hover {
+      background: rgba(239, 68, 68, 0.28);
+      border-color: #ef4444;
+      color: #ffffff;
+    }
+
+    @media (max-width: 1360px) {
+      .cloud-header-btn:not(.logged-in) .cloud-header-label {
+        display: none;
+      }
+      .cloud-header-btn {
+        padding: 6px 10px;
+      }
+      .cloud-header-label {
+        max-width: 90px;
+      }
+    }
+    @media (max-width: 720px) {
+      .cloud-header-label {
+        display: none !important;
+      }
+      .cloud-header-btn {
+        padding: 5px 8px !important;
+        min-height: 36px;
+      }
+      .auth-account-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -4026,6 +4620,13 @@
         <!-- Studio Hub / Info Trigger -->
         <button class="header-pill-btn header-info-btn" id="btnHeaderStudioHub" onclick="openStudioHubModal()" title="Studio Hub / About">
           <span class="header-info-glyph">ℹ</span>
+        </button>
+
+        <!-- Cloud Account & Sync Trigger -->
+        <button class="header-pill-btn cloud-header-btn" id="btnHeaderCloudAuth" onclick="openAuthModal()" onmouseenter="SoundFX.playHover()" title="Sign In / Cloud Sync">
+          <span class="cloud-header-avatar" id="headerCloudAvatar">☁️</span>
+          <span class="cloud-header-label" id="headerCloudLabel">Sign In / Cloud Sync</span>
+          <span class="cloud-sync-dot" id="headerCloudDot" style="display:none;"></span>
         </button>
 
         <!-- Commander Profile Pill -->
@@ -4297,6 +4898,10 @@
           <svg class="discord-svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
           <span id="sysDiscordLabel">Community Discord</span>
         </a>
+        <div class="sys-pill sys-cloud-pill" onclick="openAuthModal()" id="sysCloudPill" title="Cloud Sync Status — Click to manage account">
+          <span class="cloud-sync-dot" id="sysCloudDot"></span>
+          <span id="sysCloudText">Cloud: Local Only</span>
+        </div>
         <div class="sys-pill" onclick="toggleEcoMode()" id="sysEcoIndicator" title="Toggle Battery Saver / Eco Mode (Pauses particles & blurs for GPU efficiency)">
           <span>ECO: </span><strong style="color:#22c55e" id="sysEcoText">OFF</strong>
         </div>
@@ -4527,6 +5132,28 @@
             <button class="accent-choice" data-color="#f1c40f" style="background:#f1c40f" onclick="setAccentLock('#f1c40f')" title="Bronze Gold"></button>
           </div>
         </div>
+
+        <!-- Cloud Account & Cross-Device Sync Panel -->
+        <div class="passport-cloud-section" id="passportCloudSection">
+          <span class="passport-section-title" id="passportCloudTitle">Cloud Account &amp; Cross-Device Sync</span>
+          <div class="passport-cloud-card">
+            <div class="passport-cloud-info">
+              <div class="cloud-header-avatar" id="passportCloudAvatar" style="width:36px; height:36px; font-size:1rem;">☁️</div>
+              <div class="passport-cloud-meta">
+                <span class="passport-cloud-email" id="passportCloudStatusTitle">Local Sandbox Mode</span>
+                <span class="passport-cloud-sub" id="passportCloudStatusSub">Sign in to sync saves, playtime &amp; trophies across devices</span>
+              </div>
+            </div>
+            <div class="passport-cloud-actions">
+              <button class="btn-secondary-action" id="btnPassportSyncNow" style="display:none; min-height:36px; padding:7px 12px;" onclick="cloudManualSyncNow()">
+                <span>🔄</span> <span id="passportSyncNowLabel">Sync Now</span>
+              </button>
+              <button class="btn-cloud-primary" id="btnPassportCloudAuth" onclick="openAuthModal()">
+                <span>☁️</span> <span id="passportCloudBtnLabel">Sign In / Cloud Sync</span>
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="passport-footer">
@@ -4550,6 +5177,116 @@
     </div>
   </div>
 
+
+  <!-- ==========================================================================
+       CLOUD ACCOUNT / FIREBASE AUTH MODAL
+       ========================================================================== -->
+  <div class="passport-modal-backdrop" id="authModal" onclick="closeAuthModalOnBackdrop(event)">
+    <div class="passport-modal-card auth-modal-card">
+      <div class="passport-header">
+        <div class="passport-profile-strip">
+          <div class="passport-avatar-lg" id="authHeaderEmblem" style="background:rgba(var(--accent-rgb), 0.16); border-color:var(--accent-color); color:var(--accent-color)">☁️</div>
+          <div class="passport-user-info">
+            <span class="passport-username" id="authModalTitle">Cloud Command Account</span>
+            <span class="passport-rank" id="authModalSubtitle">Cross-Device Firestore Progress Synchronization</span>
+          </div>
+        </div>
+        <button class="win-btn close" onclick="closeAuthModal()" aria-label="Close Auth Modal">✕</button>
+      </div>
+
+      <div class="passport-body">
+        <div class="auth-feedback-banner" id="authFeedbackBanner"></div>
+
+        <!-- Signed-Out View -->
+        <div class="auth-view-panel" id="authSignedOutView">
+          <button type="button" class="btn-google-signin" id="btnGoogleSignIn" onclick="cloudGoogleSignIn()">
+            <svg class="google-g-svg" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+              <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+            </svg>
+            <span id="btnGoogleSignInLabel">Continue with Google</span>
+          </button>
+
+          <div class="auth-divider"><span id="authDividerLabel">OR EMAIL CREDENTIALS</span></div>
+
+          <div class="auth-mode-tabs">
+            <button type="button" class="auth-mode-tab active" id="authTabSignIn" onclick="switchAuthMode('signin')">Sign In</button>
+            <button type="button" class="auth-mode-tab" id="authTabRegister" onclick="switchAuthMode('register')">Create Account</button>
+          </div>
+
+          <form class="auth-form" onsubmit="cloudEmailAuthSubmit(event)">
+            <div class="auth-field">
+              <label class="auth-label" id="authEmailLabel" for="authEmailInput">Email Address</label>
+              <input type="email" id="authEmailInput" class="auth-input" autocomplete="email" placeholder="commander@knice-studios.com" required />
+            </div>
+
+            <div class="auth-field">
+              <label class="auth-label" id="authPasswordLabel" for="authPasswordInput">Password</label>
+              <div class="auth-input-wrap">
+                <input type="password" id="authPasswordInput" class="auth-input" autocomplete="current-password" placeholder="••••••••" minlength="6" required />
+                <button type="button" class="btn-auth-eye" onclick="toggleAuthPasswordVis()" title="Toggle Password Visibility">👁️</button>
+              </div>
+            </div>
+
+            <div class="auth-helper-row" id="authForgotRow">
+              <button type="button" class="btn-auth-link" id="btnPasswordReset" onclick="cloudPasswordReset()">Forgot password? Send reset email</button>
+            </div>
+
+            <button type="submit" class="btn-auth-submit" id="btnEmailAuthSubmit">
+              <span>🔐</span> <span id="btnEmailAuthSubmitLabel">Sign In with Email</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Signed-In View -->
+        <div class="auth-view-panel" id="authSignedInView" style="display:none;">
+          <div class="auth-signedin-card">
+            <div class="auth-identity-row">
+              <div class="auth-user-avatar" id="authUserAvatar">👤</div>
+              <div class="auth-user-details">
+                <span class="auth-user-email" id="authUserEmail">commander@example.com</span>
+                <span class="auth-uid-badge" id="authUserUid">UID: ---</span>
+              </div>
+            </div>
+
+            <div class="auth-sync-telemetry">
+              <span class="auth-sync-state-pill" id="authSyncStatePill">☁️ Cloud Synced</span>
+              <span class="auth-last-sync" id="authLastSyncTime">Last sync: Just now</span>
+            </div>
+          </div>
+
+          <!-- Optional Profile / Device Conflict Resolution Box -->
+          <div class="auth-conflict-box" id="authConflictBox">
+            <span class="auth-conflict-title" id="authConflictTitle">Profile Sync Notice</span>
+            <p class="auth-conflict-desc" id="authConflictDesc">
+              Both this device and your cloud account had different Commander profiles. Stats and achievements were safely merged; choose which callsign/emblem profile to keep:
+            </p>
+            <div class="auth-conflict-actions">
+              <button type="button" class="btn-secondary-action" style="padding:7px 12px; min-height:36px;" onclick="cloudResolveConflict('cloud')" id="btnConflictUseCloud">Use Cloud Profile</button>
+              <button type="button" class="btn-secondary-action" style="padding:7px 12px; min-height:36px;" onclick="cloudResolveConflict('local')" id="btnConflictKeepLocal">Keep Local Profile</button>
+            </div>
+          </div>
+
+          <div class="auth-account-actions">
+            <button type="button" class="btn-auth-submit" id="btnCloudSyncNow" onclick="cloudManualSyncNow()">
+              <span>🔄</span> <span id="btnCloudSyncNowLabel">Sync Now</span>
+            </button>
+            <button type="button" class="btn-auth-signout" id="btnCloudSignOut" onclick="cloudSignOut()">
+              <span>🚪</span> <span id="btnCloudSignOutLabel">Sign Out</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="passport-footer">
+        <div class="passport-footer-row" style="justify-content: flex-end;">
+          <button class="btn-secondary-action" style="background:#0284c7; color:#fff" onclick="closeAuthModal()" id="btnCloseAuthModal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- ==========================================================================
        SCREENSHOT GALLERY MODAL
@@ -6152,10 +6889,13 @@
       SoundFX.setMuted(launcherState.muted);
     }
 
-    function saveState() {
+    function saveState(opts = {}) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(launcherState));
       } catch(e) {}
+      if (!opts.skipCloud && typeof scheduleCloudSync === 'function') {
+        scheduleCloudSync();
+      }
     }
 
     function unlockAchievement(id) {
@@ -6459,6 +7199,7 @@
         // Modal dismissals on Escape
         if (e.key === 'Escape') {
           closePassportModal();
+          closeAuthModal();
           closeStudioHubModal();
           closeScreenshotGalleryModal();
           closeVersionDropdown();
@@ -6470,7 +7211,7 @@
         // Desktop accessibility: keyboard navigation when not focused on an input or modal
         const activeTag = document.activeElement ? document.activeElement.tagName : '';
         const isTyping = (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT');
-        const hasOpenModal = ['passportModal', 'studioHubModal', 'screenshotGalleryModal', 'versionBottomSheet']
+        const hasOpenModal = ['passportModal', 'authModal', 'studioHubModal', 'screenshotGalleryModal', 'versionBottomSheet']
           .some(id => document.getElementById(id)?.classList.contains('active'));
 
         if (!isTyping && !hasOpenModal) {
@@ -7719,6 +8460,9 @@
         launcherState.games[currentRunningGame.gameId].lastPlayedTimestamp = Date.now();
       }
       saveState();
+      if (typeof flushCloudSyncNow === 'function') {
+        flushCloudSyncNow();
+      }
     }
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') {
@@ -7857,7 +8601,38 @@
         discord_kicker: 'KNICE STUDIOS COMMUNITY',
         discord_sub: 'Devlogs, tournaments, feedback & live P2P matchmaking',
         discord_footer_pill: 'Community Discord',
-        discord_sidebar_link: 'Discord ↗'
+        discord_sidebar_link: 'Discord ↗',
+        cloud_signin_btn: 'Sign In / Cloud Sync',
+        cloud_manage_btn: 'Cloud Account',
+        cloud_section_title: 'Cloud Account & Cross-Device Sync',
+        cloud_local_title: 'Local Sandbox Mode',
+        cloud_local_sub: 'Sign in to sync saves, playtime & trophies across devices',
+        cloud_sync_now: 'Sync Now',
+        cloud_synced_status: 'Cloud Synced',
+        cloud_syncing_status: 'Syncing...',
+        cloud_offline_status: 'Offline - Saved Locally',
+        cloud_footer_local: 'Cloud: Local Only',
+        cloud_footer_synced: 'Cloud Synced',
+        cloud_footer_syncing: 'Syncing...',
+        cloud_footer_offline: 'Offline - Saved Locally',
+        auth_modal_title: 'Cloud Command Account',
+        auth_modal_sub: 'Cross-Device Firestore Progress Synchronization',
+        auth_google_btn: 'Continue with Google',
+        auth_divider: 'OR EMAIL CREDENTIALS',
+        auth_tab_signin: 'Sign In',
+        auth_tab_register: 'Create Account',
+        auth_email_lbl: 'Email Address',
+        auth_pass_lbl: 'Password',
+        auth_forgot_btn: 'Forgot password? Send reset email',
+        auth_submit_signin: 'Sign In with Email',
+        auth_submit_register: 'Create Account',
+        auth_signout_btn: 'Sign Out',
+        auth_close_btn: 'Close',
+        auth_last_sync_prefix: 'Last sync:',
+        auth_conflict_title: 'Profile Sync Notice',
+        auth_conflict_desc: 'Both this device and your cloud account had different Commander profiles. Stats and achievements were safely merged; choose which callsign/emblem profile to keep:',
+        auth_conflict_cloud: 'Use Cloud Profile',
+        auth_conflict_local: 'Keep Local Profile'
       },
       ru: {
         system_online: 'СИСТЕМА ОНЛАЙН',
@@ -7982,7 +8757,38 @@
         discord_kicker: 'СООБЩЕСТВО KNICE STUDIOS',
         discord_sub: 'Девлоги, турниры, идеи и живой P2P-подбор матчей',
         discord_footer_pill: 'Discord сообщества',
-        discord_sidebar_link: 'Discord ↗'
+        discord_sidebar_link: 'Discord ↗',
+        cloud_signin_btn: 'Вход / Облако',
+        cloud_manage_btn: 'Аккаунт',
+        cloud_section_title: 'Облачный аккаунт и синхронизация',
+        cloud_local_title: 'Локальный режим',
+        cloud_local_sub: 'Войдите для синхронизации сохранений, времени и трофеев',
+        cloud_sync_now: 'Синхронизировать',
+        cloud_synced_status: 'Синхронизировано',
+        cloud_syncing_status: 'Синхронизация...',
+        cloud_offline_status: 'Офлайн — сохранено локально',
+        cloud_footer_local: 'Облако: Локально',
+        cloud_footer_synced: 'Облако: ОК',
+        cloud_footer_syncing: 'Синхронизация...',
+        cloud_footer_offline: 'Офлайн — локально',
+        auth_modal_title: 'Облачный аккаунт',
+        auth_modal_sub: 'Кросс-девайс синхронизация прогресса в Firestore',
+        auth_google_btn: 'Войти через Google',
+        auth_divider: 'ИЛИ ПОЧТА И ПАРОЛЬ',
+        auth_tab_signin: 'Вход',
+        auth_tab_register: 'Регистрация',
+        auth_email_lbl: 'Электронная почта',
+        auth_pass_lbl: 'Пароль',
+        auth_forgot_btn: 'Забыли пароль? Отправить сброс',
+        auth_submit_signin: 'Войти по почте',
+        auth_submit_register: 'Создать аккаунт',
+        auth_signout_btn: 'Выйти',
+        auth_close_btn: 'Закрыть',
+        auth_last_sync_prefix: 'Последняя синхр.:',
+        auth_conflict_title: 'Уведомление о профиле',
+        auth_conflict_desc: 'На этом устройстве и в облаке отличались профили Командующего. Статистика и достижения объединены; выберите, какой позывной и эмблему оставить:',
+        auth_conflict_cloud: 'Взять из облака',
+        auth_conflict_local: 'Оставить локальный'
       }
     };
 
@@ -8170,6 +8976,33 @@
       const sFbTa = document.getElementById('studioFeedbackText');
       if (sFbTa) sFbTa.placeholder = t('studio_msg_ph');
 
+      // Auth & Cloud Sync localization wiring
+      const cloudTextMap = {
+        passportCloudTitle: 'cloud_section_title',
+        passportSyncNowLabel: 'cloud_sync_now',
+        authModalTitle: 'auth_modal_title',
+        authModalSubtitle: 'auth_modal_sub',
+        btnGoogleSignInLabel: 'auth_google_btn',
+        authDividerLabel: 'auth_divider',
+        authTabSignIn: 'auth_tab_signin',
+        authTabRegister: 'auth_tab_register',
+        authEmailLabel: 'auth_email_lbl',
+        authPasswordLabel: 'auth_pass_lbl',
+        btnPasswordReset: 'auth_forgot_btn',
+        btnCloudSyncNowLabel: 'cloud_sync_now',
+        btnCloudSignOutLabel: 'auth_signout_btn',
+        btnCloseAuthModal: 'auth_close_btn',
+        authConflictTitle: 'auth_conflict_title',
+        authConflictDesc: 'auth_conflict_desc',
+        btnConflictUseCloud: 'auth_conflict_cloud',
+        btnConflictKeepLocal: 'auth_conflict_local'
+      };
+      Object.entries(cloudTextMap).forEach(([elId, key]) => {
+        const el = document.getElementById(elId);
+        if (el) el.textContent = t(key);
+      });
+      if (typeof updateCloudUi === 'function') updateCloudUi();
+
       updateStudioTelemetry();
       applyLibraryView();
       updateTopBarNowPlaying();
@@ -8207,6 +9040,31 @@
     }
 
     /* Callsign and Avatar Management */
+    function renderAvatarSlot(el, avatarVal, fallback = '⚔️') {
+      if (!el) return;
+      const val = (typeof avatarVal === 'string' && avatarVal.trim()) ? avatarVal.trim() : fallback;
+      if (/^https?:\/\//i.test(val)) {
+        el.replaceChildren();
+        const img = document.createElement('img');
+        img.src = val;
+        img.alt = '';
+        img.className = 'avatar-photo-img';
+        img.referrerPolicy = 'no-referrer';
+        img.onerror = () => {
+          el.textContent = fallback;
+          el.style.background = '';
+          el.style.padding = '';
+        };
+        el.appendChild(img);
+        el.style.background = 'transparent';
+        el.style.padding = '0';
+      } else {
+        el.textContent = val;
+        el.style.background = '';
+        el.style.padding = '';
+      }
+    }
+
     function applyCallsignAndAvatar() {
       const callsign = launcherState.callsign || 'Commander';
       const avatar = launcherState.avatar || '⚔️';
@@ -8217,11 +9075,12 @@
       const pCallsign = document.getElementById('passportCallsignDisplay');
       const sysPilot = document.getElementById('sysActiveProfile');
 
-      if (hAvatar) hAvatar.textContent = avatar;
+      renderAvatarSlot(hAvatar, avatar, '⚔️');
       if (hCallsign) hCallsign.textContent = callsign;
-      if (pAvatar) pAvatar.textContent = avatar;
+      renderAvatarSlot(pAvatar, avatar, '⚔️');
       if (pCallsign) pCallsign.textContent = callsign;
       if (sysPilot) sysPilot.textContent = `PILOT: ${callsign}`;
+      if (typeof updateCloudUi === 'function') updateCloudUi();
     }
 
     function startEditCallsign() {
@@ -8644,7 +9503,806 @@
       const sortSelect = document.getElementById('librarySortSelect');
       if (sortSelect) sortSelect.value = launcherState.librarySort || 'default';
       if (launcherState.droneEnabled) SoundFX.startAmbientDrone();
+      if (typeof updateCloudUi === 'function') updateCloudUi();
     });
+
+    /* ==========================================================================
+       16. CLOUD SYNC ENGINE & AUTH MODAL CONTROLLERS (FIREBASE BRIDGE)
+       ========================================================================== */
+    const cloudState = {
+      sdkReady: false,
+      sdkError: null,
+      user: null,
+      syncStatus: 'signed_out', // 'signed_out' | 'synced' | 'syncing' | 'offline' | 'error'
+      lastSyncTimestamp: null,
+      debounceTimer: null,
+      dirty: false,
+      authMode: 'signin', // 'signin' | 'register'
+      conflictSnapshot: null,
+      lastAuthUidHandled: null
+    };
+
+    window.KniceFirebaseBridge = window.KniceFirebaseBridge || null;
+
+    function openAuthModal() {
+      SoundFX.playSelect();
+      clearAuthFeedback();
+      updateCloudUi();
+      const modal = document.getElementById('authModal');
+      if (modal) modal.classList.add('active');
+    }
+
+    function closeAuthModal() {
+      const modal = document.getElementById('authModal');
+      if (modal) modal.classList.remove('active');
+    }
+
+    function closeAuthModalOnBackdrop(e) {
+      if (e.target && e.target.id === 'authModal') {
+        closeAuthModal();
+      }
+    }
+
+    function switchAuthMode(mode) {
+      SoundFX.playSelect();
+      cloudState.authMode = (mode === 'register') ? 'register' : 'signin';
+      clearAuthFeedback();
+      updateCloudUi();
+    }
+
+    function toggleAuthPasswordVis() {
+      SoundFX.playSelect();
+      const inp = document.getElementById('authPasswordInput');
+      if (!inp) return;
+      inp.type = (inp.type === 'password') ? 'text' : 'password';
+    }
+
+    function showAuthFeedback(type, msg) {
+      const banner = document.getElementById('authFeedbackBanner');
+      if (!banner) return;
+      banner.className = `auth-feedback-banner visible ${type || 'info'}`;
+      banner.textContent = msg;
+    }
+
+    function clearAuthFeedback() {
+      const banner = document.getElementById('authFeedbackBanner');
+      if (!banner) return;
+      banner.className = 'auth-feedback-banner';
+      banner.textContent = '';
+    }
+
+    function formatCloudTimestamp(ts) {
+      if (!ts) return (launcherState.lang === 'ru') ? 'Нет данных' : 'Never';
+      const date = new Date(ts);
+      if (Number.isNaN(date.getTime())) return String(ts);
+      return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    function updateCloudUi() {
+      const user = cloudState.user;
+      const isSignedIn = Boolean(user);
+      const isOffline = (typeof navigator !== 'undefined' && navigator.onLine === false) || cloudState.syncStatus === 'offline';
+      const effectiveStatus = !isSignedIn
+        ? 'signed_out'
+        : (isOffline ? 'offline' : (cloudState.syncStatus === 'syncing' ? 'syncing' : (cloudState.syncStatus === 'error' ? 'offline' : 'synced')));
+
+      // Header button
+      const hBtn = document.getElementById('btnHeaderCloudAuth');
+      const hAv = document.getElementById('headerCloudAvatar');
+      const hLbl = document.getElementById('headerCloudLabel');
+      const hDot = document.getElementById('headerCloudDot');
+      if (hBtn && hAv && hLbl && hDot) {
+        if (isSignedIn) {
+          hBtn.classList.add('logged-in');
+          const displayLabel = user.displayName || user.email || launcherState.callsign || 'Cloud User';
+          hLbl.textContent = displayLabel;
+          hBtn.title = `${displayLabel} — ${effectiveStatus === 'syncing' ? t('cloud_syncing_status') : (effectiveStatus === 'offline' ? t('cloud_offline_status') : t('cloud_synced_status'))}`;
+          renderAvatarSlot(hAv, user.photoURL || launcherState.avatar || '👤', '👤');
+          hDot.style.display = 'inline-block';
+          hDot.className = `cloud-sync-dot ${effectiveStatus}`;
+        } else {
+          hBtn.classList.remove('logged-in');
+          hLbl.textContent = t('cloud_signin_btn');
+          hBtn.title = t('cloud_signin_btn');
+          renderAvatarSlot(hAv, '☁️', '☁️');
+          hDot.style.display = 'none';
+        }
+      }
+
+      // Footer pill
+      const sPill = document.getElementById('sysCloudPill');
+      const sDot = document.getElementById('sysCloudDot');
+      const sTxt = document.getElementById('sysCloudText');
+      if (sPill && sDot && sTxt) {
+        sPill.classList.remove('synced', 'syncing', 'offline');
+        if (!isSignedIn) {
+          sDot.className = 'cloud-sync-dot';
+          sTxt.textContent = t('cloud_footer_local');
+        } else {
+          sPill.classList.add(effectiveStatus);
+          sDot.className = `cloud-sync-dot ${effectiveStatus}`;
+          sTxt.textContent = effectiveStatus === 'syncing'
+            ? t('cloud_footer_syncing')
+            : (effectiveStatus === 'offline' ? t('cloud_footer_offline') : t('cloud_footer_synced'));
+        }
+      }
+
+      // Commander Dossier Cloud Sync panel
+      const pAv = document.getElementById('passportCloudAvatar');
+      const pTitle = document.getElementById('passportCloudStatusTitle');
+      const pSub = document.getElementById('passportCloudStatusSub');
+      const pSyncBtn = document.getElementById('btnPassportSyncNow');
+      const pAuthLbl = document.getElementById('passportCloudBtnLabel');
+      if (pAv && pTitle && pSub && pAuthLbl) {
+        if (isSignedIn) {
+          renderAvatarSlot(pAv, user.photoURL || launcherState.avatar || '👤', '👤');
+          pTitle.textContent = user.email || user.displayName || 'Connected Account';
+          const statusLabel = effectiveStatus === 'syncing'
+            ? t('cloud_syncing_status')
+            : (effectiveStatus === 'offline' ? t('cloud_offline_status') : t('cloud_synced_status'));
+          const timeSuffix = cloudState.lastSyncTimestamp ? ` • ${formatCloudTimestamp(cloudState.lastSyncTimestamp)}` : '';
+          pSub.textContent = `${statusLabel}${timeSuffix}`;
+          pAuthLbl.textContent = t('cloud_manage_btn');
+          if (pSyncBtn) pSyncBtn.style.display = 'inline-flex';
+        } else {
+          renderAvatarSlot(pAv, '☁️', '☁️');
+          pTitle.textContent = t('cloud_local_title');
+          pSub.textContent = t('cloud_local_sub');
+          pAuthLbl.textContent = t('cloud_signin_btn');
+          if (pSyncBtn) pSyncBtn.style.display = 'none';
+        }
+      }
+
+      // Auth Modal internals
+      const outView = document.getElementById('authSignedOutView');
+      const inView = document.getElementById('authSignedInView');
+      const mEmb = document.getElementById('authHeaderEmblem');
+      if (outView && inView) {
+        outView.style.display = isSignedIn ? 'none' : 'flex';
+        inView.style.display = isSignedIn ? 'flex' : 'none';
+      }
+      if (mEmb) {
+        renderAvatarSlot(mEmb, isSignedIn ? (user.photoURL || launcherState.avatar || '☁️') : '☁️', '☁️');
+      }
+
+      // Sign-in vs Register mode UI
+      const tabIn = document.getElementById('authTabSignIn');
+      const tabReg = document.getElementById('authTabRegister');
+      const subBtnLbl = document.getElementById('btnEmailAuthSubmitLabel');
+      const forgotRow = document.getElementById('authForgotRow');
+      const passInp = document.getElementById('authPasswordInput');
+      if (tabIn && tabReg) {
+        tabIn.classList.toggle('active', cloudState.authMode === 'signin');
+        tabReg.classList.toggle('active', cloudState.authMode === 'register');
+      }
+      if (subBtnLbl) {
+        subBtnLbl.textContent = cloudState.authMode === 'register' ? t('auth_submit_register') : t('auth_submit_signin');
+      }
+      if (forgotRow) {
+        forgotRow.style.display = (cloudState.authMode === 'signin') ? 'flex' : 'none';
+      }
+      if (passInp) {
+        passInp.autocomplete = (cloudState.authMode === 'register') ? 'new-password' : 'current-password';
+      }
+
+      if (isSignedIn) {
+        const uAv = document.getElementById('authUserAvatar');
+        const uEmail = document.getElementById('authUserEmail');
+        const uUid = document.getElementById('authUserUid');
+        const syncPill = document.getElementById('authSyncStatePill');
+        const lastSyncEl = document.getElementById('authLastSyncTime');
+        const conflictBox = document.getElementById('authConflictBox');
+
+        renderAvatarSlot(uAv, user.photoURL || launcherState.avatar || '👤', '👤');
+        if (uEmail) uEmail.textContent = user.email || user.displayName || 'Commander';
+        if (uUid) uUid.textContent = `UID: ${user.uid}`;
+        if (syncPill) {
+          syncPill.className = `auth-sync-state-pill ${effectiveStatus}`;
+          syncPill.textContent = effectiveStatus === 'syncing'
+            ? `🔄 ${t('cloud_syncing_status')}`
+            : (effectiveStatus === 'offline' ? `📡 ${t('cloud_offline_status')}` : `☁️ ${t('cloud_synced_status')}`);
+        }
+        if (lastSyncEl) {
+          lastSyncEl.textContent = `${t('auth_last_sync_prefix')} ${formatCloudTimestamp(cloudState.lastSyncTimestamp)}`;
+        }
+        if (conflictBox) {
+          conflictBox.classList.toggle('visible', Boolean(cloudState.conflictSnapshot));
+        }
+      }
+    }
+
+    function sanitizeLauncherStateForFirestore(src) {
+      const safe = JSON.parse(JSON.stringify(src || {}));
+      const gamesMap = {};
+      GAMES.forEach(g => {
+        const gd = (safe.games && safe.games[g.id]) || {};
+        gamesMap[g.id] = {
+          playtimeSeconds: Math.max(0, Number(gd.playtimeSeconds) || 0),
+          lastPlayedTimestamp: gd.lastPlayedTimestamp ? Number(gd.lastPlayedTimestamp) : null,
+          launchCount: Math.max(0, Number(gd.launchCount) || 0),
+          selectedVersionUrl: String(gd.selectedVersionUrl || g.defaultUrl),
+          selectedVersionLabel: String(gd.selectedVersionLabel || g.versions[0]?.label || 'v1.0')
+        };
+      });
+      // Preserve any extra keys cleanly if present without '/' or '.'
+      Object.keys(safe.games || {}).forEach(gid => {
+        if (!gamesMap[gid] && !gid.includes('/')) {
+          const gd = safe.games[gid] || {};
+          gamesMap[gid] = {
+            playtimeSeconds: Math.max(0, Number(gd.playtimeSeconds) || 0),
+            lastPlayedTimestamp: gd.lastPlayedTimestamp ? Number(gd.lastPlayedTimestamp) : null,
+            launchCount: Math.max(0, Number(gd.launchCount) || 0),
+            selectedVersionUrl: String(gd.selectedVersionUrl || ''),
+            selectedVersionLabel: String(gd.selectedVersionLabel || 'v1.0')
+          };
+        }
+      });
+
+      const achMap = {};
+      ACHIEVEMENTS.forEach(a => {
+        const ad = (safe.achievements && safe.achievements[a.id]) || {};
+        achMap[a.id] = {
+          unlocked: Boolean(ad.unlocked),
+          timestamp: (ad.unlocked && ad.timestamp) ? Number(ad.timestamp) : null
+        };
+      });
+
+      const recentGames = Object.entries(gamesMap)
+        .filter(([, gd]) => gd.lastPlayedTimestamp)
+        .sort((a, b) => (b[1].lastPlayedTimestamp || 0) - (a[1].lastPlayedTimestamp || 0))
+        .slice(0, 6)
+        .map(([id, gd]) => ({
+          id,
+          lastPlayedTimestamp: gd.lastPlayedTimestamp,
+          playtimeSeconds: gd.playtimeSeconds
+        }));
+
+      return {
+        schemaVersion: 2,
+        activeGameId: String(safe.activeGameId || 'bank'),
+        muted: Boolean(safe.muted),
+        curatorSwitchCount: Math.max(0, Number(safe.curatorSwitchCount) || 0),
+        favorites: Array.isArray(safe.favorites) ? Array.from(new Set(safe.favorites.map(String))) : [],
+        compactLibrary: Boolean(safe.compactLibrary),
+        ecoMode: Boolean(safe.ecoMode),
+        masterVolume: (typeof safe.masterVolume === 'number') ? safe.masterVolume : 0.7,
+        droneEnabled: Boolean(safe.droneEnabled),
+        librarySort: String(safe.librarySort || 'default'),
+        callsign: String(safe.callsign || 'Commander'),
+        avatar: String(safe.avatar || '⚔️'),
+        accentLock: safe.accentLock ? String(safe.accentLock) : null,
+        lang: String(safe.lang || 'en'),
+        recentGames,
+        games: gamesMap,
+        achievements: achMap
+      };
+    }
+
+    function mergeLauncherStates(localRaw, cloudRaw) {
+      const local = sanitizeLauncherStateForFirestore(localRaw);
+      const cloud = sanitizeLauncherStateForFirestore(cloudRaw);
+      let needsCloudPush = false;
+
+      const mergedGames = {};
+      const allGameIds = new Set([...Object.keys(local.games), ...Object.keys(cloud.games)]);
+      let localTotalPlay = 0;
+      let cloudTotalPlay = 0;
+      let localMaxTs = 0;
+      let cloudMaxTs = 0;
+
+      allGameIds.forEach(gid => {
+        const l = local.games[gid] || { playtimeSeconds: 0, launchCount: 0, lastPlayedTimestamp: null, selectedVersionUrl: '', selectedVersionLabel: '' };
+        const c = cloud.games[gid] || { playtimeSeconds: 0, launchCount: 0, lastPlayedTimestamp: null, selectedVersionUrl: '', selectedVersionLabel: '' };
+
+        localTotalPlay += (l.playtimeSeconds || 0);
+        cloudTotalPlay += (c.playtimeSeconds || 0);
+        if ((l.lastPlayedTimestamp || 0) > localMaxTs) localMaxTs = l.lastPlayedTimestamp || 0;
+        if ((c.lastPlayedTimestamp || 0) > cloudMaxTs) cloudMaxTs = c.lastPlayedTimestamp || 0;
+
+        const maxPlay = Math.max(l.playtimeSeconds || 0, c.playtimeSeconds || 0);
+        const maxLaunches = Math.max(l.launchCount || 0, c.launchCount || 0);
+        const latestTs = Math.max(l.lastPlayedTimestamp || 0, c.lastPlayedTimestamp || 0) || null;
+        if (maxPlay > (c.playtimeSeconds || 0) || maxLaunches > (c.launchCount || 0)) {
+          needsCloudPush = true;
+        }
+
+        const preferCloudVer = (c.lastPlayedTimestamp || 0) >= (l.lastPlayedTimestamp || 0) && c.selectedVersionUrl;
+        mergedGames[gid] = {
+          playtimeSeconds: maxPlay,
+          launchCount: maxLaunches,
+          lastPlayedTimestamp: latestTs,
+          selectedVersionUrl: preferCloudVer ? c.selectedVersionUrl : (l.selectedVersionUrl || c.selectedVersionUrl),
+          selectedVersionLabel: preferCloudVer ? c.selectedVersionLabel : (l.selectedVersionLabel || c.selectedVersionLabel)
+        };
+      });
+
+      const mergedAchievements = {};
+      const allAchIds = new Set([...Object.keys(local.achievements), ...Object.keys(cloud.achievements)]);
+      allAchIds.forEach(aid => {
+        const l = local.achievements[aid] || { unlocked: false, timestamp: null };
+        const c = cloud.achievements[aid] || { unlocked: false, timestamp: null };
+        const unlocked = Boolean(l.unlocked || c.unlocked);
+        let ts = null;
+        if (l.unlocked && c.unlocked && l.timestamp && c.timestamp) {
+          ts = Math.min(l.timestamp, c.timestamp);
+        } else if (unlocked) {
+          ts = l.timestamp || c.timestamp || Date.now();
+        }
+        if (unlocked && !c.unlocked) needsCloudPush = true;
+        mergedAchievements[aid] = { unlocked, timestamp: ts };
+      });
+
+      const mergedFavorites = Array.from(new Set([...cloud.favorites, ...local.favorites]));
+      if (mergedFavorites.length > cloud.favorites.length) needsCloudPush = true;
+
+      const localHasCustomCallsign = Boolean(local.callsign && local.callsign !== 'Commander');
+      const cloudHasCustomCallsign = Boolean(cloud.callsign && cloud.callsign !== 'Commander');
+      const localHasCustomAvatar = Boolean(local.avatar && local.avatar !== '⚔️');
+      const cloudHasCustomAvatar = Boolean(cloud.avatar && cloud.avatar !== '⚔️');
+
+      const hasConflict = Boolean(
+        (localHasCustomCallsign && cloudHasCustomCallsign && local.callsign !== cloud.callsign) ||
+        (localHasCustomAvatar && cloudHasCustomAvatar && local.avatar !== cloud.avatar)
+      );
+
+      let finalCallsign = local.callsign;
+      if (!localHasCustomCallsign && cloudHasCustomCallsign) {
+        finalCallsign = cloud.callsign;
+      } else if (localHasCustomCallsign && !cloudHasCustomCallsign) {
+        needsCloudPush = true;
+      }
+
+      let finalAvatar = local.avatar;
+      if (!localHasCustomAvatar && cloudHasCustomAvatar) {
+        finalAvatar = cloud.avatar;
+      } else if (localHasCustomAvatar && !cloudHasCustomAvatar) {
+        needsCloudPush = true;
+      }
+
+      function getArrLen(a) { return Array.isArray(a) ? a.length : 0; }
+      const useCloudPrefs = (localTotalPlay === 0 && getArrLen(local.favorites) === 0 && !localHasCustomCallsign) || (cloudMaxTs > localMaxTs);
+
+      const srcPrefs = useCloudPrefs ? cloud : local;
+      if (!useCloudPrefs && (localTotalPlay > cloudTotalPlay || localMaxTs > cloudMaxTs)) {
+        needsCloudPush = true;
+      }
+
+      const merged = {
+        activeGameId: srcPrefs.activeGameId || 'bank',
+        muted: srcPrefs.muted,
+        curatorSwitchCount: Math.max(local.curatorSwitchCount, cloud.curatorSwitchCount),
+        favorites: mergedFavorites,
+        compactLibrary: srcPrefs.compactLibrary,
+        ecoMode: srcPrefs.ecoMode,
+        masterVolume: srcPrefs.masterVolume,
+        droneEnabled: srcPrefs.droneEnabled,
+        librarySort: srcPrefs.librarySort,
+        callsign: finalCallsign,
+        avatar: finalAvatar,
+        accentLock: srcPrefs.accentLock,
+        lang: srcPrefs.lang,
+        games: mergedGames,
+        achievements: mergedAchievements
+      };
+
+      return { merged, needsCloudPush, hasConflict, localClean: local, cloudClean: cloud };
+    }
+
+    function applyMergedStateToUi() {
+      loadState();
+      applyEcoMode();
+      applyLibraryView();
+      applyLanguage();
+      applyCallsignAndAvatar();
+      updateAudioUi();
+      updateAccentLockButtons();
+      renderHeroStage();
+      renderLibraryList();
+      renderMobileBottomDock();
+      renderMobileCarouselDots();
+      renderPassportStats();
+      updateHeaderTrophyCount();
+      updateSystemBarPlaytime();
+      triggerAmbientCrossfade();
+      const sortSelect = document.getElementById('librarySortSelect');
+      if (sortSelect) sortSelect.value = launcherState.librarySort || 'default';
+      updateCloudUi();
+    }
+
+    function scheduleCloudSync() {
+      if (!cloudState.user) return;
+      cloudState.dirty = true;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        cloudState.syncStatus = 'offline';
+        updateCloudUi();
+        return;
+      }
+      cloudState.syncStatus = 'syncing';
+      updateCloudUi();
+      if (cloudState.debounceTimer) clearTimeout(cloudState.debounceTimer);
+      cloudState.debounceTimer = setTimeout(() => {
+        flushCloudSyncNow();
+      }, 3000);
+    }
+
+    async function flushCloudSyncNow() {
+      if (!cloudState.user || !window.KniceFirebaseBridge) return;
+      if (cloudState.debounceTimer) {
+        clearTimeout(cloudState.debounceTimer);
+        cloudState.debounceTimer = null;
+      }
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        cloudState.syncStatus = 'offline';
+        updateCloudUi();
+        return;
+      }
+      try {
+        cloudState.syncStatus = 'syncing';
+        updateCloudUi();
+        await window.KniceFirebaseBridge.pushState(cloudState.user.uid, sanitizeLauncherStateForFirestore(launcherState));
+        cloudState.dirty = false;
+        cloudState.syncStatus = 'synced';
+        cloudState.lastSyncTimestamp = Date.now();
+        updateCloudUi();
+      } catch (err) {
+        cloudState.syncStatus = 'offline';
+        updateCloudUi();
+      }
+    }
+
+    async function cloudManualSyncNow() {
+      SoundFX.playSelect();
+      if (!cloudState.user || !window.KniceFirebaseBridge) return;
+      const isRu = (launcherState.lang === 'ru');
+      try {
+        cloudState.syncStatus = 'syncing';
+        updateCloudUi();
+        const remote = await window.KniceFirebaseBridge.fetchState(cloudState.user.uid);
+        if (remote) {
+          const { merged, hasConflict, localClean, cloudClean } = mergeLauncherStates(launcherState, remote);
+          launcherState = Object.assign(launcherState, merged);
+          saveState({ skipCloud: true });
+          if (hasConflict) {
+            cloudState.conflictSnapshot = { preMergeLocal: localClean, cloudData: cloudClean };
+          }
+          applyMergedStateToUi();
+        }
+        await window.KniceFirebaseBridge.pushState(cloudState.user.uid, sanitizeLauncherStateForFirestore(launcherState));
+        cloudState.dirty = false;
+        cloudState.syncStatus = 'synced';
+        cloudState.lastSyncTimestamp = Date.now();
+        updateCloudUi();
+        showToast('☁️', isRu ? 'Синхронизация завершена' : 'Cloud Synced', isRu ? 'Прогресс успешно синхронизирован с Firestore.' : 'Progress synced with Cloud Firestore.');
+      } catch (err) {
+        cloudState.syncStatus = 'offline';
+        updateCloudUi();
+        showToast('📡', isRu ? 'Офлайн — сохранено локально' : 'Offline - Saved Locally', isRu ? 'Нет связи с облаком. Изменения сохранены локально.' : 'Cloud unavailable. Progress saved locally.');
+      }
+    }
+
+    function cloudResolveConflict(choice) {
+      SoundFX.playSelect();
+      const snap = cloudState.conflictSnapshot;
+      if (!snap) return;
+      const chosen = (choice === 'cloud') ? snap.cloudData : snap.preMergeLocal;
+      launcherState.callsign = chosen.callsign || launcherState.callsign;
+      launcherState.avatar = chosen.avatar || launcherState.avatar;
+      cloudState.conflictSnapshot = null;
+      saveState();
+      applyCallsignAndAvatar();
+      flushCloudSyncNow();
+      const isRu = (launcherState.lang === 'ru');
+      showToast('☁️', isRu ? 'Профиль обновлен' : 'Profile Updated', isRu ? 'Выбранный профиль применен и отправлен в облако.' : 'Selected profile applied and queued for cloud sync.');
+    }
+
+    function formatFirebaseAuthError(err) {
+      const code = err?.code || '';
+      const isRu = (launcherState.lang === 'ru');
+      const map = {
+        'auth/invalid-email': isRu ? 'Некорректный формат электронной почты.' : 'Please enter a valid email address.',
+        'auth/user-not-found': isRu ? 'Пользователь с такой почтой не найден.' : 'No account found with this email address.',
+        'auth/wrong-password': isRu ? 'Неверный пароль.' : 'Incorrect password.',
+        'auth/invalid-credential': isRu ? 'Неверная почта или пароль.' : 'Invalid email or password.',
+        'auth/email-already-in-use': isRu ? 'Эта почта уже зарегистрирована.' : 'This email address is already registered.',
+        'auth/weak-password': isRu ? 'Пароль должен содержать не менее 6 символов.' : 'Password must be at least 6 characters long.',
+        'auth/popup-closed-by-user': isRu ? 'Окно входа Google было закрыто.' : 'Google sign-in popup was closed before completing.',
+        'auth/popup-blocked': isRu ? 'Браузер заблокировал всплывающее окно Google.' : 'Sign-in popup was blocked by your browser.',
+        'auth/unauthorized-domain': isRu ? 'Домен не авторизован в настройках Firebase Auth (используйте localhost или хостинг-домен).' : 'Current domain is not authorized in Firebase Auth settings (use localhost or your hosted domain).',
+        'auth/network-request-failed': isRu ? 'Ошибка сети. Проверьте подключение к интернету.' : 'Network error. Please check your internet connection.'
+      };
+      return map[code] || (err?.message || (isRu ? 'Не удалось выполнить авторизацию.' : 'Authentication request failed.'));
+    }
+
+    async function cloudGoogleSignIn() {
+      SoundFX.playSelect();
+      clearAuthFeedback();
+      if (!window.KniceFirebaseBridge || !cloudState.sdkReady) {
+        const isRu = (launcherState.lang === 'ru');
+        showAuthFeedback('error', isRu ? 'Firebase SDK недоступен офлайн или при запуске через file://.' : 'Firebase SDK is unavailable offline or on restricted origins.');
+        return;
+      }
+      const btn = document.getElementById('btnGoogleSignIn');
+      if (btn) btn.disabled = true;
+      try {
+        await window.KniceFirebaseBridge.signInWithGoogle();
+      } catch (err) {
+        showAuthFeedback('error', formatFirebaseAuthError(err));
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function cloudEmailAuthSubmit(e) {
+      e.preventDefault();
+      SoundFX.playSelect();
+      clearAuthFeedback();
+      if (!window.KniceFirebaseBridge || !cloudState.sdkReady) {
+        const isRu = (launcherState.lang === 'ru');
+        showAuthFeedback('error', isRu ? 'Firebase SDK недоступен офлайн.' : 'Firebase SDK is unavailable offline.');
+        return;
+      }
+      const email = document.getElementById('authEmailInput')?.value?.trim() || '';
+      const password = document.getElementById('authPasswordInput')?.value || '';
+      const btn = document.getElementById('btnEmailAuthSubmit');
+      if (btn) btn.disabled = true;
+      try {
+        if (cloudState.authMode === 'register') {
+          await window.KniceFirebaseBridge.registerWithEmail(email, password);
+        } else {
+          await window.KniceFirebaseBridge.signInWithEmail(email, password);
+        }
+      } catch (err) {
+        showAuthFeedback('error', formatFirebaseAuthError(err));
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function cloudPasswordReset() {
+      SoundFX.playSelect();
+      clearAuthFeedback();
+      const email = document.getElementById('authEmailInput')?.value?.trim() || '';
+      const isRu = (launcherState.lang === 'ru');
+      if (!email) {
+        showAuthFeedback('info', isRu ? 'Введите вашу почту выше и нажмите кнопку сброса ещё раз.' : 'Enter your email address above first, then click reset.');
+        document.getElementById('authEmailInput')?.focus();
+        return;
+      }
+      if (!window.KniceFirebaseBridge || !cloudState.sdkReady) {
+        showAuthFeedback('error', isRu ? 'Firebase SDK недоступен офлайн.' : 'Firebase SDK is unavailable offline.');
+        return;
+      }
+      try {
+        await window.KniceFirebaseBridge.resetPassword(email);
+        showAuthFeedback('success', isRu ? `Письмо для сброса пароля отправлено на ${email}.` : `Password reset email sent to ${email}.`);
+      } catch (err) {
+        showAuthFeedback('error', formatFirebaseAuthError(err));
+      }
+    }
+
+    async function cloudSignOut() {
+      SoundFX.playSelect();
+      if (!window.KniceFirebaseBridge) return;
+      try {
+        if (cloudState.dirty) {
+          await flushCloudSyncNow();
+        }
+        await window.KniceFirebaseBridge.signOutUser();
+        cloudState.conflictSnapshot = null;
+        cloudState.lastSyncTimestamp = null;
+        cloudState.syncStatus = 'signed_out';
+        cloudState.lastAuthUidHandled = null;
+        updateCloudUi();
+        const isRu = (launcherState.lang === 'ru');
+        showToast('🚪', isRu ? 'Выход выполнен' : 'Signed Out', isRu ? 'Локальная песочница продолжает работу офлайн.' : 'Signed out. Local sandbox remains active.');
+      } catch (err) {
+        showAuthFeedback('error', formatFirebaseAuthError(err));
+      }
+    }
+
+    window.addEventListener('online', () => {
+      if (cloudState.user) {
+        if (cloudState.dirty) {
+          flushCloudSyncNow();
+        } else {
+          cloudState.syncStatus = 'synced';
+          updateCloudUi();
+        }
+      }
+    });
+    window.addEventListener('offline', () => {
+      if (cloudState.user) {
+        cloudState.syncStatus = 'offline';
+        updateCloudUi();
+      }
+    });
+  </script>
+
+  <!-- Firebase v11 Modular SDK Integration -->
+  <script type="module">
+    (async function initKniceFirebase() {
+      const firebaseConfig = {
+        apiKey: "AIzaSyAaIh9EBHUnxcC47fcMQUd0D56zSFN04wM",
+        authDomain: "knice-studios-hub.firebaseapp.com",
+        projectId: "knice-studios-hub",
+        storageBucket: "knice-studios-hub.firebasestorage.app",
+        messagingSenderId: "673535564979",
+        appId: "1:673535564979:web:3b37f7f3448135b71624c6",
+        measurementId: "G-TWE1EMK0T7"
+      };
+
+      try {
+        const [
+          { initializeApp },
+          {
+            getAuth,
+            onAuthStateChanged,
+            GoogleAuthProvider,
+            signInWithPopup,
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
+            sendPasswordResetEmail,
+            signOut
+          },
+          {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc,
+            serverTimestamp
+          }
+        ] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js'),
+          import('https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js')
+        ]);
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const googleProvider = new GoogleAuthProvider();
+        googleProvider.addScope('profile');
+        googleProvider.addScope('email');
+
+        async function fetchState(uid) {
+          const ref = doc(db, 'users', uid);
+          const snap = await getDoc(ref);
+          return snap.exists() ? snap.data() : null;
+        }
+
+        async function pushState(uid, payload) {
+          const ref = doc(db, 'users', uid);
+          await setDoc(ref, { ...payload, updatedAt: serverTimestamp() }, { merge: true });
+        }
+
+        window.KniceFirebaseBridge = {
+          signInWithGoogle: () => signInWithPopup(auth, googleProvider),
+          signInWithEmail: (email, password) => signInWithEmailAndPassword(auth, email, password),
+          registerWithEmail: (email, password) => createUserWithEmailAndPassword(auth, email, password),
+          resetPassword: (email) => sendPasswordResetEmail(auth, email),
+          signOutUser: () => signOut(auth),
+          fetchState,
+          pushState
+        };
+
+        cloudState.sdkReady = true;
+        cloudState.sdkError = null;
+
+        onAuthStateChanged(auth, async (user) => {
+          if (!user) {
+            cloudState.user = null;
+            cloudState.lastAuthUidHandled = null;
+            cloudState.conflictSnapshot = null;
+            cloudState.syncStatus = 'signed_out';
+            updateCloudUi();
+            return;
+          }
+
+          cloudState.user = {
+            uid: user.uid,
+            email: user.email || '',
+            displayName: user.displayName || '',
+            photoURL: user.photoURL || ''
+          };
+
+          if (cloudState.lastAuthUidHandled === user.uid) {
+            updateCloudUi();
+            return;
+          }
+          cloudState.lastAuthUidHandled = user.uid;
+
+          if (!launcherState.games || Object.keys(launcherState.games).length === 0) {
+            loadState();
+          }
+
+          clearAuthFeedback();
+          cloudState.syncStatus = 'syncing';
+          updateCloudUi();
+
+          const isGoogleUser = Boolean(
+            user.providerData && user.providerData.some((p) => p && p.providerId === 'google.com')
+          );
+          const isRu = (launcherState.lang === 'ru');
+
+          function maybePrefillGoogleProfile() {
+            let changed = false;
+            if ((isGoogleUser || user.displayName || user.photoURL) &&
+                (!launcherState.callsign || launcherState.callsign === 'Commander') &&
+                user.displayName) {
+              launcherState.callsign = user.displayName.trim().slice(0, 20) || 'Commander';
+              changed = true;
+            }
+            if ((isGoogleUser || user.photoURL) &&
+                (!launcherState.avatar || launcherState.avatar === '⚔️') &&
+                user.photoURL) {
+              launcherState.avatar = user.photoURL;
+              changed = true;
+            }
+            return changed;
+          }
+
+          try {
+            const cloudData = await fetchState(user.uid);
+            if (cloudData) {
+              const { merged, needsCloudPush, hasConflict, localClean, cloudClean } = mergeLauncherStates(launcherState, cloudData);
+              launcherState = Object.assign(launcherState, merged);
+              const prefilled = maybePrefillGoogleProfile();
+              cloudState.conflictSnapshot = hasConflict ? { preMergeLocal: localClean, cloudData: cloudClean } : null;
+
+              saveState({ skipCloud: true });
+              applyMergedStateToUi();
+
+              if (needsCloudPush || prefilled) {
+                await pushState(user.uid, sanitizeLauncherStateForFirestore(launcherState));
+              }
+
+              cloudState.dirty = false;
+              cloudState.syncStatus = 'synced';
+              cloudState.lastSyncTimestamp = Date.now();
+              updateCloudUi();
+
+              showToast(
+                '☁️',
+                isRu ? 'Облако синхронизировано' : 'Cloud Synced',
+                hasConflict
+                  ? (isRu ? 'Статистика объединена. Проверьте профиль в меню аккаунта.' : 'Stats merged. Check Cloud Account to choose Callsign/Avatar if needed.')
+                  : (isRu ? 'Прогресс объединён и загружен из Firestore.' : 'Cross-device progress merged and synced.')
+              );
+            } else {
+              maybePrefillGoogleProfile();
+              saveState({ skipCloud: true });
+              applyMergedStateToUi();
+
+              await pushState(user.uid, sanitizeLauncherStateForFirestore(launcherState));
+              cloudState.dirty = false;
+              cloudState.syncStatus = 'synced';
+              cloudState.lastSyncTimestamp = Date.now();
+              updateCloudUi();
+
+              showToast(
+                '☁️',
+                isRu ? 'Облачное сохранение создано' : 'Cloud Profile Initialized',
+                isRu ? 'Ваш локальный прогресс загружен в облако.' : 'Your local progress has been backed up to Cloud Firestore.'
+              );
+            }
+          } catch (err) {
+            cloudState.dirty = true;
+            cloudState.syncStatus = 'offline';
+            updateCloudUi();
+            showToast(
+              '📡',
+              isRu ? 'Офлайн — сохранено локально' : 'Offline - Saved Locally',
+              isRu ? 'Облако недоступно. Локальный прогресс сохранён.' : 'Could not reach Cloud Firestore right now. Local progress is safe.'
+            );
+          }
+        });
+      } catch (sdkErr) {
+        cloudState.sdkReady = false;
+        cloudState.sdkError = sdkErr;
+        cloudState.syncStatus = 'offline';
+        if (typeof updateCloudUi === 'function') updateCloudUi();
+      }
+    })();
   </script>
 </body>
 </html>
