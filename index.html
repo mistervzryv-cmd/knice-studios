@@ -2561,6 +2561,8 @@
     body.eco-mode .studio-hero-panel,
     body.eco-mode .studio-eco-card,
     body.eco-mode .studio-feedback-box,
+    body.eco-mode .studio-shortcuts-card,
+    body.eco-mode .studio-privacy-card,
     body.eco-mode .hero-discord-banner {
       background-color: #0b1120ee !important;
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6) !important;
@@ -3665,6 +3667,271 @@
       }
     }
 
+    /* ==========================================================================
+       STUDIO HUB UPGRADES: MUSEUM, TECH STRIP, TELEMETRY, SHORTCUTS & PRIVACY
+       ========================================================================== */
+    .studio-museum-callout {
+      margin-top: 2px;
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      background: rgba(var(--accent-rgb), 0.08);
+      border: 1px dashed rgba(var(--accent-rgb), 0.42);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .studio-museum-icon {
+      font-size: 1.15rem;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+    .studio-museum-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: #cbd5e1;
+    }
+    .studio-museum-title {
+      font-weight: 800;
+      color: var(--accent-color);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .studio-about-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+    .btn-studio-discord {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      min-height: 36px;
+      border-radius: var(--radius-sm);
+      background: rgba(88, 101, 242, 0.2);
+      border: 1px solid rgba(88, 101, 242, 0.55);
+      color: #e0e7ff;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+      transition: var(--transition-standard);
+    }
+    .btn-studio-discord:hover {
+      background: #5865F2;
+      border-color: #7c87f7;
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(88, 101, 242, 0.5);
+      transform: translateY(-1px);
+    }
+    .btn-studio-discord:hover .discord-svg-icon {
+      transform: scale(1.1) rotate(-4deg);
+    }
+
+    .studio-tech-card {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .studio-tech-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .studio-tech-pill {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(var(--accent-rgb), 0.25);
+      color: #e2e8f0;
+      letter-spacing: 0.2px;
+      transition: var(--transition-standard);
+    }
+    .studio-tech-pill:hover {
+      border-color: var(--accent-color);
+      color: var(--accent-color);
+      transform: translateY(-1px);
+    }
+
+    .studio-telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .studio-shortcuts-card,
+    .studio-privacy-card {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 15px 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .studio-shortcuts-cols {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .studio-shortcut-group {
+      background: rgba(3, 7, 18, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .studio-shortcut-group-title {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--accent-color);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .studio-shortcut-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .studio-shortcut-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      line-height: 1.35;
+    }
+    .studio-kbd {
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #f8fafc;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .studio-privacy-text {
+      font-size: 0.78rem;
+      color: #94a3b8;
+      line-height: 1.5;
+    }
+    .studio-privacy-text code {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.1);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .studio-credits-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 0.74rem;
+      color: #cbd5e1;
+    }
+    .studio-credits-libs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .studio-credit-chip {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #94a3b8;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+    }
+    .studio-copyright-line {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent-color);
+    }
+
+    .studio-eco-actions {
+      flex-wrap: wrap;
+    }
+
+    .studio-link-btn.itch-outpost:hover {
+      border-color: #fa5c5c;
+      background: rgba(250, 92, 92, 0.14);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4), 0 0 16px rgba(250, 92, 92, 0.25);
+    }
+    .studio-link-btn.itch-outpost .studio-link-icon {
+      color: #fb7185;
+      border-color: rgba(250, 92, 92, 0.35);
+      background: rgba(250, 92, 92, 0.12);
+    }
+    .studio-link-btn.email-outpost {
+      width: 100%;
+      font-family: inherit;
+      text-align: left;
+    }
+    .studio-link-btn.email-outpost:hover {
+      border-color: #22c55e;
+      background: rgba(34, 197, 94, 0.14);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4), 0 0 16px rgba(34, 197, 94, 0.25);
+    }
+    .studio-link-btn.email-outpost .studio-link-icon {
+      color: #4ade80;
+      border-color: rgba(34, 197, 94, 0.35);
+      background: rgba(34, 197, 94, 0.12);
+    }
+    .studio-link-copy-badge {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.38);
+      color: #4ade80;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 640px) {
+      .studio-telemetry-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .studio-shortcuts-cols {
+        grid-template-columns: 1fr;
+      }
+      .studio-links-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -4330,7 +4597,7 @@
       </div>
 
       <!-- Studio Hub Tab Navigation -->
-      <div class="studio-hub-nav">
+      <div class="studio-hub-tabs">
         <button class="studio-hub-tab active" id="studioTabBtnAbout" onclick="switchStudioTab('about')">
           <span>🏛️</span> <span id="studioTabAboutLabel">About Studio</span>
         </button>
@@ -4357,6 +4624,22 @@
             <p class="studio-hero-copy" id="studioAboutP2">
               Our core engineering philosophy: <strong>zero install</strong>, instant sub-second browser startup, pure DOM, SVG, Canvas 2D, and WebGL rendering pipelines, complete cross-device responsiveness with touch-first mobile ergonomics, and strict offline-capable local storage persistence.
             </p>
+
+            <!-- Playable Museum Highlight -->
+            <div class="studio-museum-callout" id="studioMuseumCallout">
+              <span class="studio-museum-icon">🏛️</span>
+              <div class="studio-museum-copy">
+                <span class="studio-museum-title" id="studioMuseumTitle">Playable Museum Archive</span>
+                <span id="studioMuseumDesc">Every title includes an interactive version museum inside its archive tab—allowing players to boot early historical prototypes (like v0.1) alongside Final Master cuts to experience firsthand how each engine evolved.</span>
+              </div>
+            </div>
+
+            <div class="studio-about-actions">
+              <a href="https://discord.gg/RrueHjb9zA" target="_blank" rel="noopener noreferrer" class="btn-studio-discord" id="btnAboutDiscord" onmouseenter="SoundFX.playHover()" onclick="SoundFX.playSelect()">
+                <svg class="discord-svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+                <span id="aboutDiscordBtnLabel">Join Official Discord</span>
+              </a>
+            </div>
           </div>
 
           <div class="studio-philosophy-grid">
@@ -4377,21 +4660,102 @@
             </div>
           </div>
 
+          <!-- Core Technology Stack Strip -->
+          <div class="studio-tech-card">
+            <span class="passport-section-title" id="studioTechStackTitle">Sandbox Technology Stack</span>
+            <div class="studio-tech-strip">
+              <span class="studio-tech-pill">Vanilla ES6+</span>
+              <span class="studio-tech-pill">Canvas 2D</span>
+              <span class="studio-tech-pill">SVG</span>
+              <span class="studio-tech-pill">Three.js WebGL</span>
+              <span class="studio-tech-pill">Leaflet</span>
+              <span class="studio-tech-pill">Web Audio Synth</span>
+              <span class="studio-tech-pill">PeerJS WebRTC P2P</span>
+            </div>
+          </div>
+
+          <!-- Dynamic Studio Telemetry -->
           <div class="studio-hero-panel" style="background: rgba(15, 23, 42, 0.75);">
-            <div class="passport-section-title" id="studioTelemetryTitle" style="margin-bottom: 10px;">Studio Telemetry & Architecture</div>
-            <div class="passport-stat-row">
+            <div class="passport-section-title" id="studioTelemetryTitle" style="margin-bottom: 4px;">Live Studio Telemetry</div>
+            <div class="studio-telemetry-grid">
               <div class="passport-stat-box">
-                <span class="passport-stat-num" style="color:var(--accent-color)">11</span>
-                <span class="passport-stat-lbl" id="telEnginesLbl">Mounted Engines</span>
+                <span class="passport-stat-num" id="telGamesCount" style="color:var(--accent-color)">11</span>
+                <span class="passport-stat-lbl" id="telEnginesLbl">Mounted Games</span>
               </div>
               <div class="passport-stat-box">
-                <span class="passport-stat-num" style="color:#22c55e">ACTIVE</span>
-                <span class="passport-stat-lbl" id="telRuntimeLbl">Sandbox Runtime</span>
+                <span class="passport-stat-num" id="telBuildsCount" style="color:#38bdf8">99</span>
+                <span class="passport-stat-lbl" id="telBuildsLbl">Playable Builds</span>
               </div>
               <div class="passport-stat-box">
-                <span class="passport-stat-num" style="color:#38bdf8">v2.5</span>
-                <span class="passport-stat-lbl" id="telVersionLbl">Studio Version</span>
+                <span class="passport-stat-num" id="telPlaytimeValue" style="color:#22c55e">0h 0m</span>
+                <span class="passport-stat-lbl" id="telPlaytimeLbl">Logged Playtime</span>
               </div>
+              <div class="passport-stat-box">
+                <span class="passport-stat-num" id="telTrophiesValue" style="color:#f59e0b">0 / 8</span>
+                <span class="passport-stat-lbl" id="telTrophiesLbl">Achievements</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Launcher Controls & Shortcuts Cheat-Sheet -->
+          <div class="studio-shortcuts-card" id="studioShortcutsCard">
+            <span class="passport-section-title" id="studioShortcutsTitle">Launcher Controls &amp; Shortcuts</span>
+            <div class="studio-shortcuts-cols">
+              <div class="studio-shortcut-group">
+                <span class="studio-shortcut-group-title" id="studioShortcutsDesktopTitle">Desktop Hotkeys</span>
+                <div class="studio-shortcut-list">
+                  <div class="studio-shortcut-item">
+                    <span id="scSwitchDesc">Switch active game</span>
+                    <kbd class="studio-kbd">Arrow Keys</kbd>
+                  </div>
+                  <div class="studio-shortcut-item">
+                    <span id="scLaunchDesc">Launch selected build</span>
+                    <kbd class="studio-kbd">Enter / Space</kbd>
+                  </div>
+                  <div class="studio-shortcut-item">
+                    <span id="scExitDesc">Exit active session</span>
+                    <kbd class="studio-kbd">ESC / Q</kbd>
+                  </div>
+                  <div class="studio-shortcut-item">
+                    <span id="scFullscreenDesc">Fullscreen in-game HUD</span>
+                    <kbd class="studio-kbd">F</kbd>
+                  </div>
+                </div>
+              </div>
+              <div class="studio-shortcut-group">
+                <span class="studio-shortcut-group-title" id="studioShortcutsMobileTitle">Mobile &amp; Portability</span>
+                <div class="studio-shortcut-list">
+                  <div class="studio-shortcut-item">
+                    <span id="scSwipeDesc">Browse Hero showcase</span>
+                    <kbd class="studio-kbd" id="scSwipeKey">Swipe ◀ ▶</kbd>
+                  </div>
+                  <div class="studio-shortcut-item">
+                    <span id="scEcoDesc">Pause particles &amp; blurs</span>
+                    <kbd class="studio-kbd" id="scEcoKey">Eco Mode</kbd>
+                  </div>
+                  <div class="studio-shortcut-item">
+                    <span id="scBackupDesc">Export / Import in Dossier</span>
+                    <kbd class="studio-kbd" id="scBackupKey">JSON Save</kbd>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Privacy & Credits Note -->
+          <div class="studio-privacy-card" id="studioPrivacyCard">
+            <span class="passport-section-title" id="studioPrivacyTitle">Local-First Guarantee &amp; Attributions</span>
+            <p class="studio-privacy-text" id="studioPrivacyBody">
+              All saves, playtime counters, preferences, and achievements remain strictly inside your browser's <code>localStorage</code> (<code>knice_launcher_data_v2</code>) with zero ads or tracking analytics. External network requests occur only when loading optional CDN libraries inside specific engines or connecting OmniChess PeerJS WebRTC P2P rooms.
+            </p>
+            <div class="studio-credits-row">
+              <div class="studio-credits-libs">
+                <span id="studioAttributionsLbl">Open-Source Attributions:</span>
+                <span class="studio-credit-chip">Three.js</span>
+                <span class="studio-credit-chip">Leaflet</span>
+                <span class="studio-credit-chip">PeerJS</span>
+              </div>
+              <span class="studio-copyright-line" id="studioCopyrightLine">© Knice Studios / rasulosmanov</span>
             </div>
           </div>
         </div>
@@ -4415,6 +4779,10 @@
                 <button class="btn-eco-action" onclick="closeStudioHubModal()">
                   <span>🎮</span> <span id="ecoLauncherBtn">Explore 11 Games</span>
                 </button>
+                <a href="https://discord.gg/RrueHjb9zA" target="_blank" rel="noopener noreferrer" class="btn-studio-discord" id="btnEcoDiscord" onmouseenter="SoundFX.playHover()" onclick="SoundFX.playSelect()">
+                  <svg class="discord-svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+                  <span id="ecoDiscordBtnLabel">Join Official Discord</span>
+                </a>
               </div>
             </div>
 
@@ -4545,7 +4913,7 @@
               <div class="studio-link-icon">📖</div>
               <div class="studio-link-meta">
                 <span class="studio-link-name">Knicepedia</span>
-                <span class="studio-link-handle">miraheze.org</span>
+                <span class="studio-link-handle">knicepedia.miraheze.org</span>
               </div>
             </a>
             <a href="https://discord.gg/RrueHjb9zA" target="_blank" rel="noopener noreferrer" class="studio-link-btn discord-outpost" onclick="SoundFX.playSelect()">
@@ -4553,10 +4921,25 @@
                 <svg class="discord-svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
               </div>
               <div class="studio-link-meta">
-                <span class="studio-link-name">Official Discord</span>
+                <span class="studio-link-name" id="studioDiscordOutpostName">Official Discord</span>
                 <span class="studio-link-handle">discord.gg/RrueHjb9zA</span>
               </div>
             </a>
+            <a href="https://itch.io/profile/rasulosmanov" target="_blank" rel="noopener noreferrer" class="studio-link-btn itch-outpost" onclick="SoundFX.playSelect()">
+              <div class="studio-link-icon">🎮</div>
+              <div class="studio-link-meta">
+                <span class="studio-link-name">itch.io</span>
+                <span class="studio-link-handle">itch.io/profile/rasulosmanov</span>
+              </div>
+            </a>
+            <button type="button" class="studio-link-btn email-outpost" id="btnCopyStudioEmail" onclick="copyStudioEmail()">
+              <div class="studio-link-icon">✉️</div>
+              <div class="studio-link-meta">
+                <span class="studio-link-name" id="studioEmailTitle">Direct Studio Email</span>
+                <span class="studio-link-handle">mistervzryv@gmail.com</span>
+              </div>
+              <span class="studio-link-copy-badge" id="studioEmailCopyBadge">COPY</span>
+            </button>
           </div>
 
           <div class="studio-feedback-box">
@@ -6076,17 +6459,21 @@
         // Modal dismissals on Escape
         if (e.key === 'Escape') {
           closePassportModal();
+          closeStudioHubModal();
+          closeScreenshotGalleryModal();
           closeVersionDropdown();
           closeVersionBottomSheet();
           toggleSidebarDrawer(false);
           return;
         }
 
-        // Desktop accessibility: keyboard navigation when not focused on an input
+        // Desktop accessibility: keyboard navigation when not focused on an input or modal
         const activeTag = document.activeElement ? document.activeElement.tagName : '';
-        const isTyping = (activeTag === 'INPUT' || activeTag === 'TEXTAREA');
+        const isTyping = (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT');
+        const hasOpenModal = ['passportModal', 'studioHubModal', 'screenshotGalleryModal', 'versionBottomSheet']
+          .some(id => document.getElementById(id)?.classList.contains('active'));
 
-        if (!isTyping) {
+        if (!isTyping && !hasOpenModal) {
           if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
             e.preventDefault();
             switchGameNext();
@@ -7016,11 +7403,57 @@
     /* ==========================================================================
        STUDIO HUB CONTROLLER METHODS
        ========================================================================== */
+    function updateStudioTelemetry() {
+      const totalGames = GAMES.length;
+      const totalBuilds = GAMES.reduce((acc, g) => acc + (Array.isArray(g.versions) ? g.versions.length : 0), 0);
+      const totalSec = getTotalPlaytimeSeconds();
+      const hrs = Math.floor(totalSec / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const isRu = (launcherState.lang === 'ru');
+      const playtimeStr = isRu ? `${hrs}ч ${mins}м` : `${hrs}h ${mins}m`;
+
+      let unlockedCount = 0;
+      Object.values(launcherState.achievements || {}).forEach(a => {
+        if (a && a.unlocked) unlockedCount++;
+      });
+
+      const elGames = document.getElementById('telGamesCount');
+      if (elGames) elGames.textContent = totalGames;
+      const elBuilds = document.getElementById('telBuildsCount');
+      if (elBuilds) elBuilds.textContent = totalBuilds;
+      const elTime = document.getElementById('telPlaytimeValue');
+      if (elTime) elTime.textContent = playtimeStr;
+      const elTrophies = document.getElementById('telTrophiesValue');
+      if (elTrophies) elTrophies.textContent = `${unlockedCount} / ${ACHIEVEMENTS.length}`;
+    }
+
     function openStudioHubModal(initialTab = 'about') {
       SoundFX.playSelect();
+      updateStudioTelemetry();
       switchStudioTab(initialTab);
       const modal = document.getElementById('studioHubModal');
       if (modal) modal.classList.add('active');
+    }
+
+    function copyStudioEmail() {
+      SoundFX.playSelect();
+      const email = 'mistervzryv@gmail.com';
+      function notifyEmailCopied() {
+        const isRu = (launcherState.lang === 'ru');
+        showToast(
+          '✉️',
+          isRu ? 'Почта скопирована' : 'Email Copied',
+          isRu ? `Адрес ${email} скопирован в буфер обмена.` : `${email} copied to clipboard.`
+        );
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(email).then(notifyEmailCopied).catch(() => {
+          fallbackCopyText(email, notifyEmailCopied);
+        });
+      } else {
+        fallbackCopyText(email, notifyEmailCopied);
+      }
     }
 
     function closeStudioHubModal() {
@@ -7339,7 +7772,7 @@
         minimize_hud: 'Minimize',
         exit_hud: 'Exit Session [ESC / Q]',
         search_ph: 'Search 11 titles, tags...',
-        studio_hub_btn: 'ℹ Studio Hub / About',
+        studio_hub_btn: 'Studio Hub / About',
         studio_title: 'Knice Studios Terminal',
         studio_subtitle: 'Independent Game Engine Sandbox & Research Laboratory',
         studio_tab_about: 'About Studio',
@@ -7348,18 +7781,38 @@
         studio_tab_links: 'Links & Feedback',
         studio_about_badge: 'Solo Creator Sandbox • rasulosmanov',
         studio_about_h: 'About Knice Studios',
-        studio_about_p1: 'Knice Studios is an independent game development studio and web sandbox created by solo developer rasulosmanov. Dedicated to reviving deep, complex strategic and simulation depth within frictionless browser environments, every engine is custom-crafted without heavyweight third-party bloat.',
-        studio_about_p2: 'Our core engineering philosophy: zero install, instant sub-second browser startup, pure DOM, SVG, Canvas 2D, and WebGL rendering pipelines, complete cross-device responsiveness with touch-first mobile ergonomics, and strict offline-capable local storage persistence.',
+        studio_about_p1: 'Knice Studios is an independent game development studio and web sandbox created by solo developer <strong>rasulosmanov</strong>. Dedicated to reviving deep, complex strategic and simulation depth within frictionless browser environments, every engine is custom-crafted without heavyweight third-party bloat.',
+        studio_about_p2: 'Our core engineering philosophy: <strong>zero install</strong>, instant sub-second browser startup, pure DOM, SVG, Canvas 2D, and WebGL rendering pipelines, complete cross-device responsiveness with touch-first mobile ergonomics, and strict offline-capable local storage persistence.',
+        studio_museum_t: 'Playable Museum Archive',
+        studio_museum_d: 'Every title includes an interactive version museum inside its archive tab—allowing players to boot early historical prototypes (like v0.1) alongside Final Master cuts to experience firsthand how each engine evolved.',
         studio_card_zero_t: 'Zero Install Runtime',
         studio_card_zero_d: 'Instant browser execution. No launchers to install, no app stores, no waiting for gigabytes of downloads.',
         studio_card_touch_t: 'Cross-Platform Ergonomics',
         studio_card_touch_d: 'Adaptive responsive interfaces with dedicated mobile bottom sheets, touch triggers, and desktop shortcuts.',
         studio_card_local_t: 'Local Browser Sovereignty',
         studio_card_local_d: 'Complete user data privacy. Saves, milestones, and settings persist securely inside your local browser sandbox.',
-        studio_telemetry_title: 'Studio Telemetry & Architecture',
-        studio_tel_engines: 'Mounted Engines',
-        studio_tel_runtime: 'Sandbox Runtime',
-        studio_tel_version: 'Studio Version',
+        studio_tech_title: 'Sandbox Technology Stack',
+        studio_telemetry_title: 'Live Studio Telemetry',
+        studio_tel_engines: 'Mounted Games',
+        studio_tel_builds: 'Playable Builds',
+        studio_tel_playtime: 'Logged Playtime',
+        studio_tel_trophies: 'Achievements',
+        studio_shortcuts_t: 'Launcher Controls & Shortcuts',
+        studio_shortcuts_desk: 'Desktop Hotkeys',
+        studio_shortcuts_mob: 'Mobile & Portability',
+        studio_sc_switch_d: 'Switch active game',
+        studio_sc_launch_d: 'Launch selected build',
+        studio_sc_exit_d: 'Exit active session',
+        studio_sc_fs_d: 'Fullscreen in-game HUD',
+        studio_sc_swipe_d: 'Browse Hero showcase',
+        studio_sc_swipe_k: 'Swipe ◀ ▶',
+        studio_sc_eco_d: 'Pause particles & blurs',
+        studio_sc_eco_k: 'Eco Mode',
+        studio_sc_backup_d: 'Export / Import in Dossier',
+        studio_sc_backup_k: 'JSON Save',
+        studio_privacy_t: 'Local-First Guarantee & Attributions',
+        studio_privacy_d: 'All saves, playtime counters, preferences, and achievements remain strictly inside your browser\'s <code>localStorage</code> (<code>knice_launcher_data_v2</code>) with zero ads or tracking analytics. External network requests occur only when loading optional CDN libraries inside specific engines or connecting OmniChess PeerJS WebRTC P2P rooms.',
+        studio_attr_lbl: 'Open-Source Attributions:',
         studio_eco_launcher_t: 'Knice Game Launcher',
         studio_eco_launcher_tag: 'Core Platform',
         studio_eco_launcher_d: 'The flagship hyper-optimized web portal hosting 11 diverse, standalone game engines spanning financial algorithmic simulations, real-time strategy, WW2 tactical combat, flight simulation, ancient 4X civilizations, cybernetic repair sims, and modular grand chess wargames.',
@@ -7386,6 +7839,9 @@
         studio_badge_prog: 'IN PROGRESS',
         studio_badge_plan: 'PLANNED',
         studio_dev_outposts: 'Developer Outposts',
+        studio_outpost_discord: 'Official Discord',
+        studio_outpost_email: 'Direct Studio Email',
+        studio_copy_badge: 'COPY',
         studio_fb_box_t: 'Bug Report & Idea Generator',
         studio_cat_lbl: 'Report Category',
         studio_msg_lbl: 'Diagnostic Details & Description',
@@ -7441,7 +7897,7 @@
         minimize_hud: 'Свернуть',
         exit_hud: 'Выход [ESC / Q]',
         search_ph: 'Поиск 11 игр, тегов...',
-        studio_hub_btn: 'ℹ О студии / Hub',
+        studio_hub_btn: 'О студии / Hub',
         studio_title: 'Терминал Knice Studios',
         studio_subtitle: 'Независимая лаборатория игровых движков и веб-песочниц',
         studio_tab_about: 'О студии',
@@ -7450,18 +7906,38 @@
         studio_tab_links: 'Ссылки и связь',
         studio_about_badge: 'Соло-песочница • rasulosmanov',
         studio_about_h: 'О студии Knice Studios',
-        studio_about_p1: 'Knice Studios — независимая лаборатория игрового инжиниринга, созданная соло-разработчиком rasulosmanov. Проект посвящен созданию глубоких стратегических и симуляционных игр прямо в браузере без установки, на базе легковесных движков DOM, SVG, Canvas 2D и WebGL.',
-        studio_about_p2: 'Наша философия: нулевая установка, запуск за доли секунды, чистый рендеринг без тяжелых сторонних фреймворков, полная адаптивность под мобильные устройства и ПК, а также 100% сохранение прогресса в браузере игрока.',
+        studio_about_p1: 'Knice Studios — независимая лаборатория игрового инжиниринга, созданная соло-разработчиком <strong>rasulosmanov</strong>. Проект посвящен созданию глубоких стратегических и симуляционных игр прямо в браузере без установки, на базе легковесных движков DOM, SVG, Canvas 2D и WebGL.',
+        studio_about_p2: 'Наша философия: <strong>нулевая установка</strong>, запуск за доли секунды, чистый рендеринг без тяжелых сторонних фреймворков, полная адаптивность под мобильные устройства и ПК, а также 100% сохранение прогресса в браузере игрока.',
+        studio_museum_t: 'Играбельный музей версий',
+        studio_museum_d: 'Каждая игра включает интерактивный архив версий — вы можете запустить ранние исторические прототипы (например, v0.1) наряду с финальными мастер-сборками, чтобы вживую проследить эволюцию движков.',
         studio_card_zero_t: 'Запуск без установки',
         studio_card_zero_d: 'Мгновенное исполнение в браузере. Без сторонних клиентов, магазинов приложений и скачивания гигабайтов данных.',
         studio_card_touch_t: 'Кроссплатформенность',
         studio_card_touch_d: 'Адаптивный интерфейс со шторками для мобильных экранов, сенсорным управлением и поддержкой горячих клавиш на ПК.',
         studio_card_local_t: 'Локальная безопасность',
         studio_card_local_d: 'Полная конфиденциальность данных. Все сохранения, достижения и настройки хранятся локально в вашем браузере.',
-        studio_telemetry_title: 'Телеметрия студии и архитектура',
-        studio_tel_engines: 'Подключено движков',
-        studio_tel_runtime: 'Среда исполнения',
-        studio_tel_version: 'Версия студии',
+        studio_tech_title: 'Технологический стек песочницы',
+        studio_telemetry_title: 'Живая телеметрия студии',
+        studio_tel_engines: 'Игр в каталоге',
+        studio_tel_builds: 'Доступных сборок',
+        studio_tel_playtime: 'Наиграно всего',
+        studio_tel_trophies: 'Достижения',
+        studio_shortcuts_t: 'Управление и горячие клавиши',
+        studio_shortcuts_desk: 'Клавиши на ПК',
+        studio_shortcuts_mob: 'Мобильные жесты и сохранения',
+        studio_sc_switch_d: 'Переключить игру',
+        studio_sc_launch_d: 'Запустить выбранную сборку',
+        studio_sc_exit_d: 'Выйти из игровой сессии',
+        studio_sc_fs_d: 'Полный экран в игре',
+        studio_sc_swipe_d: 'Листать игры в баннере',
+        studio_sc_swipe_k: 'Свайп ◀ ▶',
+        studio_sc_eco_d: 'Пауза частиц и размытий',
+        studio_sc_eco_k: 'Eco-режим',
+        studio_sc_backup_d: 'Экспорт / Импорт в Досье',
+        studio_sc_backup_k: 'JSON бэкап',
+        studio_privacy_t: 'Локальное хранение и благодарности',
+        studio_privacy_d: 'Все сохранения, время игры, настройки и достижения хранятся исключительно в вашем браузере в <code>localStorage</code> (<code>knice_launcher_data_v2</code>) без рекламы и трекеров. Внешние запросы выполняются только при загрузке библиотек внутри отдельных игр или подключении к P2P-комнатам OmniChess (PeerJS).',
+        studio_attr_lbl: 'Используемые open-source библиотеки:',
         studio_eco_launcher_t: 'Knice Game Launcher',
         studio_eco_launcher_tag: 'Основная платформа',
         studio_eco_launcher_d: 'Флагманский веб-портал, объединяющий 11 независимых игровых движков: финансовые симуляторы, стратегии в реальном времени, Вторую мировую, симуляторы полетов, 4X цивилизации, киберпанк-ремонт ОС и модульные тактические шахматы-варгейм.',
@@ -7488,6 +7964,9 @@
         studio_badge_prog: 'В РАЗРАБОТКЕ',
         studio_badge_plan: 'ЗАПЛАНИРОВАНО',
         studio_dev_outposts: 'Связь с разработчиком',
+        studio_outpost_discord: 'Официальный Discord',
+        studio_outpost_email: 'Почта студии',
+        studio_copy_badge: 'КОПИЯ',
         studio_fb_box_t: 'Отчет об ошибке и генератор идей',
         studio_cat_lbl: 'Категория отчета',
         studio_msg_lbl: 'Детали диагностики и описание',
@@ -7593,6 +8072,105 @@
       const dSideLbl = document.getElementById('sidebarDiscordLabel');
       if (dSideLbl) dSideLbl.textContent = t('discord_sidebar_link');
 
+      // Studio Hub full dynamic localization wiring
+      const studioTextMap = {
+        sidebarStudioHubLabel: 'studio_hub_btn',
+        studioModalTitle: 'studio_title',
+        studioModalSubtitle: 'studio_subtitle',
+        studioTabAboutLabel: 'studio_tab_about',
+        studioTabEcoLabel: 'studio_tab_eco',
+        studioTabRoadmapLabel: 'studio_tab_roadmap',
+        studioTabLinksLabel: 'studio_tab_links',
+        studioOriginBadge: 'studio_about_badge',
+        studioAboutHeading: 'studio_about_h',
+        studioMuseumTitle: 'studio_museum_t',
+        studioMuseumDesc: 'studio_museum_d',
+        aboutDiscordBtnLabel: 'discord_join',
+        studioCardZeroTitle: 'studio_card_zero_t',
+        studioCardZeroDesc: 'studio_card_zero_d',
+        studioCardTouchTitle: 'studio_card_touch_t',
+        studioCardTouchDesc: 'studio_card_touch_d',
+        studioCardLocalTitle: 'studio_card_local_t',
+        studioCardLocalDesc: 'studio_card_local_d',
+        studioTechStackTitle: 'studio_tech_title',
+        studioTelemetryTitle: 'studio_telemetry_title',
+        telEnginesLbl: 'studio_tel_engines',
+        telBuildsLbl: 'studio_tel_builds',
+        telPlaytimeLbl: 'studio_tel_playtime',
+        telTrophiesLbl: 'studio_tel_trophies',
+        studioShortcutsTitle: 'studio_shortcuts_t',
+        studioShortcutsDesktopTitle: 'studio_shortcuts_desk',
+        studioShortcutsMobileTitle: 'studio_shortcuts_mob',
+        scSwitchDesc: 'studio_sc_switch_d',
+        scLaunchDesc: 'studio_sc_launch_d',
+        scExitDesc: 'studio_sc_exit_d',
+        scFullscreenDesc: 'studio_sc_fs_d',
+        scSwipeDesc: 'studio_sc_swipe_d',
+        scSwipeKey: 'studio_sc_swipe_k',
+        scEcoDesc: 'studio_sc_eco_d',
+        scEcoKey: 'studio_sc_eco_k',
+        scBackupDesc: 'studio_sc_backup_d',
+        scBackupKey: 'studio_sc_backup_k',
+        studioPrivacyTitle: 'studio_privacy_t',
+        studioAttributionsLbl: 'studio_attr_lbl',
+        ecoLauncherTitle: 'studio_eco_launcher_t',
+        ecoLauncherTag: 'studio_eco_launcher_tag',
+        ecoLauncherDesc: 'studio_eco_launcher_d',
+        ecoLauncherBtn: 'studio_eco_launcher_btn',
+        ecoDiscordBtnLabel: 'discord_join',
+        ecoKnicepediaTitle: 'studio_eco_wiki_t',
+        ecoKnicepediaTag: 'studio_eco_wiki_tag',
+        ecoKnicepediaDesc: 'studio_eco_wiki_d',
+        ecoKnicepediaBtn: 'studio_eco_wiki_btn',
+        ecoRdTitle: 'studio_eco_rd_t',
+        ecoRdTag: 'studio_eco_rd_tag',
+        ecoRdDesc: 'studio_eco_rd_d',
+        ecoRdBtn: 'studio_eco_rd_btn',
+        roadP1Title: 'studio_road_p1_t',
+        roadP1Desc: 'studio_road_p1_d',
+        roadP1Badge: 'studio_badge_comp',
+        roadP2Title: 'studio_road_p2_t',
+        roadP2Desc: 'studio_road_p2_d',
+        roadP2Badge: 'studio_badge_comp',
+        roadP3Title: 'studio_road_p3_t',
+        roadP3Desc: 'studio_road_p3_d',
+        roadP3Badge: 'studio_badge_comp',
+        roadP4Title: 'studio_road_p4_t',
+        roadP4Desc: 'studio_road_p4_d',
+        roadP4Badge: 'studio_badge_prog',
+        roadP5Title: 'studio_road_p5_t',
+        roadP5Desc: 'studio_road_p5_d',
+        roadP5Badge: 'studio_badge_plan',
+        studioDevLinksTitle: 'studio_dev_outposts',
+        studioDiscordOutpostName: 'studio_outpost_discord',
+        studioEmailTitle: 'studio_outpost_email',
+        studioEmailCopyBadge: 'studio_copy_badge',
+        studioFeedbackBoxTitle: 'studio_fb_box_t',
+        studioCategoryLabel: 'studio_cat_lbl',
+        studioMessageLabel: 'studio_msg_lbl',
+        btnCopyReportText: 'studio_copy_btn',
+        btnCloseStudioHub: 'studio_close_btn',
+        optCatBug: 'opt_cat_bug',
+        optCatFeature: 'opt_cat_feat',
+        optCatBalance: 'opt_cat_bal',
+        optCatPerf: 'opt_cat_perf',
+        optCatOther: 'opt_cat_oth'
+      };
+      Object.entries(studioTextMap).forEach(([elId, key]) => {
+        const el = document.getElementById(elId);
+        if (el) el.textContent = t(key);
+      });
+
+      const sAbP1 = document.getElementById('studioAboutP1');
+      if (sAbP1) sAbP1.innerHTML = t('studio_about_p1');
+      const sAbP2 = document.getElementById('studioAboutP2');
+      if (sAbP2) sAbP2.innerHTML = t('studio_about_p2');
+      const sPrivBody = document.getElementById('studioPrivacyBody');
+      if (sPrivBody) sPrivBody.innerHTML = t('studio_privacy_d');
+      const sFbTa = document.getElementById('studioFeedbackText');
+      if (sFbTa) sFbTa.placeholder = t('studio_msg_ph');
+
+      updateStudioTelemetry();
       applyLibraryView();
       updateTopBarNowPlaying();
       renderHeroStage();
