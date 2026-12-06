@@ -2559,7 +2559,8 @@
     body.eco-mode .feed-entry,
     body.eco-mode .studio-hero-panel,
     body.eco-mode .studio-eco-card,
-    body.eco-mode .studio-feedback-box {
+    body.eco-mode .studio-feedback-box,
+    body.eco-mode .hero-discord-banner {
       background-color: #0b1120ee !important;
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6) !important;
     }
@@ -3310,7 +3311,7 @@
     /* Links & Feedback Tab */
     .studio-links-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 10px;
     }
     .studio-link-btn {
@@ -3463,6 +3464,206 @@
       }
     }
 
+    /* ==========================================================================
+       OFFICIAL DISCORD COMMUNITY INTEGRATION (#5865F2 BLURPLE)
+       ========================================================================== */
+    .discord-svg-icon {
+      width: 17px;
+      height: 17px;
+      fill: currentColor;
+      flex-shrink: 0;
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Header Discord Pill */
+    .discord-header-btn {
+      background: rgba(88, 101, 242, 0.16);
+      border-color: rgba(88, 101, 242, 0.48);
+      color: #e0e7ff;
+      text-decoration: none;
+      white-space: nowrap;
+      box-shadow: 0 0 12px rgba(88, 101, 242, 0.18);
+    }
+    .discord-header-btn:hover {
+      background: #5865F2;
+      border-color: #7c87f7;
+      color: #ffffff;
+      box-shadow: 0 0 20px rgba(88, 101, 242, 0.58);
+      transform: translateY(-1px);
+    }
+    .discord-header-btn:hover .discord-svg-icon {
+      transform: scale(1.1) rotate(-4deg);
+    }
+
+    /* Hero Community Banner & Button */
+    .hero-discord-banner {
+      margin-top: 4px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(88, 101, 242, 0.14), rgba(15, 23, 42, 0.72));
+      border: 1px solid rgba(88, 101, 242, 0.34);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      transition: var(--transition-standard);
+    }
+    .hero-discord-banner:hover {
+      border-color: rgba(88, 101, 242, 0.65);
+      background: linear-gradient(135deg, rgba(88, 101, 242, 0.2), rgba(15, 23, 42, 0.84));
+      box-shadow: 0 8px 24px rgba(88, 101, 242, 0.18);
+    }
+    .hero-discord-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .hero-discord-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: #a5b4fc;
+    }
+    .hero-discord-sub {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      line-height: 1.35;
+    }
+    .btn-discord-cta {
+      background: linear-gradient(135deg, #5865F2, #4752c4);
+      border: 1px solid rgba(165, 180, 252, 0.45);
+      border-radius: var(--radius-md);
+      color: #ffffff;
+      padding: 9px 16px;
+      min-height: 40px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.25px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(88, 101, 242, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition: var(--transition-standard);
+      flex-shrink: 0;
+    }
+    .btn-discord-cta:hover {
+      background: linear-gradient(135deg, #6b76f5, #5865F2);
+      border-color: #a5b4fc;
+      color: #ffffff;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(88, 101, 242, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+    .btn-discord-cta:hover .discord-svg-icon {
+      transform: scale(1.1) rotate(-4deg);
+    }
+    .btn-discord-cta:active {
+      transform: scale(0.97);
+    }
+
+    /* Footer Subtle Discord Links */
+    .sys-discord-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #a5b4fc;
+      border-color: rgba(88, 101, 242, 0.32);
+      background: rgba(88, 101, 242, 0.1);
+      text-decoration: none;
+      font-weight: 700;
+    }
+    .sys-discord-pill .discord-svg-icon {
+      width: 13px;
+      height: 13px;
+      color: #818cf8;
+    }
+    .sys-discord-pill:hover {
+      background: #5865F2;
+      border-color: #7c87f7;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(88, 101, 242, 0.45);
+    }
+    .sys-discord-pill:hover .discord-svg-icon {
+      color: #ffffff;
+    }
+
+    .sidebar-discord-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #818cf8;
+      text-decoration: none;
+      padding: 3px 7px;
+      border-radius: 5px;
+      border: 1px solid rgba(88, 101, 242, 0.25);
+      background: rgba(88, 101, 242, 0.08);
+      transition: var(--transition-standard);
+    }
+    .sidebar-discord-link .discord-svg-icon {
+      width: 12px;
+      height: 12px;
+    }
+    .sidebar-discord-link:hover {
+      background: #5865F2;
+      border-color: #7c87f7;
+      color: #ffffff;
+      box-shadow: 0 0 10px rgba(88, 101, 242, 0.4);
+    }
+
+    .studio-link-btn.discord-outpost:hover {
+      border-color: #5865F2;
+      background: rgba(88, 101, 242, 0.16);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4), 0 0 16px rgba(88, 101, 242, 0.28);
+    }
+    .studio-link-btn.discord-outpost .studio-link-icon {
+      color: #818cf8;
+      border-color: rgba(88, 101, 242, 0.35);
+      background: rgba(88, 101, 242, 0.12);
+    }
+
+    /* Responsive Discord Adaptations */
+    @media (max-width: 1320px) {
+      .discord-header-label {
+        display: none;
+      }
+      .discord-header-btn {
+        padding: 6px 10px;
+        min-width: 38px;
+        justify-content: center;
+      }
+    }
+    @media (max-width: 900px) {
+      .discord-header-btn {
+        padding: 5px 8px;
+        min-width: 34px;
+        min-height: 36px;
+      }
+    }
+    @media (max-width: 600px) {
+      .discord-header-btn {
+        display: none;
+      }
+      .hero-discord-banner {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 12px;
+        gap: 10px;
+      }
+      .btn-discord-cta {
+        width: 100%;
+        min-height: 44px;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -3547,6 +3748,12 @@
           <span>🏆</span>
           <span id="trophyHeaderCount">0 / 8</span>
         </button>
+
+        <!-- Official Discord Community Button -->
+        <a href="https://discord.gg/RrueHjb9zA" target="_blank" rel="noopener noreferrer" class="header-pill-btn discord-header-btn" id="btnHeaderDiscord" onmouseenter="SoundFX.playHover()" onclick="SoundFX.playSelect()" title="Join Official Discord">
+          <svg class="discord-svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+          <span class="discord-header-label" id="discordHeaderLabel">Join Official Discord</span>
+        </a>
 
         <!-- Studio Hub / Info Trigger -->
         <button class="header-pill-btn header-info-btn" id="btnHeaderStudioHub" onclick="openStudioHubModal()" title="Studio Hub / About">
@@ -3637,7 +3844,10 @@
             <span>●</span>
             <span id="installedGamesCount">11 Engines Mounted</span>
           </div>
-          <span style="font-size:0.68rem; color:#475569">LOCAL SANDBOX</span>
+          <a href="https://discord.gg/RrueHjb9zA" target="_blank" rel="noopener noreferrer" class="sidebar-discord-link" id="sidebarDiscordLink" onmouseenter="SoundFX.playHover()" onclick="SoundFX.playSelect()" title="Join Official Knice Studios Discord">
+            <svg class="discord-svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+            <span id="sidebarDiscordLabel">Discord ↗</span>
+          </a>
         </div>
       </aside>
 
@@ -3689,6 +3899,18 @@
                     <span class="meta-stat-label">Renderer Engine</span>
                     <span class="meta-stat-value" id="heroStatEngine">WebGL / DOM</span>
                   </div>
+                </div>
+
+                <!-- Knice Studios Official Discord Banner -->
+                <div class="hero-discord-banner" id="heroDiscordBanner">
+                  <div class="hero-discord-copy">
+                    <span class="hero-discord-kicker" id="heroDiscordKicker">KNICE STUDIOS COMMUNITY</span>
+                    <span class="hero-discord-sub" id="heroDiscordSub">Devlogs, tournaments, feedback &amp; live P2P matchmaking</span>
+                  </div>
+                  <a href="https://discord.gg/RrueHjb9zA" target="_blank" rel="noopener noreferrer" class="btn-discord-cta" id="btnHeroDiscord" onmouseenter="SoundFX.playHover()" onclick="SoundFX.playSelect()">
+                    <svg class="discord-svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+                    <span id="heroDiscordLabel">Join Official Discord</span>
+                  </a>
                 </div>
               </div>
 
@@ -3803,6 +4025,10 @@
       </div>
 
       <div class="systembar-right">
+        <a href="https://discord.gg/RrueHjb9zA" target="_blank" rel="noopener noreferrer" class="sys-pill sys-discord-pill" id="sysDiscordLink" onmouseenter="SoundFX.playHover()" onclick="SoundFX.playSelect()" title="Join Official Knice Studios Discord Community">
+          <svg class="discord-svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+          <span id="sysDiscordLabel">Community Discord</span>
+        </a>
         <div class="sys-pill" onclick="toggleEcoMode()" id="sysEcoIndicator" title="Toggle Battery Saver / Eco Mode (Pauses particles & blurs for GPU efficiency)">
           <span>ECO: </span><strong style="color:#22c55e" id="sysEcoText">OFF</strong>
         </div>
@@ -4319,6 +4545,15 @@
               <div class="studio-link-meta">
                 <span class="studio-link-name">Knicepedia</span>
                 <span class="studio-link-handle">miraheze.org</span>
+              </div>
+            </a>
+            <a href="https://discord.gg/RrueHjb9zA" target="_blank" rel="noopener noreferrer" class="studio-link-btn discord-outpost" onclick="SoundFX.playSelect()">
+              <div class="studio-link-icon">
+                <svg class="discord-svg-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+              </div>
+              <div class="studio-link-meta">
+                <span class="studio-link-name">Official Discord</span>
+                <span class="studio-link-handle">discord.gg/RrueHjb9zA</span>
               </div>
             </a>
           </div>
@@ -5365,10 +5600,10 @@
           <rect x="184" y="12" width="124" height="18" rx="4" fill="rgba(168,85,247,0.22)" stroke="rgba(168,85,247,0.45)" stroke-width="0.8"/>
           <text x="193" y="24" fill="#e9d5ff" font-family="monospace" font-size="9" font-weight="bold">OMNICHESS v1.0</text>
         </svg>`,
-        defaultUrl: 'omnichess/',
+        defaultUrl: 'omnichess/index.html',
         defaultTitle: 'OmniChess: Grand Wargame (v1.0 Master)',
         versions: [
-          { url: 'omnichess/', label: '1.0.0 (Grand Wargame Master — 16 Boards, 40 Units & P2P)', category: 'latest', badge: 'Active Master' }
+          { url: 'omnichess/index.html', label: '1.0.0 (Grand Wargame Master — 16 Boards, 40 Units & P2P)', category: 'latest', badge: 'Active Master' }
         ]
       }
     ];
@@ -5514,8 +5749,8 @@
       }
       if (launcherState.games['omnichess']) {
         if (!launcherState.games['omnichess'].selectedVersionUrl ||
-            launcherState.games['omnichess'].selectedVersionUrl !== 'omnichess/') {
-          launcherState.games['omnichess'].selectedVersionUrl = 'omnichess/';
+            launcherState.games['omnichess'].selectedVersionUrl !== 'omnichess/index.html') {
+          launcherState.games['omnichess'].selectedVersionUrl = 'omnichess/index.html';
           launcherState.games['omnichess'].selectedVersionLabel = '1.0.0 (Grand Wargame Master — 16 Boards, 40 Units & P2P)';
         }
       }
@@ -6960,7 +7195,7 @@
 
     function launchOmniChessLatest() {
       switchGame('omnichess');
-      selectVersion('omnichess/', 'OmniChess: Grand Wargame (v1.0 Master)');
+      selectVersion('omnichess/index.html', 'OmniChess: Grand Wargame (v1.0 Master)');
       launchActiveGame();
     }
 
@@ -7160,7 +7395,12 @@
         opt_cat_feat: '💡 Feature Request',
         opt_cat_bal: '⚖️ Game Balance & Tuning',
         opt_cat_perf: '⚡ Performance / Device Lag',
-        opt_cat_oth: '✨ General Idea / Other'
+        opt_cat_oth: '✨ General Idea / Other',
+        discord_join: 'Join Official Discord',
+        discord_kicker: 'KNICE STUDIOS COMMUNITY',
+        discord_sub: 'Devlogs, tournaments, feedback & live P2P matchmaking',
+        discord_footer_pill: 'Community Discord',
+        discord_sidebar_link: 'Discord ↗'
       },
       ru: {
         system_online: 'СИСТЕМА ОНЛАЙН',
@@ -7257,7 +7497,12 @@
         opt_cat_feat: '💡 Предложение функции',
         opt_cat_bal: '⚖️ Баланс игры и настройки',
         opt_cat_perf: '⚡ Производительность / Лаги',
-        opt_cat_oth: '✨ Общая идея / Другое'
+        opt_cat_oth: '✨ Общая идея / Другое',
+        discord_join: 'Официальный Discord',
+        discord_kicker: 'СООБЩЕСТВО KNICE STUDIOS',
+        discord_sub: 'Девлоги, турниры, идеи и живой P2P-подбор матчей',
+        discord_footer_pill: 'Discord сообщества',
+        discord_sidebar_link: 'Discord ↗'
       }
     };
 
@@ -7333,6 +7578,19 @@
       if (fsTxt) fsTxt.textContent = t('fullscreen_hud');
       const popTxt = document.getElementById('hudPopoutText');
       if (popTxt) popTxt.textContent = t('popout_hud');
+
+      const dHeadLbl = document.getElementById('discordHeaderLabel');
+      if (dHeadLbl) dHeadLbl.textContent = t('discord_join');
+      const dHeroLbl = document.getElementById('heroDiscordLabel');
+      if (dHeroLbl) dHeroLbl.textContent = t('discord_join');
+      const dHeroKick = document.getElementById('heroDiscordKicker');
+      if (dHeroKick) dHeroKick.textContent = t('discord_kicker');
+      const dHeroSub = document.getElementById('heroDiscordSub');
+      if (dHeroSub) dHeroSub.textContent = t('discord_sub');
+      const dSysLbl = document.getElementById('sysDiscordLabel');
+      if (dSysLbl) dSysLbl.textContent = t('discord_footer_pill');
+      const dSideLbl = document.getElementById('sidebarDiscordLabel');
+      if (dSideLbl) dSideLbl.textContent = t('discord_sidebar_link');
 
       applyLibraryView();
       updateTopBarNowPlaying();
