@@ -1885,81 +1885,163 @@
     #inGameViewport {
       position: fixed;
       inset: 0;
-      background: #000;
+      background: #030712;
       z-index: 1000;
       display: none;
       flex-direction: column;
+      padding-top: calc(36px + env(safe-area-inset-top, 0px));
+      box-sizing: border-box;
     }
     #inGameViewport.active {
       display: flex;
     }
 
-    /* Desktop Standard HUD Bar */
-    #inGameHud {
+    /* Subtle top rail line separating toggle strip from game area */
+    #inGameViewport::before {
+      content: '';
       position: absolute;
+      top: calc(35px + env(safe-area-inset-top, 0px));
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: var(--border-subtle);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* Minimal Fixed Toggle Button to Explicitly Open/Close In-Game HUD */
+    #inGameHudToggleBtn {
+      position: fixed;
+      top: calc(4px + env(safe-area-inset-top, 0px));
+      right: 10px;
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 99px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(var(--accent-rgb), 0.38);
+      color: #e2e8f0;
+      font-family: var(--font-stack);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      z-index: 115;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #inGameHudToggleBtn:hover {
+      background: rgba(var(--accent-rgb), 0.2);
+      border-color: var(--accent-color);
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.35);
+    }
+    #inGameHudToggleBtn:active {
+      transform: scale(0.95);
+    }
+    #inGameHudToggleBtn .hud-toggle-glyph {
+      font-size: 0.85rem;
+      line-height: 1;
+    }
+    #inGameHud.open ~ #inGameHudToggleBtn,
+    #inGameHudToggleBtn.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: scale(0.92);
+    }
+
+    /* Explicit-Toggle In-Game HUD Bar (no hover auto-show; pointer-events: none when hidden) */
+    #inGameHud {
+      position: fixed;
       top: 0;
       left: 0;
       right: 0;
-      height: 52px;
-      background: linear-gradient(to bottom, rgba(3, 7, 18, 0.95) 0%, rgba(3, 7, 18, 0.6) 80%, transparent 100%);
+      min-height: 52px;
+      background: rgba(3, 7, 18, 0.96);
+      border-bottom: 1px solid var(--border-medium);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 20px;
-      z-index: 100;
+      gap: 10px;
+      padding: 8px 16px;
+      padding-top: calc(8px + env(safe-area-inset-top, 0px));
+      z-index: 120;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72);
+      transform: translateY(-100%);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, visibility 0.2s ease;
+    }
+    #inGameHud.open {
       transform: translateY(0);
-      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s;
-    }
-    #inGameViewport:not(:hover) #inGameHud.auto-hide {
-      transform: translateY(-90%);
-      opacity: 0.15;
-    }
-    #inGameHud:hover {
-      transform: translateY(0) !important;
-      opacity: 1 !important;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
     }
 
     .hud-left {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 auto;
     }
     .hud-game-icon {
-      font-size: 1.2rem;
+      font-size: 1.15rem;
+      flex-shrink: 0;
     }
     .hud-game-title {
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       font-weight: 800;
       color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
     }
     .hud-version-badge {
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 700;
       padding: 2px 7px;
       background: rgba(255, 255, 255, 0.1);
       border: 1px solid rgba(255, 255, 255, 0.15);
       border-radius: 4px;
       color: #94a3b8;
+      white-space: nowrap;
+      max-width: 150px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex-shrink: 0;
     }
 
     .hud-center {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
+      flex-shrink: 0;
     }
     .hud-stat-pill {
       font-family: var(--font-mono);
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
       background: rgba(15, 23, 42, 0.8);
       border: 1px solid var(--border-subtle);
       border-radius: 99px;
-      padding: 4px 12px;
+      padding: 4px 10px;
       color: #e2e8f0;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       backdrop-filter: blur(8px);
+      white-space: nowrap;
     }
     .hud-fps-indicator {
       color: #4ade80;
@@ -1968,23 +2050,26 @@
     .hud-right {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      flex-shrink: 0;
     }
     .btn-hud-action {
-      padding: 8px 14px;
+      padding: 7px 11px;
       background: rgba(15, 23, 42, 0.85);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-sm);
       color: #cbd5e1;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 6px;
+      justify-content: center;
+      gap: 5px;
       transition: var(--transition-standard);
       backdrop-filter: blur(8px);
-      min-height: 40px;
+      min-height: 36px;
+      white-space: nowrap;
     }
     .btn-hud-action:hover {
       background: rgba(255, 255, 255, 0.15);
@@ -2002,6 +2087,46 @@
     .btn-hud-action.exit:hover {
       background: #e11d48;
       color: #fff;
+    }
+    .btn-hud-close-bar {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-medium);
+      color: #e2e8f0;
+      font-size: 0.9rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition-standard);
+    }
+    .btn-hud-close-bar:hover {
+      background: rgba(var(--accent-rgb), 0.22);
+      border-color: var(--accent-color);
+      color: #ffffff;
+    }
+    .btn-hud-close-bar:active {
+      transform: scale(0.94);
+    }
+
+    @media (max-width: 1320px) {
+      #inGameHud {
+        flex-wrap: wrap;
+        padding: 8px 54px 8px 14px;
+        padding-top: calc(8px + env(safe-area-inset-top, 0px));
+      }
+      .hud-right {
+        flex-wrap: wrap;
+      }
+      .btn-hud-close-bar {
+        position: absolute;
+        top: calc(9px + env(safe-area-inset-top, 0px));
+        right: 12px;
+      }
     }
 
     /* Mobile In-Game Floating Action Button (FAB) */
@@ -2054,10 +2179,13 @@
     }
 
     #inGameFrame {
-      width: 100vw;
-      height: 100vh;
+      width: 100%;
+      height: 100%;
+      flex: 1;
+      min-height: 0;
       border: none;
       background: #000;
+      display: block;
     }
 
     #cameraFlashOverlay {
@@ -2354,12 +2482,54 @@
         gap: 8px;
       }
 
-      /* In-Game Overlay on Mobile */
+      /* In-Game Overlay on Mobile — unified explicit toggle bar */
+      #inGameViewport {
+        padding-top: calc(42px + env(safe-area-inset-top, 0px));
+      }
+      #inGameViewport::before {
+        top: calc(41px + env(safe-area-inset-top, 0px));
+      }
+      #inGameHudToggleBtn {
+        top: calc(5px + env(safe-area-inset-top, 0px));
+        height: 32px;
+        padding: 0 12px;
+      }
       #inGameHud {
-        display: none !important; /* Hide desktop top bar on mobile */
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding: 12px 14px;
+        padding-top: calc(12px + env(safe-area-inset-top, 0px));
+        max-height: 82dvh;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .hud-left {
+        padding-right: 44px;
+      }
+      .hud-center {
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .hud-right {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        width: 100%;
+      }
+      .btn-hud-action {
+        min-height: 40px;
+        width: 100%;
+      }
+      .btn-hud-close-bar {
+        position: absolute;
+        top: calc(10px + env(safe-area-inset-top, 0px));
+        right: 12px;
+        width: 36px;
+        height: 36px;
       }
       #mobileInGameFab {
-        display: flex;
+        display: none !important;
       }
 
       /* Lighten backdrop blur for mobile 60 FPS performance */
@@ -2555,6 +2725,7 @@
     body.eco-mode #mobileStickyActionBar,
     body.eco-mode #mobileBottomDock,
     body.eco-mode #inGameHud,
+    body.eco-mode #inGameHudToggleBtn,
     body.eco-mode #mobileInGameSheet,
     body.eco-mode .spec-card,
     body.eco-mode .feed-entry,
@@ -4982,8 +5153,8 @@
        FULL-BLEED IN-GAME OVERLAY WITH HYBRID HUD
        ========================================================================== -->
   <div id="inGameViewport">
-    <!-- Desktop Top HUD Bar -->
-    <div id="inGameHud" class="auto-hide">
+    <!-- Explicit-Toggle Top HUD Bar (hidden by default with pointer-events: none) -->
+    <div id="inGameHud" aria-hidden="true">
       <div class="hud-left">
         <span class="hud-game-icon" id="hudGameIcon">🎮</span>
         <span class="hud-game-title" id="hudGameTitle">Game Title</span>
@@ -5024,14 +5195,22 @@
         </button>
         <button class="btn-hud-action" onclick="minimizeGameToLauncher()" title="Keep running in background and return to launcher">
           <span>🗕</span>
-          <span>Minimize</span>
+          <span id="hudMinimizeText">Minimize</span>
         </button>
         <button class="btn-hud-action exit" onclick="closeGame()" title="Close session and save playtime (ESC / Q)">
           <span>✕</span>
-          <span>[ESC / Q] Exit Session</span>
+          <span id="hudExitText">[ESC / Q] Exit Session</span>
         </button>
       </div>
+
+      <button type="button" class="btn-hud-close-bar" id="btnHudCloseBar" onclick="setInGameHudOpen(false)" title="Hide HUD Bar" aria-label="Hide HUD Bar">✕</button>
     </div>
+
+    <!-- Minimal Fixed Corner Toggle Button (replaces hover auto-show) -->
+    <button type="button" id="inGameHudToggleBtn" onclick="toggleInGameHud()" aria-controls="inGameHud" aria-expanded="false" title="Show HUD Bar">
+      <span class="hud-toggle-glyph">☰</span>
+      <span id="hudToggleBtnText">HUD</span>
+    </button>
 
     <!-- Mobile Floating Action Button (FAB) -->
     <div id="mobileInGameFab" onclick="toggleMobileInGameSheet()" title="Game Controls">
@@ -7028,6 +7207,27 @@
       }, 720);
     }
 
+    function setInGameHudOpen(isOpen) {
+      const hud = document.getElementById('inGameHud');
+      const toggleBtn = document.getElementById('inGameHudToggleBtn');
+      const open = Boolean(isOpen);
+      if (hud) {
+        hud.classList.toggle('open', open);
+        hud.setAttribute('aria-hidden', open ? 'false' : 'true');
+      }
+      if (toggleBtn) {
+        toggleBtn.classList.toggle('is-hidden', open);
+        toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+    }
+
+    function toggleInGameHud() {
+      SoundFX.playSelect();
+      const hud = document.getElementById('inGameHud');
+      const nextOpen = !(hud && hud.classList.contains('open'));
+      setInGameHudOpen(nextOpen);
+    }
+
     function executeGameFrame(url, title, icon, gameId) {
       currentRunningGame = { url, title, icon, gameId };
       currentSessionStartTime = Date.now();
@@ -7046,6 +7246,7 @@
       hudBadge.textContent = launcherState.games[gameId]?.selectedVersionLabel || 'Live';
 
       frame.src = url;
+      setInGameHudOpen(false);
       viewport.classList.add('active');
 
       updateInGameHeaderPill();
@@ -7104,6 +7305,7 @@
     function minimizeGameToLauncher() {
       SoundFX.playSelect();
       isGameMinimized = true;
+      setInGameHudOpen(false);
       document.getElementById('inGameViewport').classList.remove('active');
       document.getElementById('mobileInGameSheet').classList.remove('active');
       updateInGameHeaderPill();
@@ -7115,6 +7317,7 @@
       if (currentRunningGame) {
         SoundFX.playSelect();
         isGameMinimized = false;
+        setInGameHudOpen(false);
         document.getElementById('inGameViewport').classList.add('active');
         updateInGameHeaderPill();
         updateTopBarNowPlaying();
@@ -7130,6 +7333,7 @@
       if (simulatedFpsInterval) clearInterval(simulatedFpsInterval);
 
       frame.src = 'about:blank';
+      setInGameHudOpen(false);
       viewport.classList.remove('active');
       document.getElementById('mobileInGameSheet').classList.remove('active');
       currentRunningGame = null;
@@ -8514,7 +8718,10 @@
         fullscreen_hud: 'Fullscreen',
         popout_hud: 'Popout Tab',
         minimize_hud: 'Minimize',
-        exit_hud: 'Exit Session [ESC / Q]',
+        exit_hud: '[ESC / Q] Exit Session',
+        hud_toggle_btn: 'HUD',
+        hud_show_title: 'Show HUD Bar',
+        hud_hide_title: 'Hide HUD Bar',
         search_ph: 'Search 11 titles, tags...',
         studio_hub_btn: 'Studio Hub / About',
         studio_title: 'Knice Studios Terminal',
@@ -8670,7 +8877,10 @@
         fullscreen_hud: 'Экран',
         popout_hud: 'Вкладка',
         minimize_hud: 'Свернуть',
-        exit_hud: 'Выход [ESC / Q]',
+        exit_hud: '[ESC / Q] Выход',
+        hud_toggle_btn: 'Меню',
+        hud_show_title: 'Показать верхнюю панель',
+        hud_hide_title: 'Скрыть верхнюю панель',
         search_ph: 'Поиск 11 игр, тегов...',
         studio_hub_btn: 'О студии / Hub',
         studio_title: 'Терминал Knice Studios',
@@ -8864,6 +9074,19 @@
       if (fsTxt) fsTxt.textContent = t('fullscreen_hud');
       const popTxt = document.getElementById('hudPopoutText');
       if (popTxt) popTxt.textContent = t('popout_hud');
+      const minTxt = document.getElementById('hudMinimizeText');
+      if (minTxt) minTxt.textContent = t('minimize_hud');
+      const exitTxt = document.getElementById('hudExitText');
+      if (exitTxt) exitTxt.textContent = t('exit_hud');
+      const togTxt = document.getElementById('hudToggleBtnText');
+      if (togTxt) togTxt.textContent = t('hud_toggle_btn');
+      const togBtn = document.getElementById('inGameHudToggleBtn');
+      if (togBtn) togBtn.title = t('hud_show_title');
+      const closeBarBtn = document.getElementById('btnHudCloseBar');
+      if (closeBarBtn) {
+        closeBarBtn.title = t('hud_hide_title');
+        closeBarBtn.setAttribute('aria-label', t('hud_hide_title'));
+      }
 
       const dHeadLbl = document.getElementById('discordHeaderLabel');
       if (dHeadLbl) dHeadLbl.textContent = t('discord_join');
