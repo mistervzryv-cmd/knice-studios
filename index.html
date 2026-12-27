@@ -11388,6 +11388,74 @@ color: var(--text-muted);
     .ks-ai-input:focus {
       border-color: var(--accent-color, #38bdf8);
     }
+    .ks-ai-screen-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border-medium, rgba(255, 255, 255, 0.16));
+      background: rgba(3, 7, 18, 0.85);
+      color: var(--text-muted, #94a3b8);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+    }
+    .ks-ai-screen-btn:hover {
+      color: #f8fafc;
+      border-color: rgba(var(--accent-rgb, 56, 189, 248), 0.55);
+      background: rgba(30, 41, 59, 0.9);
+    }
+    .ks-ai-screen-btn:active {
+      transform: scale(0.95);
+    }
+    .ks-ai-screen-btn.is-attached {
+      color: #030712;
+      background: var(--accent-color, #38bdf8);
+      border-color: var(--accent-color, #38bdf8);
+    }
+    .ks-ai-screen-btn:focus-visible {
+      outline: 2px solid var(--accent-color, #38bdf8);
+      outline-offset: 2px;
+    }
+    .ks-ai-screen-btn svg {
+      width: 17px;
+      height: 17px;
+    }
+    .ks-ai-status-row {
+      min-height: 20px;
+      padding: 0 12px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .ks-ai-attached-pill {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(var(--accent-rgb, 56, 189, 248), 0.16);
+      border: 1px solid rgba(var(--accent-rgb, 56, 189, 248), 0.42);
+      color: var(--accent-color, #38bdf8);
+      font-size: 0.69rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .ks-ai-attached-pill.is-attached {
+      display: inline-flex;
+    }
+    .ks-ai-msg-meta {
+      display: block;
+      margin-bottom: 3px;
+      font-size: 0.67rem;
+      font-weight: 700;
+      color: var(--accent-color, #38bdf8);
+      opacity: 0.9;
+    }
     .ks-ai-send {
       height: 36px;
       padding: 0 14px;
@@ -11454,9 +11522,18 @@ color: var(--text-muted);
       <button type="button" class="ks-ai-close" id="ksAiCloseBtn" aria-label="Close KniceAI">✕</button>
     </div>
     <div class="ks-ai-messages" id="ksAiMessages" role="log" aria-live="polite"></div>
-    <div class="ks-ai-status" id="ksAiStatus" role="status" aria-live="polite"></div>
+    <div class="ks-ai-status-row">
+      <span class="ks-ai-attached-pill" id="ksAiAttachedPill">Screen attached</span>
+      <span class="ks-ai-status" id="ksAiStatus" role="status" aria-live="polite" style="padding:0;min-height:0;"></span>
+    </div>
     <form class="ks-ai-form" id="ksAiForm">
       <input type="text" class="ks-ai-input" id="ksAiInput" placeholder="Ask about Knice Studios games..." maxlength="500" autocomplete="off" />
+      <button type="button" class="ks-ai-screen-btn" id="ksAiScreenBtn" title="Attach game screen" aria-label="Attach game screen" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+          <circle cx="12" cy="13" r="4"/>
+        </svg>
+      </button>
       <button type="submit" class="ks-ai-send" id="ksAiSendBtn">Send</button>
     </form>
   </section>
@@ -11465,6 +11542,9 @@ color: var(--text-muted);
     (function initKniceAiWidget() {
       const ENDPOINT = 'https://knice-ai-proxy.mistervzryv.workers.dev';
       const COOLDOWN_MS = 5000;
+      const MAX_CAPTURE_WIDTH = 640;
+      const JPEG_QUALITY = 0.55;
+      const MAX_TEXT_SNIPPET = 500;
       const WELCOME_TEXT = "Hey! I'm KniceAI. Ask me about any Knice Studios game, tips, or what to play next.";
 
       const toggleBtn = document.getElementById('ksAiToggleBtn');
@@ -11472,14 +11552,17 @@ color: var(--text-muted);
       const closeBtn = document.getElementById('ksAiCloseBtn');
       const messagesEl = document.getElementById('ksAiMessages');
       const statusEl = document.getElementById('ksAiStatus');
+      const attachedPill = document.getElementById('ksAiAttachedPill');
       const formEl = document.getElementById('ksAiForm');
       const inputEl = document.getElementById('ksAiInput');
+      const screenBtn = document.getElementById('ksAiScreenBtn');
       const sendBtn = document.getElementById('ksAiSendBtn');
-      if (!toggleBtn || !drawer || !closeBtn || !messagesEl || !statusEl || !formEl || !inputEl || !sendBtn) return;
+      if (!toggleBtn || !drawer || !closeBtn || !messagesEl || !statusEl || !attachedPill || !formEl || !inputEl || !screenBtn || !sendBtn) return;
 
       let isOpen = false;
       let hasWelcomed = false;
       let isRequesting = false;
+      let isScreenAttached = false;
       let lastSentAt = 0;
       let statusTimer = null;
 
@@ -11495,13 +11578,29 @@ color: var(--text-muted);
         messagesEl.scrollTop = messagesEl.scrollHeight;
       }
 
-      function appendMessage(text, kind) {
+      function appendMessage(text, kind, metaText) {
         const el = document.createElement('div');
         el.className = 'ks-ai-msg ks-ai-msg-' + kind;
-        el.textContent = text;
+        if (metaText) {
+          const metaEl = document.createElement('span');
+          metaEl.className = 'ks-ai-msg-meta';
+          metaEl.textContent = metaText;
+          el.appendChild(metaEl);
+          const bodyNode = document.createTextNode(text);
+          el.appendChild(bodyNode);
+        } else {
+          el.textContent = text;
+        }
         messagesEl.appendChild(el);
         scrollToBottom();
         return el;
+      }
+
+      function setScreenAttached(nextAttached) {
+        isScreenAttached = Boolean(nextAttached);
+        screenBtn.classList.toggle('is-attached', isScreenAttached);
+        screenBtn.setAttribute('aria-pressed', isScreenAttached ? 'true' : 'false');
+        attachedPill.classList.toggle('is-attached', isScreenAttached);
       }
 
       function setStatusNotice(text, clearAfterMs) {
@@ -11516,6 +11615,83 @@ color: var(--text-muted);
             statusTimer = null;
           }, clearAfterMs);
         }
+      }
+
+      function buildTextFallbackContext() {
+        const root = document.querySelector('main, #app, body');
+        const rawText = (root && typeof root.innerText === 'string') ? root.innerText : '';
+        const cleaned = rawText.replace(/\s+/g, ' ').trim().slice(0, MAX_TEXT_SNIPPET);
+        const title = document.title || 'Knice Studios GameHub';
+        const url = window.location.href || '';
+        return cleaned ? `${title} (${url}) — ${cleaned}` : `${title} (${url})`;
+      }
+
+      function findLargestVisibleCanvas() {
+        const canvases = document.querySelectorAll('canvas');
+        let best = null;
+        let bestArea = 0;
+        for (let i = 0; i < canvases.length; i++) {
+          const cv = canvases[i];
+          if (!cv || cv.id === 'ambientCanvas') continue;
+          const rect = cv.getBoundingClientRect();
+          if (rect.width <= 150 || rect.height <= 150) continue;
+          if (!cv.width || !cv.height) continue;
+          const st = window.getComputedStyle ? window.getComputedStyle(cv) : null;
+          if (st && (st.display === 'none' || st.visibility === 'hidden' || st.opacity === '0')) continue;
+          const area = rect.width * rect.height;
+          if (area > bestArea) {
+            best = cv;
+            bestArea = area;
+          }
+        }
+        return best;
+      }
+
+      function captureCanvasToJpeg(srcCanvas) {
+        if (!srcCanvas || !srcCanvas.width || !srcCanvas.height) return null;
+        try {
+          const scale = Math.min(1, MAX_CAPTURE_WIDTH / srcCanvas.width);
+          const off = document.createElement('canvas');
+          off.width = Math.max(1, Math.round(srcCanvas.width * scale));
+          off.height = Math.max(1, Math.round(srcCanvas.height * scale));
+          const ctx = off.getContext('2d');
+          if (!ctx) return null;
+          ctx.drawImage(srcCanvas, 0, 0, off.width, off.height);
+          const dataUrl = off.toDataURL('image/jpeg', JPEG_QUALITY);
+          return (typeof dataUrl === 'string' && dataUrl.startsWith('data:image/jpeg')) ? dataUrl : null;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function captureGameScreenPayload() {
+        let liveContext = '';
+        let targetCanvas = null;
+
+        if (typeof window.getKniceAIGameContext === 'function') {
+          try {
+            const custom = window.getKniceAIGameContext();
+            if (custom && typeof custom === 'object') {
+              if (typeof custom.context === 'string' && custom.context.trim()) {
+                liveContext = custom.context.trim();
+              }
+              if (custom.canvas && typeof custom.canvas === 'object' && custom.canvas.width > 0 && custom.canvas.height > 0) {
+                targetCanvas = custom.canvas;
+              }
+            }
+          } catch (_) {}
+        }
+
+        if (!targetCanvas) {
+          targetCanvas = findLargestVisibleCanvas();
+        }
+
+        const image = targetCanvas ? captureCanvasToJpeg(targetCanvas) : null;
+        if (!liveContext) {
+          liveContext = buildTextFallbackContext();
+        }
+
+        return { context: liveContext, image };
       }
 
       function setOpen(nextOpen) {
@@ -11545,6 +11721,12 @@ color: var(--text-muted);
         setOpen(false);
       });
 
+      screenBtn.addEventListener('click', () => {
+        playClick();
+        setScreenAttached(!isScreenAttached);
+        inputEl.focus();
+      });
+
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && isOpen) {
           setOpen(false);
@@ -11565,10 +11747,20 @@ color: var(--text-muted);
           return;
         }
 
+        const attachScreen = isScreenAttached;
+        let liveContext = 'Knice Studios GameHub';
+        let imageDataUrl = null;
+        if (attachScreen) {
+          const captured = captureGameScreenPayload();
+          liveContext = captured.context;
+          imageDataUrl = captured.image;
+          setScreenAttached(false);
+        }
+
         playClick();
         setStatusNotice('');
         inputEl.value = '';
-        appendMessage(userText, 'user');
+        appendMessage(userText, 'user', attachScreen ? (imageDataUrl ? 'Screen attached (canvas)' : 'Screen attached (text)') : '');
         const thinkingEl = appendMessage('Thinking...', 'thinking');
 
         isRequesting = true;
@@ -11579,7 +11771,7 @@ color: var(--text-muted);
           const response = await fetch(ENDPOINT, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ prompt: userText, context: 'Knice Studios GameHub' })
+            body: JSON.stringify({ prompt: userText, context: liveContext, image: imageDataUrl })
           });
 
           if (response.status === 429) {
