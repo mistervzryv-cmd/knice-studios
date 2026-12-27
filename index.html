@@ -7514,6 +7514,7 @@ color: var(--text-muted);
 
       const gData = launcherState.games[game.id];
       const targetUrl = (gData && gData.selectedVersionUrl) || game.defaultUrl;
+      const targetLabel = (gData && gData.selectedVersionLabel) || game.defaultTitle;
 
       recordGameLaunch(game, targetUrl);
 
@@ -7522,7 +7523,11 @@ color: var(--text-muted);
       }
       if (event) event.preventDefault();
 
-      window.location.href = targetUrl;
+      checkOrientationRequirements(game);
+
+      runBootSequence(game, targetLabel, () => {
+        executeGameFrame(targetUrl, `${game.title} — ${targetLabel}`, game.icon, game.id);
+      });
       return false;
     }
 
@@ -11166,7 +11171,7 @@ color: var(--text-muted);
       position: fixed;
       right: 20px;
       bottom: 44px;
-      z-index: 1650;
+      z-index: 2100;
       display: inline-flex;
       align-items: center;
       gap: 8px;
@@ -11211,7 +11216,7 @@ color: var(--text-muted);
       position: fixed;
       right: 20px;
       bottom: 96px;
-      z-index: 1650;
+      z-index: 2100;
       width: 340px;
       max-width: calc(100vw - 24px);
       height: 440px;
@@ -11448,6 +11453,146 @@ color: var(--text-muted);
     .ks-ai-attached-pill.is-attached {
       display: inline-flex;
     }
+    .ks-ai-header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .ks-ai-watch-btn {
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border-medium, rgba(255, 255, 255, 0.16));
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted, #94a3b8);
+      font-family: var(--font-stack);
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .ks-ai-watch-btn:hover {
+      color: #ffffff;
+      border-color: rgba(var(--accent-rgb, 56, 189, 248), 0.55);
+      background: rgba(255, 255, 255, 0.1);
+    }
+    .ks-ai-watch-btn.is-watching {
+      color: #86efac;
+      border-color: rgba(74, 222, 128, 0.55);
+      background: rgba(22, 101, 52, 0.42);
+    }
+    .ks-ai-watch-btn:focus-visible {
+      outline: 2px solid var(--accent-color, #38bdf8);
+      outline-offset: 2px;
+    }
+    .ks-ai-watch-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+    .ks-ai-img-btn {
+      width: 34px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border-medium, rgba(255, 255, 255, 0.16));
+      background: rgba(3, 7, 18, 0.85);
+      color: var(--text-muted, #94a3b8);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+    }
+    .ks-ai-img-btn:hover {
+      color: #f8fafc;
+      border-color: rgba(var(--accent-rgb, 56, 189, 248), 0.55);
+      background: rgba(30, 41, 59, 0.9);
+    }
+    .ks-ai-img-btn:active {
+      transform: scale(0.95);
+    }
+    .ks-ai-img-btn.is-attached {
+      color: #030712;
+      background: var(--accent-color, #38bdf8);
+      border-color: var(--accent-color, #38bdf8);
+    }
+    .ks-ai-img-btn:focus-visible {
+      outline: 2px solid var(--accent-color, #38bdf8);
+      outline-offset: 2px;
+    }
+    .ks-ai-img-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+    .ks-ai-preview-bar {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      margin: 0 12px 6px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(var(--accent-rgb, 56, 189, 248), 0.35);
+      background: rgba(15, 23, 42, 0.92);
+      flex-shrink: 0;
+    }
+    .ks-ai-preview-bar.is-visible {
+      display: flex;
+    }
+    .ks-ai-preview-thumb {
+      width: 40px;
+      height: 40px;
+      border-radius: 6px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      flex-shrink: 0;
+    }
+    .ks-ai-preview-label {
+      flex: 1 1 auto;
+      min-width: 0;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ks-ai-preview-remove {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      color: #cbd5e1;
+      font-size: 0.85rem;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .ks-ai-preview-remove:hover {
+      background: rgba(239, 68, 68, 0.28);
+      color: #fecaca;
+    }
+    .ks-ai-hidden-video {
+      position: fixed;
+      left: -9999px;
+      top: -9999px;
+      width: 2px;
+      height: 2px;
+      opacity: 0;
+      pointer-events: none;
+    }
     .ks-ai-msg-meta {
       display: block;
       margin-bottom: 3px;
@@ -11519,15 +11664,32 @@ color: var(--text-muted);
         <span class="ks-ai-dot" aria-hidden="true"></span>
         <span class="ks-ai-title">KniceAI • Knice Studios</span>
       </div>
-      <button type="button" class="ks-ai-close" id="ksAiCloseBtn" aria-label="Close KniceAI">✕</button>
+      <div class="ks-ai-header-actions">
+        <button type="button" class="ks-ai-watch-btn" id="ksAiWatchBtn" title="Share a screen/tab so KniceAI automatically sees each message" aria-pressed="false">
+          <span class="ks-ai-watch-dot" aria-hidden="true"></span>
+          <span id="ksAiWatchLabel">Watch</span>
+        </button>
+        <button type="button" class="ks-ai-close" id="ksAiCloseBtn" aria-label="Close KniceAI">✕</button>
+      </div>
     </div>
     <div class="ks-ai-messages" id="ksAiMessages" role="log" aria-live="polite"></div>
+    <div class="ks-ai-preview-bar" id="ksAiPreviewBar">
+      <img class="ks-ai-preview-thumb" id="ksAiPreviewImg" alt="Attached preview" />
+      <span class="ks-ai-preview-label" id="ksAiPreviewLabel">Photo attached</span>
+      <button type="button" class="ks-ai-preview-remove" id="ksAiPreviewRemove" aria-label="Remove attached photo" title="Remove photo">×</button>
+    </div>
     <div class="ks-ai-status-row">
       <span class="ks-ai-attached-pill" id="ksAiAttachedPill">Screen attached</span>
       <span class="ks-ai-status" id="ksAiStatus" role="status" aria-live="polite" style="padding:0;min-height:0;"></span>
     </div>
     <form class="ks-ai-form" id="ksAiForm">
       <input type="text" class="ks-ai-input" id="ksAiInput" placeholder="Ask about Knice Studios games..." maxlength="500" autocomplete="off" />
+      <input type="file" id="ksAiFileInput" accept="image/*" hidden />
+      <button type="button" class="ks-ai-img-btn" id="ksAiImgBtn" title="Upload photo or screenshot" aria-label="Upload photo or screenshot">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+        </svg>
+      </button>
       <button type="button" class="ks-ai-screen-btn" id="ksAiScreenBtn" title="Attach game screen" aria-label="Attach game screen" aria-pressed="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
@@ -11537,6 +11699,7 @@ color: var(--text-muted);
       <button type="submit" class="ks-ai-send" id="ksAiSendBtn">Send</button>
     </form>
   </section>
+  <video class="ks-ai-hidden-video" id="ksAiWatchVideo" muted playsinline autoplay></video>
 
   <script id="ks-ai-script">
     (function initKniceAiWidget() {
@@ -11544,25 +11707,41 @@ color: var(--text-muted);
       const COOLDOWN_MS = 5000;
       const MAX_CAPTURE_WIDTH = 640;
       const JPEG_QUALITY = 0.55;
-      const MAX_TEXT_SNIPPET = 500;
+      const MAX_UPLOAD_WIDTH = 720;
+      const UPLOAD_JPEG_QUALITY = 0.6;
+      const MAX_UPLOAD_DATA_URL_LEN = 340000;
+      const MAX_TEXT_SNIPPET = 600;
+      const MAX_HISTORY_SEND = 6;
       const WELCOME_TEXT = "Hey! I'm KniceAI. Ask me about any Knice Studios game, tips, or what to play next.";
 
       const toggleBtn = document.getElementById('ksAiToggleBtn');
       const drawer = document.getElementById('ksAiDrawer');
       const closeBtn = document.getElementById('ksAiCloseBtn');
+      const watchBtn = document.getElementById('ksAiWatchBtn');
+      const watchLabel = document.getElementById('ksAiWatchLabel');
+      const watchVideo = document.getElementById('ksAiWatchVideo');
       const messagesEl = document.getElementById('ksAiMessages');
+      const previewBar = document.getElementById('ksAiPreviewBar');
+      const previewImg = document.getElementById('ksAiPreviewImg');
+      const previewLabel = document.getElementById('ksAiPreviewLabel');
+      const previewRemove = document.getElementById('ksAiPreviewRemove');
       const statusEl = document.getElementById('ksAiStatus');
       const attachedPill = document.getElementById('ksAiAttachedPill');
       const formEl = document.getElementById('ksAiForm');
       const inputEl = document.getElementById('ksAiInput');
+      const fileInput = document.getElementById('ksAiFileInput');
+      const imgBtn = document.getElementById('ksAiImgBtn');
       const screenBtn = document.getElementById('ksAiScreenBtn');
       const sendBtn = document.getElementById('ksAiSendBtn');
-      if (!toggleBtn || !drawer || !closeBtn || !messagesEl || !statusEl || !attachedPill || !formEl || !inputEl || !screenBtn || !sendBtn) return;
+      if (!toggleBtn || !drawer || !closeBtn || !watchBtn || !watchLabel || !watchVideo || !messagesEl || !previewBar || !previewImg || !previewLabel || !previewRemove || !statusEl || !attachedPill || !formEl || !inputEl || !fileInput || !imgBtn || !screenBtn || !sendBtn) return;
 
+      const ksAiHistory = [];
       let isOpen = false;
       let hasWelcomed = false;
       let isRequesting = false;
       let isScreenAttached = false;
+      let watchStream = null;
+      let uploadedPhotoDataUrl = null;
       let lastSentAt = 0;
       let statusTimer = null;
 
@@ -11586,8 +11765,7 @@ color: var(--text-muted);
           metaEl.className = 'ks-ai-msg-meta';
           metaEl.textContent = metaText;
           el.appendChild(metaEl);
-          const bodyNode = document.createTextNode(text);
-          el.appendChild(bodyNode);
+          el.appendChild(document.createTextNode(text));
         } else {
           el.textContent = text;
         }
@@ -11596,11 +11774,39 @@ color: var(--text-muted);
         return el;
       }
 
+      function refreshAttachedPill() {
+        if (isScreenAttached) {
+          attachedPill.textContent = 'Screen attached';
+          attachedPill.classList.add('is-attached');
+        } else if (watchStream) {
+          attachedPill.textContent = 'Live watch on';
+          attachedPill.classList.add('is-attached');
+        } else {
+          attachedPill.classList.remove('is-attached');
+        }
+      }
+
       function setScreenAttached(nextAttached) {
         isScreenAttached = Boolean(nextAttached);
         screenBtn.classList.toggle('is-attached', isScreenAttached);
         screenBtn.setAttribute('aria-pressed', isScreenAttached ? 'true' : 'false');
-        attachedPill.classList.toggle('is-attached', isScreenAttached);
+        refreshAttachedPill();
+      }
+
+      function clearUploadedPhoto() {
+        uploadedPhotoDataUrl = null;
+        previewImg.removeAttribute('src');
+        previewBar.classList.remove('is-visible');
+        imgBtn.classList.remove('is-attached');
+        fileInput.value = '';
+      }
+
+      function setUploadedPhoto(dataUrl, label) {
+        uploadedPhotoDataUrl = dataUrl;
+        previewImg.src = dataUrl;
+        previewLabel.textContent = label || 'Photo attached';
+        previewBar.classList.add('is-visible');
+        imgBtn.classList.add('is-attached');
       }
 
       function setStatusNotice(text, clearAfterMs) {
@@ -11617,81 +11823,244 @@ color: var(--text-muted);
         }
       }
 
-      function buildTextFallbackContext() {
-        const root = document.querySelector('main, #app, body');
-        const rawText = (root && typeof root.innerText === 'string') ? root.innerText : '';
-        const cleaned = rawText.replace(/\s+/g, ' ').trim().slice(0, MAX_TEXT_SNIPPET);
-        const title = document.title || 'Knice Studios GameHub';
-        const url = window.location.href || '';
-        return cleaned ? `${title} (${url}) — ${cleaned}` : `${title} (${url})`;
-      }
-
-      function findLargestVisibleCanvas() {
-        const canvases = document.querySelectorAll('canvas');
-        let best = null;
-        let bestArea = 0;
-        for (let i = 0; i < canvases.length; i++) {
-          const cv = canvases[i];
-          if (!cv || cv.id === 'ambientCanvas') continue;
-          const rect = cv.getBoundingClientRect();
-          if (rect.width <= 150 || rect.height <= 150) continue;
-          if (!cv.width || !cv.height) continue;
-          const st = window.getComputedStyle ? window.getComputedStyle(cv) : null;
-          if (st && (st.display === 'none' || st.visibility === 'hidden' || st.opacity === '0')) continue;
-          const area = rect.width * rect.height;
-          if (area > bestArea) {
-            best = cv;
-            bestArea = area;
-          }
+      function stopWatchStream() {
+        if (watchStream) {
+          try {
+            watchStream.getTracks().forEach((track) => {
+              try { track.stop(); } catch (_) {}
+            });
+          } catch (_) {}
+          watchStream = null;
         }
-        return best;
+        try { watchVideo.srcObject = null; } catch (_) {}
+        watchBtn.classList.remove('is-watching');
+        watchBtn.setAttribute('aria-pressed', 'false');
+        watchLabel.textContent = 'Watch';
+        refreshAttachedPill();
       }
 
-      function captureCanvasToJpeg(srcCanvas) {
-        if (!srcCanvas || !srcCanvas.width || !srcCanvas.height) return null;
+      async function toggleWatchStream() {
+        if (watchStream) {
+          stopWatchStream();
+          setStatusNotice('Watch stopped', 1800);
+          return;
+        }
+        if (!navigator.mediaDevices || typeof navigator.mediaDevices.getDisplayMedia !== 'function') {
+          setStatusNotice('Screen watch unsupported', 3000);
+          return;
+        }
         try {
-          const scale = Math.min(1, MAX_CAPTURE_WIDTH / srcCanvas.width);
+          const stream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+          watchStream = stream;
+          watchVideo.srcObject = stream;
+          try { await watchVideo.play(); } catch (_) {}
+          const videoTrack = stream.getVideoTracks()[0];
+          if (videoTrack) {
+            videoTrack.addEventListener('ended', () => {
+              stopWatchStream();
+            });
+          }
+          watchBtn.classList.add('is-watching');
+          watchBtn.setAttribute('aria-pressed', 'true');
+          watchLabel.textContent = 'Watching';
+          refreshAttachedPill();
+        } catch (_) {
+          stopWatchStream();
+          setStatusNotice('Watch cancelled', 2000);
+        }
+      }
+
+      function compressSourceToJpeg(src, srcW, srcH, maxWidth, quality) {
+        if (!src || !srcW || !srcH) return null;
+        try {
+          const scale = Math.min(1, maxWidth / srcW);
           const off = document.createElement('canvas');
-          off.width = Math.max(1, Math.round(srcCanvas.width * scale));
-          off.height = Math.max(1, Math.round(srcCanvas.height * scale));
+          off.width = Math.max(1, Math.round(srcW * scale));
+          off.height = Math.max(1, Math.round(srcH * scale));
           const ctx = off.getContext('2d');
           if (!ctx) return null;
-          ctx.drawImage(srcCanvas, 0, 0, off.width, off.height);
-          const dataUrl = off.toDataURL('image/jpeg', JPEG_QUALITY);
+          ctx.drawImage(src, 0, 0, off.width, off.height);
+          const dataUrl = off.toDataURL('image/jpeg', quality);
           return (typeof dataUrl === 'string' && dataUrl.startsWith('data:image/jpeg')) ? dataUrl : null;
         } catch (_) {
           return null;
         }
       }
 
-      function captureGameScreenPayload() {
-        let liveContext = '';
-        let targetCanvas = null;
+      function captureCanvasToJpeg(srcCanvas) {
+        if (!srcCanvas || !srcCanvas.width || !srcCanvas.height) return null;
+        return compressSourceToJpeg(srcCanvas, srcCanvas.width, srcCanvas.height, MAX_CAPTURE_WIDTH, JPEG_QUALITY);
+      }
 
-        if (typeof window.getKniceAIGameContext === 'function') {
-          try {
-            const custom = window.getKniceAIGameContext();
-            if (custom && typeof custom === 'object') {
-              if (typeof custom.context === 'string' && custom.context.trim()) {
-                liveContext = custom.context.trim();
+      function captureWatchFrame() {
+        if (!watchStream || watchVideo.readyState < 2 || !watchVideo.videoWidth || !watchVideo.videoHeight) {
+          return null;
+        }
+        return compressSourceToJpeg(watchVideo, watchVideo.videoWidth, watchVideo.videoHeight, MAX_CAPTURE_WIDTH, JPEG_QUALITY);
+      }
+
+      function compressUploadedImageFile(file) {
+        return new Promise((resolve) => {
+          const objUrl = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const attempts = [
+                [MAX_UPLOAD_WIDTH, UPLOAD_JPEG_QUALITY],
+                [MAX_UPLOAD_WIDTH, 0.5],
+                [600, 0.48],
+                [480, 0.42],
+                [360, 0.34],
+                [280, 0.28]
+              ];
+              let best = null;
+              for (let i = 0; i < attempts.length; i++) {
+                const [w, q] = attempts[i];
+                const url = compressSourceToJpeg(img, img.naturalWidth || img.width, img.naturalHeight || img.height, w, q);
+                if (url && url.length < MAX_UPLOAD_DATA_URL_LEN) {
+                  best = url;
+                  break;
+                }
               }
-              if (custom.canvas && typeof custom.canvas === 'object' && custom.canvas.width > 0 && custom.canvas.height > 0) {
-                targetCanvas = custom.canvas;
-              }
+              resolve(best);
+            } catch (_) {
+              resolve(null);
+            } finally {
+              URL.revokeObjectURL(objUrl);
             }
-          } catch (_) {}
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(objUrl);
+            resolve(null);
+          };
+          img.src = objUrl;
+        });
+      }
+
+      function buildTextFallbackContext(rootDoc) {
+        const doc = rootDoc || document;
+        const root = doc.querySelector('main, #app, body');
+        const rawText = (root && typeof root.innerText === 'string') ? root.innerText : '';
+        const cleaned = rawText.replace(/\s+/g, ' ').trim().slice(0, MAX_TEXT_SNIPPET);
+        const title = doc.title || 'Knice Studios GameHub';
+        const url = window.location.href || '';
+        return cleaned ? `${title} (${url}) — ${cleaned}` : `${title} (${url})`;
+      }
+
+      function findLargestVisibleCanvas(rootDoc, winObj) {
+        const doc = rootDoc || document;
+        const win = winObj || window;
+        let best = null;
+        let bestArea = 0;
+        try {
+          const canvases = doc.querySelectorAll('canvas');
+          for (let i = 0; i < canvases.length; i++) {
+            const cv = canvases[i];
+            if (!cv || cv.id === 'ambientCanvas') continue;
+            const rect = cv.getBoundingClientRect();
+            if (rect.width <= 150 || rect.height <= 150) continue;
+            if (!cv.width || !cv.height) continue;
+            const st = win.getComputedStyle ? win.getComputedStyle(cv) : null;
+            if (st && (st.display === 'none' || st.visibility === 'hidden' || st.opacity === '0')) continue;
+            const area = rect.width * rect.height;
+            if (area > bestArea) {
+              best = cv;
+              bestArea = area;
+            }
+          }
+        } catch (_) {}
+        return best;
+      }
+
+      function captureLiveContextAndImage(hasUploadedPhoto) {
+        let contextParts = [];
+        let image = null;
+        let sourceLabel = '';
+
+        const viewport = document.getElementById('inGameViewport');
+        const inGameActive = Boolean(viewport && viewport.classList.contains('active'));
+
+        if (inGameActive) {
+          const gameTitle = (typeof currentRunningGame === 'object' && currentRunningGame && currentRunningGame.title)
+            ? currentRunningGame.title
+            : (document.getElementById('hudGameTitle')?.textContent || 'Active Game');
+          const versionText = document.getElementById('hudVersionBadge')?.textContent || '';
+          contextParts.push(`Active game: ${gameTitle}${versionText ? ' [' + versionText + ']' : ''}`);
+
+          const frame = document.getElementById('inGameFrame');
+          if (frame) {
+            try {
+              const fWin = frame.contentWindow;
+              const fDoc = frame.contentDocument || (fWin && fWin.document);
+              let customCanvas = null;
+
+              if (fWin && typeof fWin.getKniceAIGameContext === 'function') {
+                try {
+                  const custom = fWin.getKniceAIGameContext();
+                  if (custom && typeof custom === 'object') {
+                    if (typeof custom.context === 'string' && custom.context.trim()) {
+                      contextParts.push(custom.context.trim());
+                    }
+                    if (custom.canvas && custom.canvas.width > 0 && custom.canvas.height > 0) {
+                      customCanvas = custom.canvas;
+                    }
+                  }
+                } catch (_) {}
+              }
+
+              if (!hasUploadedPhoto && watchStream) {
+                image = captureWatchFrame();
+                if (image) sourceLabel = 'Live watch frame';
+              }
+              if (!hasUploadedPhoto && !image && fDoc) {
+                const targetCv = customCanvas || findLargestVisibleCanvas(fDoc, fWin);
+                if (targetCv) {
+                  image = captureCanvasToJpeg(targetCv);
+                  if (image) sourceLabel = 'Game canvas attached';
+                }
+              }
+              if (fDoc && fDoc.body && typeof fDoc.body.innerText === 'string') {
+                const snippet = fDoc.body.innerText.replace(/\s+/g, ' ').trim().slice(0, MAX_TEXT_SNIPPET);
+                if (snippet) contextParts.push(`Visible text: ${snippet}`);
+              }
+            } catch (_) {}
+          }
+        } else {
+          if (typeof window.getKniceAIGameContext === 'function') {
+            try {
+              const custom = window.getKniceAIGameContext();
+              if (custom && typeof custom === 'object') {
+                if (typeof custom.context === 'string' && custom.context.trim()) {
+                  contextParts.push(custom.context.trim());
+                }
+                if (!hasUploadedPhoto && !image && custom.canvas && custom.canvas.width > 0 && custom.canvas.height > 0) {
+                  image = captureCanvasToJpeg(custom.canvas);
+                  if (image) sourceLabel = 'Screen attached (canvas)';
+                }
+              }
+            } catch (_) {}
+          }
+          if (!hasUploadedPhoto && !image && watchStream) {
+            image = captureWatchFrame();
+            if (image) sourceLabel = 'Live watch frame';
+          }
+          if (!hasUploadedPhoto && !image) {
+            const targetCv = findLargestVisibleCanvas(document, window);
+            if (targetCv) {
+              image = captureCanvasToJpeg(targetCv);
+              if (image) sourceLabel = 'Screen attached (canvas)';
+            }
+          }
+          if (contextParts.length === 0) {
+            contextParts.push(buildTextFallbackContext(document));
+          }
         }
 
-        if (!targetCanvas) {
-          targetCanvas = findLargestVisibleCanvas();
-        }
-
-        const image = targetCanvas ? captureCanvasToJpeg(targetCanvas) : null;
-        if (!liveContext) {
-          liveContext = buildTextFallbackContext();
-        }
-
-        return { context: liveContext, image };
+        return {
+          context: contextParts.join(' | ') || 'Knice Studios GameHub',
+          image,
+          sourceLabel
+        };
       }
 
       function setOpen(nextOpen) {
@@ -11721,10 +12090,44 @@ color: var(--text-muted);
         setOpen(false);
       });
 
+      watchBtn.addEventListener('click', () => {
+        playClick();
+        toggleWatchStream();
+      });
+
       screenBtn.addEventListener('click', () => {
         playClick();
         setScreenAttached(!isScreenAttached);
         inputEl.focus();
+      });
+
+      imgBtn.addEventListener('click', () => {
+        playClick();
+        fileInput.click();
+      });
+
+      previewRemove.addEventListener('click', () => {
+        playClick();
+        clearUploadedPhoto();
+      });
+
+      fileInput.addEventListener('change', async () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        if (!file.type || !file.type.startsWith('image/')) {
+          setStatusNotice('Please pick an image file.', 2500);
+          fileInput.value = '';
+          return;
+        }
+        setStatusNotice('Compressing image...');
+        const dataUrl = await compressUploadedImageFile(file);
+        if (!dataUrl) {
+          clearUploadedPhoto();
+          setStatusNotice('Could not compress image.', 3000);
+          return;
+        }
+        setStatusNotice('');
+        setUploadedPhoto(dataUrl, file.name || 'Photo attached');
       });
 
       document.addEventListener('keydown', (e) => {
@@ -11747,20 +12150,23 @@ color: var(--text-muted);
           return;
         }
 
-        const attachScreen = isScreenAttached;
-        let liveContext = 'Knice Studios GameHub';
-        let imageDataUrl = null;
-        if (attachScreen) {
-          const captured = captureGameScreenPayload();
-          liveContext = captured.context;
-          imageDataUrl = captured.image;
-          setScreenAttached(false);
-        }
+        const photoToSend = uploadedPhotoDataUrl;
+        const autoCaptured = captureLiveContextAndImage(Boolean(photoToSend));
+        const liveContext = autoCaptured.context;
+        const imageDataUrl = photoToSend || autoCaptured.image || null;
+        const metaLabel = photoToSend
+          ? 'Photo attached'
+          : (autoCaptured.sourceLabel || (isScreenAttached ? 'Screen attached (text)' : ''));
+
+        if (isScreenAttached) setScreenAttached(false);
+        if (photoToSend) clearUploadedPhoto();
+
+        const historySlice = ksAiHistory.slice(-MAX_HISTORY_SEND);
 
         playClick();
         setStatusNotice('');
         inputEl.value = '';
-        appendMessage(userText, 'user', attachScreen ? (imageDataUrl ? 'Screen attached (canvas)' : 'Screen attached (text)') : '');
+        appendMessage(userText, 'user', metaLabel);
         const thinkingEl = appendMessage('Thinking...', 'thinking');
 
         isRequesting = true;
@@ -11771,7 +12177,12 @@ color: var(--text-muted);
           const response = await fetch(ENDPOINT, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ prompt: userText, context: liveContext, image: imageDataUrl })
+            body: JSON.stringify({
+              prompt: userText,
+              context: liveContext,
+              image: imageDataUrl,
+              history: historySlice
+            })
           });
 
           if (response.status === 429) {
@@ -11792,6 +12203,12 @@ color: var(--text-muted);
             : "Couldn't reach KniceAI right now. Try again in a moment.";
           thinkingEl.remove();
           appendMessage(reply, 'bot');
+
+          ksAiHistory.push({ role: 'user', content: userText });
+          ksAiHistory.push({ role: 'assistant', content: reply });
+          if (ksAiHistory.length > 20) {
+            ksAiHistory.splice(0, ksAiHistory.length - 20);
+          }
         } catch (_) {
           thinkingEl.remove();
           appendMessage("Couldn't reach KniceAI right now. Try again in a moment.", 'error');
