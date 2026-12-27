@@ -1,0 +1,3915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Dead Reckoning: Strait Pilot — Knice Studios</title>
+<style>
+  :root {
+    --bg: #050a0c;
+    --bg-deep: #020506;
+    --panel: rgba(6, 15, 19, 0.86);
+    --panel-border: rgba(51, 255, 119, 0.28);
+    --green: #33ff77;
+    --green-dim: rgba(51, 255, 119, 0.45);
+    --green-faint: rgba(51, 255, 119, 0.14);
+    --amber: #ffbb33;
+    --amber-dim: rgba(255, 187, 51, 0.45);
+    --cyan: #33ddff;
+    --cyan-dim: rgba(51, 221, 255, 0.4);
+    --red: #ff4444;
+    --red-dim: rgba(255, 68, 68, 0.45);
+    --font: ui-monospace, "Cascadia Mono", "SFMono-Regular", "Roboto Mono", Menlo, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--green);
+    font-family: var(--font);
+    font-size: 13px;
+    line-height: 1.35;
+    touch-action: none;
+  }
+
+  #gameCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    display: block;
+    background: var(--bg);
+  }
+
+  /* CRT Scanlines & Vignette Overlay */
+  .crt-scanlines {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0) 0px,
+      rgba(0, 0, 0, 0) 2px,
+      rgba(0, 0, 0, 0.16) 3px,
+      rgba(0, 0, 0, 0.16) 4px
+    );
+  }
+
+  .crt-vignette {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 6;
+    background: radial-gradient(
+      ellipse at center,
+      rgba(5, 10, 12, 0) 52%,
+      rgba(2, 5, 7, 0.48) 82%,
+      rgba(0, 2, 3, 0.88) 100%
+    );
+  }
+
+  /* Low Hull Alarm Pulse */
+  #damagePulse {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 7;
+    opacity: 0;
+    box-shadow: inset 0 0 110px rgba(255, 68, 68, 0.72);
+    transition: opacity 0.12s ease-out;
+  }
+
+  /* Common UI Buttons & Panels */
+  .screen {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(3, 8, 10, 0.56);
+    backdrop-filter: blur(2px);
+    overflow-y: auto;
+  }
+  .screen.active { display: flex; }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    box-shadow: 0 0 28px rgba(51, 255, 119, 0.08), inset 0 0 24px rgba(51, 255, 119, 0.03);
+    padding: 20px 24px;
+    position: relative;
+  }
+  .panel::before, .panel::after {
+    content: "";
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-color: var(--green);
+    border-style: solid;
+    pointer-events: none;
+  }
+  .panel::before {
+    top: -1px; left: -1px;
+    border-width: 2px 0 0 2px;
+  }
+  .panel::after {
+    bottom: -1px; right: -1px;
+    border-width: 0 2px 2px 0;
+  }
+
+  .panel.danger {
+    border-color: rgba(255, 68, 68, 0.5);
+    box-shadow: 0 0 32px rgba(255, 68, 68, 0.14);
+  }
+  .panel.danger::before, .panel.danger::after {
+    border-color: var(--red);
+  }
+
+  .panel.cyan {
+    border-color: rgba(51, 221, 255, 0.45);
+    box-shadow: 0 0 32px rgba(51, 221, 255, 0.12);
+  }
+  .panel.cyan::before, .panel.cyan::after {
+    border-color: var(--cyan);
+  }
+
+  .btn {
+    appearance: none;
+    background: rgba(51, 255, 119, 0.06);
+    color: var(--green);
+    border: 1px solid var(--green-dim);
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 10px 18px;
+    cursor: pointer;
+    transition: background 0.14s, border-color 0.14s, box-shadow 0.14s, transform 0.08s, color 0.14s;
+  }
+  .btn:hover:not(:disabled) {
+    background: rgba(51, 255, 119, 0.18);
+    border-color: var(--green);
+    box-shadow: 0 0 14px rgba(51, 255, 119, 0.25);
+  }
+  .btn:active:not(:disabled) { transform: scale(0.97); }
+  .btn:disabled {
+    opacity: 0.36;
+    cursor: not-allowed;
+  }
+  .btn.primary {
+    background: rgba(51, 255, 119, 0.16);
+    border-color: var(--green);
+  }
+  .btn.amber {
+    color: var(--amber);
+    border-color: var(--amber-dim);
+    background: rgba(255, 187, 51, 0.06);
+  }
+  .btn.amber:hover:not(:disabled) {
+    background: rgba(255, 187, 51, 0.18);
+    border-color: var(--amber);
+    box-shadow: 0 0 14px rgba(255, 187, 51, 0.24);
+  }
+  .btn.cyan {
+    color: var(--cyan);
+    border-color: var(--cyan-dim);
+    background: rgba(51, 221, 255, 0.07);
+  }
+  .btn.cyan:hover:not(:disabled) {
+    background: rgba(51, 221, 255, 0.18);
+    border-color: var(--cyan);
+    box-shadow: 0 0 14px rgba(51, 221, 255, 0.24);
+  }
+  .btn.danger {
+    color: var(--red);
+    border-color: var(--red-dim);
+    background: rgba(255, 68, 68, 0.08);
+  }
+  .btn.danger:hover:not(:disabled) {
+    background: rgba(255, 68, 68, 0.22);
+    border-color: var(--red);
+    box-shadow: 0 0 14px rgba(255, 68, 68, 0.28);
+  }
+  .btn.small {
+    padding: 5px 10px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+
+  /* Title Screen */
+  .title-card {
+    width: min(500px, 94vw);
+    text-align: center;
+    padding: 32px 28px 26px;
+  }
+  .studio-badge {
+    font-size: 11px;
+    letter-spacing: 0.34em;
+    color: var(--amber);
+    margin-bottom: 10px;
+    opacity: 0.92;
+  }
+  .game-title {
+    font-size: clamp(26px, 5vw, 38px);
+    letter-spacing: 0.12em;
+    line-height: 1.1;
+    color: var(--green);
+    text-shadow: 0 0 18px rgba(51, 255, 119, 0.45);
+    margin-bottom: 6px;
+  }
+  .game-subtitle {
+    font-size: clamp(13px, 2.2vw, 16px);
+    letter-spacing: 0.32em;
+    color: var(--cyan);
+    text-shadow: 0 0 12px rgba(51, 221, 255, 0.35);
+    margin-bottom: 18px;
+  }
+  .title-meta {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    color: rgba(51, 255, 119, 0.78);
+    border-top: 1px solid rgba(51, 255, 119, 0.18);
+    border-bottom: 1px solid rgba(51, 255, 119, 0.18);
+    padding: 8px 0;
+    margin-bottom: 22px;
+    letter-spacing: 0.1em;
+  }
+  .title-meta strong { color: var(--amber); }
+  .menu-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 290px;
+    margin: 0 auto;
+  }
+  .version-tag {
+    margin-top: 18px;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: rgba(51, 255, 119, 0.45);
+  }
+
+  /* Wide Screens (Campaign / Vessels / How To Play) */
+  .modal-wide {
+    width: min(940px, 95vw);
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 20px 24px 24px;
+  }
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-bottom: 1px solid var(--panel-border);
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+  }
+  .modal-title {
+    font-size: 18px;
+    letter-spacing: 0.16em;
+    color: var(--green);
+  }
+  .modal-header-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  /* Campaign Grid */
+  .stage-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+  }
+  .stage-card {
+    border: 1px solid var(--panel-border);
+    background: rgba(5, 13, 16, 0.85);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .stage-card.unlocked:hover {
+    border-color: var(--green);
+    box-shadow: 0 0 18px rgba(51, 255, 119, 0.14);
+  }
+  .stage-card.locked {
+    opacity: 0.46;
+    border-color: rgba(51, 255, 119, 0.14);
+  }
+  .stage-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .stage-num {
+    font-size: 11px;
+    color: var(--cyan);
+    letter-spacing: 0.14em;
+  }
+  .diff-badge {
+    font-size: 10px;
+    padding: 2px 6px;
+    border: 1px solid currentColor;
+    letter-spacing: 0.1em;
+  }
+  .diff-easy { color: var(--green); }
+  .diff-mod { color: var(--cyan); }
+  .diff-hard { color: var(--amber); }
+  .diff-master { color: var(--red); }
+  .stage-name {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #e6fff0;
+  }
+  .stage-desc {
+    font-size: 11px;
+    color: rgba(51, 255, 119, 0.72);
+    line-height: 1.4;
+  }
+  .stage-stats {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--cyan);
+    border-top: 1px dashed rgba(51, 255, 119, 0.18);
+    padding-top: 8px;
+  }
+  .stars {
+    letter-spacing: 0.14em;
+    font-size: 14px;
+    color: rgba(255, 187, 51, 0.28);
+  }
+  .stars .lit {
+    color: var(--amber);
+    text-shadow: 0 0 8px rgba(255, 187, 51, 0.55);
+  }
+
+  /* Vessel Cards */
+  .vessel-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+    gap: 14px;
+  }
+  .vessel-card {
+    border: 1px solid var(--panel-border);
+    background: rgba(5, 13, 16, 0.9);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .vessel-card.selected {
+    border-color: var(--cyan);
+    box-shadow: 0 0 18px rgba(51, 221, 255, 0.18);
+  }
+  .vessel-preview {
+    width: 100%;
+    height: 82px;
+    border: 1px solid rgba(51, 255, 119, 0.16);
+    background: radial-gradient(circle at center, rgba(51, 255, 119, 0.06), rgba(3, 8, 10, 0.95));
+  }
+  .vessel-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: #e6fff0;
+    letter-spacing: 0.06em;
+  }
+  .vessel-class {
+    font-size: 11px;
+    color: var(--amber);
+    letter-spacing: 0.12em;
+  }
+  .stat-row {
+    display: grid;
+    grid-template-columns: 68px 1fr;
+    align-items: center;
+    gap: 8px;
+    font-size: 10px;
+    color: rgba(51, 255, 119, 0.8);
+    letter-spacing: 0.08em;
+  }
+  .stat-bar {
+    height: 6px;
+    background: rgba(51, 255, 119, 0.12);
+    border: 1px solid rgba(51, 255, 119, 0.2);
+    position: relative;
+  }
+  .stat-fill {
+    height: 100%;
+    background: var(--green);
+    box-shadow: 0 0 6px rgba(51, 255, 119, 0.45);
+  }
+
+  /* How To Play */
+  .help-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+  }
+  .help-section h3 {
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    color: var(--cyan);
+    margin-bottom: 10px;
+    border-bottom: 1px solid rgba(51, 221, 255, 0.22);
+    padding-bottom: 4px;
+  }
+  .key-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 0;
+    font-size: 11px;
+    color: rgba(215, 255, 228, 0.88);
+    border-bottom: 1px dotted rgba(51, 255, 119, 0.12);
+  }
+  .kbd {
+    border: 1px solid var(--green-dim);
+    background: rgba(51, 255, 119, 0.08);
+    color: var(--green);
+    padding: 1px 6px;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+  .legend-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 7px;
+    vertical-align: middle;
+  }
+
+  /* Debrief / Lost / Pause */
+  .dialog-card {
+    width: min(440px, 94vw);
+    text-align: center;
+    padding: 24px;
+  }
+  .dialog-title {
+    font-size: 22px;
+    letter-spacing: 0.16em;
+    margin-bottom: 4px;
+  }
+  .dialog-subtitle {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    margin-bottom: 16px;
+    opacity: 0.88;
+  }
+  .debrief-stars {
+    font-size: 32px;
+    letter-spacing: 0.22em;
+    margin: 8px 0 16px;
+  }
+  .debrief-stars .lit {
+    color: var(--amber);
+    text-shadow: 0 0 18px rgba(255, 187, 51, 0.72);
+  }
+  .debrief-stars .dim {
+    color: rgba(255, 187, 51, 0.2);
+  }
+  .metric-table {
+    border-top: 1px solid rgba(51, 255, 119, 0.18);
+    border-bottom: 1px solid rgba(51, 255, 119, 0.18);
+    padding: 10px 0;
+    margin-bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    text-align: left;
+  }
+  .metric-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+  }
+  .metric-row span:first-child { color: rgba(200, 255, 220, 0.7); }
+  .metric-row strong { color: var(--green); }
+  .dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  /* In-Game HUD */
+  #hud {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 12;
+    display: none;
+  }
+  #hud.active { display: block; }
+
+  .hud-box {
+    position: fixed;
+    background: rgba(5, 13, 16, 0.78);
+    border: 1px solid rgba(51, 255, 119, 0.26);
+    padding: 10px 12px;
+    pointer-events: auto;
+    backdrop-filter: blur(2px);
+  }
+
+  #hudLeft {
+    top: 12px;
+    left: 12px;
+    width: 222px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  #hudRight {
+    top: 12px;
+    right: 12px;
+    width: 222px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .hud-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: var(--cyan);
+    border-bottom: 1px solid rgba(51, 255, 119, 0.18);
+    padding-bottom: 4px;
+  }
+  .hud-primary-readouts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .readout {
+    border: 1px solid rgba(51, 255, 119, 0.14);
+    padding: 4px 6px;
+    background: rgba(3, 8, 10, 0.65);
+  }
+  .readout-label {
+    font-size: 9px;
+    color: rgba(51, 255, 119, 0.62);
+    letter-spacing: 0.12em;
+  }
+  .readout-val {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--green);
+    letter-spacing: 0.06em;
+  }
+
+  .telegraph-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .telegraph-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    color: rgba(51, 255, 119, 0.72);
+  }
+  .telegraph-notches {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+  }
+  .t-notch {
+    height: 16px;
+    border: 1px solid rgba(51, 255, 119, 0.22);
+    font-size: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(51, 255, 119, 0.48);
+    background: rgba(3, 8, 10, 0.6);
+  }
+  .t-notch.active-ahead {
+    background: rgba(51, 255, 119, 0.28);
+    border-color: var(--green);
+    color: #fff;
+    box-shadow: 0 0 6px rgba(51, 255, 119, 0.4);
+  }
+  .t-notch.active-stop {
+    background: rgba(255, 187, 51, 0.24);
+    border-color: var(--amber);
+    color: #fff;
+  }
+  .t-notch.active-astern {
+    background: rgba(255, 68, 68, 0.28);
+    border-color: var(--red);
+    color: #fff;
+  }
+
+  .rudder-track {
+    position: relative;
+    height: 10px;
+    background: rgba(3, 8, 10, 0.75);
+    border: 1px solid rgba(51, 255, 119, 0.22);
+  }
+  .rudder-center {
+    position: absolute;
+    left: 50%;
+    top: -2px;
+    bottom: -2px;
+    width: 1px;
+    background: rgba(51, 255, 119, 0.55);
+  }
+  .rudder-needle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    margin-left: -3px;
+    background: var(--amber);
+    box-shadow: 0 0 7px rgba(255, 187, 51, 0.65);
+    left: 50%;
+  }
+
+  .hull-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .hull-bar-outer {
+    flex: 1;
+    height: 10px;
+    background: rgba(3, 8, 10, 0.75);
+    border: 1px solid rgba(51, 255, 119, 0.24);
+    position: relative;
+  }
+  .hull-bar-fill {
+    height: 100%;
+    width: 100%;
+    background: var(--green);
+    transition: width 0.14s ease-out, background 0.2s;
+  }
+  #hullMiniCanvas {
+    width: 34px;
+    height: 44px;
+    flex-shrink: 0;
+  }
+
+  /* Right HUD Drift & Controls */
+  .drift-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border: 1px solid rgba(51, 221, 255, 0.2);
+    background: rgba(3, 8, 10, 0.62);
+    padding: 5px 8px;
+  }
+  #driftCanvas {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+  }
+  .drift-info {
+    flex: 1;
+    text-align: right;
+  }
+  .drift-val {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--cyan);
+  }
+  .bar-outer {
+    height: 8px;
+    background: rgba(3, 8, 10, 0.75);
+    border: 1px solid rgba(51, 221, 255, 0.28);
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    background: var(--cyan);
+    width: 100%;
+  }
+  .hud-btn-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+  }
+  .hud-btn-grid .btn.small {
+    padding: 4px 2px;
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    text-align: center;
+  }
+
+  /* Bottom Status Ticker */
+  #ticker {
+    position: fixed;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    z-index: 14;
+    pointer-events: none;
+    background: rgba(5, 12, 16, 0.84);
+    border: 1px solid rgba(51, 255, 119, 0.35);
+    padding: 6px 16px;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    max-width: 92vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    opacity: 0;
+    transition: opacity 0.22s ease;
+  }
+  #ticker.show { opacity: 1; }
+  #ticker.amber { color: var(--amber); border-color: var(--amber-dim); }
+  #ticker.red { color: var(--red); border-color: var(--red-dim); }
+  #ticker.cyan { color: var(--cyan); border-color: var(--cyan-dim); }
+  #ticker.green { color: var(--green); border-color: var(--green-dim); }
+
+  /* Progress mini-indicator bottom left (desktop) */
+  #hudBottomInfo {
+    position: fixed;
+    left: 12px;
+    bottom: 12px;
+    z-index: 12;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: rgba(51, 255, 119, 0.6);
+    pointer-events: none;
+  }
+
+  /* Touch Controls */
+  #touchControls {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 15;
+    display: none;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding: 10px 10px calc(12px + env(safe-area-inset-bottom));
+    pointer-events: none;
+  }
+  body.is-touch #touchControls.active { display: flex; }
+  body.is-touch #hudBottomInfo { display: none; }
+  body.is-touch #ticker { bottom: 138px; }
+
+  .touch-cluster {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    pointer-events: auto;
+  }
+  .touch-row {
+    display: flex;
+    gap: 6px;
+  }
+  .t-btn {
+    min-width: 48px;
+    height: 44px;
+    padding: 0 10px;
+    border: 1px solid rgba(51, 255, 119, 0.48);
+    background: rgba(5, 14, 18, 0.78);
+    color: var(--green);
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .t-btn:active, .t-btn.pressed {
+    background: rgba(51, 255, 119, 0.3);
+    border-color: var(--green);
+    color: #fff;
+  }
+  .t-btn.cyan { border-color: rgba(51, 221, 255, 0.55); color: var(--cyan); }
+  .t-btn.amber { border-color: rgba(255, 187, 51, 0.55); color: var(--amber); }
+
+  @media (max-width: 680px) {
+    #hudLeft, #hudRight {
+      width: calc(50vw - 14px);
+      padding: 7px 8px;
+      top: 8px;
+      gap: 5px;
+    }
+    #hudLeft { left: 8px; }
+    #hudRight { right: 8px; }
+    .readout-val { font-size: 14px; }
+    .hud-btn-grid { grid-template-columns: repeat(3, 1fr); }
+    #hullMiniCanvas { display: none; }
+    #driftCanvas { width: 28px; height: 28px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="gameCanvas"></canvas>
+<div class="crt-scanlines"></div>
+<div class="crt-vignette"></div>
+<div id="damagePulse"></div>
+
+<!-- IN-GAME HUD -->
+<div id="hud">
+  <div id="hudLeft" class="hud-box">
+    <div class="hud-title-row">
+      <span id="hudVesselName">KESTREL</span>
+      <span id="hudTimer">00:00.0</span>
+    </div>
+    <div class="hud-primary-readouts">
+      <div class="readout">
+        <div class="readout-label">HDG</div>
+        <div class="readout-val" id="hudHdg">000°</div>
+      </div>
+      <div class="readout">
+        <div class="readout-label">SPD</div>
+        <div class="readout-val" id="hudKts">0.0 <span style="font-size:9px;opacity:.7">KT</span></div>
+      </div>
+    </div>
+    <div class="telegraph-wrap">
+      <div class="telegraph-header">
+        <span>TELEGRAPH</span>
+        <span id="hudTelegraphLabel" style="color:var(--amber)">STOP</span>
+      </div>
+      <div class="telegraph-notches" id="telegraphNotches">
+        <div class="t-notch" data-i="0">FA</div>
+        <div class="t-notch" data-i="1">DA</div>
+        <div class="t-notch" data-i="2">ST</div>
+        <div class="t-notch" data-i="3">1</div>
+        <div class="t-notch" data-i="4">2</div>
+        <div class="t-notch" data-i="5">3</div>
+        <div class="t-notch" data-i="6">4</div>
+      </div>
+    </div>
+    <div class="telegraph-wrap">
+      <div class="telegraph-header">
+        <span>RUDDER</span>
+        <span id="hudRudderLabel">0° MID</span>
+      </div>
+      <div class="rudder-track">
+        <div class="rudder-center"></div>
+        <div class="rudder-needle" id="rudderNeedle"></div>
+      </div>
+    </div>
+    <div class="hull-row">
+      <div style="flex:1;display:flex;flex-direction:column;gap:3px;">
+        <div class="telegraph-header">
+          <span>HULL</span>
+          <span id="hudHullLabel">100%</span>
+        </div>
+        <div class="hull-bar-outer">
+          <div class="hull-bar-fill" id="hullBarFill"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:9px;color:rgba(51,255,119,0.62);margin-top:2px;">
+          <span>DIST: <span id="hudDist">--</span> NM</span>
+          <span>CC: <span id="hudCC">0</span></span>
+        </div>
+      </div>
+      <canvas id="hullMiniCanvas" width="68" height="88"></canvas>
+    </div>
+  </div>
+
+  <div id="hudRight" class="hud-box">
+    <div class="hud-title-row">
+      <span id="hudStageName">BOSPHORUS</span>
+      <span id="hudRangeLabel" style="color:var(--green)">1.5 NM</span>
+    </div>
+    <div class="drift-row">
+      <canvas id="driftCanvas" width="72" height="72"></canvas>
+      <div class="drift-info">
+        <div class="readout-label" style="color:rgba(51,221,255,0.72)">CURRENT / DRIFT</div>
+        <div class="drift-val" id="hudDriftVal">1.1 KT S</div>
+        <div style="font-size:9px;color:rgba(255,187,51,0.78)" id="hudWeatherLabel">VIS: NOMINAL</div>
+      </div>
+    </div>
+    <div class="telegraph-wrap">
+      <div class="telegraph-header">
+        <span style="color:var(--cyan)">SONAR [SPACE]</span>
+        <span id="hudSonarLabel" style="color:var(--cyan)">READY</span>
+      </div>
+      <div class="bar-outer">
+        <div class="bar-fill" id="sonarBarFill"></div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:9px;color:rgba(51,255,119,0.72)">
+      <span>DC PATCH [X]: <strong id="hudPatchCount" style="color:var(--cyan)">1</strong></span>
+      <span id="hudAcousticTag" style="color:var(--amber);opacity:0">NOISE ▲</span>
+    </div>
+    <div class="hud-btn-grid">
+      <button class="btn small cyan" id="btnHudRange" title="Toggle Radar Range (E)">RNG [E]</button>
+      <button class="btn small amber" id="btnHudHorn" title="Sound Foghorn (F)">HRN [F]</button>
+      <button class="btn small" id="btnHudPatch" title="Emergency Hull Patch (X)">DC [X]</button>
+      <button class="btn small" id="btnHudMute" title="Toggle Audio">SND</button>
+      <button class="btn small" id="btnHudRestart" title="Restart Strait (R)">RST [R]</button>
+      <button class="btn small" id="btnHudPause" title="Pause (Esc/P)">PSE</button>
+    </div>
+  </div>
+</div>
+
+<div id="hudBottomInfo">[W/S] THROTTLE · [A/D] RUDDER · [C] CENTER · [SPACE] SONAR · [E] RANGE · [F] FOGHORN · [X] DC PATCH</div>
+<div id="ticker"></div>
+
+<!-- Touch Controls (shown automatically on mobile/touch) -->
+<div id="touchControls">
+  <div class="touch-cluster">
+    <div class="touch-row">
+      <button class="t-btn" id="tThrotUp">SPD +</button>
+      <button class="t-btn amber" id="tThrotStop">STOP</button>
+      <button class="t-btn" id="tThrotDn">SPD −</button>
+    </div>
+    <div class="touch-row">
+      <button class="t-btn" id="tLeft">◀ PORT</button>
+      <button class="t-btn amber" id="tCenter">MID</button>
+      <button class="t-btn" id="tRight">STBD ▶</button>
+    </div>
+  </div>
+  <div class="touch-cluster">
+    <div class="touch-row" style="justify-content:flex-end;">
+      <button class="t-btn" id="tRange">RNG</button>
+      <button class="t-btn" id="tPatch">DC</button>
+    </div>
+    <div class="touch-row">
+      <button class="t-btn amber" id="tHorn">HORN</button>
+      <button class="t-btn cyan" id="tPing">SONAR</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN TITLE SCREEN -->
+<div id="screenTitle" class="screen active">
+  <div class="panel title-card">
+    <div class="studio-badge">KNICE STUDIOS PRESENTS</div>
+    <h1 class="game-title">DEAD RECKONING</h1>
+    <div class="game-subtitle">STRAIT PILOT</div>
+    <div class="title-meta">
+      <span>VESSEL: <strong id="titleVessel">KESTREL</strong></span>
+      <span>STARS: <strong id="titleStars">0 / 15 ★</strong></span>
+    </div>
+    <div class="menu-stack">
+      <button class="btn primary" id="btnCampaign">CAMPAIGN</button>
+      <button class="btn cyan" id="btnVesselMenu">SELECT VESSEL</button>
+      <button class="btn" id="btnHowTo">HOW TO PLAY</button>
+      <button class="btn amber" id="btnAudioToggle">AUDIO: ON</button>
+    </div>
+    <div class="version-tag">RELEASE v1.0 · ALL VECTOR · ZERO DEPS</div>
+  </div>
+</div>
+
+<!-- CAMPAIGN SELECT SCREEN -->
+<div id="screenCampaign" class="screen">
+  <div class="panel modal-wide">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">CAMPAIGN — SELECT STRAIT</div>
+        <div style="font-size:11px;color:rgba(51,255,119,0.68);margin-top:2px;">
+          ACTIVE VESSEL: <span id="campVesselLabel" style="color:var(--cyan)">KESTREL</span>
+        </div>
+      </div>
+      <div class="modal-header-actions">
+        <button class="btn small cyan" id="btnCampVessel">CHANGE VESSEL</button>
+        <button class="btn small" id="btnCampBack">BACK</button>
+      </div>
+    </div>
+    <div class="stage-grid" id="stageGrid"></div>
+  </div>
+</div>
+
+<!-- VESSEL SELECT SCREEN -->
+<div id="screenVessels" class="screen">
+  <div class="panel modal-wide">
+    <div class="modal-header">
+      <div class="modal-title">SELECT VESSEL</div>
+      <div class="modal-header-actions">
+        <button class="btn small" id="btnVesselBack">BACK</button>
+      </div>
+    </div>
+    <div class="vessel-grid" id="vesselGrid"></div>
+  </div>
+</div>
+
+<!-- HOW TO PLAY -->
+<div id="screenHelp" class="screen">
+  <div class="panel modal-wide">
+    <div class="modal-header">
+      <div class="modal-title">BRIDGE MANUAL &amp; CONTROLS</div>
+      <div class="modal-header-actions">
+        <button class="btn small" id="btnHelpBack">BACK</button>
+      </div>
+    </div>
+    <div class="help-grid">
+      <div class="help-section">
+        <h3>HELM &amp; SYSTEMS</h3>
+        <div class="key-row"><span>Throttle Telegraph</span><span><span class="kbd">W/S</span> or <span class="kbd">↑/↓</span></span></div>
+        <div class="key-row"><span>Rudder (Port / Stbd)</span><span><span class="kbd">A/D</span> or <span class="kbd">←/→</span></span></div>
+        <div class="key-row"><span>Center Rudder</span><span class="kbd">C</span></div>
+        <div class="key-row"><span>Active Sonar Ping</span><span class="kbd">SPACE</span></div>
+        <div class="key-row"><span>Radar Range Toggle</span><span class="kbd">E</span></div>
+        <div class="key-row"><span>Foghorn (Yields Traffic)</span><span class="kbd">F</span></div>
+        <div class="key-row"><span>Emergency DC Hull Patch</span><span class="kbd">X</span></div>
+        <div class="key-row"><span>Pause / Restart</span><span><span class="kbd">ESC/P</span> · <span class="kbd">R</span></span></div>
+      </div>
+      <div class="help-section">
+        <h3>RADAR SYMBOLOGY</h3>
+        <div class="key-row"><span><span class="legend-dot" style="background:var(--green)"></span>Coastline &amp; Safe Buoys</span><span>Reflective Echo</span></div>
+        <div class="key-row"><span><span class="legend-dot" style="background:var(--red)"></span>Submerged Reef / Sea Mine</span><span>Use Active Sonar!</span></div>
+        <div class="key-row"><span><span class="legend-dot" style="background:var(--amber)"></span>Traffic / Hazard Buoys</span><span>Use Foghorn Near</span></div>
+        <div class="key-row"><span><span class="legend-dot" style="background:var(--cyan)"></span>Extraction Zone &amp; Drift</span><span>Mission Objective</span></div>
+        <div class="key-row"><span><span class="legend-dot" style="background:#55ffdd;border:1px solid #fff"></span>Service / Repair Buoy</span><span>+22% Hull Once</span></div>
+      </div>
+      <div class="help-section">
+        <h3>PILOTING NOTES</h3>
+        <p style="font-size:11px;color:rgba(215,255,228,0.82);line-height:1.55;">
+          • Contacts fade after the radar sweep passes. Large tankers linger longer than small buoys and submerged reefs.<br><br>
+          • <strong>Active Sonar</strong> exposes reefs &amp; mines vividly, but increases acoustic noise and alerts nearby vessels.<br><br>
+          • Currents push your ship sideways — compensate with your heading against the cyan drift vector.<br><br>
+          • <strong>Supertankers</strong> have massive momentum and wide turning circles. Throttle down well before sharp bends!
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAUSE SCREEN -->
+<div id="screenPause" class="screen">
+  <div class="panel dialog-card">
+    <div class="dialog-title">PASSAGE PAUSED</div>
+    <div class="dialog-subtitle" id="pauseSubtitle" style="color:var(--cyan)">STAGE 1: THE BOSPHORUS</div>
+    <div class="menu-stack">
+      <button class="btn primary" id="btnResume">RESUME</button>
+      <button class="btn" id="btnPauseRestart">RESTART [R]</button>
+      <button class="btn amber" id="btnPauseMute">AUDIO: ON</button>
+      <button class="btn cyan" id="btnPauseStages">STRAIT SELECT</button>
+      <button class="btn" id="btnPauseMenu">MAIN MENU</button>
+    </div>
+  </div>
+</div>
+
+<!-- PASSAGE COMPLETE SCREEN -->
+<div id="screenWin" class="screen">
+  <div class="panel cyan dialog-card">
+    <div class="dialog-title" style="color:var(--cyan)">PASSAGE COMPLETE</div>
+    <div class="dialog-subtitle" id="winStageLabel">THE BOSPHORUS</div>
+    <div class="debrief-stars" id="winStars"></div>
+    <div class="metric-table">
+      <div class="metric-row"><span>ELAPSED TIME</span><strong id="winTime">00:00.0</strong></div>
+      <div class="metric-row"><span>REMAINING HULL</span><strong id="winHull">100%</strong></div>
+      <div class="metric-row"><span>CLOSE CALLS</span><strong id="winCC" style="color:var(--amber)">0</strong></div>
+      <div class="metric-row"><span>ACTIVE PINGS USED</span><strong id="winPings" style="color:var(--cyan)">0</strong></div>
+      <div class="metric-row"><span>VESSEL</span><strong id="winVessel">KESTREL</strong></div>
+    </div>
+    <div id="winNote" style="font-size:11px;color:var(--amber);margin-bottom:14px;min-height:14px;"></div>
+    <div class="dialog-actions">
+      <button class="btn primary" id="btnWinNext">NEXT STRAIT</button>
+      <button class="btn" id="btnWinRetry">RETRY</button>
+      <button class="btn cyan" id="btnWinStages">CAMPAIGN</button>
+      <button class="btn" id="btnWinMenu">MAIN MENU</button>
+    </div>
+  </div>
+</div>
+
+<!-- VESSEL LOST SCREEN -->
+<div id="screenLose" class="screen">
+  <div class="panel danger dialog-card">
+    <div class="dialog-title" style="color:var(--red)">VESSEL LOST</div>
+    <div class="dialog-subtitle" id="loseCause" style="color:var(--amber)">CAUSE: REEF GROUNDING</div>
+    <div class="metric-table">
+      <div class="metric-row"><span>STRAIT</span><strong id="loseStage" style="color:var(--red)">--</strong></div>
+      <div class="metric-row"><span>TIME SURVIVED</span><strong id="loseTime">00:00.0</strong></div>
+      <div class="metric-row"><span>DIST TO EXTRACTION</span><strong id="loseDist">-- NM</strong></div>
+      <div class="metric-row"><span>CLOSE CALLS</span><strong id="loseCC" style="color:var(--amber)">0</strong></div>
+    </div>
+    <div class="dialog-actions">
+      <button class="btn danger" id="btnLoseRetry">RETRY [R]</button>
+      <button class="btn cyan" id="btnLoseStages">CAMPAIGN</button>
+      <button class="btn" id="btnLoseMenu">MAIN MENU</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+   * 1. CONFIG & CONSTANTS
+   * ========================================================================= */
+  const STORAGE_KEY = 'KniceDeadReckoning_v1';
+  const NM = 280;                  // World units per nautical mile
+  const KTS_TO_U = 7.6;            // World units/sec per knot (game-paced)
+  const MAX_DT = 0.05;             // Clamped simulation dt (seconds)
+  const SHORT_RANGE_NM = 1.5;      // Short radar display radius (nm)
+  const LONG_RANGE_NM = 2.6;       // Long radar display radius (nm)
+  const SWEEP_PERIOD = 3.2;        // Seconds per 360° radar sweep
+  const SONAR_COOLDOWN = 6.5;      // Base active sonar cooldown (seconds)
+  const HORN_COOLDOWN = 3.2;       // Foghorn cooldown
+  const PATCH_AMOUNT = 22;         // % hull restored by Emergency DC patch / Repair buoy
+  const HIT_COOLDOWN = 0.58;       // Seconds between hull scrape ticks
+
+  const TELEGRAPH_STEPS = [
+    { val: -1.0, short: 'FA', label: 'FULL ASTERN' },
+    { val: -0.5, short: 'DA', label: 'DS ASTERN' },
+    { val:  0.0, short: 'ST', label: 'STOP' },
+    { val:  1.0, short: '1',  label: 'DS AHEAD' },
+    { val:  2.0, short: '2',  label: 'HALF AHEAD' },
+    { val:  3.0, short: '3',  label: 'FULL AHEAD' },
+    { val:  4.0, short: '4',  label: 'FLANK SPEED' },
+  ];
+
+  const COLORS = {
+    bg: '#050a0c',
+    green: '#33ff77',
+    amber: '#ffbb33',
+    cyan: '#33ddff',
+    red: '#ff4444',
+    repair: '#55ffdd',
+    white: '#e8fff0',
+  };
+
+  /* =========================================================================
+   * 2. VESSEL DEFINITIONS
+   * ========================================================================= */
+  const VESSELS = [
+    {
+      id: 'kestrel',
+      name: 'Kestrel',
+      fullName: 'Pilot Tug "Kestrel"',
+      className: 'AGILE · LEARNING / TIGHT REEFS',
+      length: 34,
+      beam: 14,
+      maxFwdKts: 21.5,
+      maxRevKts: 9.0,
+      accel: 38,
+      decel: 42,
+      turnRate: 52,         // deg/sec at full rudder & good flow
+      rudderSpeed: 74,      // deg/sec wheel rate
+      slipFactor: 4.8,      // higher = tighter grip, less lateral drift
+      hullStrength: 0.92,   // damage divisor (lower = lighter hull)
+      radarBonus: 1.0,
+      sonarBonus: 1.25,
+      thrusterMin: 0.24,    // tiny turning control even at dead stop
+      dcPatches: 1,
+      stats: { speed: 92, turn: 96, hull: 48, radar: 66, stop: 92 },
+      silhouette: 'tug',
+    },
+    {
+      id: 'boreal',
+      name: 'Boreal',
+      fullName: 'Cargo Freighter "Boreal"',
+      className: 'BALANCED · ALL-ROUNDER',
+      length: 54,
+      beam: 19,
+      maxFwdKts: 17.5,
+      maxRevKts: 6.8,
+      accel: 22,
+      decel: 25,
+      turnRate: 30,
+      rudderSpeed: 48,
+      slipFactor: 2.8,
+      hullStrength: 1.28,
+      radarBonus: 1.08,
+      sonarBonus: 1.0,
+      thrusterMin: 0.08,
+      dcPatches: 1,
+      stats: { speed: 70, turn: 62, hull: 72, radar: 78, stop: 60 },
+      silhouette: 'freighter',
+    },
+    {
+      id: 'leviathan',
+      name: 'Leviathan',
+      fullName: 'Supertanker "Leviathan"',
+      className: 'HARD MODE · HEAVY MOMENTUM',
+      length: 80,
+      beam: 25,
+      maxFwdKts: 14.2,
+      maxRevKts: 5.0,
+      accel: 12.5,
+      decel: 13.0,
+      turnRate: 18,
+      rudderSpeed: 28,
+      slipFactor: 1.55,
+      hullStrength: 1.95,
+      radarBonus: 1.24,
+      sonarBonus: 1.15,
+      thrusterMin: 0.02,
+      dcPatches: 2,
+      stats: { speed: 50, turn: 32, hull: 100, radar: 98, stop: 28 },
+      silhouette: 'tanker',
+    },
+  ];
+
+  function getVessel(id) {
+    return VESSELS.find(v => v.id === id) || VESSELS[0];
+  }
+
+  /* =========================================================================
+   * 3. SAVE MANAGER (localStorage)
+   * ========================================================================= */
+  const SaveManager = {
+    data: {
+      unlockedStage: 1,
+      selectedVessel: 'kestrel',
+      muted: false,
+      stages: {},
+    },
+    load() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            this.data.unlockedStage = Math.max(1, Math.min(5, parsed.unlockedStage || 1));
+            this.data.selectedVessel = VESSELS.some(v => v.id === parsed.selectedVessel) ? parsed.selectedVessel : 'kestrel';
+            this.data.muted = !!parsed.muted;
+            this.data.stages = parsed.stages && typeof parsed.stages === 'object' ? parsed.stages : {};
+          }
+        }
+      } catch (e) { /* ignore storage restrictions */ }
+    },
+    save() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(this.data));
+      } catch (e) { /* ignore storage restrictions */ }
+    },
+    getStageRecord(id) {
+      return this.data.stages[id] || { bestTime: null, stars: 0, bestHull: 0 };
+    },
+    recordWin(stageId, time, hullPct, stars) {
+      const prev = this.getStageRecord(stageId);
+      let isNewBest = false;
+      const next = {
+        bestTime: prev.bestTime === null ? time : Math.min(prev.bestTime, time),
+        stars: Math.max(prev.stars || 0, stars),
+        bestHull: Math.max(prev.bestHull || 0, hullPct),
+      };
+      if (prev.bestTime === null || time < prev.bestTime) isNewBest = true;
+      this.data.stages[stageId] = next;
+      if (stageId >= this.data.unlockedStage && stageId < 5) {
+        this.data.unlockedStage = stageId + 1;
+      }
+      this.save();
+      return isNewBest;
+    },
+    totalStars() {
+      let s = 0;
+      for (let i = 1; i <= 5; i++) s += (this.getStageRecord(i).stars || 0);
+      return s;
+    },
+  };
+
+  /* =========================================================================
+   * 4. STRAIT MAP GENERATOR & HANDCRAFTED LEVELS
+   * ========================================================================= */
+  // Helper: build left & right bank polygons along a centerline spine
+  function buildCorridorPolygons(spine, halfWidths, outerMargin = 900, side = 'both') {
+    const leftInner = [];
+    const rightInner = [];
+    for (let i = 0; i < spine.length; i++) {
+      const pPrev = spine[Math.max(0, i - 1)];
+      const pNext = spine[Math.min(spine.length - 1, i + 1)];
+      let tx = pNext[0] - pPrev[0];
+      let ty = pNext[1] - pPrev[1];
+      const len = Math.hypot(tx, ty) || 1;
+      tx /= len; ty /= len;
+      // Left normal (-ty, tx), Right normal (ty, -tx)
+      const hw = Array.isArray(halfWidths[i]) ? halfWidths[i] : [halfWidths[i], halfWidths[i]];
+      leftInner.push([spine[i][0] - ty * hw[0], spine[i][1] + tx * hw[0]]);
+      rightInner.push([spine[i][0] + ty * hw[1], spine[i][1] - tx * hw[1]]);
+    }
+    const polys = [];
+    const makeBank = (inner, dir) => {
+      const outer = [];
+      for (let i = inner.length - 1; i >= 0; i--) {
+        const pPrev = spine[Math.max(0, i - 1)];
+        const pNext = spine[Math.min(spine.length - 1, i + 1)];
+        let tx = pNext[0] - pPrev[0];
+        let ty = pNext[1] - pPrev[1];
+        const len = Math.hypot(tx, ty) || 1;
+        tx /= len; ty /= len;
+        outer.push([inner[i][0] + dir * (-ty) * outerMargin, inner[i][1] + dir * tx * outerMargin]);
+      }
+      return inner.concat(outer);
+    };
+    if (side === 'both' || side === 'left') polys.push(makeBank(leftInner, 1));
+    if (side === 'both' || side === 'right') polys.push(makeBank(rightInner, -1));
+    return { polys, leftInner, rightInner };
+  }
+
+  // Helper: regular/organic island polygon
+  function makeIsland(cx, cy, rx, ry, sides = 10, seed = 1) {
+    const pts = [];
+    for (let i = 0; i < sides; i++) {
+      const a = (i / sides) * Math.PI * 2;
+      const wob = 0.86 + 0.24 * Math.sin(a * 3 + seed) * Math.cos(a * 2 - seed * 0.7);
+      pts.push([cx + Math.cos(a) * rx * wob, cy + Math.sin(a) * ry * wob]);
+    }
+    return pts;
+  }
+
+  // Build AI ship helper from waypoint path
+  function makeTraffic(path, speedKts, kind, loop = true, startT = 0) {
+    const specs = {
+      freighter: { length: 58, beam: 20, rcs: 6.2 },
+      tanker:    { length: 82, beam: 26, rcs: 7.8 },
+      ferry:     { length: 44, beam: 16, rcs: 5.0 },
+      patrol:    { length: 30, beam: 11, rcs: 4.0 },
+    };
+    const sp = specs[kind] || specs.freighter;
+    const total = path.length;
+    const idx = Math.floor(startT) % total;
+    const nextIdx = (idx + 1) % total;
+    const frac = startT - Math.floor(startT);
+    const p0 = path[idx], p1 = path[nextIdx];
+    const x = p0[0] + (p1[0] - p0[0]) * frac;
+    const y = p0[1] + (p1[1] - p0[1]) * frac;
+    const heading = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]);
+    return {
+      path,
+      wpIndex: nextIdx,
+      pingPong: !loop,
+      dir: 1,
+      x, y, heading,
+      baseSpeed: speedKts * KTS_TO_U,
+      speed: speedKts * KTS_TO_U,
+      kind,
+      length: sp.length,
+      beam: sp.beam,
+      rcs: sp.rcs,
+      yieldTimer: 0,
+      alertTimer: 0,
+      lastPing: -999,
+      lastSonar: -999,
+      wake: [],
+    };
+  }
+
+  // Helper: place pair of port (red) / starboard (green) buoys along corridor edge
+  function placeChannelBuoys(leftInner, rightInner, indices, inset = 22) {
+    const buoys = [];
+    for (const i of indices) {
+      if (i < 0 || i >= leftInner.length) continue;
+      const L = leftInner[i], R = rightInner[i];
+      const dx = R[0] - L[0], dy = R[1] - L[1];
+      const d = Math.hypot(dx, dy) || 1;
+      const ux = dx / d, uy = dy / d;
+      buoys.push({ x: L[0] + ux * inset, y: L[1] + uy * inset, kind: 'port', r: 7, rcs: 3.3, lastPing: -999, lastSonar: -999, bumpTimer: 0 });
+      buoys.push({ x: R[0] - ux * inset, y: R[1] - uy * inset, kind: 'stbd', r: 7, rcs: 3.3, lastPing: -999, lastSonar: -999, bumpTimer: 0 });
+    }
+    return buoys;
+  }
+
+  function createStage(id) {
+    if (id === 1) {
+      // STAGE 1: THE BOSPHORUS (South -> North, gentle south current)
+      const spine = [
+        [0, 1450], [10, 1180], [95, 900], [180, 620], [130, 320],
+        [-30, 40], [-160, -250], [-125, -560], [-10, -860], [70, -1160], [60, -1480],
+      ];
+      const hw = [
+        [240, 240], [220, 220], [200, 210], [195, 215], [195, 200],
+        [190, 195], [205, 195], [200, 205], [210, 210], [230, 230], [280, 280],
+      ];
+      const { polys, leftInner, rightInner } = buildCorridorPolygons(spine, hw, 850);
+      const buoys = placeChannelBuoys(leftInner, rightInner, [1, 2, 3, 4, 5, 6, 7, 8, 9], 26);
+      return {
+        id: 1,
+        name: 'The Bosphorus',
+        shortName: 'BOSPHORUS',
+        difficulty: 'EASY',
+        diffClass: 'diff-easy',
+        desc: 'Winding narrow strait, calm southbound traffic, gentle south current, and forgiving channel buoys.',
+        currentLabel: '1.1 KT S',
+        current: { vx: 0, vy: 1.1 * KTS_TO_U },
+        currentZones: [],
+        visibility: 1.0, // radar decay multiplier (1 = normal)
+        squall: null,
+        start: { x: 42, y: 1310, heading: -Math.PI / 2 },
+        extraction: { x: 60, y: -1350, r: 120 },
+        starTimes: [68, 108],
+        coastlines: polys,
+        islands: [],
+        reefs: [
+          { x: -125, y: 1020, r: 30 },
+          { x: 285, y: 690, r: 32 },
+          { x: -245, y: -180, r: 34 },
+          { x: 12, y: -420, r: 28 },
+          { x: -115, y: -990, r: 30 },
+        ],
+        mines: [],
+        wrecks: [
+          { x: 180, y: 140, r: 24, angle: 0.4 },
+        ],
+        repairs: [],
+        buoys,
+        traffic: [
+          makeTraffic([[20, -1350], [-40, -820], [-190, -260], [-70, 50], [95, 620], [-40, 1280]], 5.5, 'freighter', false, 0.4),
+          makeTraffic([[10, -1300], [-65, -750], [-200, -220], [-55, 80], [110, 650], [-25, 1300]], 6.8, 'freighter', false, 3.2),
+          makeTraffic([[-10, 1250], [150, 640], [190, 290], [20, 20], [-95, -560], [115, -1250]], 4.8, 'ferry', false, 1.5),
+        ],
+        cautionNote: 'GENTLE SOUTH CURRENT · USE [SPACE] SONAR FOR REEFS',
+      };
+    }
+
+    if (id === 2) {
+      // STAGE 2: STRAIT OF GIBRALTAR (West -> East, fast eastbound current, heavy two-way traffic, fog squalls)
+      const spine = [
+        [-1650, 40], [-1250, 20], [-820, -45], [-380, -30],
+        [60, 25], [500, 40], [950, 5], [1350, -20], [1720, 0],
+      ];
+      const hw = [
+        [320, 320], [290, 300], [270, 290], [260, 280],
+        [270, 270], [275, 275], [290, 290], [310, 310], [340, 340],
+      ];
+      const { polys, leftInner, rightInner } = buildCorridorPolygons(spine, hw, 850);
+      const buoys = placeChannelBuoys(leftInner, rightInner, [1, 3, 5, 7], 28);
+      // Center lane divider amber buoys
+      [[-1000, -20], [-400, -25], [200, 30], [800, 15]].forEach(([bx, by]) => {
+        buoys.push({ x: bx, y: by, kind: 'hazard', r: 8, rcs: 3.6, lastPing: -999, lastSonar: -999, bumpTimer: 0 });
+      });
+      return {
+        id: 2,
+        name: 'Strait of Gibraltar',
+        shortName: 'GIBRALTAR',
+        difficulty: 'MODERATE',
+        diffClass: 'diff-mod',
+        desc: 'Wide shipping lane with heavy two-way cargo traffic, fast eastbound current, and passing fog squalls.',
+        currentLabel: '2.1 KT E',
+        current: { vx: 2.1 * KTS_TO_U, vy: 0.1 * KTS_TO_U },
+        currentZones: [],
+        visibility: 0.92,
+        squall: { interval: 22, duration: 7.5, decayMult: 0.58, driftBoost: { vx: 0.8 * KTS_TO_U, vy: 0.7 * KTS_TO_U } },
+        start: { x: -1520, y: 120, heading: 0 },
+        extraction: { x: 1580, y: -15, r: 135 },
+        starTimes: [62, 102],
+        coastlines: polys,
+        islands: [],
+        reefs: [
+          { x: -1020, y: -230, r: 38 },
+          { x: -580, y: 195, r: 34 },
+          { x: -150, y: -210, r: 42 },
+          { x: 340, y: 210, r: 38 },
+          { x: 760, y: -205, r: 36 },
+          { x: 1180, y: 190, r: 40 },
+        ],
+        mines: [],
+        wrecks: [
+          { x: -250, y: 140, r: 28, angle: 0.25 },
+          { x: 630, y: -120, r: 26, angle: -0.5 },
+        ],
+        repairs: [
+          { x: 40, y: -165, r: 30, used: false, lastPing: -999, lastSonar: -999 },
+        ],
+        buoys,
+        traffic: [
+          makeTraffic([[1550, -100], [900, -90], [200, -70], [-600, -120], [-1450, -80]], 7.5, 'freighter', true, 0.2),
+          makeTraffic([[1550, -135], [750, -115], [50, -95], [-850, -140], [-1450, -105]], 6.2, 'tanker', true, 2.3),
+          makeTraffic([[-1450, 120], [-650, 100], [200, 130], [950, 110], [1550, 100]], 6.0, 'freighter', true, 1.4),
+          makeTraffic([[1400, -85], [400, -55], [-500, -95], [-1450, -55]], 9.0, 'patrol', false, 0.6),
+          makeTraffic([[-1300, 95], [-300, 75], [600, 105], [1480, 70]], 8.0, 'freighter', false, 2.1),
+        ],
+        cautionNote: 'FAST EASTBOUND CURRENT · TWO-WAY TRAFFIC & FOG SQUALLS',
+      };
+    }
+
+    if (id === 3) {
+      // STAGE 3: STRAIT OF HORMUZ (SW -> NE sweeping elbow, drifting sea-mine zones, cross-currents)
+      const spine = [
+        [-1300, 920], [-950, 680], [-560, 420], [-160, 180],
+        [260, -40], [660, -280], [1020, -600], [1260, -980], [1360, -1320],
+      ];
+      const hw = [
+        [260, 260], [250, 250], [240, 250], [255, 255],
+        [270, 250], [250, 265], [245, 260], [260, 260], [310, 310],
+      ];
+      const { polys, leftInner, rightInner } = buildCorridorPolygons(spine, hw, 900);
+      const buoys = placeChannelBuoys(leftInner, rightInner, [1, 2, 3, 4, 5, 6, 7], 28);
+      // Minefield hazard buoys
+      [[-360, 320], [-100, 150], [520, -180], [740, -350]].forEach(([bx, by]) => {
+        buoys.push({ x: bx, y: by, kind: 'hazard', r: 8, rcs: 3.5, lastPing: -999, lastSonar: -999, bumpTimer: 0 });
+      });
+      return {
+        id: 3,
+        name: 'Strait of Hormuz',
+        shortName: 'HORMUZ',
+        difficulty: 'CHALLENGING',
+        diffClass: 'diff-hard',
+        desc: 'Asymmetric tanker lanes, tethered drifting sea-mine zones, and strong SE cross-currents.',
+        currentLabel: '2.4 KT SE',
+        current: { vx: 1.5 * KTS_TO_U, vy: 1.85 * KTS_TO_U },
+        currentZones: [
+          { x: 350, y: -100, r: 420, vx: 1.2 * KTS_TO_U, vy: -1.6 * KTS_TO_U, label: 'EDDY NORTH' },
+        ],
+        visibility: 0.88,
+        squall: null,
+        start: { x: -1180, y: 830, heading: -0.58 },
+        extraction: { x: 1320, y: -1200, r: 130 },
+        starTimes: [74, 118],
+        coastlines: polys,
+        islands: [],
+        reefs: [
+          { x: -780, y: 740, r: 34 },
+          { x: -390, y: 120, r: 36 },
+          { x: 250, y: 190, r: 38 },
+          { x: 960, y: -270, r: 40 },
+          { x: 1010, y: -900, r: 34 },
+        ],
+        mines: [
+          { ax: -260, ay: 340, x: -260, y: 340, driftR: 18, phase: 0.2, r: 14, alive: true },
+          { ax: -190, ay: 225, x: -190, y: 225, driftR: 22, phase: 1.9, r: 14, alive: true },
+          { ax: -120, ay: 80,  x: -120, y: 80,  driftR: 16, phase: 3.1, r: 14, alive: true },
+          { ax: 430,  ay: -250, x: 430, y: -250, driftR: 24, phase: 0.8, r: 14, alive: true },
+          { ax: 620,  ay: -230, x: 620, y: -230, driftR: 20, phase: 2.5, r: 14, alive: true },
+          { ax: 710,  ay: -400, x: 710, y: -400, driftR: 18, phase: 4.0, r: 14, alive: true },
+          { ax: 1120, ay: -780, x: 1120, y: -780, driftR: 20, phase: 1.2, r: 14, alive: true },
+        ],
+        wrecks: [
+          { x: 120, y: -150, r: 28, angle: -0.6 },
+        ],
+        repairs: [
+          { x: 140, y: 120, r: 30, used: false, lastPing: -999, lastSonar: -999 },
+        ],
+        buoys,
+        traffic: [
+          makeTraffic([[1220, -1080], [920, -560], [520, -240], [120, 0], [-420, 310], [-1080, 740]], 5.5, 'tanker', true, 0.5),
+          makeTraffic([[1260, -1100], [960, -580], [560, -270], [160, -30], [-380, 280], [-1040, 710]], 6.2, 'freighter', true, 3.0),
+          makeTraffic([[-1050, 820], [-460, 490], [220, 90], [720, -210], [1290, -1050]], 8.4, 'patrol', false, 1.1),
+          makeTraffic([[1180, -900], [720, -400], [120, -80], [-560, 360]], 7.8, 'freighter', false, 0.8),
+        ],
+        cautionNote: 'SEA-MINE ZONES AHEAD · PING [SPACE] FREQUENTLY',
+      };
+    }
+
+    if (id === 4) {
+      // STAGE 4: ØRESUND NARROWS (South -> North, tight rocky islands, dense reefs, low vis, cross ferries)
+      const spine = [
+        [0, 1650], [30, 1280], [-40, 860], [40, 420],
+        [-30, -20], [50, -460], [-20, -900], [20, -1340], [0, -1680],
+      ];
+      const hw = [
+        [330, 330], [310, 320], [330, 330], [350, 340],
+        [340, 350], [330, 330], [340, 330], [320, 320], [350, 350],
+      ];
+      const { polys, leftInner, rightInner } = buildCorridorPolygons(spine, hw, 850);
+      const islands = [
+        makeIsland(10, 920, 74, 92, 10, 1.4),
+        makeIsland(-105, 190, 68, 86, 11, 2.7),
+        makeIsland(115, -240, 72, 95, 10, 4.1),
+        makeIsland(-15, -720, 82, 86, 12, 5.2),
+        makeIsland(130, -1140, 60, 72, 9, 0.9),
+      ];
+      const buoys = placeChannelBuoys(leftInner, rightInner, [1, 2, 3, 4, 5, 6, 7], 26);
+      return {
+        id: 4,
+        name: 'Øresund Narrows',
+        shortName: 'ØRESUND',
+        difficulty: 'HARD',
+        diffClass: 'diff-hard',
+        desc: 'Low-visibility island chain with dense submerged reefs and cross-channel moving ferries.',
+        currentLabel: '2.6 KT N',
+        current: { vx: 0.4 * KTS_TO_U, vy: -2.55 * KTS_TO_U },
+        currentZones: [
+          { x: 0, y: 0, r: 460, vx: -1.6 * KTS_TO_U, vy: -1.5 * KTS_TO_U, label: 'NW RACE' },
+        ],
+        visibility: 0.62, // Low visibility! Faster radar decay
+        squall: null,
+        start: { x: 0, y: 1520, heading: -Math.PI / 2 },
+        extraction: { x: 0, y: -1560, r: 125 },
+        starTimes: [80, 126],
+        coastlines: polys,
+        islands,
+        reefs: [
+          { x: -200, y: 1120, r: 34 },
+          { x: 215, y: 1090, r: 30 },
+          { x: -165, y: 720, r: 28 },
+          { x: 195, y: 610, r: 36 },
+          { x: 150, y: 260, r: 32 },
+          { x: -220, y: -100, r: 35 },
+          { x: 185, y: -560, r: 34 },
+          { x: -205, y: -540, r: 30 },
+          { x: -195, y: -1040, r: 36 },
+          { x: -120, y: -1280, r: 28 },
+          { x: 195, y: -1310, r: 26 },
+        ],
+        mines: [
+          { ax: 180, ay: 820, x: 180, y: 820, driftR: 16, phase: 0.7, r: 14, alive: true },
+          { ax: -195, ay: -290, x: -195, y: -290, driftR: 16, phase: 2.3, r: 14, alive: true },
+        ],
+        wrecks: [
+          { x: 40, y: 490, r: 24, angle: 0.9 },
+        ],
+        repairs: [
+          { x: 205, y: 40, r: 30, used: false, lastPing: -999, lastSonar: -999 },
+        ],
+        buoys,
+        traffic: [
+          // Cross-channel ferries! Foghorn [F] really shines here
+          makeTraffic([[-285, 640], [285, 640]], 7.2, 'ferry', false, 0.2),
+          makeTraffic([[295, -40], [-295, -40]], 7.8, 'ferry', false, 0.65),
+          makeTraffic([[-285, -940], [285, -940]], 7.5, 'ferry', false, 0.4),
+          makeTraffic([[160, -1420], [180, -780], [-25, -240], [170, 320], [190, 1280]], 6.0, 'freighter', true, 1.3),
+        ],
+        cautionNote: 'LOW VISIBILITY · CROSSING FERRIES — USE FOGHORN [F]',
+      };
+    }
+
+    // STAGE 5: MAGELLAN PASSAGE (Master Finale: shifting strong currents, canyon turns, dense reefs, mines, heavy traffic, active squalls)
+    const spine = [
+      [-1550, 900], [-1120, 660], [-740, 260], [-340, -160],
+      [110, -260], [500, 120], [880, 160], [1220, -220],
+      [1480, -680], [1640, -1160],
+    ];
+    const hw = [
+      [280, 280], [250, 260], [255, 255], [260, 250],
+      [290, 280], [270, 260], [255, 260], [250, 255],
+      [265, 265], [320, 320],
+    ];
+    const { polys, leftInner, rightInner } = buildCorridorPolygons(spine, hw, 950);
+    const islands = [
+      makeIsland(-560, 80, 56, 62, 10, 2.2),
+      makeIsland(140, -190, 62, 54, 9, 3.8),
+      makeIsland(900, 110, 58, 60, 10, 0.6),
+    ];
+    const buoys = placeChannelBuoys(leftInner, rightInner, [1, 2, 3, 4, 5, 6, 7, 8], 26);
+    return {
+      id: 5,
+      name: 'Magellan Passage',
+      shortName: 'MAGELLAN',
+      difficulty: 'MASTER',
+      diffClass: 'diff-master',
+      desc: 'Canyon turns, shifting strong currents, dense reefs, mines, heavy traffic, and active squall bursts.',
+      currentLabel: '3.2 KT VAR',
+      current: { vx: 2.2 * KTS_TO_U, vy: -2.0 * KTS_TO_U },
+      currentZones: [
+        { x: -750, y: 260, r: 380, vx: -2.3 * KTS_TO_U, vy: -1.8 * KTS_TO_U, label: 'CANYON SHEAR' },
+        { x: 500, y: 120, r: 400, vx: 1.8 * KTS_TO_U, vy: 2.6 * KTS_TO_U, label: 'SWELL RACE' },
+        { x: 1320, y: -420, r: 380, vx: -2.0 * KTS_TO_U, vy: 2.2 * KTS_TO_U, label: 'BACK-EDDY' },
+      ],
+      visibility: 0.72,
+      squall: { interval: 15, duration: 6.5, decayMult: 0.45, driftBoost: { vx: 1.5 * KTS_TO_U, vy: 1.1 * KTS_TO_U } },
+      start: { x: -1430, y: 830, heading: -0.52 },
+      extraction: { x: 1600, y: -1060, r: 135 },
+      starTimes: [92, 146],
+      coastlines: polys,
+      islands,
+      reefs: [
+        { x: -1200, y: 490, r: 30 },
+        { x: -910, y: 540, r: 32 },
+        { x: -370, y: 40, r: 32 },
+        { x: -240, y: -340, r: 34 },
+        { x: 320, y: -90, r: 30 },
+        { x: 350, y: 290, r: 34 },
+        { x: 680, y: -50, r: 32 },
+        { x: 1090, y: -340, r: 34 },
+        { x: 1320, y: -100, r: 30 },
+        { x: 1380, y: -880, r: 32 },
+      ],
+      mines: [
+        { ax: -1020, ay: 340, x: -1020, y: 340, driftR: 20, phase: 0.3, r: 14, alive: true },
+        { ax: -100, ay: -180, x: -100, y: -180, driftR: 22, phase: 1.8, r: 14, alive: true },
+        { ax: 550, ay: 180, x: 550, y: 180, driftR: 24, phase: 3.3, r: 14, alive: true },
+        { ax: 1200, ay: -420, x: 1200, y: -420, driftR: 20, phase: 2.1, r: 14, alive: true },
+        { ax: 1520, ay: -760, x: 1520, y: -760, driftR: 22, phase: 4.5, r: 14, alive: true },
+      ],
+      wrecks: [
+        { x: 620, y: 240, r: 26, angle: 0.3 },
+        { x: 1460, y: -500, r: 26, angle: -0.7 },
+      ],
+      repairs: [
+        { x: 110, y: -400, r: 30, used: false, lastPing: -999, lastSonar: -999 },
+        { x: 1100, y: 15, r: 30, used: false, lastPing: -999, lastSonar: -999 },
+      ],
+      buoys,
+      traffic: [
+        makeTraffic([[1580, -1020], [1220, -220], [880, 180], [480, 120], [110, -280], [-360, -160], [-1100, 620]], 6.0, 'tanker', true, 0.7),
+        makeTraffic([[-1300, 760], [-740, 320], [-300, -110], [160, -340], [560, 40], [980, 220], [1460, -560]], 6.8, 'freighter', true, 2.2),
+        makeTraffic([[1400, -580], [980, -40], [440, 190], [-180, -200], [-880, 420]], 8.8, 'patrol', false, 0.5),
+        makeTraffic([[460, -140], [460, 360]], 6.5, 'ferry', false, 0.3),
+        makeTraffic([[1260, -420], [1560, -520]], 7.0, 'ferry', false, 0.6),
+      ],
+      cautionNote: 'MASTER STRAIT · SHIFTING CURRENTS & ACTIVE SQUALLS',
+    };
+  }
+
+  /* =========================================================================
+   * 5. WEB AUDIO SYNTHESIZER (Zero External Audio Files)
+   * ========================================================================= */
+  const AudioEngine = {
+    ctx: null,
+    master: null,
+    ambientGain: null,
+    ambientFilter: null,
+    engineOsc: null,
+    engineGain: null,
+    unlocked: false,
+    muted: false,
+
+    init() {
+      if (this.ctx) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      this.ctx = new AC();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = this.muted ? 0 : 0.72;
+      this.master.connect(this.ctx.destination);
+
+      // Ambient ocean / bridge air hum (filtered pink-ish noise buffer)
+      const bufSize = this.ctx.sampleRate * 3;
+      const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      let b0 = 0, b1 = 0, b2 = 0;
+      for (let i = 0; i < bufSize; i++) {
+        const w = Math.random() * 2 - 1;
+        b0 = 0.997 * b0 + w * 0.029;
+        b1 = 0.985 * b1 + w * 0.032;
+        b2 = 0.950 * b2 + w * 0.048;
+        data[i] = (b0 + b1 + b2 + w * 0.02) * 0.55;
+      }
+      const noise = this.ctx.createBufferSource();
+      noise.buffer = buf;
+      noise.loop = true;
+
+      this.ambientFilter = this.ctx.createBiquadFilter();
+      this.ambientFilter.type = 'lowpass';
+      this.ambientFilter.frequency.value = 180;
+
+      this.ambientGain = this.ctx.createGain();
+      this.ambientGain.gain.value = 0.0;
+
+      noise.connect(this.ambientFilter);
+      this.ambientFilter.connect(this.ambientGain);
+      this.ambientGain.connect(this.master);
+      noise.start();
+
+      // Low diesel engine thrum
+      this.engineOsc = this.ctx.createOscillator();
+      this.engineOsc.type = 'sawtooth';
+      this.engineOsc.frequency.value = 42;
+      const engFilter = this.ctx.createBiquadFilter();
+      engFilter.type = 'lowpass';
+      engFilter.frequency.value = 95;
+      this.engineGain = this.ctx.createGain();
+      this.engineGain.gain.value = 0.0;
+
+      this.engineOsc.connect(engFilter);
+      engFilter.connect(this.engineGain);
+      this.engineGain.connect(this.master);
+      this.engineOsc.start();
+      this.unlocked = true;
+    },
+
+    unlock() {
+      if (!this.ctx) this.init();
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+    },
+
+    setMuted(m) {
+      this.muted = m;
+      if (this.master && this.ctx) {
+        this.master.gain.setTargetAtTime(m ? 0 : 0.72, this.ctx.currentTime, 0.04);
+      }
+    },
+
+    updateAmbient(active, throttleAbs, inSquall) {
+      if (!this.ctx || !this.ambientGain) return;
+      const t = this.ctx.currentTime;
+      const targetAmb = active ? (0.14 + throttleAbs * 0.045 + (inSquall ? 0.14 : 0)) : 0.05;
+      const targetFreq = active ? (150 + throttleAbs * 110 + (inSquall ? 540 : 0)) : 120;
+      const targetEng = active ? (0.025 + throttleAbs * 0.032) : 0;
+      const targetPitch = 38 + throttleAbs * 16;
+      this.ambientGain.gain.setTargetAtTime(targetAmb, t, 0.18);
+      this.ambientFilter.frequency.setTargetAtTime(targetFreq, t, 0.25);
+      this.engineGain.gain.setTargetAtTime(targetEng, t, 0.18);
+      this.engineOsc.frequency.setTargetAtTime(targetPitch, t, 0.18);
+    },
+
+    playSweepTick(isNorth = false) {
+      if (!this.ctx || this.muted) return;
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(isNorth ? 860 : 540, t);
+      osc.frequency.exponentialRampToValueAtTime(isNorth ? 620 : 380, t + 0.035);
+      g.gain.setValueAtTime(isNorth ? 0.032 : 0.015, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+      osc.connect(g); g.connect(this.master);
+      osc.start(t); osc.stop(t + 0.05);
+    },
+
+    playSonarPing() {
+      if (!this.ctx || this.muted) return;
+      const t = this.ctx.currentTime;
+      [0, 0.55, 1.15].forEach((delay, idx) => {
+        const amp = [0.22, 0.085, 0.032][idx];
+        const osc = this.ctx.createOscillator();
+        const over = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        over.type = 'sine';
+        osc.frequency.setValueAtTime(1180, t + delay);
+        osc.frequency.exponentialRampToValueAtTime(1120, t + delay + 1.2);
+        over.frequency.setValueAtTime(2360, t + delay);
+        const og = this.ctx.createGain();
+        og.gain.value = 0.22;
+        g.gain.setValueAtTime(0.0001, t + delay);
+        g.gain.linearRampToValueAtTime(amp, t + delay + 0.014);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + delay + 1.35);
+        osc.connect(g);
+        over.connect(og); og.connect(g);
+        g.connect(this.master);
+        osc.start(t + delay); over.start(t + delay);
+        osc.stop(t + delay + 1.4); over.stop(t + delay + 1.4);
+      });
+    },
+
+    playFoghorn() {
+      if (!this.ctx || this.muted) return;
+      const t = this.ctx.currentTime;
+      const filt = this.ctx.createBiquadFilter();
+      filt.type = 'lowpass';
+      filt.frequency.setValueAtTime(280, t);
+      filt.frequency.linearRampToValueAtTime(420, t + 0.22);
+      filt.frequency.exponentialRampToValueAtTime(180, t + 2.0);
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.24, t + 0.14);
+      g.gain.setValueAtTime(0.21, t + 1.15);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 2.15);
+      filt.connect(g); g.connect(this.master);
+
+      [43.65, 87.3, 103.8, 174.6].forEach((freq, i) => {
+        const osc = this.ctx.createOscillator();
+        osc.type = i === 0 ? 'triangle' : 'sawtooth';
+        osc.frequency.setValueAtTime(freq * 0.985, t);
+        osc.frequency.linearRampToValueAtTime(freq, t + 0.12);
+        const og = this.ctx.createGain();
+        og.gain.value = [0.55, 0.35, 0.18, 0.12][i];
+        osc.connect(og); og.connect(filt);
+        osc.start(t); osc.stop(t + 2.2);
+      });
+    },
+
+    playWarningChirp() {
+      if (!this.ctx || this.muted) return;
+      const t = this.ctx.currentTime;
+      [0, 0.11].forEach(d => {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(980, t + d);
+        g.gain.setValueAtTime(0.05, t + d);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.065);
+        osc.connect(g); g.connect(this.master);
+        osc.start(t + d); osc.stop(t + d + 0.07);
+      });
+    },
+
+    playCollision(severity = 0.6, isMine = false) {
+      if (!this.ctx || this.muted) return;
+      const t = this.ctx.currentTime;
+      const len = isMine ? 1.1 : 0.45;
+      const buf = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * len), this.ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) {
+        d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (d.length * (isMine ? 0.3 : 0.2)));
+      }
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      const filt = this.ctx.createBiquadFilter();
+      filt.type = 'bandpass';
+      filt.frequency.setValueAtTime(isMine ? 220 : 480, t);
+      filt.Q.value = isMine ? 0.8 : 1.8;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(Math.min(0.42, 0.14 + severity * 0.28), t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      src.connect(filt); filt.connect(g); g.connect(this.master);
+      src.start(t);
+
+      // Sub crunch thump
+      const osc = this.ctx.createOscillator();
+      const og = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(isMine ? 95 : 135, t);
+      osc.frequency.exponentialRampToValueAtTime(28, t + (isMine ? 0.65 : 0.28));
+      og.gain.setValueAtTime(Math.min(0.45, 0.18 + severity * 0.28), t);
+      og.gain.exponentialRampToValueAtTime(0.0001, t + (isMine ? 0.72 : 0.32));
+      osc.connect(og); og.connect(this.master);
+      osc.start(t); osc.stop(t + 0.75);
+    },
+
+    playBuoyClang() {
+      if (!this.ctx || this.muted) return;
+      const t = this.ctx.currentTime;
+      [285, 428].forEach((f, idx) => {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(idx === 0 ? 0.08 : 0.045, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+        osc.connect(g); g.connect(this.master);
+        osc.start(t); osc.stop(t + 0.36);
+      });
+    },
+
+    playRepairChime() {
+      if (!this.ctx || this.muted) return;
+      const t = this.ctx.currentTime;
+      [440, 554.37, 659.25].forEach((f, idx) => {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, t + idx * 0.09);
+        g.gain.setValueAtTime(0.09, t + idx * 0.09);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + idx * 0.09 + 0.45);
+        osc.connect(g); g.connect(this.master);
+        osc.start(t + idx * 0.09); osc.stop(t + idx * 0.09 + 0.48);
+      });
+    },
+
+    playExtractionChime() {
+      if (!this.ctx || this.muted) return;
+      const t = this.ctx.currentTime;
+      [293.66, 369.99, 440, 587.33, 739.99].forEach((f, idx) => {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, t + idx * 0.14);
+        g.gain.setValueAtTime(0.0001, t + idx * 0.14);
+        g.gain.linearRampToValueAtTime(0.11, t + idx * 0.14 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + idx * 0.14 + 1.4);
+        osc.connect(g); g.connect(this.master);
+        osc.start(t + idx * 0.14); osc.stop(t + idx * 0.14 + 1.45);
+      });
+    },
+
+    playUiClick() {
+      if (!this.ctx || this.muted) return;
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(640, t);
+      osc.frequency.exponentialRampToValueAtTime(320, t + 0.04);
+      g.gain.setValueAtTime(0.06, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+      osc.connect(g); g.connect(this.master);
+      osc.start(t); osc.stop(t + 0.05);
+    },
+  };
+
+  /* =========================================================================
+   * 6. INPUT HANDLER (Keyboard + Touch)
+   * ========================================================================= */
+  const Input = {
+    keys: new Set(),
+    touchLeft: false,
+    touchRight: false,
+    throtRepeat: 0,
+    isTouch: false,
+  };
+
+  function detectTouch() {
+    if (Input.isTouch) return;
+    if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+      Input.isTouch = true;
+      document.body.classList.add('is-touch');
+    }
+  }
+
+  /* =========================================================================
+   * 7. GEOMETRY & COLLISION HELPERS
+   * ========================================================================= */
+  function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function wrapAngle(a) {
+    while (a > Math.PI) a -= Math.PI * 2;
+    while (a < -Math.PI) a += Math.PI * 2;
+    return a;
+  }
+  function angleDiff(a, b) { return wrapAngle(a - b); }
+
+  function closestPointOnSegment(px, py, ax, ay, bx, by) {
+    const abx = bx - ax, aby = by - ay;
+    const lenSq = abx * abx + aby * aby;
+    let t = lenSq > 0 ? ((px - ax) * abx + (py - ay) * aby) / lenSq : 0;
+    t = clamp(t, 0, 1);
+    const cx = ax + abx * t, cy = ay + aby * t;
+    const dx = px - cx, dy = py - cy;
+    return { x: cx, y: cy, distSq: dx * dx + dy * dy, dx, dy };
+  }
+
+  function getShipCircles(x, y, heading, length, beam) {
+    const r = beam * 0.48;
+    const offset = Math.max(0, (length - beam) * 0.36);
+    const c = Math.cos(heading), s = Math.sin(heading);
+    return [
+      { x: x + c * offset, y: y + s * offset, r, zone: 'fwd' },
+      { x, y, r: r * 1.05, zone: 'mid' },
+      { x: x - c * offset, y: y - s * offset, r, zone: 'aft' },
+    ];
+  }
+
+  function formatTime(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec - m * 60;
+    return `${String(m).padStart(2, '0')}:${s < 10 ? '0' : ''}${s.toFixed(1)}`;
+  }
+
+  function headingDeg(rad) {
+    // World: -PI/2 is North (000°), 0 is East (090°), +PI/2 is South (180°), PI is West (270°)
+    let d = Math.round((rad + Math.PI / 2) * (180 / Math.PI)) % 360;
+    if (d < 0) d += 360;
+    return d;
+  }
+
+  function cardinalLabel(vx, vy) {
+    if (Math.hypot(vx, vy) < 0.5) return 'CALM';
+    const d = headingDeg(Math.atan2(vy, vx));
+    const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+    return dirs[Math.round(d / 45) % 8];
+  }
+
+  /* =========================================================================
+   * 8. GAME STATE & RENDERING CONTEXT
+   * ========================================================================= */
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const hullMiniCanvas = document.getElementById('hullMiniCanvas');
+  const hullMiniCtx = hullMiniCanvas.getContext('2d');
+  const driftCanvas = document.getElementById('driftCanvas');
+  const driftCtx = driftCanvas.getContext('2d');
+
+  let viewW = 1, viewH = 1, dpr = 1;
+  function resizeCanvas() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    viewW = window.innerWidth;
+    viewH = window.innerHeight;
+    canvas.width = Math.round(viewW * dpr);
+    canvas.height = Math.round(viewH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  let gameMode = 'title'; // 'title' | 'campaign' | 'vessels' | 'help' | 'playing' | 'paused' | 'win' | 'lose'
+  let prevMenu = 'title';
+  let activeStageId = 1;
+  let stage = null;
+  let player = null;
+  let radar = null;
+  let fx = {
+    shake: 0,
+    ripples: [],
+    sparks: [],
+    rain: [],
+    lastWarnTime: -99,
+    alarmFlash: 0,
+  };
+  let stats = {
+    time: 0,
+    closeCalls: 0,
+    pingsUsed: 0,
+    cause: '',
+  };
+  let ticker = { msg: '', color: 'green', timer: 0 };
+  let closeCallSet = new Set();
+  let lastFrame = performance.now();
+  let titleTime = 0;
+
+  // Background ambient radar sweep for title/menu screens
+  const titleCoast = makeIsland(0, 0, 310, 260, 18, 1.3);
+  const titleBlips = Array.from({ length: 10 }, (_, i) => {
+    const a = (i / 10) * Math.PI * 2 + 0.3;
+    const d = 120 + (i % 3) * 95;
+    return { x: Math.cos(a) * d, y: Math.sin(a) * d, kind: i % 3 === 0 ? 'amber' : i % 2 === 0 ? 'cyan' : 'green', lastPing: -999 };
+  });
+
+  function showTicker(msg, color = 'green', duration = 3.2) {
+    ticker.msg = msg;
+    ticker.color = color;
+    ticker.timer = duration;
+    const el = document.getElementById('ticker');
+    el.textContent = msg;
+    el.className = `show ${color}`;
+  }
+
+  function updateTicker(dt) {
+    if (ticker.timer > 0) {
+      ticker.timer -= dt;
+      if (ticker.timer <= 0) {
+        document.getElementById('ticker').classList.remove('show');
+      }
+    }
+  }
+
+  function setActiveScreen(name) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const map = {
+      title: 'screenTitle',
+      campaign: 'screenCampaign',
+      vessels: 'screenVessels',
+      help: 'screenHelp',
+      paused: 'screenPause',
+      win: 'screenWin',
+      lose: 'screenLose',
+    };
+    if (map[name]) document.getElementById(map[name]).classList.add('active');
+    const inGame = name === 'playing' || name === 'paused';
+    document.getElementById('hud').classList.toggle('active', inGame);
+    document.getElementById('touchControls').classList.toggle('active', name === 'playing');
+    document.getElementById('hudBottomInfo').style.display = (name === 'playing' && !Input.isTouch) ? 'block' : 'none';
+    if (!inGame) {
+      document.getElementById('ticker').classList.remove('show');
+      ticker.timer = 0;
+    }
+    gameMode = name;
+  }
+
+  /* =========================================================================
+   * 9. STAGE INITIALIZATION & RADAR SEGMENT INDEX
+   * ========================================================================= */
+  function buildCoastSegments(coastPolys, islandPolys = []) {
+    const segs = [];
+    for (const poly of coastPolys) {
+      const innerCount = Math.floor(poly.length / 2);
+      for (let i = 0; i < poly.length; i++) {
+        const a = poly[i], b = poly[(i + 1) % poly.length];
+        segs.push({
+          ax: a[0], ay: a[1], bx: b[0], by: b[1],
+          mx: (a[0] + b[0]) * 0.5, my: (a[1] + b[1]) * 0.5,
+          isOuter: i >= innerCount - 1,
+          lastPing: -999,
+          lastSonar: -999,
+        });
+      }
+    }
+    for (const poly of islandPolys) {
+      for (let i = 0; i < poly.length; i++) {
+        const a = poly[i], b = poly[(i + 1) % poly.length];
+        segs.push({
+          ax: a[0], ay: a[1], bx: b[0], by: b[1],
+          mx: (a[0] + b[0]) * 0.5, my: (a[1] + b[1]) * 0.5,
+          isOuter: false,
+          lastPing: -999,
+          lastSonar: -999,
+        });
+      }
+    }
+    return segs;
+  }
+
+  function startStage(stageId) {
+    AudioEngine.unlock();
+    activeStageId = stageId;
+    const raw = createStage(stageId);
+    const vessel = getVessel(SaveManager.data.selectedVessel);
+
+    // Annotate reefs, mines, wrecks, repairs with radar ping state
+    raw.reefs.forEach(r => { r.lastPing = -999; r.lastSonar = -999; });
+    raw.mines.forEach(m => { m.lastPing = -999; m.lastSonar = -999; m.alive = true; });
+    raw.wrecks.forEach(w => { w.lastPing = -999; w.lastSonar = -999; });
+    raw.repairs.forEach(rp => { rp.used = false; rp.lastPing = -999; rp.lastSonar = -999; });
+    raw.extraction.lastPing = -999;
+    raw.coastSegments = buildCoastSegments(raw.coastlines, raw.islands);
+
+    stage = raw;
+    player = {
+      vessel,
+      x: raw.start.x,
+      y: raw.start.y,
+      vx: 0,
+      vy: 0,
+      heading: raw.start.heading,
+      rudder: 0,          // degrees -35..+35
+      telegraphIdx: 2,    // 2 = STOP
+      hull: 100,
+      zoneDmg: { fwd: 0, port: 0, stbd: 0, aft: 0 }, // 0..1 intensity
+      hitCooldown: 0,
+      dcPatches: vessel.dcPatches,
+      hornCooldown: 0,
+      acousticTimer: 0,
+      wake: [],
+    };
+    radar = {
+      angle: raw.start.heading,
+      prevAngle: raw.start.heading,
+      lastTickQuad: -1,
+      longRange: false,
+      currentRangeNm: SHORT_RANGE_NM * vessel.radarBonus,
+      targetRangeNm: SHORT_RANGE_NM * vessel.radarBonus,
+      sonarCooldown: 0,
+      sonarWave: null, // { x, y, r, maxR, alpha }
+      hornWave: null,
+      squallTimer: 0,
+      inSquall: false,
+    };
+    fx = {
+      shake: 0,
+      ripples: [],
+      sparks: [],
+      rain: Array.from({ length: 70 }, () => ({
+        x: Math.random(), y: Math.random(), len: 10 + Math.random() * 14, sp: 0.9 + Math.random() * 0.7,
+      })),
+      lastWarnTime: -99,
+      alarmFlash: 0,
+    };
+    stats = { time: 0, closeCalls: 0, pingsUsed: 0, cause: '' };
+    closeCallSet.clear();
+
+    // Give immediate initial radar glance right ahead so player isn't blind on frame 1
+    triggerSonarPulse(true);
+    setActiveScreen('playing');
+    updateHudStatic();
+    showTicker(raw.cautionNote, raw.id >= 4 ? 'amber' : 'cyan', 4.6);
+  }
+
+  function toggleRadarRange() {
+    if (gameMode !== 'playing') return;
+    radar.longRange = !radar.longRange;
+    const base = radar.longRange ? LONG_RANGE_NM : SHORT_RANGE_NM;
+    radar.targetRangeNm = base * player.vessel.radarBonus;
+    AudioEngine.playUiClick();
+    showTicker(`RADAR RANGE: ${radar.longRange ? 'LONG' : 'SHORT'} (${radar.targetRangeNm.toFixed(1)} NM)`, 'green', 2.2);
+  }
+
+  function triggerSonarPulse(freeInit = false) {
+    if (!player || !radar) return;
+    if (!freeInit) {
+      if (gameMode !== 'playing') return;
+      if (radar.sonarCooldown > 0) return;
+      radar.sonarCooldown = SONAR_COOLDOWN;
+      stats.pingsUsed++;
+      player.acousticTimer = 5.5;
+      AudioEngine.playSonarPing();
+      showTicker('ACTIVE SONAR PING — ACOUSTIC SIGNATURE ELEVATED', 'cyan', 2.6);
+    }
+    const maxR = (freeInit ? 1.15 : 1.55) * NM * player.vessel.sonarBonus;
+    radar.sonarWave = { x: player.x, y: player.y, r: 10, maxR, freeInit };
+    // Slightly alert nearby traffic when player actively pings
+    if (!freeInit && stage) {
+      for (const ship of stage.traffic) {
+        const d = Math.hypot(ship.x - player.x, ship.y - player.y);
+        if (d < maxR) {
+          ship.alertTimer = 4.5;
+        }
+      }
+    }
+  }
+
+  function triggerFoghorn() {
+    if (gameMode !== 'playing' || !player || player.hornCooldown > 0) return;
+    player.hornCooldown = HORN_COOLDOWN;
+    player.acousticTimer = Math.max(player.acousticTimer, 3.2);
+    AudioEngine.playFoghorn();
+    radar.hornWave = { x: player.x, y: player.y, r: 16, maxR: 1.35 * NM };
+    let yielded = 0;
+    for (const ship of stage.traffic) {
+      const d = Math.hypot(ship.x - player.x, ship.y - player.y);
+      if (d < 1.25 * NM) {
+        ship.yieldTimer = 6.5;
+        yielded++;
+      }
+    }
+    showTicker(yielded > 0 ? `FOGHORN — ${yielded} VESSEL${yielded > 1 ? 'S' : ''} YIELDING` : 'FOGHORN SOUNDED', 'amber', 2.6);
+  }
+
+  function triggerDcPatch() {
+    if (gameMode !== 'playing' || !player) return;
+    if (player.dcPatches <= 0 || player.hull >= 99.5) return;
+    const speedKts = Math.hypot(player.vx, player.vy) / KTS_TO_U;
+    if (speedKts > 6.5) {
+      showTicker('SLOW TO < 6.5 KTS FOR DAMAGE CONTROL PATCH', 'amber', 2.6);
+      return;
+    }
+    player.dcPatches--;
+    player.hull = Math.min(100, player.hull + PATCH_AMOUNT);
+    // Reduce directional damage indicators
+    for (const k of ['fwd', 'port', 'stbd', 'aft']) {
+      player.zoneDmg[k] = Math.max(0, player.zoneDmg[k] - 0.55);
+    }
+    AudioEngine.playRepairChime();
+    fx.ripples.push({ x: player.x, y: player.y, r: 10, maxR: 100, color: COLORS.repair, alpha: 0.9 });
+    showTicker(`DAMAGE CONTROL COMPLETE: +${PATCH_AMOUNT}% HULL`, 'cyan', 3.0);
+  }
+
+  function stepTelegraph(delta) {
+    if (gameMode !== 'playing' || !player) return;
+    const next = clamp(player.telegraphIdx + delta, 0, TELEGRAPH_STEPS.length - 1);
+    if (next !== player.telegraphIdx) {
+      player.telegraphIdx = next;
+      AudioEngine.playUiClick();
+    }
+  }
+
+  /* =========================================================================
+   * 10. PHYSICS, AI TRAFFIC, RADAR & COLLISION ENGINE
+   * ========================================================================= */
+  function getLocalCurrent(x, y) {
+    let vx = stage.current.vx;
+    let vy = stage.current.vy;
+    let label = stage.currentLabel;
+    for (const z of stage.currentZones) {
+      const d = Math.hypot(x - z.x, y - z.y);
+      if (d < z.r) {
+        const w = 1 - (d / z.r) * 0.55;
+        vx = lerp(vx, z.vx, w);
+        vy = lerp(vy, z.vy, w);
+        if (w > 0.6) label = z.label;
+      }
+    }
+    if (radar.inSquall && stage.squall && stage.squall.driftBoost) {
+      vx += stage.squall.driftBoost.vx;
+      vy += stage.squall.driftBoost.vy;
+    }
+    return { vx, vy, label };
+  }
+
+  function applyDamage(amount, cause, worldX, worldY, isMine = false) {
+    if (player.hitCooldown > 0 && !isMine) return;
+    const adj = isMine ? amount : amount / player.vessel.hullStrength;
+    player.hull = Math.max(0, player.hull - adj);
+    player.hitCooldown = isMine ? 0.35 : HIT_COOLDOWN;
+
+    // Determine directional zone relative to player heading
+    const ang = angleDiff(Math.atan2(worldY - player.y, worldX - player.x), player.heading);
+    if (Math.abs(ang) < 0.72) player.zoneDmg.fwd = clamp(player.zoneDmg.fwd + adj / 32, 0, 1);
+    else if (Math.abs(ang) > Math.PI - 0.72) player.zoneDmg.aft = clamp(player.zoneDmg.aft + adj / 32, 0, 1);
+    else if (ang > 0) player.zoneDmg.stbd = clamp(player.zoneDmg.stbd + adj / 32, 0, 1);
+    else player.zoneDmg.port = clamp(player.zoneDmg.port + adj / 32, 0, 1);
+
+    const sev = clamp(adj / 35, 0.25, 1.0);
+    fx.shake = Math.max(fx.shake, (isMine ? 19 : 7 + sev * 10));
+    fx.alarmFlash = Math.max(fx.alarmFlash, isMine ? 1.0 : 0.65);
+    AudioEngine.playCollision(sev, isMine);
+    fx.ripples.push({
+      x: worldX, y: worldY, r: 6, maxR: isMine ? 140 : 65,
+      color: COLORS.red, alpha: 1.0,
+    });
+    const spCount = isMine ? 24 : 10;
+    for (let i = 0; i < spCount; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = 30 + Math.random() * (isMine ? 150 : 85);
+      fx.sparks.push({
+        x: worldX, y: worldY, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+        life: 0.35 + Math.random() * 0.45, color: i % 2 === 0 ? COLORS.red : COLORS.amber,
+      });
+    }
+
+    if (player.hull <= 0) {
+      stats.cause = cause;
+      triggerLoss();
+    } else if (isMine) {
+      showTicker(`MINE STRIKE! HULL ${Math.round(player.hull)}%`, 'red', 3.4);
+    } else if (player.hull < 30) {
+      showTicker(`CRITICAL HULL (${Math.round(player.hull)}%) — ${cause}`, 'red', 2.8);
+    } else if (adj > 5) {
+      showTicker(`IMPACT: ${cause} (−${Math.round(adj)}%)`, 'red', 2.4);
+    }
+  }
+
+  function registerCloseCall(key, label) {
+    if (closeCallSet.has(key)) return;
+    closeCallSet.add(key);
+    stats.closeCalls++;
+    showTicker(`CLOSE CALL: ${label}`, 'amber', 2.2);
+  }
+
+  function updatePlaying(dt) {
+    stats.time += dt;
+    player.hitCooldown = Math.max(0, player.hitCooldown - dt);
+    player.hornCooldown = Math.max(0, player.hornCooldown - dt);
+    player.acousticTimer = Math.max(0, player.acousticTimer - dt);
+    radar.sonarCooldown = Math.max(0, radar.sonarCooldown - dt);
+    fx.shake = Math.max(0, fx.shake - dt * 28);
+    fx.alarmFlash = Math.max(0, fx.alarmFlash - dt * 2.2);
+
+    // Smooth radar range interpolation
+    radar.currentRangeNm = lerp(radar.currentRangeNm, radar.targetRangeNm, Math.min(1, dt * 6));
+
+    // Squall cycle (Stages 2 & 5)
+    if (stage.squall) {
+      radar.squallTimer += dt;
+      const cycle = stage.squall.interval + stage.squall.duration;
+      const mod = radar.squallTimer % cycle;
+      const wasSquall = radar.inSquall;
+      radar.inSquall = mod >= stage.squall.interval;
+      if (radar.inSquall && !wasSquall) {
+        showTicker('SQUALL BURST — RADAR DECAY & DRIFT INCREASED', 'amber', 3.8);
+      } else if (!radar.inSquall && wasSquall) {
+        showTicker('SQUALL CLEARING — RADAR NOMINAL', 'green', 2.8);
+      }
+    }
+
+    // Input: Rudder & Throttle repeat
+    if (Input.throtRepeat > 0) Input.throtRepeat -= dt;
+    if (Input.keys.has('KeyW') || Input.keys.has('ArrowUp')) {
+      if (Input.throtRepeat <= 0) { stepTelegraph(1); Input.throtRepeat = 0.24; }
+    } else if (Input.keys.has('KeyS') || Input.keys.has('ArrowDown')) {
+      if (Input.throtRepeat <= 0) { stepTelegraph(-1); Input.throtRepeat = 0.24; }
+    }
+    const leftHeld = Input.keys.has('KeyA') || Input.keys.has('ArrowLeft') || Input.touchLeft;
+    const rightHeld = Input.keys.has('KeyD') || Input.keys.has('ArrowRight') || Input.touchRight;
+    if (leftHeld && !rightHeld) {
+      player.rudder = clamp(player.rudder - player.vessel.rudderSpeed * dt, -35, 35);
+    } else if (rightHeld && !leftHeld) {
+      player.rudder = clamp(player.rudder + player.vessel.rudderSpeed * dt, -35, 35);
+    }
+
+    // Ship physics: heading, propulsion, lateral slip, current drift
+    const vSpec = player.vessel;
+    const tVal = TELEGRAPH_STEPS[player.telegraphIdx].val; // -1 .. +4
+    const targetSpeed = tVal >= 0
+      ? (tVal / 4) * vSpec.maxFwdKts * KTS_TO_U
+      : tVal * vSpec.maxRevKts * KTS_TO_U;
+
+    const fxDir = Math.cos(player.heading), fyDir = Math.sin(player.heading);
+    const rxDir = -fyDir, ryDir = fxDir;
+
+    // Decompose current water velocity into forward & lateral components
+    let fwdVel = player.vx * fxDir + player.vy * fyDir;
+    let latVel = player.vx * rxDir + player.vy * ryDir;
+
+    // Turning rate proportional to forward/reverse speed + small bow thruster
+    const maxFwdU = vSpec.maxFwdKts * KTS_TO_U;
+    const speedRatio = clamp(Math.abs(fwdVel) / (maxFwdU * 0.55), 0, 1);
+    const steerDir = fwdVel >= -4 ? 1 : -1;
+    const authority = Math.max(vSpec.thrusterMin, speedRatio);
+    const omega = (player.rudder / 35) * (vSpec.turnRate * Math.PI / 180) * authority * steerDir;
+    player.heading = wrapAngle(player.heading + omega * dt);
+
+    // Thrust toward target speed with authentic maritime inertia
+    const diff = targetSpeed - fwdVel;
+    const rate = Math.abs(targetSpeed) > Math.abs(fwdVel) ? vSpec.accel : vSpec.decel;
+    fwdVel += clamp(diff, -rate * dt, rate * dt);
+    // Gentle hull keel grip bleeds lateral slip
+    latVel *= Math.exp(-vSpec.slipFactor * dt);
+
+    const nfx = Math.cos(player.heading), nfy = Math.sin(player.heading);
+    const nrx = -nfy, nry = nfx;
+    player.vx = nfx * fwdVel + nrx * latVel;
+    player.vy = nfy * fwdVel + nry * latVel;
+
+    // Current drift vector
+    const cur = getLocalCurrent(player.x, player.y);
+
+    // Sub-step position & collision to guarantee zero tunneling
+    const moveDist = Math.hypot(player.vx + cur.vx, player.vy + cur.vy) * dt;
+    const steps = Math.max(1, Math.ceil(moveDist / 6));
+    const subDt = dt / steps;
+    for (let s = 0; s < steps; s++) {
+      player.x += (player.vx + cur.vx) * subDt;
+      player.y += (player.vy + cur.vy) * subDt;
+      resolvePlayerCollisions(subDt);
+      if (gameMode !== 'playing') return;
+    }
+
+    // Wake trail particles
+    if (Math.random() < 0.55 && Math.abs(fwdVel) > 6) {
+      const sternX = player.x - Math.cos(player.heading) * (vSpec.length * 0.45);
+      const sternY = player.y - Math.sin(player.heading) * (vSpec.length * 0.45);
+      player.wake.push({ x: sternX, y: sternY, r: vSpec.beam * 0.35, alpha: 0.42 });
+      if (player.wake.length > 55) player.wake.shift();
+    }
+    for (let i = player.wake.length - 1; i >= 0; i--) {
+      player.wake[i].alpha -= dt * 0.14;
+      player.wake[i].r += dt * 5.2;
+      if (player.wake[i].alpha <= 0) player.wake.splice(i, 1);
+    }
+
+    // Update drifting sea mines
+    for (const m of stage.mines) {
+      if (!m.alive) continue;
+      m.x = m.ax + Math.cos(stats.time * 0.55 + m.phase) * m.driftR;
+      m.y = m.ay + Math.sin(stats.time * 0.42 + m.phase * 1.3) * (m.driftR * 0.72);
+    }
+
+    // Update AI Traffic
+    updateTraffic(dt);
+
+    // Update Radar Sweep Beam & Active Sonar Wave
+    updateRadar(dt);
+
+    // Update FX
+    for (let i = fx.ripples.length - 1; i >= 0; i--) {
+      const rp = fx.ripples[i];
+      rp.r += dt * 150;
+      rp.alpha = Math.max(0, 1 - rp.r / rp.maxR);
+      if (rp.alpha <= 0) fx.ripples.splice(i, 1);
+    }
+    for (let i = fx.sparks.length - 1; i >= 0; i--) {
+      const sp = fx.sparks[i];
+      sp.x += sp.vx * dt; sp.y += sp.vy * dt;
+      sp.vx *= 0.92; sp.vy *= 0.92;
+      sp.life -= dt;
+      if (sp.life <= 0) fx.sparks.splice(i, 1);
+    }
+
+    // Check Extraction Zone Win
+    const distExt = Math.hypot(player.x - stage.extraction.x, player.y - stage.extraction.y);
+    if (distExt < stage.extraction.r * 0.96) {
+      triggerWin();
+      return;
+    } else if (distExt < stage.extraction.r * 1.65 && ticker.timer <= 0) {
+      showTicker('ENTERING EXTRACTION ZONE', 'cyan', 2.0);
+    }
+
+    // Proximity hazard warning chirp (rate-limited)
+    checkProximityWarning();
+
+    // Update Ambient Web Audio
+    AudioEngine.updateAmbient(true, Math.abs(tVal) / 4, radar.inSquall);
+  }
+
+  function resolvePlayerCollisions() {
+    const vSpec = player.vessel;
+    const circles = getShipCircles(player.x, player.y, player.heading, vSpec.length, vSpec.beam);
+    const speedKts = Math.hypot(player.vx, player.vy) / KTS_TO_U;
+
+    // 1. Coastlines & Islands (circle vs segment)
+    for (const seg of stage.coastSegments) {
+      // Quick reject
+      if (Math.abs(player.x - seg.mx) > 420 && Math.abs(player.y - seg.my) > 420) continue;
+      for (const c of circles) {
+        const cp = closestPointOnSegment(c.x, c.y, seg.ax, seg.ay, seg.bx, seg.by);
+        const minD = c.r;
+        if (cp.distSq < minD * minD) {
+          const d = Math.sqrt(cp.distSq) || 0.001;
+          const nx = cp.dx / d, ny = cp.dy / d;
+          const push = minD - d;
+          player.x += nx * push;
+          player.y += ny * push;
+          const vn = player.vx * nx + player.vy * ny;
+          if (vn < 0) {
+            const impactSpd = Math.abs(vn) / KTS_TO_U;
+            player.vx -= nx * vn * 1.22;
+            player.vy -= ny * vn * 1.22;
+            player.vx *= 0.88;
+            player.vy *= 0.88;
+            if (impactSpd > 1.2) {
+              applyDamage(5 + impactSpd * 1.9, 'COASTAL GROUNDING', cp.x, cp.y, false);
+              if (gameMode !== 'playing') return;
+            }
+          }
+        }
+      }
+    }
+
+    // 2. Submerged Reefs
+    for (let i = 0; i < stage.reefs.length; i++) {
+      const rf = stage.reefs[i];
+      const distCenter = Math.hypot(player.x - rf.x, player.y - rf.y);
+      if (distCenter > rf.r + vSpec.length + 34) continue;
+      let hit = false;
+      for (const c of circles) {
+        const dx = c.x - rf.x, dy = c.y - rf.y;
+        const minD = c.r + rf.r;
+        const dSq = dx * dx + dy * dy;
+        if (dSq < minD * minD) {
+          hit = true;
+          const d = Math.sqrt(dSq) || 0.001;
+          const nx = dx / d, ny = dy / d;
+          player.x += nx * (minD - d);
+          player.y += ny * (minD - d);
+          const vn = player.vx * nx + player.vy * ny;
+          if (vn < 0) {
+            const imp = Math.abs(vn) / KTS_TO_U;
+            player.vx -= nx * vn * 1.25;
+            player.vy -= ny * vn * 1.25;
+            applyDamage(7 + imp * 2.2, 'REEF GROUNDING', rf.x + nx * rf.r, rf.y + ny * rf.r, false);
+            if (gameMode !== 'playing') return;
+          }
+        }
+      }
+      if (!hit && speedKts > 2.5 && distCenter < rf.r + vSpec.beam * 0.65 + 24) {
+        registerCloseCall(`reef_${i}`, 'SUBMERGED REEF');
+      }
+    }
+
+    // 3. Sea Mines
+    for (let i = 0; i < stage.mines.length; i++) {
+      const m = stage.mines[i];
+      if (!m.alive) continue;
+      const distCenter = Math.hypot(player.x - m.x, player.y - m.y);
+      if (distCenter > m.r + vSpec.length + 36) continue;
+      for (const c of circles) {
+        const d = Math.hypot(c.x - m.x, c.y - m.y);
+        if (d < c.r + m.r) {
+          m.alive = false;
+          const nx = (c.x - m.x) / (d || 1), ny = (c.y - m.y) / (d || 1);
+          player.vx += nx * 62;
+          player.vy += ny * 62;
+          applyDamage(46, 'SEA MINE STRIKE', m.x, m.y, true);
+          if (gameMode !== 'playing') return;
+          break;
+        }
+      }
+      if (m.alive && speedKts > 2.2 && distCenter < m.r + vSpec.beam * 0.7 + 28) {
+        registerCloseCall(`mine_${i}`, 'SEA MINE');
+      }
+    }
+
+    // 4. Wrecks
+    for (let i = 0; i < stage.wrecks.length; i++) {
+      const w = stage.wrecks[i];
+      const distCenter = Math.hypot(player.x - w.x, player.y - w.y);
+      if (distCenter > w.r + vSpec.length + 30) continue;
+      for (const c of circles) {
+        const dx = c.x - w.x, dy = c.y - w.y;
+        const minD = c.r + w.r;
+        const dSq = dx * dx + dy * dy;
+        if (dSq < minD * minD) {
+          const d = Math.sqrt(dSq) || 0.001;
+          const nx = dx / d, ny = dy / d;
+          player.x += nx * (minD - d);
+          player.y += ny * (minD - d);
+          const vn = player.vx * nx + player.vy * ny;
+          if (vn < 0) {
+            const imp = Math.abs(vn) / KTS_TO_U;
+            player.vx -= nx * vn * 1.25;
+            player.vy -= ny * vn * 1.25;
+            applyDamage(8 + imp * 2.1, 'WRECK COLLISION', w.x + nx * w.r, w.y + ny * w.r, false);
+            if (gameMode !== 'playing') return;
+          }
+        }
+      }
+    }
+
+    // 5. Channel Buoys (forgiving bump)
+    for (const b of stage.buoys) {
+      b.bumpTimer = Math.max(0, b.bumpTimer - 0.016);
+      const dx = player.x - b.x, dy = player.y - b.y;
+      if (Math.abs(dx) > 65 || Math.abs(dy) > 65) continue;
+      for (const c of circles) {
+        const d = Math.hypot(c.x - b.x, c.y - b.y);
+        if (d < c.r + b.r && b.bumpTimer <= 0) {
+          b.bumpTimer = 0.8;
+          AudioEngine.playBuoyClang();
+          fx.ripples.push({ x: b.x, y: b.y, r: 4, maxR: 36, color: COLORS.amber, alpha: 0.7 });
+          if (speedKts > 11) {
+            applyDamage(3, 'BUOY STRIKE', b.x, b.y, false);
+          }
+        }
+      }
+    }
+
+    // 6. Repair / Service Buoys
+    for (const rp of stage.repairs) {
+      if (rp.used) continue;
+      if (Math.hypot(player.x - rp.x, player.y - rp.y) < rp.r + vSpec.beam * 0.9) {
+        rp.used = true;
+        player.hull = Math.min(100, player.hull + PATCH_AMOUNT);
+        for (const k of ['fwd', 'port', 'stbd', 'aft']) player.zoneDmg[k] = Math.max(0, player.zoneDmg[k] - 0.6);
+        AudioEngine.playRepairChime();
+        fx.ripples.push({ x: rp.x, y: rp.y, r: 10, maxR: 110, color: COLORS.repair, alpha: 0.95 });
+        showTicker(`SERVICE BUOY: HULL RESTORED +${PATCH_AMOUNT}%`, 'cyan', 3.4);
+      }
+    }
+
+    // 7. AI Traffic Vessels (capsule-vs-capsule)
+    for (let i = 0; i < stage.traffic.length; i++) {
+      const sh = stage.traffic[i];
+      if (Math.hypot(player.x - sh.x, player.y - sh.y) > vSpec.length + sh.length + 50) continue;
+      const scs = getShipCircles(sh.x, sh.y, sh.heading, sh.length, sh.beam);
+      let collided = false;
+      for (const pc of circles) {
+        for (const sc of scs) {
+          const dx = pc.x - sc.x, dy = pc.y - sc.y;
+          const minD = pc.r + sc.r;
+          const dSq = dx * dx + dy * dy;
+          if (dSq < minD * minD) {
+            collided = true;
+            const d = Math.sqrt(dSq) || 0.001;
+            const nx = dx / d, ny = dy / d;
+            const push = minD - d;
+            player.x += nx * push * 0.85;
+            player.y += ny * push * 0.85;
+            sh.x -= nx * push * 0.15;
+            sh.y -= ny * push * 0.15;
+            const rvx = player.vx - Math.cos(sh.heading) * sh.speed;
+            const rvy = player.vy - Math.sin(sh.heading) * sh.speed;
+            const vn = rvx * nx + rvy * ny;
+            if (vn < 0) {
+              const imp = Math.abs(vn) / KTS_TO_U;
+              player.vx -= nx * vn * 1.15;
+              player.vy -= ny * vn * 1.15;
+              applyDamage(11 + imp * 2.2, 'VESSEL COLLISION', sc.x + nx * sc.r, sc.y + ny * sc.r, false);
+              if (gameMode !== 'playing') return;
+            }
+          }
+        }
+      }
+      if (!collided && speedKts > 2.0 && Math.hypot(player.x - sh.x, player.y - sh.y) < (vSpec.beam + sh.beam) * 0.72 + 46) {
+        registerCloseCall(`ship_${i}`, `${sh.kind.toUpperCase()} PASS`);
+      }
+    }
+  }
+
+  function updateTraffic(dt) {
+    for (const sh of stage.traffic) {
+      sh.yieldTimer = Math.max(0, sh.yieldTimer - dt);
+      sh.alertTimer = Math.max(0, sh.alertTimer - dt);
+
+      const dPlayer = Math.hypot(player.x - sh.x, player.y - sh.y);
+      let targetSpeed = sh.baseSpeed;
+      if (sh.yieldTimer > 0) targetSpeed = sh.baseSpeed * 0.25;
+      else if (dPlayer < 210) targetSpeed = sh.baseSpeed * 0.45;
+      else if (sh.alertTimer > 0 && sh.kind === 'patrol') targetSpeed = sh.baseSpeed * 1.25;
+
+      sh.speed = lerp(sh.speed, targetSpeed, Math.min(1, dt * 1.8));
+
+      const wp = sh.path[sh.wpIndex];
+      const dx = wp[0] - sh.x, dy = wp[1] - sh.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 26) {
+        if (sh.pingPong) {
+          if (sh.wpIndex + sh.dir >= sh.path.length || sh.wpIndex + sh.dir < 0) sh.dir *= -1;
+          sh.wpIndex += sh.dir;
+        } else if (sh.wpIndex + 1 >= sh.path.length) {
+          // Respawn cleanly at start of one-way shipping lane
+          const p0 = sh.path[0], p1 = sh.path[1] || p0;
+          sh.x = p0[0]; sh.y = p0[1];
+          sh.heading = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]);
+          sh.wpIndex = 1 % sh.path.length;
+          sh.wake.length = 0;
+          sh.lastPing = -999;
+          sh.lastSonar = -999;
+          continue;
+        } else {
+          sh.wpIndex++;
+        }
+      }
+      const desired = Math.atan2(dy, dx);
+      sh.heading = wrapAngle(sh.heading + clamp(angleDiff(desired, sh.heading), -1.1 * dt, 1.1 * dt));
+      sh.x += Math.cos(sh.heading) * sh.speed * dt;
+      sh.y += Math.sin(sh.heading) * sh.speed * dt;
+
+      if (Math.random() < 0.25 && sh.speed > 5) {
+        sh.wake.push({
+          x: sh.x - Math.cos(sh.heading) * sh.length * 0.45,
+          y: sh.y - Math.sin(sh.heading) * sh.length * 0.45,
+          r: sh.beam * 0.35, alpha: 0.26,
+        });
+        if (sh.wake.length > 26) sh.wake.shift();
+      }
+      for (let i = sh.wake.length - 1; i >= 0; i--) {
+        sh.wake[i].alpha -= dt * 0.09;
+        if (sh.wake[i].alpha <= 0) sh.wake.splice(i, 1);
+      }
+    }
+  }
+
+  function beamCrossed(prev, curr, targetAng) {
+    const a = wrapAngle(targetAng - prev);
+    const b = wrapAngle(curr - prev);
+    if (b >= 0) return a >= 0 && a <= b;
+    return a <= 0 && a >= b;
+  }
+
+  function updateRadar(dt) {
+    radar.prevAngle = radar.angle;
+    radar.angle = wrapAngle(radar.angle + (Math.PI * 2 / SWEEP_PERIOD) * dt);
+
+    // Subtle radar sweep tick every 90°
+    const deg = headingDeg(radar.angle);
+    const quad = Math.floor(deg / 90);
+    if (quad !== radar.lastTickQuad) {
+      radar.lastTickQuad = quad;
+      AudioEngine.playSweepTick(quad === 0);
+    }
+
+    const rangePx = radar.targetRangeNm * NM * 1.15;
+    const now = stats.time;
+
+    const checkSweep = (obj, x, y, extra = 0) => {
+      const dx = x - player.x, dy = y - player.y;
+      const d = Math.hypot(dx, dy);
+      if (d > rangePx + extra) return;
+      const ang = Math.atan2(dy, dx);
+      if (beamCrossed(radar.prevAngle, radar.angle, ang)) {
+        obj.lastPing = now;
+      }
+    };
+
+    for (const seg of stage.coastSegments) {
+      checkSweep(seg, seg.mx, seg.my, 120);
+      // Also light endpoints so long segments aren't missed
+      if (seg.lastPing < now - 0.1) checkSweep(seg, seg.ax, seg.ay, 80);
+    }
+    for (const rf of stage.reefs) checkSweep(rf, rf.x, rf.y, rf.r);
+    for (const m of stage.mines) if (m.alive) checkSweep(m, m.x, m.y, m.r);
+    for (const w of stage.wrecks) checkSweep(w, w.x, w.y, w.r);
+    for (const b of stage.buoys) checkSweep(b, b.x, b.y, b.r);
+    for (const rp of stage.repairs) if (!rp.used) checkSweep(rp, rp.x, rp.y, rp.r);
+    for (const sh of stage.traffic) checkSweep(sh, sh.x, sh.y, sh.length * 0.5);
+    checkSweep(stage.extraction, stage.extraction.x, stage.extraction.y, stage.extraction.r);
+
+    // Expanding Active Sonar Wave
+    if (radar.sonarWave) {
+      const w = radar.sonarWave;
+      const prevR = w.r;
+      w.r += dt * (w.freeInit ? 640 : 420);
+      const hitObj = (obj, x, y) => {
+        const d = Math.hypot(x - w.x, y - w.y);
+        if (d >= prevR - 35 && d <= w.r + 35) {
+          obj.lastPing = now;
+          obj.lastSonar = now;
+        }
+      };
+      for (const seg of stage.coastSegments) hitObj(seg, seg.mx, seg.my);
+      for (const rf of stage.reefs) hitObj(rf, rf.x, rf.y);
+      for (const m of stage.mines) if (m.alive) hitObj(m, m.x, m.y);
+      for (const wr of stage.wrecks) hitObj(wr, wr.x, wr.y);
+      for (const b of stage.buoys) hitObj(b, b.x, b.y);
+      for (const rp of stage.repairs) if (!rp.used) hitObj(rp, rp.x, rp.y);
+      for (const sh of stage.traffic) hitObj(sh, sh.x, sh.y);
+      hitObj(stage.extraction, stage.extraction.x, stage.extraction.y);
+      if (w.r >= w.maxR) radar.sonarWave = null;
+    }
+
+    // Foghorn wave expansion
+    if (radar.hornWave) {
+      radar.hornWave.r += dt * 360;
+      if (radar.hornWave.r >= radar.hornWave.maxR) radar.hornWave = null;
+    }
+  }
+
+  function checkProximityWarning() {
+    if (stats.time - fx.lastWarnTime < 3.6) return;
+    const dangerR = 135;
+    for (const m of stage.mines) {
+      if (m.alive && Math.hypot(player.x - m.x, player.y - m.y) < dangerR) {
+        fx.lastWarnTime = stats.time;
+        AudioEngine.playWarningChirp();
+        if (ticker.timer <= 0) showTicker('CAUTION: SEA MINE PROXIMITY', 'red', 2.4);
+        return;
+      }
+    }
+    for (const sh of stage.traffic) {
+      const d = Math.hypot(player.x - sh.x, player.y - sh.y);
+      if (d < 165) {
+        const rel = angleDiff(Math.atan2(sh.y - player.y, sh.x - player.x), player.heading);
+        const side = rel > 0 ? 'STARBOARD' : 'PORT';
+        fx.lastWarnTime = stats.time;
+        AudioEngine.playWarningChirp();
+        if (ticker.timer <= 0) showTicker(`VESSEL APPROACHING ${side}`, 'amber', 2.4);
+        return;
+      }
+    }
+  }
+
+  function fadeAlpha(lastPing, lastSonar, rcsDuration) {
+    const squallMult = (radar && radar.inSquall && stage && stage.squall) ? stage.squall.decayMult : 1.0;
+    const vis = (stage ? stage.visibility : 1.0) * squallMult;
+    const dur = Math.max(1.2, rcsDuration * vis);
+    const dtPing = stats.time - lastPing;
+    const dtSonar = stats.time - (lastSonar || -999);
+    const aPing = dtPing >= 0 ? Math.max(0, 1 - dtPing / dur) : 0;
+    const aSonar = dtSonar >= 0 ? Math.max(0, 1 - dtSonar / (dur * 1.45 + 1.4)) : 0;
+    return Math.max(aPing, aSonar);
+  }
+
+  /* =========================================================================
+   * 11. RENDERER
+   * ========================================================================= */
+  function getZoomScale() {
+    const radiusPx = Math.min(viewW, viewH) * 0.45;
+    return radiusPx / (radar.currentRangeNm * NM);
+  }
+
+  function drawShipSilhouette(c, kind, length, beam, color, lineWidth = 1.6) {
+    c.save();
+    c.strokeStyle = color;
+    c.lineWidth = lineWidth;
+    c.beginPath();
+    const hl = length * 0.5, hb = beam * 0.5;
+    if (kind === 'tug') {
+      c.moveTo(hl, 0);
+      c.quadraticCurveTo(hl * 0.72, -hb, hl * 0.15, -hb);
+      c.lineTo(-hl * 0.85, -hb * 0.9);
+      c.lineTo(-hl, -hb * 0.65);
+      c.lineTo(-hl, hb * 0.65);
+      c.lineTo(-hl * 0.85, hb * 0.9);
+      c.lineTo(hl * 0.15, hb);
+      c.quadraticCurveTo(hl * 0.72, hb, hl, 0);
+    } else if (kind === 'tanker') {
+      c.moveTo(hl, 0);
+      c.quadraticCurveTo(hl * 0.86, -hb * 0.95, hl * 0.55, -hb);
+      c.lineTo(-hl * 0.88, -hb);
+      c.lineTo(-hl, -hb * 0.72);
+      c.lineTo(-hl, hb * 0.72);
+      c.lineTo(-hl * 0.88, hb);
+      c.lineTo(hl * 0.55, hb);
+      c.quadraticCurveTo(hl * 0.86, hb * 0.95, hl, 0);
+    } else {
+      // Freighter / Ferry / Patrol
+      c.moveTo(hl, 0);
+      c.lineTo(hl * 0.62, -hb * 0.92);
+      c.lineTo(-hl * 0.82, -hb);
+      c.lineTo(-hl, -hb * 0.6);
+      c.lineTo(-hl, hb * 0.6);
+      c.lineTo(-hl * 0.82, hb);
+      c.lineTo(hl * 0.62, hb * 0.92);
+      c.closePath();
+    }
+    c.stroke();
+
+    // Superstructure / Bridge deck detail
+    c.beginPath();
+    if (kind === 'tanker') {
+      c.rect(-hl * 0.78, -hb * 0.55, hl * 0.28, hb * 1.1);
+      // Deck pipeline
+      c.moveTo(-hl * 0.45, 0);
+      c.lineTo(hl * 0.65, 0);
+    } else if (kind === 'tug') {
+      c.rect(-hl * 0.22, -hb * 0.52, hl * 0.42, hb * 1.04);
+    } else {
+      c.rect(-hl * 0.65, -hb * 0.5, hl * 0.3, hb);
+    }
+    c.stroke();
+    c.restore();
+  }
+
+  function renderBackgroundRadar(time) {
+    ctx.fillStyle = COLORS.bg;
+    ctx.fillRect(0, 0, viewW, viewH);
+
+    const cx = viewW * 0.5, cy = viewH * 0.5;
+    const rad = Math.min(viewW, viewH) * 0.44;
+    const sweepAng = (time * Math.PI * 2 / 4.2) - Math.PI / 2;
+
+    // Subtle polar grid
+    ctx.save();
+    ctx.translate(cx, cy);
+    for (let i = 1; i <= 3; i++) {
+      ctx.beginPath();
+      ctx.arc(0, 0, rad * (i / 3), 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(51, 255, 119, ${i === 3 ? 0.16 : 0.08})`;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(51, 255, 119, 0.07)';
+    ctx.beginPath();
+    ctx.moveTo(-rad, 0); ctx.lineTo(rad, 0);
+    ctx.moveTo(0, -rad); ctx.lineTo(0, rad);
+    ctx.stroke();
+
+    // Faint compass ticks
+    for (let d = 0; d < 360; d += 15) {
+      const a = d * Math.PI / 180;
+      const r0 = d % 45 === 0 ? rad - 10 : rad - 5;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
+      ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      ctx.strokeStyle = d % 90 === 0 ? 'rgba(51, 255, 119, 0.25)' : 'rgba(51, 255, 119, 0.1)';
+      ctx.stroke();
+    }
+
+    // Trailing radar sweep cone
+    const steps = 28;
+    const trail = 1.05;
+    for (let i = 0; i < steps; i++) {
+      const a0 = sweepAng - (i / steps) * trail;
+      const a1 = sweepAng - ((i + 1) / steps) * trail;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, rad, a1, a0);
+      ctx.closePath();
+      ctx.fillStyle = `rgba(51, 255, 119, ${(1 - i / steps) * 0.055})`;
+      ctx.fill();
+    }
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(Math.cos(sweepAng) * rad, Math.sin(sweepAng) * rad);
+    ctx.strokeStyle = 'rgba(51, 255, 119, 0.48)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Faint ghost island & blips illuminated by sweep
+    ctx.strokeStyle = 'rgba(51, 255, 119, 0.06)';
+    ctx.beginPath();
+    titleCoast.forEach((p, i) => {
+      const s = rad / 430;
+      if (i === 0) ctx.moveTo(p[0] * s, p[1] * s);
+      else ctx.lineTo(p[0] * s, p[1] * s);
+    });
+    ctx.closePath();
+    ctx.stroke();
+
+    for (const b of titleBlips) {
+      const ang = Math.atan2(b.y, b.x);
+      const diff = Math.abs(angleDiff(ang, sweepAng));
+      if (diff < 0.1) b.lastPing = time;
+      const a = Math.max(0, 1 - (time - b.lastPing) / 3.4);
+      if (a > 0.01) {
+        const s = rad / 430;
+        const bx = b.x * s, by = b.y * s;
+        ctx.fillStyle = b.kind === 'amber'
+          ? `rgba(255, 187, 51, ${a * 0.75})`
+          : b.kind === 'cyan'
+            ? `rgba(51, 221, 255, ${a * 0.75})`
+            : `rgba(51, 255, 119, ${a * 0.75})`;
+        ctx.beginPath();
+        ctx.arc(bx, by, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  function renderGame() {
+    ctx.fillStyle = COLORS.bg;
+    ctx.fillRect(0, 0, viewW, viewH);
+
+    const cx = viewW * 0.5 + (Math.random() - 0.5) * fx.shake;
+    const cy = viewH * 0.5 + (Math.random() - 0.5) * fx.shake;
+    const zoom = getZoomScale();
+    const maxRingPx = Math.min(viewW, viewH) * 0.45;
+
+    // World space transform centered on player
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(zoom, zoom);
+    ctx.translate(-player.x, -player.y);
+
+    // 1. Extraction Zone (always faintly visible beacon + brighter on radar ping)
+    const ext = stage.extraction;
+    const extPing = fadeAlpha(ext.lastPing, ext.lastSonar, 6.5);
+    const pulse = 0.5 + 0.5 * Math.sin(stats.time * 3.5);
+    const extAlpha = Math.max(0.28, extPing * 0.9);
+    ctx.save();
+    ctx.strokeStyle = `rgba(51, 221, 255, ${extAlpha})`;
+    ctx.fillStyle = `rgba(51, 221, 255, ${0.05 + extAlpha * 0.08})`;
+    ctx.lineWidth = 2 / zoom;
+    ctx.setLineDash([12 / zoom, 8 / zoom]);
+    ctx.beginPath();
+    ctx.arc(ext.x, ext.y, ext.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.arc(ext.x, ext.y, ext.r * (0.45 + 0.35 * pulse), 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(51, 221, 255, ${(1 - pulse) * 0.55})`;
+    ctx.stroke();
+    ctx.font = `bold ${Math.round(11 / zoom)}px monospace`;
+    ctx.fillStyle = `rgba(51, 221, 255, ${Math.max(0.55, extAlpha)})`;
+    ctx.textAlign = 'center';
+    ctx.fillText('EXTRACTION', ext.x, ext.y + 4 / zoom);
+    ctx.restore();
+
+    // 2. Coastlines & Islands (Per-segment phosphor sweep fade!)
+    ctx.lineCap = 'round';
+    for (const seg of stage.coastSegments) {
+      if (seg.isOuter) continue;
+      if (Math.abs(seg.mx - player.x) > radar.currentRangeNm * NM * 1.9 &&
+          Math.abs(seg.my - player.y) > radar.currentRangeNm * NM * 1.9) continue;
+      const a = fadeAlpha(seg.lastPing, seg.lastSonar, 6.2);
+      const visA = Math.max(0.025, a);
+      if (visA <= 0.028) continue;
+      ctx.beginPath();
+      ctx.moveTo(seg.ax, seg.ay);
+      ctx.lineTo(seg.bx, seg.by);
+      if (a > 0.72) {
+        ctx.strokeStyle = `rgba(170, 255, 200, ${Math.min(1, a * 0.95)})`;
+        ctx.lineWidth = 2.6 / zoom;
+      } else {
+        ctx.strokeStyle = `rgba(51, 255, 119, ${visA * 0.85})`;
+        ctx.lineWidth = 1.8 / zoom;
+      }
+      ctx.stroke();
+    }
+
+    // 3. Submerged Reefs (faint on passive radar, vivid red on Active Sonar!)
+    for (const rf of stage.reefs) {
+      const a = fadeAlpha(rf.lastPing, rf.lastSonar, 2.5);
+      if (a <= 0.02) continue;
+      const isSonarHit = stats.time - rf.lastSonar < 3.6;
+      ctx.save();
+      ctx.strokeStyle = `rgba(255, 68, 68, ${a * (isSonarHit ? 1 : 0.75)})`;
+      ctx.fillStyle = `rgba(255, 68, 68, ${a * (isSonarHit ? 0.16 : 0.06)})`;
+      ctx.lineWidth = (isSonarHit ? 2.1 : 1.4) / zoom;
+      ctx.setLineDash([6 / zoom, 5 / zoom]);
+      ctx.beginPath();
+      ctx.arc(rf.x, rf.y, rf.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.setLineDash([]);
+      // Cross hatch
+      ctx.beginPath();
+      ctx.moveTo(rf.x - rf.r * 0.45, rf.y); ctx.lineTo(rf.x + rf.r * 0.45, rf.y);
+      ctx.moveTo(rf.x, rf.y - rf.r * 0.45); ctx.lineTo(rf.x, rf.y + rf.r * 0.45);
+      ctx.stroke();
+      if (a > 0.35) {
+        ctx.font = `${Math.round(9 / zoom)}px monospace`;
+        ctx.fillStyle = `rgba(255, 68, 68, ${a})`;
+        ctx.textAlign = 'center';
+        ctx.fillText('REEF', rf.x, rf.y - rf.r - 5 / zoom);
+      }
+      ctx.restore();
+    }
+
+    // 4. Sea Mines (very brief passive echo, very clear on Active Sonar!)
+    for (const m of stage.mines) {
+      if (!m.alive) continue;
+      const a = fadeAlpha(m.lastPing, m.lastSonar, 1.9);
+      if (a <= 0.02) continue;
+      ctx.save();
+      ctx.translate(m.x, m.y);
+      ctx.strokeStyle = `rgba(255, 68, 68, ${a})`;
+      ctx.fillStyle = `rgba(255, 68, 68, ${a * 0.35})`;
+      ctx.lineWidth = 1.6 / zoom;
+      ctx.beginPath();
+      ctx.arc(0, 0, m.r * 0.65, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      for (let k = 0; k < 6; k++) {
+        const ka = (k / 6) * Math.PI * 2 + stats.time * 0.3;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(ka) * m.r * 0.65, Math.sin(ka) * m.r * 0.65);
+        ctx.lineTo(Math.cos(ka) * m.r * 1.15, Math.sin(ka) * m.r * 1.15);
+        ctx.stroke();
+      }
+      if (a > 0.32) {
+        ctx.font = `bold ${Math.round(9 / zoom)}px monospace`;
+        ctx.fillStyle = `rgba(255, 85, 85, ${a})`;
+        ctx.textAlign = 'center';
+        ctx.fillText('MINE', 0, -m.r - 6 / zoom);
+      }
+      ctx.restore();
+    }
+
+    // 5. Wrecks
+    for (const w of stage.wrecks) {
+      const a = fadeAlpha(w.lastPing, w.lastSonar, 5.0);
+      if (a <= 0.02) continue;
+      ctx.save();
+      ctx.translate(w.x, w.y);
+      ctx.rotate(w.angle || 0);
+      ctx.strokeStyle = `rgba(255, 110, 80, ${a * 0.9})`;
+      ctx.lineWidth = 1.8 / zoom;
+      ctx.strokeRect(-w.r * 0.9, -w.r * 0.45, w.r * 1.8, w.r * 0.9);
+      ctx.beginPath();
+      ctx.moveTo(-w.r * 0.9, -w.r * 0.45); ctx.lineTo(w.r * 0.9, w.r * 0.45);
+      ctx.moveTo(w.r * 0.9, -w.r * 0.45); ctx.lineTo(-w.r * 0.9, w.r * 0.45);
+      ctx.stroke();
+      ctx.restore();
+      if (a > 0.35) {
+        ctx.font = `${Math.round(9 / zoom)}px monospace`;
+        ctx.fillStyle = `rgba(255, 130, 90, ${a})`;
+        ctx.textAlign = 'center';
+        ctx.fillText('WRK', w.x, w.y - w.r - 4 / zoom);
+      }
+    }
+
+    // 6. Channel Buoys
+    for (const b of stage.buoys) {
+      const a = fadeAlpha(b.lastPing, b.lastSonar, 3.4);
+      if (a <= 0.02) continue;
+      const col = b.kind === 'port' ? '255, 76, 76' : b.kind === 'stbd' ? '51, 255, 119' : '255, 187, 51';
+      ctx.strokeStyle = `rgba(${col}, ${a})`;
+      ctx.fillStyle = `rgba(${col}, ${a * 0.3})`;
+      ctx.lineWidth = 1.5 / zoom;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r * 0.85, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      if (a > 0.72) {
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r * 2.1, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(${col}, ${(a - 0.7) * 1.4})`;
+        ctx.stroke();
+      }
+    }
+
+    // 7. Repair / Service Buoys
+    for (const rp of stage.repairs) {
+      if (rp.used) continue;
+      const a = Math.max(0.24, fadeAlpha(rp.lastPing, rp.lastSonar, 5.2));
+      ctx.save();
+      ctx.translate(rp.x, rp.y);
+      ctx.strokeStyle = `rgba(85, 255, 221, ${a})`;
+      ctx.lineWidth = 1.8 / zoom;
+      ctx.beginPath();
+      ctx.arc(0, 0, 14, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-6, 0); ctx.lineTo(6, 0);
+      ctx.moveTo(0, -6); ctx.lineTo(0, 6);
+      ctx.stroke();
+      ctx.font = `bold ${Math.round(9 / zoom)}px monospace`;
+      ctx.fillStyle = `rgba(85, 255, 221, ${a})`;
+      ctx.textAlign = 'center';
+      ctx.fillText('REPAIR', 0, -20);
+      ctx.restore();
+    }
+
+    // 8. AI Traffic Vessels (RCS-based fade, heading vector, yield indicator)
+    for (const sh of stage.traffic) {
+      const a = fadeAlpha(sh.lastPing, sh.lastSonar, sh.rcs);
+      if (a <= 0.02) continue;
+      // Wake
+      for (const wk of sh.wake) {
+        ctx.strokeStyle = `rgba(255, 187, 51, ${wk.alpha * a})`;
+        ctx.lineWidth = 1 / zoom;
+        ctx.beginPath();
+        ctx.arc(wk.x, wk.y, wk.r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.save();
+      ctx.translate(sh.x, sh.y);
+      ctx.rotate(sh.heading);
+      const col = sh.alertTimer > 0
+        ? `rgba(255, 92, 92, ${a})`
+        : `rgba(255, 187, 51, ${a})`;
+      drawShipSilhouette(ctx, sh.kind === 'tanker' ? 'tanker' : sh.kind === 'patrol' ? 'tug' : 'freighter', sh.length, sh.beam, col, 1.5 / zoom);
+      // Predicted heading vector line
+      ctx.beginPath();
+      ctx.moveTo(sh.length * 0.5, 0);
+      ctx.lineTo(sh.length * 0.5 + sh.speed * 1.15, 0);
+      ctx.strokeStyle = `rgba(255, 187, 51, ${a * 0.55})`;
+      ctx.lineWidth = 1 / zoom;
+      ctx.setLineDash([5 / zoom, 4 / zoom]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      if (sh.yieldTimer > 0) {
+        ctx.strokeStyle = `rgba(51, 221, 255, ${a * 0.75})`;
+        ctx.lineWidth = 1.4 / zoom;
+        ctx.beginPath();
+        ctx.arc(sh.x, sh.y, sh.length * 0.65, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.font = `${Math.round(9 / zoom)}px monospace`;
+        ctx.fillStyle = `rgba(51, 221, 255, ${a})`;
+        ctx.textAlign = 'center';
+        ctx.fillText('YIELD', sh.x, sh.y - sh.length * 0.6 - 5 / zoom);
+      } else if (a > 0.35) {
+        ctx.font = `${Math.round(9 / zoom)}px monospace`;
+        ctx.fillStyle = `rgba(255, 187, 51, ${a})`;
+        ctx.textAlign = 'center';
+        ctx.fillText(sh.kind.toUpperCase(), sh.x, sh.y - sh.beam - 8 / zoom);
+      }
+    }
+
+    // 9. Player Wake
+    for (const wk of player.wake) {
+      ctx.strokeStyle = `rgba(51, 221, 255, ${wk.alpha})`;
+      ctx.lineWidth = 1.1 / zoom;
+      ctx.beginPath();
+      ctx.arc(wk.x, wk.y, wk.r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // 10. Active Sonar Wavefront
+    if (radar.sonarWave) {
+      const w = radar.sonarWave;
+      const alpha = Math.max(0, 1 - w.r / w.maxR);
+      ctx.strokeStyle = w.freeInit
+        ? `rgba(51, 255, 119, ${alpha * 0.55})`
+        : `rgba(51, 221, 255, ${alpha * 0.9})`;
+      ctx.lineWidth = 3 / zoom;
+      ctx.beginPath();
+      ctx.arc(w.x, w.y, w.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = `rgba(51, 221, 255, ${alpha * 0.25})`;
+      ctx.lineWidth = 12 / zoom;
+      ctx.beginPath();
+      ctx.arc(w.x, w.y, Math.max(0, w.r - 8), 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // 11. Foghorn Wave
+    if (radar.hornWave) {
+      const w = radar.hornWave;
+      const alpha = Math.max(0, 1 - w.r / w.maxR);
+      ctx.strokeStyle = `rgba(255, 187, 51, ${alpha * 0.72})`;
+      ctx.lineWidth = 2.4 / zoom;
+      ctx.setLineDash([10 / zoom, 8 / zoom]);
+      ctx.beginPath();
+      ctx.arc(w.x, w.y, w.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // 12. Ripples & Sparks
+    for (const rp of fx.ripples) {
+      ctx.strokeStyle = rp.color;
+      ctx.globalAlpha = rp.alpha;
+      ctx.lineWidth = 2 / zoom;
+      ctx.beginPath();
+      ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    for (const sp of fx.sparks) {
+      ctx.fillStyle = sp.color;
+      ctx.globalAlpha = Math.max(0, sp.life * 1.4);
+      ctx.fillRect(sp.x - 1.5 / zoom, sp.y - 1.5 / zoom, 3 / zoom, 3 / zoom);
+    }
+    ctx.globalAlpha = 1;
+
+    // 13. Player Ship Silhouette + Dead-Reckoning Course Line + Rudder Tail
+    ctx.save();
+    ctx.translate(player.x, player.y);
+    ctx.rotate(player.heading);
+    const vSpec = player.vessel;
+    // Course-ahead vector line
+    const spdU = Math.hypot(player.vx, player.vy);
+    ctx.strokeStyle = 'rgba(51, 255, 119, 0.36)';
+    ctx.lineWidth = 1.2 / zoom;
+    ctx.setLineDash([6 / zoom, 6 / zoom]);
+    ctx.beginPath();
+    ctx.moveTo(vSpec.length * 0.52, 0);
+    ctx.lineTo(vSpec.length * 0.52 + Math.max(60, spdU * 1.65), 0);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Rudder blade visual
+    ctx.save();
+    ctx.translate(-vSpec.length * 0.5, 0);
+    ctx.rotate((-player.rudder * Math.PI) / 180);
+    ctx.strokeStyle = COLORS.amber;
+    ctx.lineWidth = 2.4 / zoom;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(-10, 0);
+    ctx.stroke();
+    ctx.restore();
+
+    // Ship body
+    drawShipSilhouette(ctx, vSpec.silhouette, vSpec.length, vSpec.beam, fx.alarmFlash > 0.2 ? COLORS.red : COLORS.green, 2.0 / zoom);
+    ctx.restore();
+
+    // Acoustic elevated ring indicator
+    if (player.acousticTimer > 0) {
+      const pA = 0.2 + 0.16 * Math.sin(stats.time * 9);
+      ctx.strokeStyle = `rgba(255, 187, 51, ${pA})`;
+      ctx.lineWidth = 1 / zoom;
+      ctx.setLineDash([4 / zoom, 6 / zoom]);
+      ctx.beginPath();
+      ctx.arc(player.x, player.y, vSpec.length * 1.15, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    ctx.restore(); // End world space
+
+    // 14. Screen-space Radar Scope Overlay: Sweep Cone, Polar Range Rings, Compass Rose around ship, Bearing to Extraction
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    // Rotating Sweep Beam & Phosphor Trail
+    const trailSteps = 30;
+    const trailArc = 0.95;
+    for (let i = 0; i < trailSteps; i++) {
+      const a0 = radar.angle - (i / trailSteps) * trailArc;
+      const a1 = radar.angle - ((i + 1) / trailSteps) * trailArc;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, maxRingPx * 1.15, a1, a0);
+      ctx.closePath();
+      ctx.fillStyle = `rgba(51, 255, 119, ${(1 - i / trailSteps) * 0.06})`;
+      ctx.fill();
+    }
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(Math.cos(radar.angle) * maxRingPx * 1.15, Math.sin(radar.angle) * maxRingPx * 1.15);
+    ctx.strokeStyle = 'rgba(51, 255, 119, 0.52)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    // Polar range rings (0.5 / 1.0 / 1.5 / 2.0 / 2.5 nm)
+    ctx.font = '10px monospace';
+    ctx.textAlign = 'left';
+    for (let nm = 0.5; nm <= 3.0; nm += 0.5) {
+      const rPx = nm * NM * zoom;
+      if (rPx > maxRingPx * 1.25) break;
+      ctx.beginPath();
+      ctx.arc(0, 0, rPx, 0, Math.PI * 2);
+      ctx.strokeStyle = nm % 1 === 0 ? 'rgba(51, 255, 119, 0.16)' : 'rgba(51, 255, 119, 0.09)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(51, 255, 119, 0.42)';
+      ctx.fillText(`${nm.toFixed(1)}nm`, 5, -rPx + 11);
+    }
+
+    // Outer Azimuth Compass Ring
+    ctx.beginPath();
+    ctx.arc(0, 0, maxRingPx, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(51, 255, 119, 0.24)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    for (let d = 0; d < 360; d += 10) {
+      const a = (d - 90) * Math.PI / 180;
+      const major = d % 30 === 0;
+      const r0 = major ? maxRingPx - 9 : maxRingPx - 4;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
+      ctx.lineTo(Math.cos(a) * maxRingPx, Math.sin(a) * maxRingPx);
+      ctx.strokeStyle = major ? 'rgba(51, 255, 119, 0.4)' : 'rgba(51, 255, 119, 0.18)';
+      ctx.stroke();
+      if (d % 90 === 0) {
+        const lbl = ['N', 'E', 'S', 'W'][d / 90];
+        ctx.fillStyle = 'rgba(51, 255, 119, 0.65)';
+        ctx.textAlign = 'center';
+        ctx.fillText(lbl, Math.cos(a) * (maxRingPx + 12), Math.sin(a) * (maxRingPx + 12) + 4);
+      }
+    }
+
+    // Rotating Compass Rose directly around the ship (shows relative lubber ticks)
+    const roseR = Math.max(46, Math.min(72, vSpec.length * zoom * 1.15 + 18));
+    ctx.save();
+    ctx.rotate(player.heading + Math.PI / 2);
+    ctx.beginPath();
+    ctx.arc(0, 0, roseR, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(51, 255, 119, 0.26)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    for (let d = 0; d < 360; d += 30) {
+      const a = d * Math.PI / 180;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * (roseR - 4), Math.sin(a) * (roseR - 4));
+      ctx.lineTo(Math.cos(a) * (roseR + 3), Math.sin(a) * (roseR + 3));
+      ctx.strokeStyle = d === 270 ? 'rgba(255, 187, 51, 0.8)' : 'rgba(51, 255, 119, 0.35)';
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Bearing Chevron + Degree label toward Extraction Zone on outer ring
+    const extAng = Math.atan2(stage.extraction.y - player.y, stage.extraction.x - player.x);
+    ctx.save();
+    ctx.rotate(extAng);
+    ctx.translate(maxRingPx - 1, 0);
+    ctx.fillStyle = COLORS.cyan;
+    ctx.beginPath();
+    ctx.moveTo(9, 0);
+    ctx.lineTo(-4, -6);
+    ctx.lineTo(-4, 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+    const extBrg = String(headingDeg(extAng)).padStart(3, '0');
+    ctx.fillStyle = 'rgba(51, 221, 255, 0.85)';
+    ctx.font = 'bold 10px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(`EXT ${extBrg}°`, Math.cos(extAng) * (maxRingPx + 24), Math.sin(extAng) * (maxRingPx + 24) + 3);
+
+    // Squall rain static streaks
+    if (radar.inSquall) {
+      ctx.strokeStyle = 'rgba(180, 255, 220, 0.14)';
+      ctx.lineWidth = 1;
+      for (const r of fx.rain) {
+        const rx = (r.x - 0.5) * viewW;
+        const ry = (r.y - 0.5) * viewH;
+        ctx.beginPath();
+        ctx.moveTo(rx, ry);
+        ctx.lineTo(rx - r.len * 0.4, ry + r.len);
+        ctx.stroke();
+        r.x -= r.sp * 0.008;
+        r.y += r.sp * 0.022;
+        if (r.y > 1) { r.y = 0; r.x = Math.random(); }
+        if (r.x < 0) r.x = 1;
+      }
+      // Subtle radar clutter specks
+      for (let i = 0; i < 24; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const d = Math.random() * maxRingPx;
+        ctx.fillStyle = 'rgba(51, 255, 119, 0.18)';
+        ctx.fillRect(Math.cos(a) * d, Math.sin(a) * d, 2, 2);
+      }
+    }
+
+    ctx.restore();
+  }
+
+  /* =========================================================================
+   * 12. HUD UPDATE & MINI CANVASES
+   * ========================================================================= */
+  function updateHudStatic() {
+    if (!player || !stage) return;
+    document.getElementById('hudVesselName').textContent = player.vessel.name.toUpperCase();
+    document.getElementById('hudStageName').textContent = stage.shortName;
+  }
+
+  function updateHud() {
+    if (!player || !stage) return;
+    document.getElementById('hudTimer').textContent = formatTime(stats.time);
+    const hdg = headingDeg(player.heading);
+    document.getElementById('hudHdg').textContent = `${String(hdg).padStart(3, '0')}°`;
+
+    // Water speed signed relative to heading
+    const spdSigned = (player.vx * Math.cos(player.heading) + player.vy * Math.sin(player.heading)) / KTS_TO_U;
+    document.getElementById('hudKts').innerHTML = `${spdSigned.toFixed(1)} <span style="font-size:9px;opacity:.7">KT</span>`;
+
+    // Telegraph
+    const step = TELEGRAPH_STEPS[player.telegraphIdx];
+    const tLabel = document.getElementById('hudTelegraphLabel');
+    tLabel.textContent = step.label;
+    tLabel.style.color = step.val > 0 ? COLORS.green : step.val < 0 ? COLORS.red : COLORS.amber;
+    document.querySelectorAll('#telegraphNotches .t-notch').forEach(el => {
+      const i = Number(el.dataset.i);
+      el.className = 't-notch';
+      if (i === player.telegraphIdx) {
+        if (step.val > 0) el.classList.add('active-ahead');
+        else if (step.val < 0) el.classList.add('active-astern');
+        else el.classList.add('active-stop');
+      }
+    });
+
+    // Rudder
+    const rDeg = Math.round(player.rudder);
+    const rDir = rDeg < -1 ? 'P' : rDeg > 1 ? 'S' : 'MID';
+    document.getElementById('hudRudderLabel').textContent = `${Math.abs(rDeg)}° ${rDir}`;
+    document.getElementById('rudderNeedle').style.left = `${50 + (player.rudder / 35) * 44}%`;
+
+    // Hull bar
+    const hull = Math.round(player.hull);
+    document.getElementById('hudHullLabel').textContent = `${hull}%`;
+    const hFill = document.getElementById('hullBarFill');
+    hFill.style.width = `${clamp(player.hull, 0, 100)}%`;
+    hFill.style.background = hull > 60 ? COLORS.green : hull > 30 ? COLORS.amber : COLORS.red;
+
+    // Damage pulse overlay on low hull or recent hit
+    const lowHullPulse = player.hull < 28 ? (0.16 + 0.14 * Math.sin(stats.time * 8)) : 0;
+    document.getElementById('damagePulse').style.opacity = String(Math.min(1, Math.max(fx.alarmFlash * 0.85, lowHullPulse)));
+
+    // Distance to extraction
+    const distNm = Math.hypot(player.x - stage.extraction.x, player.y - stage.extraction.y) / NM;
+    document.getElementById('hudDist').textContent = distNm.toFixed(2);
+    document.getElementById('hudCC').textContent = String(stats.closeCalls);
+
+    // Range & Drift
+    document.getElementById('hudRangeLabel').textContent = `${radar.targetRangeNm.toFixed(1)} NM`;
+    const cur = getLocalCurrent(player.x, player.y);
+    const curKts = Math.hypot(cur.vx, cur.vy) / KTS_TO_U;
+    document.getElementById('hudDriftVal').textContent = `${curKts.toFixed(1)} KT ${cardinalLabel(cur.vx, cur.vy)}`;
+    const wLbl = document.getElementById('hudWeatherLabel');
+    if (radar.inSquall) {
+      wLbl.textContent = 'VIS: SQUALL!';
+      wLbl.style.color = COLORS.red;
+    } else if (stage.visibility < 0.78) {
+      wLbl.textContent = 'VIS: LOW FOG';
+      wLbl.style.color = COLORS.amber;
+    } else {
+      wLbl.textContent = 'VIS: NOMINAL';
+      wLbl.style.color = 'rgba(51,255,119,0.75)';
+    }
+
+    // Sonar cooldown
+    const sPct = clamp(1 - radar.sonarCooldown / SONAR_COOLDOWN, 0, 1);
+    document.getElementById('sonarBarFill').style.width = `${sPct * 100}%`;
+    document.getElementById('hudSonarLabel').textContent = radar.sonarCooldown > 0 ? `${radar.sonarCooldown.toFixed(1)}s` : 'READY';
+
+    // DC Patch & Noise
+    document.getElementById('hudPatchCount').textContent = String(player.dcPatches);
+    document.getElementById('hudAcousticTag').style.opacity = player.acousticTimer > 0 ? '1' : '0';
+
+    // Mini Directional Hull Wireframe
+    drawMiniHull();
+    // Drift Vector Dial
+    drawDriftDial(cur.vx, cur.vy);
+  }
+
+  function drawMiniHull() {
+    const c = hullMiniCtx;
+    c.clearRect(0, 0, 68, 88);
+    const zoneCol = (val) => val > 0.6 ? COLORS.red : val > 0.2 ? COLORS.amber : 'rgba(51,255,119,0.35)';
+    c.lineWidth = 3;
+    // Bow / FWD
+    c.strokeStyle = zoneCol(player.zoneDmg.fwd);
+    c.beginPath(); c.moveTo(16, 26); c.lineTo(34, 6); c.lineTo(52, 26); c.stroke();
+    // Port
+    c.strokeStyle = zoneCol(player.zoneDmg.port);
+    c.beginPath(); c.moveTo(16, 26); c.lineTo(14, 64); c.stroke();
+    // Stbd
+    c.strokeStyle = zoneCol(player.zoneDmg.stbd);
+    c.beginPath(); c.moveTo(52, 26); c.lineTo(54, 64); c.stroke();
+    // Aft
+    c.strokeStyle = zoneCol(player.zoneDmg.aft);
+    c.beginPath(); c.moveTo(14, 64); c.lineTo(22, 80); c.lineTo(46, 80); c.lineTo(54, 64); c.stroke();
+  }
+
+  function drawDriftDial(vx, vy) {
+    const c = driftCtx;
+    c.clearRect(0, 0, 72, 72);
+    c.strokeStyle = 'rgba(51, 221, 255, 0.35)';
+    c.lineWidth = 2;
+    c.beginPath(); c.arc(36, 36, 28, 0, Math.PI * 2); c.stroke();
+    const ang = Math.atan2(vy, vx);
+    const mag = Math.min(1, Math.hypot(vx, vy) / (3.5 * KTS_TO_U));
+    if (mag > 0.05) {
+      const len = 10 + mag * 15;
+      c.save();
+      c.translate(36, 36);
+      c.rotate(ang);
+      c.strokeStyle = COLORS.cyan;
+      c.fillStyle = COLORS.cyan;
+      c.lineWidth = 2.6;
+      c.beginPath(); c.moveTo(-len * 0.65, 0); c.lineTo(len, 0); c.stroke();
+      c.beginPath(); c.moveTo(len + 4, 0); c.lineTo(len - 5, -6); c.lineTo(len - 5, 6); c.closePath(); c.fill();
+      c.restore();
+    }
+  }
+
+  /* =========================================================================
+   * 13. WIN / LOSS & UI MENUS
+   * ========================================================================= */
+  function triggerWin() {
+    AudioEngine.playExtractionChime();
+    const hullPct = Math.round(player.hull);
+    const [t3, t2] = stage.starTimes;
+    let stars = 1;
+    if (hullPct >= 75 && stats.time <= t3) stars = 3;
+    else if (hullPct >= 45 || stats.time <= t2) stars = 2;
+    const isNewBest = SaveManager.recordWin(stage.id, stats.time, hullPct, stars);
+
+    document.getElementById('winStageLabel').textContent = stage.name.toUpperCase();
+    document.getElementById('winStars').innerHTML = [1, 2, 3].map(i => `<span class="${i <= stars ? 'lit' : 'dim'}">★</span>`).join('');
+    document.getElementById('winTime').textContent = `${formatTime(stats.time)}${isNewBest ? ' ★' : ''}`;
+    document.getElementById('winHull').textContent = `${hullPct}%`;
+    document.getElementById('winCC').textContent = String(stats.closeCalls);
+    document.getElementById('winPings').textContent = String(stats.pingsUsed);
+    document.getElementById('winVessel').textContent = player.vessel.fullName.toUpperCase();
+    document.getElementById('winNote').textContent = isNewBest
+      ? 'NEW BEST PASSAGE RECORDED!'
+      : stars === 3 ? 'MASTERFUL PILOTAGE!' : `3★ TARGET: ≤ ${formatTime(t3)} & ≥ 75% HULL`;
+    document.getElementById('btnWinNext').style.display = stage.id < 5 ? 'inline-block' : 'none';
+    AudioEngine.updateAmbient(false, 0, false);
+    setActiveScreen('win');
+  }
+
+  function triggerLoss() {
+    AudioEngine.updateAmbient(false, 0, false);
+    const distNm = Math.hypot(player.x - stage.extraction.x, player.y - stage.extraction.y) / NM;
+    document.getElementById('loseCause').textContent = `CAUSE: ${stats.cause || 'HULL BREACH'}`;
+    document.getElementById('loseStage').textContent = stage.name.toUpperCase();
+    document.getElementById('loseTime').textContent = formatTime(stats.time);
+    document.getElementById('loseDist').textContent = `${distNm.toFixed(2)} NM`;
+    document.getElementById('loseCC').textContent = String(stats.closeCalls);
+    setActiveScreen('lose');
+  }
+
+  function refreshTitleMeta() {
+    const v = getVessel(SaveManager.data.selectedVessel);
+    document.getElementById('titleVessel').textContent = v.name.toUpperCase();
+    document.getElementById('campVesselLabel').textContent = v.fullName.toUpperCase();
+    document.getElementById('titleStars').textContent = `${SaveManager.totalStars()} / 15 ★`;
+    const lbl = SaveManager.data.muted ? 'AUDIO: OFF' : 'AUDIO: ON';
+    document.getElementById('btnAudioToggle').textContent = lbl;
+    document.getElementById('btnPauseMute').textContent = lbl;
+    document.getElementById('btnHudMute').textContent = SaveManager.data.muted ? 'MUTE' : 'SND';
+  }
+
+  function renderCampaignCards() {
+    const grid = document.getElementById('stageGrid');
+    grid.innerHTML = '';
+    for (let i = 1; i <= 5; i++) {
+      const s = createStage(i);
+      const unlocked = i <= SaveManager.data.unlockedStage;
+      const rec = SaveManager.getStageRecord(i);
+      const card = document.createElement('div');
+      card.className = `stage-card ${unlocked ? 'unlocked' : 'locked'}`;
+      const starsHtml = [1, 2, 3].map(k => `<span class="${k <= rec.stars ? 'lit' : ''}">★</span>`).join('');
+      card.innerHTML = `
+        <div>
+          <div class="stage-top">
+            <span class="stage-num">STAGE 0${s.id}</span>
+            <span class="diff-badge ${s.diffClass}">${s.difficulty}</span>
+          </div>
+          <div class="stage-name" style="margin-top:4px;">${s.name}</div>
+          <div class="stage-desc" style="margin-top:6px;">${s.desc}</div>
+        </div>
+        <div>
+          <div class="stage-stats">
+            <span>DRIFT: ${s.currentLabel}</span>
+            <span class="stars">${starsHtml}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+            <span style="font-size:10px;color:rgba(51,255,119,0.68)">
+              BEST: ${rec.bestTime !== null ? formatTime(rec.bestTime) : '--:--.-'}
+            </span>
+            <button class="btn small ${unlocked ? 'primary' : ''}" ${unlocked ? '' : 'disabled'}>
+              ${unlocked ? 'LAUNCH' : 'LOCKED'}
+            </button>
+          </div>
+        </div>
+      `;
+      if (unlocked) {
+        card.querySelector('button').addEventListener('click', () => startStage(i));
+      }
+      grid.appendChild(card);
+    }
+  }
+
+  function renderVesselCards() {
+    const grid = document.getElementById('vesselGrid');
+    grid.innerHTML = '';
+    for (const v of VESSELS) {
+      const sel = SaveManager.data.selectedVessel === v.id;
+      const card = document.createElement('div');
+      card.className = `vessel-card ${sel ? 'selected' : ''}`;
+      card.innerHTML = `
+        <canvas class="vessel-preview" width="260" height="82"></canvas>
+        <div>
+          <div class="vessel-class">${v.className}</div>
+          <div class="vessel-name">${v.fullName}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:5px;">
+          <div class="stat-row"><span>SPEED</span><div class="stat-bar"><div class="stat-fill" style="width:${v.stats.speed}%"></div></div></div>
+          <div class="stat-row"><span>HANDLING</span><div class="stat-bar"><div class="stat-fill" style="width:${v.stats.turn}%"></div></div></div>
+          <div class="stat-row"><span>HULL</span><div class="stat-bar"><div class="stat-fill" style="width:${v.stats.hull}%"></div></div></div>
+          <div class="stat-row"><span>RADAR</span><div class="stat-bar"><div class="stat-fill" style="width:${v.stats.radar}%"></div></div></div>
+          <div class="stat-row"><span>BRAKING</span><div class="stat-bar"><div class="stat-fill" style="width:${v.stats.stop}%"></div></div></div>
+        </div>
+        <div style="font-size:10px;color:rgba(51,255,119,0.7)">DC PATCHES: <strong style="color:var(--cyan)">${v.dcPatches}</strong> · MAX SPD: <strong style="color:var(--amber)">${v.maxFwdKts.toFixed(1)} KT</strong></div>
+        <button class="btn ${sel ? 'cyan' : 'primary'} small">${sel ? 'SELECTED ✓' : 'SELECT VESSEL'}</button>
+      `;
+      const pCanvas = card.querySelector('canvas');
+      const pCtx = pCanvas.getContext('2d');
+      pCtx.save();
+      pCtx.translate(130, 41);
+      pCtx.strokeStyle = 'rgba(51, 255, 119, 0.12)';
+      pCtx.beginPath(); pCtx.moveTo(-110, 0); pCtx.lineTo(110, 0); pCtx.stroke();
+      const sc = v.id === 'kestrel' ? 2.1 : v.id === 'boreal' ? 1.8 : 1.55;
+      pCtx.scale(sc, sc);
+      drawShipSilhouette(pCtx, v.silhouette, v.length, v.beam, sel ? COLORS.cyan : COLORS.green, 1.4);
+      pCtx.restore();
+
+      card.querySelector('button').addEventListener('click', () => {
+        AudioEngine.unlock(); AudioEngine.playUiClick();
+        SaveManager.data.selectedVessel = v.id;
+        SaveManager.save();
+        refreshTitleMeta();
+        renderVesselCards();
+      });
+      grid.appendChild(card);
+    }
+  }
+
+  function togglePause() {
+    if (gameMode === 'playing') {
+      document.getElementById('pauseSubtitle').textContent = `STAGE ${stage.id}: ${stage.name.toUpperCase()}`;
+      AudioEngine.updateAmbient(false, 0, false);
+      setActiveScreen('paused');
+    } else if (gameMode === 'paused') {
+      setActiveScreen('playing');
+    }
+  }
+
+  function toggleMute() {
+    AudioEngine.unlock();
+    SaveManager.data.muted = !SaveManager.data.muted;
+    SaveManager.save();
+    AudioEngine.setMuted(SaveManager.data.muted);
+    refreshTitleMeta();
+    AudioEngine.playUiClick();
+  }
+
+  /* =========================================================================
+   * 14. EVENT LISTENERS
+   * ========================================================================= */
+  window.addEventListener('pointerdown', () => AudioEngine.unlock(), { once: true });
+  window.addEventListener('touchstart', detectTouch, { passive: true, once: true });
+
+  window.addEventListener('keydown', (e) => {
+    AudioEngine.unlock();
+    const k = e.code;
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(k)) e.preventDefault();
+    if (!e.repeat) {
+      if (k === 'Space' && gameMode === 'playing') triggerSonarPulse(false);
+      else if (k === 'KeyE' && gameMode === 'playing') toggleRadarRange();
+      else if (k === 'KeyF' && gameMode === 'playing') triggerFoghorn();
+      else if (k === 'KeyC' && gameMode === 'playing') { player.rudder = 0; AudioEngine.playUiClick(); showTicker('RUDDER AMIDSHIPS', 'green', 1.4); }
+      else if (k === 'KeyX' && gameMode === 'playing') triggerDcPatch();
+      else if (k === 'KeyR' && ['playing', 'paused', 'lose', 'win'].includes(gameMode)) startStage(activeStageId);
+      else if ((k === 'Escape' || k === 'KeyP') && ['playing', 'paused'].includes(gameMode)) togglePause();
+      else if ((k === 'KeyW' || k === 'ArrowUp') && gameMode === 'playing') { stepTelegraph(1); Input.throtRepeat = 0.34; }
+      else if ((k === 'KeyS' || k === 'ArrowDown') && gameMode === 'playing') { stepTelegraph(-1); Input.throtRepeat = 0.34; }
+    }
+    Input.keys.add(k);
+  });
+  window.addEventListener('keyup', (e) => Input.keys.delete(e.code));
+  window.addEventListener('blur', () => { Input.keys.clear(); Input.touchLeft = false; Input.touchRight = false; });
+
+  // Menu buttons
+  const wire = (id, fn) => document.getElementById(id).addEventListener('click', () => { AudioEngine.unlock(); AudioEngine.playUiClick(); fn(); });
+  wire('btnCampaign', () => { renderCampaignCards(); refreshTitleMeta(); setActiveScreen('campaign'); });
+  wire('btnVesselMenu', () => { prevMenu = 'title'; renderVesselCards(); setActiveScreen('vessels'); });
+  wire('btnCampVessel', () => { prevMenu = 'campaign'; renderVesselCards(); setActiveScreen('vessels'); });
+  wire('btnHowTo', () => setActiveScreen('help'));
+  wire('btnAudioToggle', toggleMute);
+  wire('btnCampBack', () => { refreshTitleMeta(); setActiveScreen('title'); });
+  wire('btnVesselBack', () => { if (prevMenu === 'campaign') { renderCampaignCards(); setActiveScreen('campaign'); } else setActiveScreen('title'); });
+  wire('btnHelpBack', () => setActiveScreen('title'));
+
+  // HUD & Pause buttons
+  wire('btnHudRange', toggleRadarRange);
+  wire('btnHudHorn', triggerFoghorn);
+  wire('btnHudPatch', triggerDcPatch);
+  wire('btnHudMute', toggleMute);
+  wire('btnHudRestart', () => startStage(activeStageId));
+  wire('btnHudPause', togglePause);
+
+  wire('btnResume', togglePause);
+  wire('btnPauseRestart', () => startStage(activeStageId));
+  wire('btnPauseMute', toggleMute);
+  wire('btnPauseStages', () => { renderCampaignCards(); setActiveScreen('campaign'); });
+  wire('btnPauseMenu', () => { refreshTitleMeta(); setActiveScreen('title'); });
+
+  // Win / Lose buttons
+  wire('btnWinNext', () => startStage(Math.min(5, activeStageId + 1)));
+  wire('btnWinRetry', () => startStage(activeStageId));
+  wire('btnWinStages', () => { renderCampaignCards(); setActiveScreen('campaign'); });
+  wire('btnWinMenu', () => { refreshTitleMeta(); setActiveScreen('title'); });
+  wire('btnLoseRetry', () => startStage(activeStageId));
+  wire('btnLoseStages', () => { renderCampaignCards(); setActiveScreen('campaign'); });
+  wire('btnLoseMenu', () => { refreshTitleMeta(); setActiveScreen('title'); });
+
+  // Touch Controls wiring
+  const bindHold = (id, onDown, onUp) => {
+    const el = document.getElementById(id);
+    const start = (e) => { e.preventDefault(); AudioEngine.unlock(); el.classList.add('pressed'); onDown(); };
+    const end = (e) => { e.preventDefault(); el.classList.remove('pressed'); onUp(); };
+    el.addEventListener('pointerdown', start);
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+    el.addEventListener('pointerleave', end);
+  };
+  bindHold('tLeft', () => { Input.touchLeft = true; }, () => { Input.touchLeft = false; });
+  bindHold('tRight', () => { Input.touchRight = true; }, () => { Input.touchRight = false; });
+  document.getElementById('tCenter').addEventListener('pointerdown', (e) => { e.preventDefault(); if (player) player.rudder = 0; });
+  document.getElementById('tThrotUp').addEventListener('pointerdown', (e) => { e.preventDefault(); stepTelegraph(1); });
+  document.getElementById('tThrotDn').addEventListener('pointerdown', (e) => { e.preventDefault(); stepTelegraph(-1); });
+  document.getElementById('tThrotStop').addEventListener('pointerdown', (e) => { e.preventDefault(); if (player) { player.telegraphIdx = 2; AudioEngine.playUiClick(); } });
+  document.getElementById('tPing').addEventListener('pointerdown', (e) => { e.preventDefault(); triggerSonarPulse(false); });
+  document.getElementById('tHorn').addEventListener('pointerdown', (e) => { e.preventDefault(); triggerFoghorn(); });
+  document.getElementById('tRange').addEventListener('pointerdown', (e) => { e.preventDefault(); toggleRadarRange(); });
+  document.getElementById('tPatch').addEventListener('pointerdown', (e) => { e.preventDefault(); triggerDcPatch(); });
+
+  /* =========================================================================
+   * 15. MAIN LOOP (requestAnimationFrame + Clamped dt)
+   * ========================================================================= */
+  function loop(now) {
+    const dt = Math.min(MAX_DT, Math.max(0.001, (now - lastFrame) / 1000));
+    lastFrame = now;
+
+    if (gameMode === 'playing') {
+      updatePlaying(dt);
+      updateTicker(dt);
+      renderGame();
+      updateHud();
+    } else if (gameMode === 'paused' || gameMode === 'win' || gameMode === 'lose') {
+      renderGame();
+    } else {
+      titleTime += dt;
+      renderBackgroundRadar(titleTime);
+      AudioEngine.updateAmbient(false, 0, false);
+    }
+
+    requestAnimationFrame(loop);
+  }
+
+  // Boot
+  SaveManager.load();
+  AudioEngine.setMuted(SaveManager.data.muted);
+  detectTouch();
+  refreshTitleMeta();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

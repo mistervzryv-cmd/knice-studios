@@ -1,0 +1,3970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Archive 1989 — Knice Studios</title>
+<style>
+  :root {
+    --desk-dark: #1b201d;
+    --desk-mid: #262e29;
+    --desk-mat: #2c352f;
+    --desk-wood: #2a241f;
+    --paper: #e8dfc8;
+    --paper-alt: #dfd4b8;
+    --paper-tele: #efe7c9;
+    --paper-slip: #e4dcc6;
+    --paper-edge: #b9ae92;
+    --ink: #1c1c1a;
+    --ink-soft: #4a473f;
+    --ink-faint: #787367;
+    --red: #b52a2a;
+    --red-dark: #881c1c;
+    --green: #2d6a4f;
+    --green-dark: #1f4c38;
+    --amber: #c98a1c;
+    --amber-dark: #946310;
+    --blue-ink: #26466d;
+    --steel: #3a403c;
+    --steel-light: #565e58;
+    --brass: #b89852;
+    --shadow: rgba(8, 10, 8, 0.55);
+    --font-mono: "Courier New", Courier, "Lucida Console", monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+
+  html, body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: var(--desk-dark);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  /* Subtle paper & desk surface grain */
+  .grain-overlay {
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 3px),
+      radial-gradient(ellipse at 50% 42%, transparent 48%, rgba(7, 9, 8, 0.58) 100%);
+  }
+
+  .paper-card {
+    background:
+      linear-gradient(135deg, rgba(255,255,255,0.18) 0%, transparent 45%, rgba(90,72,44,0.09) 100%),
+      repeating-linear-gradient(90deg, rgba(110,92,62,0.025) 0px, rgba(110,92,62,0.025) 2px, transparent 2px, transparent 7px),
+      var(--paper);
+    border: 1px solid var(--paper-edge);
+    box-shadow:
+      0 6px 18px var(--shadow),
+      inset 0 0 24px rgba(108, 86, 52, 0.14);
+    color: var(--ink);
+  }
+
+  button {
+    font-family: var(--font-mono);
+    cursor: pointer;
+    border: none;
+    outline: none;
+  }
+
+  button:focus-visible {
+    box-shadow: 0 0 0 2px var(--brass);
+  }
+
+  /* SCREENS */
+  .screen {
+    position: fixed;
+    inset: 0;
+    display: none;
+    z-index: 10;
+  }
+  .screen.active {
+    display: flex;
+  }
+
+  /* ================= TITLE SCREEN ================= */
+  #screen-title {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background:
+      radial-gradient(circle at 50% 25%, #343f37 0%, #222924 55%, #161a17 100%);
+    padding: 20px;
+  }
+
+  .title-dossier {
+    position: relative;
+    width: min(560px, 94vw);
+    padding: 36px 38px 30px;
+    border-radius: 3px;
+    border: 2px solid #9f9273;
+    box-shadow:
+      0 22px 60px rgba(0,0,0,0.65),
+      0 0 0 1px rgba(255,255,255,0.06) inset,
+      inset 0 0 40px rgba(95,75,45,0.18);
+    transform: rotate(-0.6deg);
+    animation: cardDrop 0.6s cubic-bezier(0.2, 0.85, 0.25, 1);
+  }
+
+  .title-dossier::before {
+    content: "";
+    position: absolute;
+    top: -18px;
+    left: 28px;
+    width: 150px;
+    height: 20px;
+    background: var(--paper-alt);
+    border: 2px solid #9f9273;
+    border-bottom: none;
+    border-radius: 4px 4px 0 0;
+    box-shadow: 0 -2px 6px rgba(0,0,0,0.2);
+  }
+
+  .title-tab-label {
+    position: absolute;
+    top: -14px;
+    left: 38px;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+    color: var(--ink-soft);
+  }
+
+  .title-stamp-classified {
+    position: absolute;
+    top: 22px;
+    right: 24px;
+    border: 3px double var(--red);
+    color: var(--red);
+    font-weight: bold;
+    font-size: 12px;
+    letter-spacing: 2px;
+    padding: 4px 10px;
+    transform: rotate(11deg);
+    opacity: 0.86;
+    text-transform: uppercase;
+  }
+
+  .studio-kicker {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--ink-soft);
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .title-main {
+    font-size: clamp(34px, 6vw, 52px);
+    font-weight: 900;
+    letter-spacing: 4px;
+    line-height: 1.02;
+    color: var(--ink);
+    text-transform: uppercase;
+    border-bottom: 3px double var(--ink);
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+  }
+
+  .title-sub {
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-bottom: 22px;
+    letter-spacing: 0.8px;
+  }
+
+  .title-meta {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: rgba(28, 28, 26, 0.06);
+    border: 1px dashed var(--ink-faint);
+    padding: 8px 12px;
+    margin-bottom: 22px;
+    font-size: 11px;
+  }
+
+  .title-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .btn-bureau {
+    padding: 11px 14px;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    border: 2px solid var(--ink);
+    background: var(--paper-alt);
+    color: var(--ink);
+    box-shadow: 0 3px 0 var(--ink);
+    transition: transform 0.08s, box-shadow 0.08s, background 0.12s;
+  }
+  .btn-bureau:hover {
+    background: #f2ead5;
+  }
+  .btn-bureau:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--ink);
+  }
+  .btn-bureau.primary {
+    grid-column: 1 / -1;
+    background: var(--green);
+    color: #f4efe0;
+    border-color: #143627;
+    box-shadow: 0 3px 0 #143627;
+    font-size: 14px;
+    padding: 13px;
+  }
+  .btn-bureau.primary:hover {
+    background: #357d5d;
+  }
+  .btn-bureau.danger {
+    background: var(--red);
+    color: #f8f1e4;
+    border-color: #5b1212;
+    box-shadow: 0 3px 0 #5b1212;
+  }
+  .btn-bureau.amber {
+    background: var(--amber);
+    color: #1c1810;
+    border-color: #6b4508;
+    box-shadow: 0 3px 0 #6b4508;
+  }
+  .btn-bureau.muted {
+    background: var(--steel);
+    color: #e8dfc8;
+    border-color: #1f2421;
+    box-shadow: 0 3px 0 #1f2421;
+  }
+
+  .title-footer {
+    margin-top: 16px;
+    font-size: 10px;
+    color: rgba(232, 223, 200, 0.52);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* ================= GAME DESK SCREEN ================= */
+  #screen-game {
+    flex-direction: column;
+    background:
+      radial-gradient(ellipse at 52% 38%, rgba(238, 222, 178, 0.08) 0%, transparent 56%),
+      linear-gradient(180deg, #1d231f 0%, #242c27 100%);
+  }
+
+  /* Top Steel Bar */
+  .topbar {
+    height: 40px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    background: linear-gradient(180deg, #323935 0%, #242a26 100%);
+    border-bottom: 2px solid #141816;
+    color: var(--paper);
+    gap: 10px;
+    z-index: 40;
+  }
+
+  .topbar-left, .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .topbar-brand {
+    font-weight: bold;
+    letter-spacing: 2px;
+    font-size: 13px;
+    color: var(--brass);
+    white-space: nowrap;
+  }
+
+  .topbar-pill {
+    font-size: 11px;
+    padding: 2px 8px;
+    border: 1px solid #58615b;
+    background: rgba(0,0,0,0.28);
+    color: var(--paper);
+    white-space: nowrap;
+    letter-spacing: 0.6px;
+  }
+  .topbar-pill.date {
+    color: #f3d79b;
+    border-color: #8b723f;
+  }
+
+  .topbar-btn {
+    padding: 4px 9px;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    background: #3d4540;
+    color: var(--paper);
+    border: 1px solid #657069;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+  .topbar-btn:hover {
+    background: #4f5952;
+  }
+  .topbar-btn.active {
+    background: var(--amber);
+    color: #1c1810;
+    border-color: #f2cf83;
+  }
+
+  /* 3-Zone Desk Layout */
+  .desk-grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(310px, 34%) 1fr minmax(232px, 260px);
+    gap: 0;
+    overflow: hidden;
+  }
+
+  /* LEFT ZONE: REFERENCE BINDER */
+  .zone-binder {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: linear-gradient(90deg, #1b1713 0%, #2b241d 14%, #262e29 100%);
+    border-right: 3px solid #161b18;
+    padding: 8px 8px 8px 16px;
+    position: relative;
+  }
+
+  /* Binder rings along spine */
+  .binder-rings {
+    position: absolute;
+    left: 3px;
+    top: 46px;
+    bottom: 24px;
+    width: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    pointer-events: none;
+  }
+  .binder-ring {
+    width: 12px;
+    height: 16px;
+    border: 2.5px solid #a89f8d;
+    border-left: none;
+    border-radius: 0 8px 8px 0;
+    box-shadow: 1px 1px 2px rgba(0,0,0,0.6);
+  }
+
+  .binder-tabs {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+    padding-right: 4px;
+  }
+
+  .binder-tab {
+    flex: 1;
+    padding: 6px 6px 5px;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    background: #8f846b;
+    color: #1f1e1a;
+    border: 1px solid #59513e;
+    border-bottom: none;
+    border-radius: 4px 4px 0 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .binder-tab:hover {
+    background: #b5a888;
+  }
+  .binder-tab.active {
+    background: var(--paper);
+    color: var(--ink);
+    border-color: #9f9273;
+    position: relative;
+    z-index: 2;
+    margin-bottom: -1px;
+    padding-bottom: 6px;
+  }
+
+  .binder-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 10px;
+    border-radius: 0 3px 3px 3px;
+    scrollbar-width: thin;
+    scrollbar-color: #8f846b #dcd1b4;
+  }
+
+  .binder-page {
+    display: none;
+  }
+  .binder-page.active {
+    display: block;
+  }
+
+  .binder-heading {
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 3px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .binder-heading span.badge {
+    font-size: 9px;
+    padding: 1px 5px;
+    background: var(--ink);
+    color: var(--paper);
+    letter-spacing: 0.8px;
+  }
+
+  .ref-map-wrap {
+    border: 1.5px solid #5f5847;
+    background: #d9cfb5;
+    padding: 2px;
+    margin-bottom: 8px;
+  }
+
+  .ref-map-wrap svg, .survey-map-wrap svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .ref-legend {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 8px;
+    font-size: 10px;
+    background: rgba(28,28,26,0.06);
+    padding: 6px 8px;
+    border: 1px dashed #8c826b;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .swatch {
+    width: 11px;
+    height: 11px;
+    border: 1px solid #333;
+    flex-shrink: 0;
+  }
+
+  /* Directive Cards */
+  .dir-block {
+    border: 1px solid #9e9378;
+    background: rgba(255,255,255,0.22);
+    padding: 7px 9px;
+    margin-bottom: 7px;
+    font-size: 11px;
+  }
+  .dir-block.new-rule {
+    border-left: 4px solid var(--amber-dark);
+    background: rgba(201, 138, 28, 0.12);
+  }
+  .dir-block-title {
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--ink);
+    margin-bottom: 3px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .dir-tag {
+    font-size: 9px;
+    padding: 0 4px;
+    background: var(--red);
+    color: #fff;
+  }
+  .dir-tag.new {
+    background: var(--amber-dark);
+  }
+
+  .cp-table, .city-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10.5px;
+    margin-top: 4px;
+  }
+  .cp-table th, .cp-table td, .city-table th, .city-table td {
+    border: 1px solid #9f947a;
+    padding: 3px 5px;
+    text-align: left;
+  }
+  .cp-table th, .city-table th {
+    background: rgba(28,28,26,0.1);
+    font-size: 9.5px;
+    letter-spacing: 0.6px;
+  }
+  .status-open {
+    color: var(--green-dark);
+    font-weight: bold;
+  }
+  .status-closed {
+    color: var(--red);
+    font-weight: bold;
+    background: rgba(181, 42, 42, 0.1);
+  }
+
+  /* Seal Sheet */
+  .seal-ref-card {
+    display: grid;
+    grid-template-columns: 78px 1fr;
+    gap: 8px;
+    align-items: center;
+    border: 1px solid #9f947a;
+    background: rgba(255,255,255,0.22);
+    padding: 6px 8px;
+    margin-bottom: 7px;
+  }
+  .seal-ref-meta {
+    font-size: 10.5px;
+    line-height: 1.45;
+  }
+  .seal-ref-meta strong {
+    font-size: 11.5px;
+    letter-spacing: 1px;
+  }
+
+  /* CENTER ZONE: ACTIVE COURIER DESK */
+  .zone-desk {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+    position: relative;
+    background:
+      radial-gradient(ellipse at 50% 45%, rgba(235, 212, 155, 0.09) 0%, transparent 65%),
+      repeating-linear-gradient(45deg, rgba(0,0,0,0.03) 0px, rgba(0,0,0,0.03) 2px, transparent 2px, transparent 8px),
+      var(--desk-mat);
+    overflow: hidden;
+  }
+
+  .desk-subbar {
+    height: 30px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px;
+    background: rgba(14, 18, 16, 0.55);
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    gap: 8px;
+  }
+
+  .desk-view-pills {
+    display: flex;
+    gap: 4px;
+  }
+
+  .view-pill {
+    padding: 2px 8px;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 0.7px;
+    background: rgba(232,223,200,0.1);
+    color: #d6ceb6;
+    border: 1px solid rgba(232,223,200,0.22);
+    border-radius: 2px;
+  }
+  .view-pill.active {
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .desk-hint {
+    font-size: 10px;
+    color: #cfc6ad;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .desk-surface {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    padding: 10px 12px;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* Grid arrangement of 3 dossier documents */
+  .dossier-stage {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    grid-template-rows: auto auto;
+    gap: 10px;
+    align-items: start;
+    max-width: 780px;
+    width: 100%;
+    margin: 0 auto;
+    transition: transform 0.28s ease, opacity 0.25s ease;
+  }
+
+  .dossier-stage.arriving {
+    animation: slideInDossier 0.42s cubic-bezier(0.18, 0.86, 0.24, 1);
+  }
+  .dossier-stage.exiting {
+    animation: slideOutDossier 0.34s ease-in forwards;
+  }
+
+  .dossier-stage.focus-map {
+    grid-template-columns: 1fr;
+  }
+  .dossier-stage.focus-map .doc-telegram,
+  .dossier-stage.focus-map .doc-seal {
+    display: none;
+  }
+  .dossier-stage.focus-telegram {
+    grid-template-columns: 1fr;
+  }
+  .dossier-stage.focus-telegram .doc-map,
+  .dossier-stage.focus-telegram .doc-seal {
+    display: none;
+  }
+  .dossier-stage.focus-seal {
+    grid-template-columns: 1fr;
+    max-width: 440px;
+  }
+  .dossier-stage.focus-seal .doc-map,
+  .dossier-stage.focus-seal .doc-telegram {
+    display: none;
+  }
+
+  .doc-card {
+    position: relative;
+    padding: 9px 10px 10px;
+    border-radius: 2px;
+    transition: box-shadow 0.15s;
+  }
+  .doc-card.focused {
+    box-shadow: 0 12px 26px rgba(0,0,0,0.65), 0 0 0 1px rgba(184,152,82,0.55);
+  }
+
+  .doc-card.doc-map {
+    grid-column: 1 / -1;
+    transform: rotate(-0.35deg);
+    padding: 8px 10px;
+  }
+  .doc-card.doc-telegram {
+    background:
+      linear-gradient(180deg, rgba(255,255,255,0.2), transparent),
+      var(--paper-tele);
+    transform: rotate(0.55deg);
+    border-left: 12px dotted rgba(60, 52, 38, 0.25);
+    border-right: 12px dotted rgba(60, 52, 38, 0.25);
+    padding: 9px 10px;
+  }
+  .doc-card.doc-seal {
+    background:
+      linear-gradient(135deg, rgba(255,255,255,0.22), rgba(105,86,52,0.08)),
+      var(--paper-slip);
+    transform: rotate(-0.7deg);
+  }
+
+  .doc-drag-handle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    border-bottom: 1.5px solid var(--ink);
+    padding-bottom: 3px;
+    margin-bottom: 6px;
+    cursor: grab;
+  }
+  .doc-drag-handle:active {
+    cursor: grabbing;
+  }
+
+  .doc-meta-tag {
+    font-size: 9px;
+    background: rgba(28,28,26,0.1);
+    padding: 1px 4px;
+    color: var(--ink);
+  }
+
+  .survey-map-wrap {
+    border: 1.5px solid #4e493b;
+    background: #d8ceb4;
+    position: relative;
+  }
+
+  /* Telegram Typography */
+  .tele-grid {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 3px 8px;
+    font-size: 11px;
+    align-items: baseline;
+  }
+  .tele-label {
+    font-weight: bold;
+    font-size: 10px;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .tele-val {
+    font-weight: bold;
+    color: var(--ink);
+    padding: 1px 3px;
+    border-bottom: 1px dotted #9a8e74;
+    display: inline-block;
+    word-break: break-word;
+  }
+  .tele-val.redacted {
+    background: #1c1c1a;
+    color: #c7bfb0;
+    letter-spacing: 1px;
+    padding: 1px 5px;
+    border-bottom: none;
+  }
+  .tele-note {
+    margin-top: 6px;
+    padding: 5px 7px;
+    background: rgba(28,28,26,0.055);
+    border-left: 3px solid var(--ink-soft);
+    font-size: 10.5px;
+    min-height: 36px;
+    color: #2c2b27;
+  }
+
+  /* Seal Slip Layout */
+  .seal-slip-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 4px;
+  }
+  .seal-stamp-area {
+    width: 118px;
+    height: 118px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px dashed #a4987e;
+    background: rgba(255,255,255,0.18);
+    margin: 2px 0;
+  }
+  .seal-slip-row {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    font-size: 10.5px;
+    border-bottom: 1px dotted #9d9278;
+    padding: 2px 2px;
+  }
+
+  /* Stamp Imprint rendered directly on the dossier on verdict */
+  .verdict-imprint {
+    position: absolute;
+    top: 40%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-12deg) scale(1.6);
+    border: 5px double;
+    padding: 8px 20px;
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    background: rgba(232, 223, 200, 0.25);
+    pointer-events: none;
+    z-index: 60;
+    opacity: 0;
+    mix-blend-mode: multiply;
+  }
+  .verdict-imprint.show {
+    animation: stampSlam 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.1) forwards;
+  }
+  .verdict-imprint.APPROVE {
+    color: var(--green);
+    border-color: var(--green);
+  }
+  .verdict-imprint.DENY {
+    color: var(--red);
+    border-color: var(--red);
+  }
+  .verdict-imprint.FLAG {
+    color: #9e6508;
+    border-color: #9e6508;
+  }
+
+  /* Inspection Hotspots */
+  [data-ref] {
+    cursor: pointer;
+    transition: outline 0.12s, background 0.12s, filter 0.12s;
+  }
+  body.inspect-mode [data-ref]:not(g):not(path):not(polygon):not(circle):not(rect):not(line) {
+    outline: 1.5px dashed rgba(201, 138, 28, 0.72);
+    outline-offset: 1px;
+  }
+  body.inspect-mode g[data-ref] {
+    filter: drop-shadow(0 0 2px rgba(201, 138, 28, 0.78));
+  }
+  [data-ref]:hover {
+    filter: brightness(0.95) drop-shadow(0 0 3px rgba(201, 138, 28, 0.9));
+  }
+  [data-ref].sel-active {
+    outline: 2.5px solid var(--amber) !important;
+    outline-offset: 2px;
+    background: rgba(201, 138, 28, 0.24) !important;
+    filter: drop-shadow(0 0 5px rgba(201, 138, 28, 1)) !important;
+  }
+  [data-ref].sel-linked {
+    outline: 2.5px solid var(--red) !important;
+    outline-offset: 2px;
+    background: rgba(181, 42, 42, 0.2) !important;
+    filter: drop-shadow(0 0 5px rgba(181, 42, 42, 0.9)) !important;
+  }
+
+  /* Feedback Citation Toast slipping from top of desk */
+  .citation-banner {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translate(-50%, 130%);
+    width: min(560px, 94%);
+    z-index: 75;
+    padding: 9px 12px;
+    border: 2px solid var(--ink);
+    box-shadow: 0 10px 26px rgba(0,0,0,0.65);
+    transition: transform 0.28s cubic-bezier(0.2, 0.85, 0.25, 1);
+    pointer-events: none;
+    font-size: 11px;
+  }
+  .citation-banner.show {
+    transform: translate(-50%, 0);
+  }
+  .citation-banner.correct {
+    background: #dfebd9;
+    border-color: var(--green-dark);
+    color: #163022;
+  }
+  .citation-banner.strike {
+    background: #f0d7d2;
+    border-color: var(--red-dark);
+    color: #4f1212;
+  }
+  .citation-banner.info {
+    background: #f0e3c1;
+    border-color: var(--amber-dark);
+    color: #3d2804;
+  }
+  .citation-banner strong {
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* RIGHT ZONE: STAMPS, CLOCK, QUOTA, CITATION DRAWER */
+  .zone-controls {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: linear-gradient(180deg, #272d29 0%, #1d221f 100%);
+    border-left: 3px solid #141816;
+    padding: 9px;
+    gap: 8px;
+    overflow-y: auto;
+    color: var(--paper);
+  }
+
+  .panel-box {
+    background: rgba(14, 17, 15, 0.55);
+    border: 1px solid #4c554e;
+    padding: 7px 9px;
+    border-radius: 2px;
+  }
+
+  .panel-label {
+    font-size: 9px;
+    letter-spacing: 1.4px;
+    color: #9ea69c;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .clock-readout {
+    font-size: 26px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    color: #f3d79b;
+    text-align: center;
+    background: #0d100e;
+    border: 2px solid #454d47;
+    padding: 4px 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .clock-readout.urgent {
+    color: #ff5b5b;
+    border-color: var(--red);
+    animation: pulseUrgent 0.8s infinite alternate;
+  }
+
+  .quota-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-weight: bold;
+  }
+  .queue-pips {
+    display: flex;
+    gap: 4px;
+    margin-top: 5px;
+    flex-wrap: wrap;
+  }
+  .q-pip {
+    flex: 1;
+    height: 7px;
+    min-width: 14px;
+    background: #2f3631;
+    border: 1px solid #59635c;
+  }
+  .q-pip.done-ok {
+    background: var(--green);
+    border-color: #6ab58d;
+  }
+  .q-pip.done-bad {
+    background: var(--red);
+    border-color: #e67c7c;
+  }
+  .q-pip.current {
+    background: var(--amber);
+    border-color: #f7d996;
+  }
+
+  /* Strike Lamps */
+  .strikes-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .strike-lamps {
+    display: flex;
+    gap: 8px;
+  }
+  .strike-lamp {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #4b524c, #1a1e1b);
+    border: 2px solid #5e6660;
+    box-shadow: inset 0 1px 4px rgba(0,0,0,0.8);
+    transition: background 0.2s, box-shadow 0.2s;
+  }
+  .strike-lamp.lit {
+    background: radial-gradient(circle at 35% 35%, #ff8282, var(--red) 60%, #5c0f0f);
+    border-color: #ff9c9c;
+    box-shadow: 0 0 10px rgba(215, 50, 50, 0.9);
+  }
+
+  /* Inspect Mode Toggle */
+  .btn-inspect {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px 10px;
+    background: #333c36;
+    color: var(--paper);
+    border: 1.5px solid #6b736c;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .btn-inspect:hover {
+    background: #434e47;
+  }
+  .btn-inspect.active {
+    background: var(--amber);
+    color: #1c1810;
+    border-color: #f7db9e;
+    box-shadow: 0 0 10px rgba(201,138,28,0.4);
+  }
+
+  .evidence-status {
+    font-size: 10px;
+    color: #d6ceb6;
+    line-height: 1.35;
+    min-height: 30px;
+  }
+  .evidence-status.linked {
+    color: #f5d382;
+    font-weight: bold;
+  }
+
+  /* Physical Ink Stamps */
+  .stamps-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .stamp-btn {
+    position: relative;
+    width: 100%;
+    padding: 10px 10px 11px;
+    text-align: left;
+    border-radius: 3px;
+    border: 2px solid #121513;
+    transition: transform 0.08s, box-shadow 0.08s, filter 0.1s;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .stamp-btn:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+  .stamp-btn:active:not(:disabled) {
+    transform: translateY(3px);
+  }
+  .stamp-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .stamp-btn .stamp-title {
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 1.8px;
+    display: block;
+  }
+  .stamp-btn .stamp-sub {
+    font-size: 9px;
+    opacity: 0.85;
+    letter-spacing: 0.6px;
+    display: block;
+  }
+  .stamp-btn .stamp-key {
+    font-size: 10px;
+    font-weight: bold;
+    padding: 2px 5px;
+    border: 1px solid currentColor;
+    border-radius: 2px;
+    opacity: 0.85;
+  }
+
+  .stamp-btn.approve {
+    background: linear-gradient(180deg, #357c5d, var(--green));
+    color: #eef5e9;
+    box-shadow: 0 4px 0 #153828, inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+  .stamp-btn.approve:active:not(:disabled) {
+    box-shadow: 0 1px 0 #153828;
+  }
+
+  .stamp-btn.deny {
+    background: linear-gradient(180deg, #c93737, var(--red));
+    color: #fdf2ee;
+    box-shadow: 0 4px 0 #591111, inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+  .stamp-btn.deny:active:not(:disabled) {
+    box-shadow: 0 1px 0 #591111;
+  }
+
+  .stamp-btn.flag {
+    background: linear-gradient(180deg, #dda02a, var(--amber));
+    color: #1f1708;
+    box-shadow: 0 4px 0 #664207, inset 0 1px 0 rgba(255,255,255,0.25);
+  }
+  .stamp-btn.flag:active:not(:disabled) {
+    box-shadow: 0 1px 0 #664207;
+  }
+
+  /* Citation / Log Drawer */
+  .citation-drawer {
+    flex: 1;
+    min-height: 82px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .drawer-list {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-right: 2px;
+    font-size: 9.5px;
+    scrollbar-width: thin;
+  }
+  .drawer-item {
+    padding: 4px 6px;
+    background: rgba(232,223,200,0.08);
+    border-left: 3px solid #6b736c;
+    color: #dcd4bf;
+  }
+  .drawer-item.ok {
+    border-left-color: #5bb084;
+  }
+  .drawer-item.err {
+    border-left-color: #e05252;
+    background: rgba(181,42,42,0.16);
+  }
+  .drawer-item.pin {
+    border-left-color: var(--amber);
+    color: #f4d892;
+  }
+
+  /* Magnifier cursor ring */
+  #mag-ring {
+    position: fixed;
+    width: 68px;
+    height: 68px;
+    border: 3px solid var(--brass);
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 2px rgba(0,0,0,0.45),
+      inset 0 0 14px rgba(247, 219, 158, 0.25);
+    pointer-events: none;
+    z-index: 800;
+    transform: translate(-50%, -50%);
+    display: none;
+  }
+  #mag-ring::after {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 5px;
+    background: #8b6f38;
+    border: 1px solid #1c1810;
+    bottom: -10px;
+    right: -12px;
+    transform: rotate(45deg);
+    border-radius: 2px;
+  }
+  body.inspect-mode #mag-ring.mag-visible {
+    display: block;
+  }
+
+  /* Contradiction connector line SVG overlay */
+  #link-overlay {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 650;
+  }
+
+  /* ================= MODALS / OVERLAYS ================= */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 13, 11, 0.78);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 950;
+  }
+  .modal-backdrop.active {
+    display: flex;
+  }
+
+  .modal-card {
+    width: min(580px, 95vw);
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 24px 26px;
+    border: 2px solid #9f9273;
+    border-radius: 3px;
+    position: relative;
+    animation: cardDrop 0.28s ease-out;
+  }
+
+  .modal-title {
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    border-bottom: 3px double var(--ink);
+    padding-bottom: 6px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .shift-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .shift-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    align-items: center;
+    padding: 9px 11px;
+    border: 1.5px solid #8f846b;
+    background: rgba(255,255,255,0.22);
+  }
+  .shift-row.locked {
+    opacity: 0.55;
+    background: rgba(28,28,26,0.08);
+  }
+  .shift-row-title {
+    font-weight: bold;
+    font-size: 12.5px;
+    letter-spacing: 0.8px;
+  }
+  .shift-row-sub {
+    font-size: 10.5px;
+    color: var(--ink-soft);
+  }
+
+  .guide-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .guide-pill {
+    padding: 8px;
+    border: 1.5px solid var(--ink);
+    font-size: 10.5px;
+    background: rgba(255,255,255,0.25);
+  }
+  .guide-pill h4 {
+    font-size: 11px;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+    padding: 2px 4px;
+    color: #fff;
+    display: inline-block;
+  }
+  .guide-pill.g-app h4 { background: var(--green); }
+  .guide-pill.g-den h4 { background: var(--red); }
+  .guide-pill.g-flg h4 { background: var(--amber-dark); }
+
+  .audit-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0 14px;
+    font-size: 12px;
+  }
+  .audit-table td {
+    padding: 6px 8px;
+    border-bottom: 1px dashed #8f846b;
+  }
+  .audit-table td:last-child {
+    text-align: right;
+    font-weight: bold;
+  }
+
+  .audit-stamp {
+    display: inline-block;
+    border: 3px double var(--green);
+    color: var(--green);
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    transform: rotate(-6deg);
+  }
+  .audit-stamp.bad {
+    border-color: var(--red);
+    color: var(--red);
+  }
+
+  .modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 10px;
+  }
+
+  .desk-shake {
+    animation: microShake 0.16s ease-out;
+  }
+
+  @keyframes cardDrop {
+    from { opacity: 0; transform: translateY(-18px) rotate(-1.5deg) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) rotate(-0.6deg) scale(1); }
+  }
+  @keyframes slideInDossier {
+    from { opacity: 0; transform: translateY(-55px) rotate(-2deg); }
+    to { opacity: 1; transform: translateY(0) rotate(0); }
+  }
+  @keyframes slideOutDossier {
+    from { opacity: 1; transform: translateY(0); }
+    to { opacity: 0; transform: translateX(120%) rotate(4deg); }
+  }
+  @keyframes stampSlam {
+    0% { opacity: 0; transform: translate(-50%, -50%) rotate(-12deg) scale(2.1); }
+    60% { opacity: 0.94; transform: translate(-50%, -50%) rotate(-12deg) scale(0.94); }
+    100% { opacity: 0.88; transform: translate(-50%, -50%) rotate(-12deg) scale(1); }
+  }
+  @keyframes pulseUrgent {
+    from { box-shadow: 0 0 2px rgba(181,42,42,0.2); }
+    to { box-shadow: 0 0 12px rgba(215,50,50,0.85); }
+  }
+  @keyframes microShake {
+    0% { transform: translate(0,0); }
+    25% { transform: translate(-2px, 2px); }
+    55% { transform: translate(2px, -1px); }
+    100% { transform: translate(0,0); }
+  }
+
+  /* Responsive tablet/narrow viewport */
+  @media (max-width: 1020px) {
+    .desk-grid {
+      grid-template-columns: 1fr 220px;
+      grid-template-rows: 34% 1fr;
+    }
+    .zone-binder {
+      grid-column: 1 / -1;
+      border-right: none;
+      border-bottom: 3px solid #161b18;
+      padding-left: 10px;
+    }
+    .binder-rings {
+      display: none;
+    }
+    .dossier-stage {
+      grid-template-columns: 1fr 1fr;
+    }
+    .guide-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 720px) {
+    html, body {
+      overflow-y: auto;
+    }
+    .desk-grid {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto auto;
+      overflow-y: auto;
+    }
+    .zone-controls {
+      border-left: none;
+      border-top: 3px solid #141816;
+    }
+    .dossier-stage {
+      grid-template-columns: 1fr;
+    }
+    .topbar-pill.hide-sm {
+      display: none;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="grain-overlay"></div>
+<div id="mag-ring"></div>
+<svg id="link-overlay" aria-hidden="true"></svg>
+
+<!-- ================= TITLE SCREEN ================= -->
+<section id="screen-title" class="screen active">
+  <div class="title-dossier paper-card">
+    <span class="title-tab-label">DIR-IV // CCB-1989</span>
+    <div class="title-stamp-classified">RESTRICTED</div>
+    <div class="studio-kicker">Knice Studios Presents</div>
+    <h1 class="title-main">Archive 1989</h1>
+    <div class="title-sub">Central Cartographic Bureau — Valen-Ostrov Borderland Audit</div>
+
+    <div class="title-meta">
+      <span><strong>SHIFTS:</strong> 5 DAYS (OCT 12–16)</span>
+      <span><strong>CAREER PAY:</strong> $<span id="title-salary">0</span></span>
+      <span><strong>UNLOCKED:</strong> <span id="title-unlocked">1</span>/5</span>
+    </div>
+
+    <div class="title-actions">
+      <button id="btn-start-shift" class="btn-bureau primary">Start Shift</button>
+      <button id="btn-shift-select" class="btn-bureau">Shift Select</button>
+      <button id="btn-how-to-play" class="btn-bureau">How To Play</button>
+      <button id="btn-title-audio" class="btn-bureau muted" style="grid-column: 1 / -1;">Audio: On</button>
+    </div>
+  </div>
+  <div class="title-footer">Sector 7 • Cold War Cartographic Verification • v1.0</div>
+</section>
+
+<!-- ================= ACTIVE GAME SCREEN ================= -->
+<section id="screen-game" class="screen">
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="topbar-brand">ARCHIVE 1989</span>
+      <span class="topbar-pill" id="hud-shift-label">SHIFT 1</span>
+      <span class="topbar-pill date" id="hud-date-label">OCT 12, 1989</span>
+      <span class="topbar-pill hide-sm" id="hud-salary-label">PAY: $0</span>
+    </div>
+    <div class="topbar-right">
+      <button class="topbar-btn" id="btn-game-guide">Guide (?)</button>
+      <button class="topbar-btn" id="btn-game-audio">Audio: On</button>
+      <button class="topbar-btn" id="btn-game-pause">Pause (P)</button>
+      <button class="topbar-btn" id="btn-game-menu">Menu</button>
+    </div>
+  </header>
+
+  <main class="desk-grid" id="desk-grid">
+    <!-- LEFT: REFERENCE BINDER -->
+    <aside class="zone-binder">
+      <div class="binder-rings" aria-hidden="true">
+        <div class="binder-ring"></div>
+        <div class="binder-ring"></div>
+        <div class="binder-ring"></div>
+        <div class="binder-ring"></div>
+        <div class="binder-ring"></div>
+      </div>
+
+      <div class="binder-tabs" role="tablist">
+        <button class="binder-tab active" data-tab="atlas" role="tab">Atlas Map</button>
+        <button class="binder-tab" data-tab="directives" role="tab">Directives</button>
+        <button class="binder-tab" data-tab="seals" role="tab">Seals &amp; Codes</button>
+      </div>
+
+      <div class="binder-body paper-card" id="binder-body">
+        <!-- ATLAS TAB -->
+        <div class="binder-page active" id="page-atlas">
+          <div class="binder-heading">
+            <span>Official Reference Atlas</span>
+            <span class="badge" id="atlas-rev-badge">REV 89-A</span>
+          </div>
+          <div class="ref-map-wrap" id="ref-map-container"></div>
+          <div class="ref-legend">
+            <div class="legend-item"><span class="swatch" style="background:#c5ceb8"></span>Ostrov</div>
+            <div class="legend-item"><span class="swatch" style="background:#dcd0b4"></span>Valen</div>
+            <div class="legend-item"><span class="swatch" style="background:#bfcad0"></span>Keld</div>
+            <div class="legend-item"><span class="swatch" style="background:#3e6f8e"></span>River &amp; Flow (&gt;)</div>
+            <div class="legend-item"><span class="swatch" style="background:#443d32"></span>Rail R-1 / R-2</div>
+            <div class="legend-item"><span class="swatch" style="background:#b52a2a"></span>Closed CP / G-9</div>
+          </div>
+        </div>
+
+        <!-- DIRECTIVES TAB -->
+        <div class="binder-page" id="page-directives">
+          <div class="binder-heading">
+            <span>Active Bureau Directives</span>
+            <span class="badge" id="dir-shift-badge">DAY 1</span>
+          </div>
+          <div id="directives-content"></div>
+        </div>
+
+        <!-- SEALS & CODES TAB -->
+        <div class="binder-page" id="page-seals">
+          <div class="binder-heading">
+            <span>Official Seal &amp; Cipher Sheet</span>
+            <span class="badge">VERIFIED</span>
+          </div>
+          <div id="seals-content"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER: ACTIVE COURIER DESK -->
+    <section class="zone-desk" id="zone-desk">
+      <div class="desk-subbar">
+        <div class="desk-view-pills">
+          <button class="view-pill active" data-view="all">ALL</button>
+          <button class="view-pill" data-view="map">MAP</button>
+          <button class="view-pill" data-view="telegram">TELEGRAM</button>
+          <button class="view-pill" data-view="seal">SEAL</button>
+        </div>
+        <div class="desk-hint" id="desk-hint">Inspect courier docs vs. Reference Binder, then stamp.</div>
+      </div>
+
+      <div class="desk-surface" id="desk-surface">
+        <div class="dossier-stage" id="dossier-stage">
+          <!-- BORDER SURVEY MAP CARD -->
+          <article class="doc-card doc-map paper-card" id="card-map">
+            <div class="doc-drag-handle" data-drag="card-map">
+              <span>Border Survey Map — Incoming Courier</span>
+              <span class="doc-meta-tag" id="map-serial-tag">SURVEY #--</span>
+            </div>
+            <div class="survey-map-wrap" id="courier-map-container"></div>
+          </article>
+
+          <!-- COURIER TELEGRAM CARD -->
+          <article class="doc-card doc-telegram paper-card" id="card-telegram">
+            <div class="doc-drag-handle" data-drag="card-telegram">
+              <span>Transit Telegram</span>
+              <span class="doc-meta-tag" id="tele-id-tag">TG-00</span>
+            </div>
+            <div id="courier-telegram-container"></div>
+          </article>
+
+          <!-- OFFICIAL SEAL SLIP CARD -->
+          <article class="doc-card doc-seal paper-card" id="card-seal">
+            <div class="doc-drag-handle" data-drag="card-seal">
+              <span>Official Seal Slip</span>
+              <span class="doc-meta-tag" id="seal-slip-tag">CERT</span>
+            </div>
+            <div id="courier-seal-container"></div>
+          </article>
+
+          <div class="verdict-imprint" id="verdict-imprint">APPROVE</div>
+        </div>
+      </div>
+
+      <div class="citation-banner" id="citation-banner"></div>
+    </section>
+
+    <!-- RIGHT: CONTROLS, CLOCK, STAMPS, CITATION DRAWER -->
+    <aside class="zone-controls">
+      <div class="panel-box">
+        <div class="panel-label"><span>Shift Clock</span><span>REMAINING</span></div>
+        <div class="clock-readout" id="hud-clock">03:00</div>
+      </div>
+
+      <div class="panel-box">
+        <div class="panel-label"><span>Daily Quota</span><span id="hud-case-id">S1-C1</span></div>
+        <div class="quota-row">
+          <span id="hud-quota">0 / 4</span>
+          <span id="hud-acc-mini" style="font-size:11px; color:#b8c0b6;">ACC: --%</span>
+        </div>
+        <div class="queue-pips" id="queue-pips"></div>
+      </div>
+
+      <div class="panel-box">
+        <div class="strikes-row">
+          <div>
+            <div class="panel-label" style="margin-bottom:0">Strikes</div>
+            <div style="font-size:10px; color:#b8c0b6;" id="hud-strike-text">0 / 3 MAX</div>
+          </div>
+          <div class="strike-lamps">
+            <div class="strike-lamp" id="lamp-1"></div>
+            <div class="strike-lamp" id="lamp-2"></div>
+            <div class="strike-lamp" id="lamp-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-box" style="display:flex; flex-direction:column; gap:6px;">
+        <button class="btn-inspect" id="btn-inspect" title="Toggle Magnifying Glass / Hotspot Brackets (I)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="16.5" y1="16.5" x2="21.5" y2="21.5"></line>
+          </svg>
+          Inspect Mode (I)
+        </button>
+        <div class="evidence-status" id="evidence-status">
+          Click a Courier item + Binder rule to pin a contradiction (+$15).
+        </div>
+      </div>
+
+      <div class="stamps-group">
+        <button class="stamp-btn approve" id="stamp-approve">
+          <span>
+            <span class="stamp-title">APPROVE</span>
+            <span class="stamp-sub">All data matches records</span>
+          </span>
+          <span class="stamp-key">A / 1</span>
+        </button>
+        <button class="stamp-btn deny" id="stamp-deny">
+          <span>
+            <span class="stamp-title">DENY</span>
+            <span class="stamp-sub">Clerical / date / name error</span>
+          </span>
+          <span class="stamp-key">D / 2</span>
+        </button>
+        <button class="stamp-btn flag" id="stamp-flag">
+          <span>
+            <span class="stamp-title">FLAG</span>
+            <span class="stamp-sub">Forgery / espionage / border</span>
+          </span>
+          <span class="stamp-key">F / 3</span>
+        </button>
+      </div>
+
+      <div class="panel-box citation-drawer">
+        <div class="panel-label"><span>Citation Drawer</span><span id="drawer-count">0</span></div>
+        <div class="drawer-list" id="drawer-list">
+          <div style="color:#879087; font-style:italic;">Awaiting first dossier...</div>
+        </div>
+      </div>
+    </aside>
+  </main>
+</section>
+
+<!-- ================= SHIFT SELECT MODAL ================= -->
+<div class="modal-backdrop" id="modal-shifts">
+  <div class="modal-card paper-card">
+    <div class="modal-title">
+      <span>Shift Selection</span>
+      <span class="doc-meta-tag">OCT 1989</span>
+    </div>
+    <div class="shift-grid" id="shift-select-list"></div>
+    <div class="modal-actions">
+      <button class="btn-bureau muted" id="btn-reset-save">Reset Save</button>
+      <button class="btn-bureau" data-close="modal-shifts">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= HOW TO PLAY MODAL ================= -->
+<div class="modal-backdrop" id="modal-guide">
+  <div class="modal-card paper-card">
+    <div class="modal-title">
+      <span>Bureau Field Manual</span>
+      <span class="doc-meta-tag">SOP-89</span>
+    </div>
+    <p style="font-size:11.5px; margin-bottom:10px;">
+      Cross-reference every incoming <strong>Courier Dossier</strong> (Survey Map, Transit Telegram, Seal Slip)
+      against your <strong>Reference Binder</strong> tabs (Atlas Map, Directives, Seals &amp; Codes) before the shift clock expires.
+    </p>
+    <div class="guide-grid">
+      <div class="guide-pill g-app">
+        <h4>APPROVE (A/1)</h4>
+        Every detail matches the Atlas Map, active date window, open checkpoints, cipher code, and official regional seal.
+      </div>
+      <div class="guide-pill g-den">
+        <h4>DENY (D/2)</h4>
+        Clerical errors only: expired/future date, outdated pre-1989 city name, wrong regional cipher prefix, or routing via a closed checkpoint.
+      </div>
+      <div class="guide-pill g-flg">
+        <h4>FLAG (F/3)</h4>
+        Espionage or forgery: altered border/Tarkov enclave, reversed/bent river, forged seal shape/color/serial, phantom rail R-3, Sector G-9 grid, or [REDACTED] code.
+      </div>
+    </div>
+    <div class="dir-block">
+      <div class="dir-block-title">Evidence Pinning (+$15 Bonus) &amp; Controls</div>
+      Toggle <strong>Inspect Mode (I)</strong> to reveal clickable hotspot brackets and the magnifying ring.
+      Click <strong>1 element on the Courier Dossier</strong> and <strong>1 matching rule in the Reference Binder</strong> to pin a contradiction before stamping.
+      If a dossier contains both a clerical error and a forgery, <strong>always FLAG</strong> it.
+      <br><br>
+      <strong>Shortcuts:</strong> <code>A/1</code> Approve • <code>D/2</code> Deny • <code>F/3</code> Flag • <code>I</code> Inspect • <code>P/Esc</code> Pause • <code>R</code> Retry
+    </div>
+    <div class="modal-actions">
+      <button class="btn-bureau primary" style="grid-column:auto; padding:9px 18px;" data-close="modal-guide">Understood</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= PAUSE MODAL ================= -->
+<div class="modal-backdrop" id="modal-pause">
+  <div class="modal-card paper-card" style="max-width:400px; text-align:center;">
+    <div class="modal-title" style="justify-content:center;">
+      <span>Shift Paused</span>
+    </div>
+    <p style="font-size:12px; color:var(--ink-soft); margin-bottom:14px;">
+      Shift timer is halted. Desk dossiers remain secured.
+    </p>
+    <div class="modal-actions" style="justify-content:center; flex-direction:column;">
+      <button class="btn-bureau primary" id="btn-resume">Resume Shift</button>
+      <button class="btn-bureau" id="btn-restart-shift">Restart Shift (R)</button>
+      <button class="btn-bureau muted" id="btn-pause-menu">Return to Title</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= END-OF-SHIFT AUDIT MODAL ================= -->
+<div class="modal-backdrop" id="modal-audit">
+  <div class="modal-card paper-card">
+    <div class="modal-title">
+      <span id="audit-heading">Bureau Shift Audit</span>
+      <span class="audit-stamp" id="audit-stamp-badge">CLEARED</span>
+    </div>
+    <div style="font-size:11.5px; color:var(--ink-soft); margin-bottom:8px;" id="audit-shift-sub"></div>
+    <table class="audit-table" id="audit-table"></table>
+    <div class="dir-block" id="audit-remark" style="font-size:11px;"></div>
+    <div class="modal-actions" id="audit-actions"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =====================================================================
+   * 1. CONFIG & CONSTANTS
+   * ===================================================================== */
+  const CONFIG = {
+    SAVE_KEY: 'KniceArchive1989_v1',
+    MAX_STRIKES: 3,
+    BASE_CASE_PAY: 25,
+    EVIDENCE_BONUS: 15,
+    TIME_BONUS_PER_10S: 3,
+    RANKS: [
+      { min: 98, title: 'Chief Archivist' },
+      { min: 88, title: 'Senior Cartographer' },
+      { min: 75, title: 'Desk Analyst II' },
+      { min: 60, title: 'Junior Analyst' },
+      { min: 0,  title: 'Probationary Clerk' }
+    ]
+  };
+
+  /* =====================================================================
+   * 2. PROCEDURAL WEB AUDIO SYNTHESIZER
+   * ===================================================================== */
+  const AUDIO = (() => {
+    let ctx = null;
+    let muted = false;
+
+    function ensure() {
+      if (muted) return null;
+      if (!ctx) {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          ctx = new AC();
+        } catch (e) {
+          return null;
+        }
+      }
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      return ctx;
+    }
+
+    function noiseBuffer(duration) {
+      const c = ensure();
+      if (!c) return null;
+      const len = Math.floor(c.sampleRate * duration);
+      const buf = c.createBuffer(1, len, c.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = (Math.random() * 2 - 1);
+      }
+      return buf;
+    }
+
+    return {
+      isMuted() { return muted; },
+      setMuted(m) { muted = !!m; },
+      unlock() { ensure(); },
+
+      playPaperSlide() {
+        const c = ensure();
+        if (!c) return;
+        const now = c.currentTime;
+        const src = c.createBufferSource();
+        src.buffer = noiseBuffer(0.24);
+        const filter = c.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1100, now);
+        filter.frequency.exponentialRampToValueAtTime(2400, now + 0.14);
+        filter.Q.value = 1.6;
+        const gain = c.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.11, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.23);
+        src.connect(filter).connect(gain).connect(c.destination);
+        src.start(now);
+        src.stop(now + 0.24);
+      },
+
+      playPageFlip() {
+        const c = ensure();
+        if (!c) return;
+        const now = c.currentTime;
+        const src = c.createBufferSource();
+        src.buffer = noiseBuffer(0.11);
+        const filter = c.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.setValueAtTime(1500, now);
+        const gain = c.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.08, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        src.connect(filter).connect(gain).connect(c.destination);
+        src.start(now);
+        src.stop(now + 0.11);
+      },
+
+      playTypeTick() {
+        const c = ensure();
+        if (!c) return;
+        const now = c.currentTime;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(1750 + Math.random() * 450, now);
+        osc.frequency.exponentialRampToValueAtTime(420, now + 0.014);
+        gain.gain.setValueAtTime(0.022, now);
+        gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.016);
+        osc.connect(gain).connect(c.destination);
+        osc.start(now);
+        osc.stop(now + 0.018);
+      },
+
+      playStampThud(verdict) {
+        const c = ensure();
+        if (!c) return;
+        const now = c.currentTime;
+        // Heavy muffled rubber thump
+        const osc = c.createOscillator();
+        const gOsc = c.createGain();
+        osc.type = 'triangle';
+        const baseFreq = verdict === 'APPROVE' ? 128 : verdict === 'DENY' ? 112 : 148;
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(42, now + 0.14);
+        gOsc.gain.setValueAtTime(0.32, now);
+        gOsc.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.connect(gOsc).connect(c.destination);
+        osc.start(now);
+        osc.stop(now + 0.17);
+
+        // Wooden desk clack burst
+        const src = c.createBufferSource();
+        src.buffer = noiseBuffer(0.07);
+        const f = c.createBiquadFilter();
+        f.type = 'lowpass';
+        f.frequency.value = verdict === 'FLAG' ? 1400 : 880;
+        const gN = c.createGain();
+        gN.gain.setValueAtTime(0.18, now);
+        gN.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+        src.connect(f).connect(gN).connect(c.destination);
+        src.start(now);
+        src.stop(now + 0.07);
+      },
+
+      playErrorBuzz() {
+        const c = ensure();
+        if (!c) return;
+        const now = c.currentTime;
+        [152, 146].forEach(freq => {
+          const osc = c.createOscillator();
+          const filter = c.createBiquadFilter();
+          const gain = c.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, now);
+          filter.type = 'lowpass';
+          filter.frequency.value = 620;
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.09, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+          osc.connect(filter).connect(gain).connect(c.destination);
+          osc.start(now);
+          osc.stop(now + 0.33);
+        });
+      },
+
+      playEvidencePin() {
+        const c = ensure();
+        if (!c) return;
+        const now = c.currentTime;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(660, now);
+        osc.frequency.setValueAtTime(880, now + 0.055);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.connect(gain).connect(c.destination);
+        osc.start(now);
+        osc.stop(now + 0.23);
+      },
+
+      playNoMatch() {
+        const c = ensure();
+        if (!c) return;
+        const now = c.currentTime;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(210, now);
+        osc.frequency.exponentialRampToValueAtTime(160, now + 0.1);
+        gain.gain.setValueAtTime(0.07, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.connect(gain).connect(c.destination);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      },
+
+      playShiftBell() {
+        const c = ensure();
+        if (!c) return;
+        const now = c.currentTime;
+        [1046, 2093, 2790].forEach((freq, i) => {
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          const vol = i === 0 ? 0.14 : i === 1 ? 0.06 : 0.03;
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.0005, now + 1.15 - i * 0.22);
+          osc.connect(gain).connect(c.destination);
+          osc.start(now);
+          osc.stop(now + 1.2);
+        });
+      }
+    };
+  })();
+
+  /* =====================================================================
+   * 3. SAVE MANAGER (localStorage)
+   * ===================================================================== */
+  const STORAGE = (() => {
+    const defaults = {
+      unlockedShifts: 1,
+      totalSalary: 0,
+      muted: false,
+      bestByShift: {}
+    };
+
+    function load() {
+      try {
+        const raw = localStorage.getItem(CONFIG.SAVE_KEY);
+        if (!raw) return structuredClone(defaults);
+        const parsed = JSON.parse(raw);
+        return {
+          unlockedShifts: Math.max(1, Math.min(5, Number(parsed.unlockedShifts) || 1)),
+          totalSalary: Math.max(0, Number(parsed.totalSalary) || 0),
+          muted: Boolean(parsed.muted),
+          bestByShift: (parsed.bestByShift && typeof parsed.bestByShift === 'object') ? parsed.bestByShift : {}
+        };
+      } catch (e) {
+        return structuredClone(defaults);
+      }
+    }
+
+    let state = load();
+
+    function save() {
+      try {
+        localStorage.setItem(CONFIG.SAVE_KEY, JSON.stringify(state));
+      } catch (e) {
+        /* ignore storage quota/sandbox errors */
+      }
+    }
+
+    return {
+      get() { return state; },
+      setMuted(m) {
+        state.muted = !!m;
+        AUDIO.setMuted(state.muted);
+        save();
+      },
+      recordShiftComplete(shiftNum, accuracy, rankTitle, salaryEarned) {
+        state.totalSalary += salaryEarned;
+        if (shiftNum >= state.unlockedShifts && shiftNum < 5) {
+          state.unlockedShifts = shiftNum + 1;
+        }
+        const prev = state.bestByShift[shiftNum];
+        if (!prev || accuracy > prev.accuracy) {
+          state.bestByShift[shiftNum] = { accuracy, rank: rankTitle };
+        }
+        save();
+      },
+      reset() {
+        state = structuredClone(defaults);
+        AUDIO.setMuted(false);
+        save();
+      }
+    };
+  })();
+
+  /* =====================================================================
+   * 4. RULEBOOK & DIRECTIVES
+   * ===================================================================== */
+  const RULEBOOK = {
+    regions: {
+      OSTROV: {
+        name: 'OSTROV',
+        color: '#c5ceb8',
+        sealShape: 'circle',
+        sealShapeLabel: 'Circle',
+        sealColor: '#26466d',
+        sealColorLabel: 'Slate-Blue',
+        sealPrefix: 'OS-',
+        cipherPrefix: 'CCB-O',
+        emblem: 'star'
+      },
+      VALEN: {
+        name: 'VALEN',
+        color: '#dcd0b4',
+        sealShape: 'octagon',
+        sealShapeLabel: 'Octagon',
+        sealColor: '#8f2424',
+        sealColorLabel: 'Crimson-Red',
+        sealPrefix: 'VL-',
+        cipherPrefix: 'CCB-V',
+        emblem: 'diamond'
+      },
+      KELD: {
+        name: 'KELD',
+        color: '#bfcad0',
+        sealShape: 'shield',
+        sealShapeLabel: 'Shield',
+        sealColor: '#2d5a40',
+        sealColorLabel: 'Olive-Green',
+        sealPrefix: 'KL-',
+        cipherPrefix: 'CCB-K',
+        emblem: 'chevron'
+      }
+    },
+
+    cities: [
+      { key: 'mirn',   official: 'MIRN',       outdated: 'NOVOGRAD', region: 'OSTROV' },
+      { key: 'breg',   official: 'BREG',       outdated: 'BRENOV',   region: 'OSTROV' },
+      { key: 'kord',   official: 'KORD',       outdated: 'VONBERG',  region: 'VALEN' },
+      { key: 'vilna',  official: 'PORT VILNA', outdated: 'EASTPORT', region: 'VALEN' },
+      { key: 'selin',  official: 'SELIN',      outdated: 'KELDBURG', region: 'KELD' },
+      { key: 'tarkov', official: 'TARKOV',     outdated: 'OLD TARK', region: 'ENCLAVE' }
+    ],
+
+    checkpoints: [
+      { id: 'CP-01', name: 'Iron Bridge',    route: 'Ostrov ↔ Valen' },
+      { id: 'CP-02', name: 'North Causeway', route: 'Ostrov ↔ Valen' },
+      { id: 'CP-03', name: 'South Gate',     route: 'Keld ↔ Valen' },
+      { id: 'CP-04', name: 'Selin Viaduct',  route: 'Keld ↔ Ostrov' }
+    ],
+
+    shifts: [
+      {
+        num: 1,
+        day: 'Day 1',
+        title: 'Orientation',
+        dateLabel: 'OCT 12, 1989',
+        dateStart: '1989-10-10',
+        dateEnd: '1989-10-12',
+        clockSec: 180,
+        revBadge: 'REV 89-A',
+        tarkovOwner: 'OSTROV',
+        closedCP: [],
+        requireRegionalCipher: false,
+        restrictGridG9: false,
+        forbidRedacted: false,
+        brief: 'Verify telegram date window, official 1989 city names, and Tarkov Pocket sovereignty (currently OSTROV).',
+        newRules: []
+      },
+      {
+        num: 2,
+        day: 'Day 2',
+        title: 'Border Revision',
+        dateLabel: 'OCT 13, 1989',
+        dateStart: '1989-10-11',
+        dateEnd: '1989-10-13',
+        clockSec: 200,
+        revBadge: 'REV 89-B',
+        tarkovOwner: 'VALEN',
+        closedCP: [],
+        requireRegionalCipher: false,
+        restrictGridG9: false,
+        forbidRedacted: false,
+        brief: 'Tarkov Pocket has been ceded to VALEN under Directive 89-04. Verify river directional arrows carefully.',
+        newRules: [
+          'DIR 89-04: Tarkov Pocket belongs to VALEN (treat OSTROV maps as forged border tampering — FLAG).',
+          'DIR 89-05: Sova River flows WEST → EAST through BREG. Dran River flows NORTH → SOUTH.'
+        ]
+      },
+      {
+        num: 3,
+        day: 'Day 3',
+        title: 'The Transit Freeze',
+        dateLabel: 'OCT 14, 1989',
+        dateStart: '1989-10-12',
+        dateEnd: '1989-10-14',
+        clockSec: 205,
+        revBadge: 'REV 89-C',
+        tarkovOwner: 'VALEN',
+        closedCP: ['CP-02'],
+        requireRegionalCipher: true,
+        restrictGridG9: false,
+        forbidRedacted: false,
+        brief: 'Checkpoint CP-02 is CLOSED. Telegram ciphers must now match regional letters. Watch for phantom rail lines.',
+        newRules: [
+          'DIR 89-07: CP-02 (North Causeway) is CLOSED. Routing through CP-02 → DENY.',
+          'DIR 89-08: Regional cipher prefixes mandatory: CCB-O (Ostrov), CCB-V (Valen), CCB-K (Keld). Wrong letter → DENY.',
+          'DIR 89-09: Only Rail R-1 and R-2 exist. Any drawn R-3 spur → FLAG.'
+        ]
+      },
+      {
+        num: 4,
+        day: 'Day 4',
+        title: 'Forged Seals',
+        dateLabel: 'OCT 15, 1989',
+        dateStart: '1989-10-13',
+        dateEnd: '1989-10-15',
+        clockSec: 220,
+        revBadge: 'REV 89-D',
+        tarkovOwner: 'VALEN',
+        closedCP: ['CP-02'],
+        requireRegionalCipher: true,
+        restrictGridG9: true,
+        forbidRedacted: false,
+        brief: 'Inspect every regional seal closely: shape, ink color, and serial prefix. Sector G-9 is now restricted.',
+        newRules: [
+          'DIR 89-11: Sector G-9 (eastern Valen) is a RESTRICTED military zone. Grid overlay on map → FLAG.',
+          'DIR 89-12: Verify Seal Shape, Ink Color, and Serial Prefix against the Seals & Codes sheet. Any mismatch → FLAG.'
+        ]
+      },
+      {
+        num: 5,
+        day: 'Day 5',
+        title: 'Final Audit',
+        dateLabel: 'OCT 16, 1989',
+        dateStart: '1989-10-14',
+        dateEnd: '1989-10-16',
+        clockSec: 190,
+        revBadge: 'REV 89-E',
+        tarkovOwner: 'VALEN',
+        closedCP: ['CP-02', 'CP-04'],
+        requireRegionalCipher: true,
+        restrictGridG9: true,
+        forbidRedacted: true,
+        brief: 'Full rulebook active under tightened clock. CP-04 is now closed. Redacted auth codes are forbidden.',
+        newRules: [
+          'DIR 89-14: CP-04 (Selin Viaduct) is now CLOSED alongside CP-02 → DENY.',
+          'DIR 89-15: [REDACTED] authorization codes indicate concealment → FLAG.'
+        ]
+      }
+    ]
+  };
+
+  /* =====================================================================
+   * 5. PROCEDURAL SVG MAP RENDERER
+   * ===================================================================== */
+  const MAP_RENDERER = (() => {
+    function renderArrow(x, y, angleDeg, color) {
+      return `<polygon points="-6,-4 6,0 -6,4" fill="${color}" stroke="#1c2f3b" stroke-width="0.6" transform="translate(${x},${y}) rotate(${angleDeg})"/>`;
+    }
+
+    /**
+     * Generates a crisp procedural Cold War SVG map.
+     * @param {Object} opts
+     *   mode: 'ref' | 'courier'
+     *   tarkovOwner: 'OSTROV' | 'VALEN'
+     *   sovaReversed: bool
+     *   sovaSkipsBreg: bool
+     *   dranReversed: bool
+     *   phantomRail: bool
+     *   showGridG9: bool       (true on courier = unauthorized overlay)
+     *   closedCP: string[]
+     *   cityOverrides: { [cityKey]: string }
+     *   showOldBorderNote: bool
+     */
+    function render(opts) {
+      const p = opts.mode === 'ref' ? 'ref' : 'courier';
+      const tarkovFill = opts.tarkovOwner === 'VALEN' ? '#dcd0b4' : '#c5ceb8';
+      const tarkovLabelColor = opts.tarkovOwner === 'VALEN' ? '#6b3b18' : '#263a2a';
+      const isClosed = id => (opts.closedCP || []).includes(id);
+
+      const cityName = (key, def) => (opts.cityOverrides && opts.cityOverrides[key]) ? opts.cityOverrides[key] : def;
+
+      // Sova River path (normal passes cleanly right by BREG at 165,168)
+      const sovaPath = opts.sovaSkipsBreg
+        ? 'M 0,152 C 55,160 85,205 162,226 C 228,242 268,215 320,204 C 385,192 435,232 496,262 L 560,282'
+        : 'M 0,152 C 55,164 115,176 168,172 C 218,168 258,196 318,204 C 382,212 436,236 496,262 L 560,282';
+
+      // Sova arrow positions & directions
+      const sovaArrows = opts.sovaSkipsBreg
+        ? [
+            { x: 96, y: 196, a: opts.sovaReversed ? 212 : 32 },
+            { x: 196, y: 230, a: opts.sovaReversed ? 182 : 2 },
+            { x: 356, y: 205, a: opts.sovaReversed ? 192 : 12 },
+            { x: 472, y: 252, a: opts.sovaReversed ? 204 : 24 }
+          ]
+        : [
+            { x: 95, y: 168, a: opts.sovaReversed ? 190 : 10 },
+            { x: 220, y: 178, a: opts.sovaReversed ? 196 : 16 },
+            { x: 350, y: 208, a: opts.sovaReversed ? 190 : 10 },
+            { x: 472, y: 252, a: opts.sovaReversed ? 204 : 24 }
+          ];
+
+      // Dran River (flows N -> S from KORD down to Port Vilna basin)
+      const dranPath = 'M 382,0 C 378,60 398,108 394,158 C 390,206 420,238 430,278 C 438,314 454,352 468,400';
+      const dranArrows = [
+        { x: 388, y: 80,  a: opts.dranReversed ? -82 : 98 },
+        { x: 394, y: 176, a: opts.dranReversed ? -92 : 88 },
+        { x: 432, y: 292, a: opts.dranReversed ? -104 : 76 }
+      ];
+
+      // Checkpoints
+      const cpMeta = [
+        { id: 'CP-01', x: 274, y: 190, labelDy: -10 },
+        { id: 'CP-02', x: 288, y: 82,  labelDy: -10 },
+        { id: 'CP-03', x: 250, y: 318, labelDy: 17 },
+        { id: 'CP-04', x: 112, y: 268, labelDy: 17 }
+      ];
+
+      const cpMarkup = cpMeta.map(cp => {
+        const closed = isClosed(cp.id);
+        const refId = cp.id.toLowerCase().replace('-', '');
+        const fill = closed ? '#b52a2a' : '#2d6a4f';
+        const ring = closed ? '#5e0e0e' : '#183b2b';
+        return `
+          <g data-ref="${p}:map_${refId}" class="map-hotspot">
+            <rect x="${cp.x - 7}" y="${cp.y - 7}" width="14" height="14" rx="2" fill="${fill}" stroke="${ring}" stroke-width="1.5"/>
+            ${closed
+              ? `<line x1="${cp.x - 4}" y1="${cp.y - 4}" x2="${cp.x + 4}" y2="${cp.y + 4}" stroke="#fff" stroke-width="1.8"/><line x1="${cp.x + 4}" y1="${cp.y - 4}" x2="${cp.x - 4}" y2="${cp.y + 4}" stroke="#fff" stroke-width="1.8"/>`
+              : `<rect x="${cp.x - 2.5}" y="${cp.y - 2.5}" width="5" height="5" fill="#f2ead5"/>`}
+            <text x="${cp.x}" y="${cp.y + cp.labelDy}" text-anchor="middle" font-size="8.5" font-weight="bold" fill="${closed ? '#8c1818' : '#1c1c1a'}" font-family="Courier New, monospace">${cp.id}${closed ? ' X' : ''}</text>
+          </g>`;
+      }).join('');
+
+      // Optional unauthorized military grid overlay (Shift 4/5)
+      const gridG9Markup = opts.showGridG9
+        ? `
+          <g data-ref="courier:map_grid">
+            <rect x="404" y="42" width="136" height="132" fill="rgba(181,42,42,0.14)" stroke="#8f1c1c" stroke-width="1.8" stroke-dasharray="5,3"/>
+            <line x1="449" y1="42" x2="449" y2="174" stroke="#8f1c1c" stroke-width="0.9" stroke-dasharray="3,3"/>
+            <line x1="494" y1="42" x2="494" y2="174" stroke="#8f1c1c" stroke-width="0.9" stroke-dasharray="3,3"/>
+            <line x1="404" y1="86" x2="540" y2="86" stroke="#8f1c1c" stroke-width="0.9" stroke-dasharray="3,3"/>
+            <line x1="404" y1="130" x2="540" y2="130" stroke="#8f1c1c" stroke-width="0.9" stroke-dasharray="3,3"/>
+            <text x="472" y="64" text-anchor="middle" font-size="11" font-weight="bold" fill="#8f1c1c" font-family="Courier New, monospace">GRID G-9</text>
+            <text x="472" y="77" text-anchor="middle" font-size="7.8" font-weight="bold" fill="#8f1c1c" font-family="Courier New, monospace">ARTILLERY 44-B</text>
+          </g>`
+        : (opts.mode === 'ref' && opts.markRefG9
+            ? `<g data-ref="ref:dir_grid">
+                <rect x="404" y="42" width="136" height="132" fill="rgba(181,42,42,0.06)" stroke="#8f1c1c" stroke-width="1.2" stroke-dasharray="4,4"/>
+                <text x="472" y="112" text-anchor="middle" font-size="9" font-weight="bold" fill="#8f1c1c" opacity="0.8" font-family="Courier New, monospace">G-9 RESTRICTED</text>
+                <text x="472" y="123" text-anchor="middle" font-size="7.5" fill="#8f1c1c" opacity="0.8" font-family="Courier New, monospace">NO SURVEY GRID</text>
+              </g>`
+            : '');
+
+      // Phantom rail R-3 (illegal/nonexistent line)
+      const phantomRailMarkup = opts.phantomRail
+        ? `
+          <g data-ref="courier:map_rail">
+            <path d="M 96,104 C 82,175 112,248 124,332" fill="none" stroke="#8f1c1c" stroke-width="3.2" stroke-dasharray="7,4"/>
+            <rect x="48" y="218" width="46" height="14" rx="2" fill="#efe4ca" stroke="#8f1c1c" stroke-width="1"/>
+            <text x="71" y="228" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#8f1c1c" font-family="Courier New, monospace">R-3</text>
+          </g>`
+        : '';
+
+      // Subtle paper fold lines for courier maps
+      const foldLines = opts.mode === 'courier'
+        ? `<line x1="280" y1="0" x2="280" y2="400" stroke="rgba(60,50,35,0.12)" stroke-width="1.5"/>
+           <line x1="0" y1="200" x2="560" y2="200" stroke="rgba(60,50,35,0.1)" stroke-width="1.2"/>`
+        : '';
+
+      const uid = opts.uid || (opts.mode + '-' + Math.random().toString(36).slice(2, 7));
+
+      return `
+      <svg viewBox="0 0 560 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Borderland Cartographic Map">
+        <defs>
+          <pattern id="grid-${uid}" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(48,44,35,0.14)" stroke-width="0.6"/>
+          </pattern>
+          <pattern id="hatch-${uid}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="8" stroke="rgba(65,45,25,0.18)" stroke-width="1.8"/>
+          </pattern>
+        </defs>
+
+        <!-- Base background -->
+        <rect width="560" height="400" fill="#d8ceb4"/>
+
+        <!-- OSTROV (North-West) -->
+        <path d="M 0,0 L 302,0 L 292,70 L 284,128 L 268,186 L 246,246 L 210,264 L 112,268 L 0,278 Z"
+              fill="#c5ceb8" stroke="#474d42" stroke-width="1.6"/>
+
+        <!-- VALEN (East & South-East) -->
+        <path d="M 302,0 L 560,0 L 560,400 L 268,400 L 250,318 L 246,246 L 268,186 L 284,128 L 292,70 Z"
+              fill="#dcd0b4" stroke="#474d42" stroke-width="1.6"/>
+
+        <!-- KELD (South-West) -->
+        <path d="M 0,278 L 112,268 L 210,264 L 246,246 L 250,318 L 268,400 L 0,400 Z"
+              fill="#bfcad0" stroke="#474d42" stroke-width="1.6"/>
+
+        <!-- Subtle cartographic grid overlay -->
+        <rect width="560" height="400" fill="url(#grid-${uid})" pointer-events="none"/>
+
+        <!-- TARKOV POCKET ENCLAVE -->
+        <g data-ref="${p}:map_tarkov">
+          <path d="M 224,114 L 288,104 L 306,136 L 284,168 L 228,160 Z"
+                fill="${tarkovFill}" stroke="#2f2a22" stroke-width="2.1" stroke-dasharray="${opts.tarkovOwner === 'VALEN' ? 'none' : '4,2'}"/>
+          <path d="M 224,114 L 288,104 L 306,136 L 284,168 L 228,160 Z"
+                fill="url(#hatch-${uid})" pointer-events="none"/>
+          <text x="263" y="128" text-anchor="middle" font-size="7.4" font-weight="bold" fill="${tarkovLabelColor}" font-family="Courier New, monospace">[${opts.tarkovOwner}]</text>
+          <circle cx="263" cy="140" r="3.2" fill="#1c1c1a"/>
+          <text x="263" y="155" text-anchor="middle" font-size="8.0" fill="#1c1c1a" font-weight="bold" font-family="Courier New, monospace">${cityName('tarkov', 'TARKOV')}</text>
+        </g>
+
+        <!-- Dashed international borders -->
+        <path d="M 302,0 L 292,70 L 284,128 L 268,186 L 246,246 L 250,318 L 268,400"
+              fill="none" stroke="#2c2a26" stroke-width="2.2" stroke-dasharray="9,4"/>
+        <path d="M 0,278 L 112,268 L 210,264 L 246,246"
+              fill="none" stroke="#2c2a26" stroke-width="2.2" stroke-dasharray="9,4"/>
+
+        <!-- Region Watermark Names -->
+        <text x="200" y="38" text-anchor="middle" font-size="22" font-weight="bold" letter-spacing="6" fill="rgba(35,46,35,0.34)" font-family="Courier New, monospace">OSTROV</text>
+        <text x="454" y="36" text-anchor="middle" font-size="22" font-weight="bold" letter-spacing="6" fill="rgba(68,52,30,0.34)" font-family="Courier New, monospace">VALEN</text>
+        <text x="86" y="378" text-anchor="middle" font-size="22" font-weight="bold" letter-spacing="6" fill="rgba(30,45,56,0.34)" font-family="Courier New, monospace">KELD</text>
+
+        <!-- SOVA RIVER -->
+        <g data-ref="${p}:map_sova">
+          <path d="${sovaPath}" fill="none" stroke="#1e3c4f" stroke-width="9" stroke-linecap="round" opacity="0.25"/>
+          <path d="${sovaPath}" fill="none" stroke="#3c7394" stroke-width="5.2" stroke-linecap="round"/>
+          ${sovaArrows.map(a => renderArrow(a.x, a.y, a.a, '#f2ead5')).join('')}
+          <text x="58" y="${opts.sovaSkipsBreg ? '210' : '152'}" font-size="8.5" font-style="italic" font-weight="bold" fill="#1b435c" font-family="Courier New, monospace">R. SOVA</text>
+        </g>
+
+        <!-- DRAN RIVER -->
+        <g data-ref="${p}:map_dran">
+          <path d="${dranPath}" fill="none" stroke="#1e3c4f" stroke-width="8" stroke-linecap="round" opacity="0.25"/>
+          <path d="${dranPath}" fill="none" stroke="#3c7394" stroke-width="4.6" stroke-linecap="round"/>
+          ${dranArrows.map(a => renderArrow(a.x, a.y, a.a, '#f2ead5')).join('')}
+          <text x="408" y="128" font-size="8.5" font-style="italic" font-weight="bold" fill="#1b435c" font-family="Courier New, monospace">R. DRAN</text>
+        </g>
+
+        <!-- OFFICIAL RAIL LINES (R-1 & R-2) -->
+        <g data-ref="${p}:map_rail">
+          <!-- R-1: MIRN -> BREG -> CP-01 -> KORD -> PORT VILNA -->
+          <path d="M 96,104 L 165,168 L 274,190 L 348,128 L 482,256" fill="none" stroke="#3c372f" stroke-width="2.6"/>
+          <path d="M 96,104 L 165,168 L 274,190 L 348,128 L 482,256" fill="none" stroke="#e8dfc8" stroke-width="1.3" stroke-dasharray="5,5"/>
+          <rect x="304" y="148" width="24" height="12" rx="1" fill="#e8dfc8" stroke="#3c372f" stroke-width="0.9"/>
+          <text x="316" y="157" text-anchor="middle" font-size="7.5" font-weight="bold" fill="#1c1c1a" font-family="Courier New, monospace">R-1</text>
+
+          <!-- R-2: SELIN -> CP-03 -> PORT VILNA -->
+          <path d="M 124,332 L 250,318 L 368,308 L 482,256" fill="none" stroke="#3c372f" stroke-width="2.6"/>
+          <path d="M 124,332 L 250,318 L 368,308 L 482,256" fill="none" stroke="#e8dfc8" stroke-width="1.3" stroke-dasharray="5,5"/>
+          <rect x="318" y="305" width="24" height="12" rx="1" fill="#e8dfc8" stroke="#3c372f" stroke-width="0.9"/>
+          <text x="330" y="314" text-anchor="middle" font-size="7.5" font-weight="bold" fill="#1c1c1a" font-family="Courier New, monospace">R-2</text>
+        </g>
+
+        ${phantomRailMarkup}
+        ${gridG9Markup}
+
+        <!-- CITIES -->
+        <g data-ref="${p}:map_mirn">
+          <rect x="91" y="99" width="10" height="10" fill="#1c1c1a" stroke="#e8dfc8" stroke-width="1.2"/>
+          <text x="96" y="92" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1c1c1a" font-family="Courier New, monospace">${cityName('mirn', 'MIRN')}</text>
+        </g>
+        <g data-ref="${p}:map_breg">
+          <circle cx="165" cy="168" r="4.5" fill="#1c1c1a" stroke="#e8dfc8" stroke-width="1"/>
+          <text x="165" y="156" text-anchor="middle" font-size="10" font-weight="bold" fill="#1c1c1a" font-family="Courier New, monospace">${cityName('breg', 'BREG')}</text>
+        </g>
+        <g data-ref="${p}:map_kord">
+          <circle cx="348" cy="128" r="4.8" fill="#1c1c1a" stroke="#e8dfc8" stroke-width="1"/>
+          <text x="348" y="116" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1c1c1a" font-family="Courier New, monospace">${cityName('kord', 'KORD')}</text>
+        </g>
+        <g data-ref="${p}:map_vilna">
+          <rect x="477" y="251" width="10" height="10" fill="#1c1c1a" stroke="#e8dfc8" stroke-width="1.2"/>
+          <text x="482" y="276" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1c1c1a" font-family="Courier New, monospace">${cityName('vilna', 'PORT VILNA')}</text>
+        </g>
+        <g data-ref="${p}:map_selin">
+          <rect x="119" y="327" width="10" height="10" fill="#1c1c1a" stroke="#e8dfc8" stroke-width="1.2"/>
+          <text x="124" y="352" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1c1c1a" font-family="Courier New, monospace">${cityName('selin', 'SELIN')}</text>
+        </g>
+
+        <!-- CHECKPOINTS -->
+        ${cpMarkup}
+
+        <!-- Compass Rose -->
+        <g transform="translate(516, 358)">
+          <circle cx="0" cy="0" r="22" fill="rgba(232,223,200,0.72)" stroke="#3e3a30" stroke-width="1.2"/>
+          <polygon points="0,-16 4,0 0,-3 -4,0" fill="#1c1c1a"/>
+          <polygon points="0,16 4,0 0,3 -4,0" fill="#7a7364"/>
+          <line x1="-14" y1="0" x2="14" y2="0" stroke="#4f4a3f" stroke-width="1"/>
+          <text x="0" y="-18" text-anchor="middle" font-size="7.5" font-weight="bold" fill="#1c1c1a" font-family="Courier New, monospace">N</text>
+        </g>
+
+        <!-- Scale Bar -->
+        <g transform="translate(14, 14)">
+          <rect x="0" y="0" width="96" height="22" fill="rgba(232,223,200,0.8)" stroke="#4f4a3f" stroke-width="0.9"/>
+          <line x1="8" y1="14" x2="88" y2="14" stroke="#1c1c1a" stroke-width="1.8"/>
+          <line x1="8" y1="10" x2="8" y2="17" stroke="#1c1c1a" stroke-width="1.5"/>
+          <line x1="48" y1="10" x2="48" y2="17" stroke="#1c1c1a" stroke-width="1.5"/>
+          <line x1="88" y1="10" x2="88" y2="17" stroke="#1c1c1a" stroke-width="1.5"/>
+          <text x="48" y="8.5" text-anchor="middle" font-size="7" font-weight="bold" fill="#1c1c1a" font-family="Courier New, monospace">0   25   50 KM</text>
+        </g>
+
+        ${foldLines}
+
+        <!-- Tiny Bureau watermark -->
+        <text x="548" y="392" text-anchor="end" font-size="7" fill="rgba(28,28,26,0.45)" font-family="Courier New, monospace">${opts.mode === 'ref' ? 'OFFICIAL CCB ATLAS' : 'COURIER SURVEY COPY'}</text>
+      </svg>`;
+    }
+
+    return { render };
+  })();
+
+  /* =====================================================================
+   * 6. PROCEDURAL SVG SEAL RENDERER
+   * ===================================================================== */
+  const SEAL_RENDERER = (() => {
+    function render(opts) {
+      const shape = opts.shape; // 'circle' | 'octagon' | 'shield'
+      const color = opts.color;
+      const label = opts.label || 'BUREAU';
+      const serial = opts.serial || '00-000';
+      const emblem = opts.emblem || 'star';
+      const interactive = !!opts.interactive;
+      const rot = opts.rotate || 0;
+
+      let outerShape = '';
+      let innerShape = '';
+      let hitRing = '';
+      if (shape === 'circle') {
+        outerShape = `<circle cx="55" cy="55" r="46" fill="none" stroke="${color}" stroke-width="3.2"/>`;
+        innerShape = `<circle cx="55" cy="55" r="39" fill="none" stroke="${color}" stroke-width="1.4" stroke-dasharray="3,2"/>`;
+        hitRing = interactive ? `<circle cx="55" cy="55" r="43" fill="none" stroke="transparent" stroke-width="14"/>` : '';
+      } else if (shape === 'octagon') {
+        outerShape = `<polygon points="35,10 75,10 100,35 100,75 75,100 35,100 10,75 10,35" fill="none" stroke="${color}" stroke-width="3.2"/>`;
+        innerShape = `<polygon points="38,17 72,17 93,38 93,72 72,93 38,93 17,72 17,38" fill="none" stroke="${color}" stroke-width="1.4"/>`;
+        hitRing = interactive ? `<polygon points="36,13 74,13 97,36 97,74 74,97 36,97 13,74 13,36" fill="none" stroke="transparent" stroke-width="14"/>` : '';
+      } else {
+        outerShape = `<path d="M 16,16 L 94,16 L 94,58 C 94,82 72,96 55,102 C 38,96 16,82 16,58 Z" fill="none" stroke="${color}" stroke-width="3.2"/>`;
+        innerShape = `<path d="M 22,22 L 88,22 L 88,56 C 88,76 70,88 55,94 C 40,88 22,76 22,56 Z" fill="none" stroke="${color}" stroke-width="1.3"/>`;
+        hitRing = interactive ? `<path d="M 19,19 L 91,19 L 91,57 C 91,79 71,92 55,98 C 39,92 19,79 19,57 Z" fill="none" stroke="transparent" stroke-width="14"/>` : '';
+      }
+
+      let emblemSvg = '';
+      if (emblem === 'star') {
+        emblemSvg = `<polygon points="55,36 59,46 69,46 61,52 64,62 55,56 46,62 49,52 41,46 51,46" fill="${color}" opacity="0.88"/>`;
+      } else if (emblem === 'diamond') {
+        emblemSvg = `<polygon points="55,36 69,50 55,64 41,50" fill="none" stroke="${color}" stroke-width="2.4"/><circle cx="55" cy="50" r="4.5" fill="${color}"/>`;
+      } else {
+        emblemSvg = `<polyline points="41,58 55,40 69,58" fill="none" stroke="${color}" stroke-width="3"/><line x1="41" y1="62" x2="69" y2="62" stroke="${color}" stroke-width="2.2"/>`;
+      }
+      const hitEmblem = interactive ? `<circle cx="55" cy="50" r="18" fill="transparent"/>` : '';
+
+      const shapeRef = interactive ? `data-ref="courier:seal_shape"` : '';
+      const colorRef = interactive ? `data-ref="courier:seal_color"` : '';
+      const serialRef = interactive ? `data-ref="courier:seal_serial"` : '';
+
+      return `
+      <svg viewBox="0 0 110 110" width="${opts.size || 108}" height="${opts.size || 108}" xmlns="http://www.w3.org/2000/svg" style="transform:rotate(${rot}deg); opacity:0.9;">
+        <g ${shapeRef}>${hitRing}${outerShape}${innerShape}</g>
+        <g ${colorRef}>${hitEmblem}${emblemSvg}</g>
+        <text x="55" y="31" text-anchor="middle" font-size="8.5" font-weight="bold" letter-spacing="1.2" fill="${color}" font-family="Courier New, monospace">${label}</text>
+        <text ${serialRef} x="55" y="79" text-anchor="middle" font-size="10.2" font-weight="bold" fill="${color}" font-family="Courier New, monospace">${serial}</text>
+      </svg>`;
+    }
+
+    return { render };
+  })();
+
+  /* =====================================================================
+   * 7. 5-SHIFT CAMPAIGN CASE DATA (26 Handcrafted, Guaranteed-Solvable Cases)
+   * ===================================================================== */
+  const CAMPAIGN_CASES = {
+    1: [
+      {
+        id: 'S1-C1',
+        region: 'OSTROV',
+        surveyId: 'SRV-101',
+        tgId: 'TG-101',
+        date: '1989-10-12',
+        city: 'MIRN',
+        cp: 'CP-01',
+        rail: 'R-1',
+        auth: 'CCB-104',
+        note: 'Routine rail survey across Iron Bridge. All station bearings confirmed.',
+        clerk: 'A. VOLKOV',
+        map: { tarkovOwner: 'OSTROV' },
+        seal: { shape: 'circle', color: '#26466d', serial: 'OS-118', emblem: 'star', rot: -6 },
+        verdict: 'APPROVE',
+        pairs: [],
+        explanation: 'All fields, dates, Tarkov sovereignty (OSTROV), and seal geometry match Shift 1 records.'
+      },
+      {
+        id: 'S1-C2',
+        region: 'VALEN',
+        surveyId: 'SRV-102',
+        tgId: 'TG-102',
+        date: '1989-10-04',
+        city: 'KORD',
+        cp: 'CP-01',
+        rail: 'R-1',
+        auth: 'CCB-209',
+        note: 'Grain freight corridor update submitted from Kord central depot.',
+        clerk: 'M. PETROV',
+        map: { tarkovOwner: 'OSTROV' },
+        seal: { shape: 'octagon', color: '#8f2424', serial: 'VL-204', emblem: 'diamond', rot: 7 },
+        verdict: 'DENY',
+        pairs: [['courier:tg_date', 'ref:dir_date']],
+        explanation: 'Clerical error: Telegram date 1989-10-04 is EXPIRED (valid window: Oct 10–12).'
+      },
+      {
+        id: 'S1-C3',
+        region: 'KELD',
+        surveyId: 'SRV-103',
+        tgId: 'TG-103',
+        date: '1989-10-11',
+        city: 'KELDBURG',
+        cp: 'CP-03',
+        rail: 'R-2',
+        auth: 'CCB-311',
+        note: 'Southern canton transit clearance departing Keldburg via South Gate.',
+        clerk: 'T. LUKAS',
+        map: { tarkovOwner: 'OSTROV', cityOverrides: { selin: 'KELDBURG' } },
+        seal: { shape: 'shield', color: '#2d5a40', serial: 'KL-042', emblem: 'chevron', rot: -4 },
+        verdict: 'DENY',
+        pairs: [
+          ['courier:tg_city', 'ref:dir_cities'],
+          ['courier:map_selin', 'ref:map_selin'],
+          ['courier:map_selin', 'ref:dir_cities'],
+          ['courier:tg_city', 'ref:map_selin']
+        ],
+        explanation: 'Clerical error: "KELDBURG" is an outdated pre-1989 name. Official name is SELIN.'
+      },
+      {
+        id: 'S1-C4',
+        region: 'OSTROV',
+        surveyId: 'SRV-104',
+        tgId: 'TG-104',
+        date: '1989-10-12',
+        city: 'TARKOV',
+        cp: 'CP-01',
+        rail: 'R-1',
+        auth: 'CCB-418',
+        note: 'Updated boundary sheet for Tarkov Pocket filed ahead of summit.',
+        clerk: 'V. RUDIN',
+        map: { tarkovOwner: 'VALEN' },
+        seal: { shape: 'circle', color: '#26466d', serial: 'OS-287', emblem: 'star', rot: 9 },
+        verdict: 'FLAG',
+        pairs: [
+          ['courier:map_tarkov', 'ref:map_tarkov'],
+          ['courier:map_tarkov', 'ref:dir_tarkov']
+        ],
+        explanation: 'Border forgery: Map assigns Tarkov Pocket to VALEN, but in Shift 1 it still belongs to OSTROV.'
+      }
+    ],
+
+    2: [
+      {
+        id: 'S2-C1',
+        region: 'VALEN',
+        surveyId: 'SRV-201',
+        tgId: 'TG-201',
+        date: '1989-10-13',
+        city: 'TARKOV',
+        cp: 'CP-01',
+        rail: 'R-1',
+        auth: 'CCB-502',
+        note: 'Post-transfer administration sheet reflecting Directive 89-04.',
+        clerk: 'D. HORK',
+        map: { tarkovOwner: 'VALEN' },
+        seal: { shape: 'octagon', color: '#8f2424', serial: 'VL-315', emblem: 'diamond', rot: -5 },
+        verdict: 'APPROVE',
+        pairs: [],
+        explanation: 'Tarkov Pocket is properly reassigned to VALEN; rivers, dates, and seal are all valid.'
+      },
+      {
+        id: 'S2-C2',
+        region: 'OSTROV',
+        surveyId: 'SRV-202',
+        tgId: 'TG-202',
+        date: '1989-10-13',
+        city: 'BREG',
+        cp: 'CP-01',
+        rail: 'R-1',
+        auth: 'CCB-519',
+        note: 'Revised district survey for eastern Ostrov sector and river towns.',
+        clerk: 'I. SOKOL',
+        map: { tarkovOwner: 'OSTROV' },
+        seal: { shape: 'circle', color: '#26466d', serial: 'OS-391', emblem: 'star', rot: 4 },
+        verdict: 'FLAG',
+        pairs: [
+          ['courier:map_tarkov', 'ref:map_tarkov'],
+          ['courier:map_tarkov', 'ref:dir_tarkov']
+        ],
+        explanation: 'Border tampering: Map still shows Tarkov Pocket under OSTROV after Directive 89-04 ceded it to VALEN.'
+      },
+      {
+        id: 'S2-C3',
+        region: 'VALEN',
+        surveyId: 'SRV-203',
+        tgId: 'TG-203',
+        date: '1989-10-12',
+        city: 'PORT VILNA',
+        cp: 'CP-03',
+        rail: 'R-1',
+        auth: 'CCB-533',
+        note: 'Hydrological chart prepared for river barge clearance toward Port Vilna.',
+        clerk: 'K. NORA',
+        map: { tarkovOwner: 'VALEN', sovaReversed: true },
+        seal: { shape: 'octagon', color: '#8f2424', serial: 'VL-409', emblem: 'diamond', rot: -8 },
+        verdict: 'FLAG',
+        pairs: [
+          ['courier:map_sova', 'ref:map_sova'],
+          ['courier:map_sova', 'ref:dir_rivers']
+        ],
+        explanation: 'Hydrological forgery: Sova River arrows are reversed (EAST → WEST instead of WEST → EAST).'
+      },
+      {
+        id: 'S2-C4',
+        region: 'OSTROV',
+        surveyId: 'SRV-204',
+        tgId: 'TG-204',
+        date: '1989-10-19',
+        city: 'MIRN',
+        cp: 'CP-02',
+        rail: 'R-1',
+        auth: 'CCB-541',
+        note: 'Advance courier notification for Mirn northern inspection convoy.',
+        clerk: 'N. BREN',
+        map: { tarkovOwner: 'VALEN' },
+        seal: { shape: 'circle', color: '#26466d', serial: 'OS-414', emblem: 'star', rot: 6 },
+        verdict: 'DENY',
+        pairs: [['courier:tg_date', 'ref:dir_date']],
+        explanation: 'Clerical error: Telegram date 1989-10-19 is in the FUTURE (valid window: Oct 11–13).'
+      },
+      {
+        id: 'S2-C5',
+        region: 'VALEN',
+        surveyId: 'SRV-205',
+        tgId: 'TG-205',
+        date: '1989-10-13',
+        city: 'VONBERG',
+        cp: 'CP-01',
+        rail: 'R-1',
+        auth: 'CCB-560',
+        note: 'Regional rail timetable packet dispatched from Vonberg junction.',
+        clerk: 'L. KOVAC',
+        map: { tarkovOwner: 'VALEN', cityOverrides: { kord: 'VONBERG' } },
+        seal: { shape: 'octagon', color: '#8f2424', serial: 'VL-421', emblem: 'diamond', rot: 3 },
+        verdict: 'DENY',
+        pairs: [
+          ['courier:tg_city', 'ref:dir_cities'],
+          ['courier:map_kord', 'ref:map_kord'],
+          ['courier:map_kord', 'ref:dir_cities'],
+          ['courier:tg_city', 'ref:map_kord']
+        ],
+        explanation: 'Clerical error: "VONBERG" is an outdated pre-1989 name. Official name is KORD.'
+      }
+    ],
+
+    3: [
+      {
+        id: 'S3-C1',
+        region: 'KELD',
+        surveyId: 'SRV-301',
+        tgId: 'TG-301',
+        date: '1989-10-14',
+        city: 'SELIN',
+        cp: 'CP-03',
+        rail: 'R-2',
+        auth: 'CCB-K214',
+        note: 'Standard passenger manifest via South Gate along Rail Line R-2.',
+        clerk: 'R. MALIN',
+        map: { tarkovOwner: 'VALEN' },
+        seal: { shape: 'shield', color: '#2d5a40', serial: 'KL-188', emblem: 'chevron', rot: -5 },
+        verdict: 'APPROVE',
+        pairs: [],
+        explanation: 'Open checkpoint CP-03, valid Line R-2, matched cipher CCB-K214, and valid Keld seal.'
+      },
+      {
+        id: 'S3-C2',
+        region: 'VALEN',
+        surveyId: 'SRV-302',
+        tgId: 'TG-302',
+        date: '1989-10-14',
+        city: 'KORD',
+        cp: 'CP-02',
+        rail: 'R-1',
+        auth: 'CCB-V305',
+        note: 'Supply truck requesting border clearance through North Causeway.',
+        clerk: 'S. ORLOV',
+        map: { tarkovOwner: 'VALEN' },
+        seal: { shape: 'octagon', color: '#8f2424', serial: 'VL-508', emblem: 'diamond', rot: 7 },
+        verdict: 'DENY',
+        pairs: [
+          ['courier:tg_cp', 'ref:dir_checkpoints'],
+          ['courier:tg_cp', 'ref:map_cp02']
+        ],
+        explanation: 'Transit mismatch: CP-02 (North Causeway) is CLOSED under Directive 89-07.'
+      },
+      {
+        id: 'S3-C3',
+        region: 'OSTROV',
+        surveyId: 'SRV-303',
+        tgId: 'TG-303',
+        date: '1989-10-13',
+        city: 'MIRN',
+        cp: 'CP-04',
+        rail: 'R-3',
+        auth: 'CCB-O109',
+        note: 'Express military freight routed along direct western Line R-3.',
+        clerk: 'G. DRAG',
+        map: { tarkovOwner: 'VALEN', phantomRail: true },
+        seal: { shape: 'circle', color: '#26466d', serial: 'OS-512', emblem: 'star', rot: -7 },
+        verdict: 'FLAG',
+        pairs: [
+          ['courier:map_rail', 'ref:map_rail'],
+          ['courier:tg_rail', 'ref:dir_rail'],
+          ['courier:map_rail', 'ref:dir_rail'],
+          ['courier:tg_rail', 'ref:map_rail']
+        ],
+        explanation: 'Cartographic forgery: Rail line R-3 does not exist on the official Atlas (only R-1 and R-2).'
+      },
+      {
+        id: 'S3-C4',
+        region: 'OSTROV',
+        surveyId: 'SRV-304',
+        tgId: 'TG-304',
+        date: '1989-10-14',
+        city: 'BREG',
+        cp: 'CP-01',
+        rail: 'R-1',
+        auth: 'CCB-V812',
+        note: 'Routine timber survey departing Breg river station.',
+        clerk: 'E. TARAS',
+        map: { tarkovOwner: 'VALEN' },
+        seal: { shape: 'circle', color: '#26466d', serial: 'OS-544', emblem: 'star', rot: 5 },
+        verdict: 'DENY',
+        pairs: [
+          ['courier:tg_auth', 'ref:seal_ostrov'],
+          ['courier:tg_auth', 'ref:dir_cipher']
+        ],
+        explanation: 'Clerical error: Ostrov telegram uses Valen cipher prefix CCB-V instead of CCB-O.'
+      },
+      {
+        id: 'S3-C5',
+        region: 'VALEN',
+        surveyId: 'SRV-305',
+        tgId: 'TG-305',
+        date: '1989-10-14',
+        city: 'TARKOV',
+        cp: 'CP-01',
+        rail: 'R-1',
+        auth: 'CCB-V419',
+        note: 'Updated Sova Basin irrigation sheet submitted by regional clerk.',
+        clerk: 'P. ZELEN',
+        map: { tarkovOwner: 'VALEN', sovaSkipsBreg: true },
+        seal: { shape: 'octagon', color: '#8f2424', serial: 'VL-561', emblem: 'diamond', rot: -4 },
+        verdict: 'FLAG',
+        pairs: [
+          ['courier:map_sova', 'ref:map_sova'],
+          ['courier:map_sova', 'ref:dir_rivers']
+        ],
+        explanation: 'Hydrological forgery: The Sova River has been re-routed to skip the border town of BREG.'
+      }
+    ],
+
+    4: [
+      {
+        id: 'S4-C1',
+        region: 'OSTROV',
+        surveyId: 'SRV-401',
+        tgId: 'TG-401',
+        date: '1989-10-15',
+        city: 'MIRN',
+        cp: 'CP-01',
+        rail: 'R-1',
+        auth: 'CCB-O611',
+        note: 'Diplomatic courier dossier verified by Mirn central archive.',
+        clerk: 'A. VOLKOV',
+        map: { tarkovOwner: 'VALEN' },
+        seal: { shape: 'circle', color: '#26466d', serial: 'OS-601', emblem: 'star', rot: -3 },
+        verdict: 'APPROVE',
+        pairs: [],
+        explanation: 'Valid Ostrov circular blue seal (OS-601), proper cipher CCB-O611, clean map and date.'
+      },
+      {
+        id: 'S4-C2',
+        region: 'VALEN',
+        surveyId: 'SRV-402',
+        tgId: 'TG-402',
+        date: '1989-10-15',
+        city: 'KORD',
+        cp: 'CP-01',
+        rail: 'R-1',
+        auth: 'CCB-V518',
+        note: 'Urgent border inventory packet stamped at Kord annex.',
+        clerk: 'M. IVAN',
+        map: { tarkovOwner: 'VALEN' },
+        seal: { shape: 'circle', color: '#8f2424', serial: 'VL-402', emblem: 'diamond', rot: 6 },
+        verdict: 'FLAG',
+        pairs: [
+          ['courier:seal_shape', 'ref:seal_valen'],
+          ['courier:seal_shape', 'ref:dir_seals']
+        ],
+        explanation: 'Forged seal: VALEN seal is CIRCULAR (wrong geometry). Official Valen seal must be OCTAGONAL.'
+      },
+      {
+        id: 'S4-C3',
+        region: 'KELD',
+        surveyId: 'SRV-403',
+        tgId: 'TG-403',
+        date: '1989-10-14',
+        city: 'SELIN',
+        cp: 'CP-03',
+        rail: 'R-2',
+        auth: 'CCB-K402',
+        note: 'Southern customs manifest transferring survey plates to Port Vilna.',
+        clerk: 'O. DARIA',
+        map: { tarkovOwner: 'VALEN' },
+        seal: { shape: 'shield', color: '#2d5a40', serial: 'OS-317', emblem: 'chevron', rot: -8 },
+        verdict: 'FLAG',
+        pairs: [
+          ['courier:seal_serial', 'ref:seal_keld'],
+          ['courier:seal_serial', 'ref:dir_seals']
+        ],
+        explanation: 'Forged seal: KELD slip carries an Ostrov serial prefix (OS-317 instead of KL-###).'
+      },
+      {
+        id: 'S4-C4',
+        region: 'OSTROV',
+        surveyId: 'SRV-404',
+        tgId: 'TG-404',
+        date: '1989-10-11',
+        city: 'NOVOGRAD',
+        cp: 'CP-04',
+        rail: 'R-1',
+        auth: 'CCB-O690',
+        note: 'Delayed ledger packet mailed from Novograd administrative office.',
+        clerk: 'B. SERGE',
+        map: { tarkovOwner: 'VALEN', cityOverrides: { mirn: 'NOVOGRAD' } },
+        seal: { shape: 'circle', color: '#26466d', serial: 'OS-648', emblem: 'star', rot: 4 },
+        verdict: 'DENY',
+        pairs: [
+          ['courier:tg_date', 'ref:dir_date'],
+          ['courier:tg_city', 'ref:dir_cities'],
+          ['courier:map_mirn', 'ref:map_mirn'],
+          ['courier:map_mirn', 'ref:dir_cities']
+        ],
+        explanation: 'Clerical errors: Expired date (Oct 11 outside Oct 13–15) and outdated city name "NOVOGRAD" (MIRN).'
+      },
+      {
+        id: 'S4-C5',
+        region: 'VALEN',
+        surveyId: 'SRV-405',
+        tgId: 'TG-405',
+        date: '1989-10-15',
+        city: 'PORT VILNA',
+        cp: 'CP-03',
+        rail: 'R-1',
+        auth: 'CCB-V701',
+        note: 'Eastern elevation sheet covering coastal sector and Dran estuary.',
+        clerk: 'Y. KRAUS',
+        map: { tarkovOwner: 'VALEN', showGridG9: true, dranReversed: true },
+        seal: { shape: 'octagon', color: '#8f2424', serial: 'VL-712', emblem: 'diamond', rot: -6 },
+        verdict: 'FLAG',
+        pairs: [
+          ['courier:map_grid', 'ref:dir_grid'],
+          ['courier:map_dran', 'ref:map_dran'],
+          ['courier:map_dran', 'ref:dir_rivers']
+        ],
+        explanation: 'Dual espionage forgery: Unauthorized Sector G-9 military grid overlay AND reversed Dran River flow.'
+      },
+      {
+        id: 'S4-C6',
+        region: 'KELD',
+        surveyId: 'SRV-406',
+        tgId: 'TG-406',
+        date: '1989-10-15',
+        city: 'SELIN',
+        cp: 'CP-03',
+        rail: 'R-2',
+        auth: 'CCB-K663',
+        note: 'Certified freight addendum signed at southern border office.',
+        clerk: 'H. TOMAS',
+        map: { tarkovOwner: 'VALEN' },
+        seal: { shape: 'shield', color: '#8f2424', serial: 'KL-209', emblem: 'chevron', rot: 7 },
+        verdict: 'FLAG',
+        pairs: [
+          ['courier:seal_color', 'ref:seal_keld'],
+          ['courier:seal_color', 'ref:dir_seals']
+        ],
+        explanation: 'Forged seal: KELD seal is stamped in CRIMSON-RED ink instead of official OLIVE-GREEN.'
+      }
+    ],
+
+    5: [
+      {
+        id: 'S5-C1',
+        region: 'VALEN',
+        surveyId: 'SRV-501',
+        tgId: 'TG-501',
+        date: '1989-10-16',
+        city: 'PORT VILNA',
+        cp: 'CP-03',
+        rail: 'R-1',
+        auth: 'CCB-V904',
+        note: 'Final audit master copy transmitted from Port Vilna harbor bureau.',
+        clerk: 'E. KORN',
+        map: { tarkovOwner: 'VALEN' },
+        seal: { shape: 'octagon', color: '#8f2424', serial: 'VL-811', emblem: 'diamond', rot: -4 },
+        verdict: 'APPROVE',
+        pairs: [],
+        explanation: 'Clean final-audit dossier: all borders, rivers, checkpoints, cipher, and seal pass inspection.'
+      },
+      {
+        id: 'S5-C2',
+        region: 'KELD',
+        surveyId: 'SRV-502',
+        tgId: 'TG-502',
+        date: '1989-10-16',
+        city: 'SELIN',
+        cp: 'CP-04',
+        rail: 'R-2',
+        auth: 'CCB-K718',
+        note: 'Inspection convoy scheduled to cross Selin Viaduct at dawn.',
+        clerk: 'F. LANGER',
+        map: { tarkovOwner: 'VALEN' },
+        seal: { shape: 'shield', color: '#2d5a40', serial: 'KL-519', emblem: 'chevron', rot: 6 },
+        verdict: 'DENY',
+        pairs: [
+          ['courier:tg_cp', 'ref:dir_checkpoints'],
+          ['courier:tg_cp', 'ref:map_cp04']
+        ],
+        explanation: 'Transit error: CP-04 (Selin Viaduct) is CLOSED as of Directive 89-14.'
+      },
+      {
+        id: 'S5-C3',
+        region: 'OSTROV',
+        surveyId: 'SRV-503',
+        tgId: 'TG-503',
+        date: '1989-10-16',
+        city: 'BREG',
+        cp: 'CP-01',
+        rail: 'R-1',
+        auth: '[REDACTED]',
+        note: 'Authorization block struck by external officer. Urgent river chart.',
+        clerk: 'UNLISTED',
+        map: { tarkovOwner: 'VALEN', dranReversed: true },
+        seal: { shape: 'circle', color: '#26466d', serial: 'OS-880', emblem: 'star', rot: -9 },
+        verdict: 'FLAG',
+        pairs: [
+          ['courier:tg_auth', 'ref:dir_cipher'],
+          ['courier:map_dran', 'ref:map_dran'],
+          ['courier:map_dran', 'ref:dir_rivers']
+        ],
+        explanation: 'Security breach: [REDACTED] auth code violates Directive 89-15 AND Dran River flow is reversed.'
+      },
+      {
+        id: 'S5-C4',
+        region: 'VALEN',
+        surveyId: 'SRV-504',
+        tgId: 'TG-504',
+        date: '1989-10-15',
+        city: 'OLD TARK',
+        cp: 'CP-01',
+        rail: 'R-1',
+        auth: 'CCB-V922',
+        note: 'Archival reprint citing Old Tark jurisdiction transfer dispute.',
+        clerk: 'Z. NOVAK',
+        map: { tarkovOwner: 'OSTROV', cityOverrides: { tarkov: 'OLD TARK' } },
+        seal: { shape: 'octagon', color: '#8f2424', serial: 'VL-840', emblem: 'diamond', rot: 5 },
+        verdict: 'FLAG',
+        pairs: [
+          ['courier:map_tarkov', 'ref:map_tarkov'],
+          ['courier:map_tarkov', 'ref:dir_tarkov']
+        ],
+        explanation: 'Border forgery overrides clerical error (OLD TARK): Tarkov Pocket falsely returned to OSTROV.'
+      },
+      {
+        id: 'S5-C5',
+        region: 'KELD',
+        surveyId: 'SRV-505',
+        tgId: 'TG-505',
+        date: '1989-10-14',
+        city: 'SELIN',
+        cp: 'CP-03',
+        rail: 'R-2',
+        auth: 'CCB-K845',
+        note: 'Closing-week customs survey routed strictly through open South Gate.',
+        clerk: 'J. MERTEN',
+        map: { tarkovOwner: 'VALEN' },
+        seal: { shape: 'shield', color: '#2d5a40', serial: 'KL-702', emblem: 'chevron', rot: -3 },
+        verdict: 'APPROVE',
+        pairs: [],
+        explanation: 'Verified clean: Oct 14 date in range, CP-03 open, R-2 valid, Keld cipher & seal authentic.'
+      },
+      {
+        id: 'S5-C6',
+        region: 'OSTROV',
+        surveyId: 'SRV-506',
+        tgId: 'TG-506',
+        date: '1989-10-16',
+        city: 'MIRN',
+        cp: 'CP-01',
+        rail: 'R-1',
+        auth: 'CCB-O951',
+        note: 'High-priority night courier claiming final bureau ratification.',
+        clerk: 'K. VOS',
+        map: { tarkovOwner: 'VALEN', showGridG9: true, phantomRail: true },
+        seal: { shape: 'octagon', color: '#26466d', serial: 'OS-993', emblem: 'star', rot: 8 },
+        verdict: 'FLAG',
+        pairs: [
+          ['courier:seal_shape', 'ref:seal_ostrov'],
+          ['courier:map_grid', 'ref:dir_grid'],
+          ['courier:map_rail', 'ref:map_rail'],
+          ['courier:map_rail', 'ref:dir_rail']
+        ],
+        explanation: 'Master forgery: Ostrov seal uses octagonal Valen shape, Sector G-9 grid overlaid, and phantom R-3 rail drawn.'
+      }
+    ]
+  };
+
+  /* =====================================================================
+   * 8. INSPECTION & CONTRADICTION MATCHER
+   * ===================================================================== */
+  const INSPECTOR = (() => {
+    let selectedCourierRef = null;
+    let selectedRefRef = null;
+    let linkedPairs = []; // array of "a|b"
+    let linkTimer = null;
+
+    function clearVisualSelection() {
+      document.querySelectorAll('.sel-active').forEach(el => el.classList.remove('sel-active'));
+    }
+
+    function clearLine() {
+      const overlay = document.getElementById('link-overlay');
+      if (overlay) overlay.innerHTML = '';
+    }
+
+    function drawConnectorLine(refA, refB) {
+      const elA = document.querySelector(`[data-ref="${refA}"]`);
+      const elB = document.querySelector(`[data-ref="${refB}"]`);
+      const overlay = document.getElementById('link-overlay');
+      if (!elA || !elB || !overlay) return;
+
+      const rA = elA.getBoundingClientRect();
+      const rB = elB.getBoundingClientRect();
+      if (rA.width === 0 || rB.width === 0) return;
+
+      const x1 = rA.left + rA.width / 2;
+      const y1 = rA.top + rA.height / 2;
+      const x2 = rB.left + rB.width / 2;
+      const y2 = rB.top + rB.height / 2;
+
+      overlay.innerHTML = `
+        <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#b52a2a" stroke-width="3" stroke-dasharray="7,5" opacity="0.95"/>
+        <circle cx="${x1}" cy="${y1}" r="6" fill="#c98a1c" stroke="#1c1c1a" stroke-width="2"/>
+        <circle cx="${x2}" cy="${y2}" r="6" fill="#b52a2a" stroke="#1c1c1a" stroke-width="2"/>
+      `;
+
+      clearTimeout(linkTimer);
+      linkTimer = setTimeout(() => clearLine(), 2600);
+    }
+
+    return {
+      resetForCase() {
+        selectedCourierRef = null;
+        selectedRefRef = null;
+        linkedPairs = [];
+        clearVisualSelection();
+        clearLine();
+        document.querySelectorAll('.sel-linked').forEach(el => el.classList.remove('sel-linked'));
+      },
+
+      getLinkedCount() {
+        return linkedPairs.length;
+      },
+
+      handlePick(refStr, el, activeCase, onPinSuccess, onStatus) {
+        if (!activeCase || !refStr) return;
+
+        const isCourier = refStr.startsWith('courier:');
+        if (isCourier) {
+          document.querySelectorAll('[data-ref^="courier:"].sel-active').forEach(x => x.classList.remove('sel-active'));
+          selectedCourierRef = refStr;
+          el.classList.add('sel-active');
+        } else {
+          document.querySelectorAll('[data-ref^="ref:"].sel-active').forEach(x => x.classList.remove('sel-active'));
+          selectedRefRef = refStr;
+          el.classList.add('sel-active');
+        }
+
+        if (selectedCourierRef && selectedRefRef) {
+          const match = (activeCase.pairs || []).find(pair =>
+            (pair[0] === selectedCourierRef && pair[1] === selectedRefRef) ||
+            (pair[1] === selectedCourierRef && pair[0] === selectedRefRef)
+          );
+
+          const cEl = document.querySelector(`[data-ref="${selectedCourierRef}"]`);
+          const rEl = document.querySelector(`[data-ref="${selectedRefRef}"]`);
+
+          if (match) {
+            const key = match[0] + '|' + match[1];
+            drawConnectorLine(selectedCourierRef, selectedRefRef);
+            if (!linkedPairs.includes(key)) {
+              linkedPairs.push(key);
+              AUDIO.playEvidencePin();
+              if (cEl) cEl.classList.add('sel-linked');
+              if (rEl) rEl.classList.add('sel-linked');
+              onPinSuccess(match);
+            } else {
+              onStatus('Discrepancy already pinned for this dossier.', true);
+            }
+          } else {
+            AUDIO.playNoMatch();
+            onStatus('No discrepancy between those two items.', false);
+          }
+
+          setTimeout(() => {
+            clearVisualSelection();
+            selectedCourierRef = null;
+            selectedRefRef = null;
+          }, 320);
+        } else {
+          const pretty = refStr.split(':')[1].replace(/_/g, ' ').toUpperCase();
+          onStatus(
+            isCourier
+              ? `Courier [${pretty}] selected — now click matching Binder rule.`
+              : `Rule [${pretty}] selected — now click contradicting Courier item.`,
+            false
+          );
+        }
+      }
+    };
+  })();
+
+  /* =====================================================================
+   * 9. UI & GAME STATE MANAGER
+   * ===================================================================== */
+  const UI = (() => {
+    const state = {
+      screen: 'title',
+      paused: false,
+      shiftNum: 1,
+      caseIdx: 0,
+      strikes: 0,
+      timeLeft: 180,
+      timerId: null,
+      typeTimer: null,
+      busyStamp: false,
+      inspectMode: false,
+      results: [],          // { id, correct, verdict, expected, evidenceBonus }
+      shiftSalary: 0,
+      shiftEvidenceBonus: 0,
+      lastStampPinned: false,
+      bannerTimer: null
+    };
+
+    const $ = id => document.getElementById(id);
+
+    /* ---------- Screen & Audio Helpers ---------- */
+    function showScreen(name) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      $('screen-' + name).classList.add('active');
+      state.screen = name;
+      if (name === 'title') {
+        stopTimer();
+        stopTypewriter();
+        document.body.classList.remove('inspect-mode');
+        state.inspectMode = false;
+        refreshTitleMeta();
+      }
+    }
+
+    function openModal(id) {
+      $(id).classList.add('active');
+    }
+    function closeModal(id) {
+      $(id).classList.remove('active');
+    }
+
+    function syncAudioButtons() {
+      const label = AUDIO.isMuted() ? 'Audio: Off' : 'Audio: On';
+      $('btn-title-audio').textContent = label;
+      $('btn-game-audio').textContent = label;
+    }
+
+    function toggleAudio() {
+      AUDIO.unlock();
+      STORAGE.setMuted(!AUDIO.isMuted());
+      syncAudioButtons();
+    }
+
+    function refreshTitleMeta() {
+      const save = STORAGE.get();
+      $('title-salary').textContent = save.totalSalary;
+      $('title-unlocked').textContent = save.unlockedShifts;
+    }
+
+    function getShift() {
+      return RULEBOOK.shifts[state.shiftNum - 1];
+    }
+
+    function getCases() {
+      return CAMPAIGN_CASES[state.shiftNum];
+    }
+
+    function getActiveCase() {
+      return getCases()[state.caseIdx] || null;
+    }
+
+    /* ---------- Timer ---------- */
+    function startTimer() {
+      stopTimer();
+      renderClock();
+      state.timerId = setInterval(() => {
+        if (state.paused || state.screen !== 'game') return;
+        state.timeLeft = Math.max(0, state.timeLeft - 1);
+        renderClock();
+        if (state.timeLeft <= 0) {
+          stopTimer();
+          finishShift(false, true);
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+    }
+
+    function renderClock() {
+      const m = Math.floor(state.timeLeft / 60);
+      const s = state.timeLeft % 60;
+      const el = $('hud-clock');
+      el.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      el.classList.toggle('urgent', state.timeLeft <= 30);
+    }
+
+    /* ---------- Typewriter ---------- */
+    function stopTypewriter() {
+      if (state.typeTimer) {
+        clearInterval(state.typeTimer);
+        state.typeTimer = null;
+      }
+    }
+
+    function playTypewriter(el, text) {
+      stopTypewriter();
+      let i = 0;
+      el.textContent = '';
+      state.typeTimer = setInterval(() => {
+        if (state.paused) return;
+        i += 2;
+        el.textContent = text.slice(0, i);
+        if (i % 6 === 0 && i < text.length) AUDIO.playTypeTick();
+        if (i >= text.length) {
+          el.textContent = text;
+          stopTypewriter();
+        }
+      }, 18);
+    }
+
+    /* ---------- Reference Binder Rendering ---------- */
+    function renderBinder() {
+      const sh = getShift();
+      $('atlas-rev-badge').textContent = sh.revBadge;
+      $('dir-shift-badge').textContent = sh.day.toUpperCase();
+
+      // 1. Official Reference Atlas SVG
+      $('ref-map-container').innerHTML = MAP_RENDERER.render({
+        mode: 'ref',
+        uid: 'ref-s' + sh.num,
+        tarkovOwner: sh.tarkovOwner,
+        closedCP: sh.closedCP,
+        markRefG9: sh.restrictGridG9
+      });
+
+      // 2. Directives Tab
+      const cpRows = RULEBOOK.checkpoints.map(cp => {
+        const closed = sh.closedCP.includes(cp.id);
+        return `<tr>
+          <td><strong>${cp.id}</strong> ${cp.name}</td>
+          <td>${cp.route}</td>
+          <td class="${closed ? 'status-closed' : 'status-open'}">${closed ? 'CLOSED' : 'OPEN'}</td>
+        </tr>`;
+      }).join('');
+
+      const cityRows = RULEBOOK.cities.map(c =>
+        `<tr><td><strong>${c.official}</strong></td><td style="text-decoration:line-through; color:#77483e;">${c.outdated}</td></tr>`
+      ).join('');
+
+      const newRulesHtml = sh.newRules.length
+        ? sh.newRules.map(r => `<div class="dir-block new-rule"><div class="dir-block-title"><span>New Directive</span><span class="dir-tag new">DAY ${sh.num}</span></div>${r}</div>`).join('')
+        : '';
+
+      $('directives-content').innerHTML = `
+        <div class="dir-block" data-ref="ref:dir_date">
+          <div class="dir-block-title"><span>Valid Date Window</span><span class="dir-tag">DENY IF OUT</span></div>
+          Telegram date MUST fall within <strong style="white-space:nowrap;">${sh.dateStart}</strong> to <strong style="white-space:nowrap;">${sh.dateEnd}</strong>.
+        </div>
+
+        <div class="dir-block" data-ref="ref:dir_tarkov">
+          <div class="dir-block-title"><span>Enclave Sovereignty</span><span class="dir-tag">FLAG IF WRONG</span></div>
+          <strong>Tarkov Pocket</strong> currently belongs to <strong>${sh.tarkovOwner}</strong>.
+        </div>
+
+        ${newRulesHtml}
+
+        <div class="dir-block" data-ref="ref:dir_rivers">
+          <div class="dir-block-title"><span>River Flow &amp; Course</span><span class="dir-tag">FLAG</span></div>
+          • <strong>R. Sova:</strong> Flows <strong>WEST → EAST</strong> through <strong>BREG</strong>.<br>
+          • <strong>R. Dran:</strong> Flows <strong>NORTH → SOUTH</strong> east of KORD.
+        </div>
+
+        <div class="dir-block" data-ref="ref:dir_checkpoints">
+          <div class="dir-block-title"><span>Checkpoint Status</span><span class="dir-tag">DENY IF CLOSED</span></div>
+          <table class="cp-table">
+            <thead><tr><th>Checkpoint</th><th>Route</th><th>Status</th></tr></thead>
+            <tbody>${cpRows}</tbody>
+          </table>
+        </div>
+
+        <div class="dir-block" data-ref="ref:dir_rail">
+          <div class="dir-block-title"><span>Authorized Rail Lines</span><span class="dir-tag">FLAG IF R-3</span></div>
+          Only <strong>R-1</strong> (Mirn–Breg–Kord–Port Vilna) and <strong>R-2</strong> (Selin–Port Vilna) exist.
+        </div>
+
+        ${sh.restrictGridG9 ? `
+          <div class="dir-block new-rule" data-ref="ref:dir_grid">
+            <div class="dir-block-title"><span>Restricted Military Zone</span><span class="dir-tag">FLAG</span></div>
+            <strong>Sector G-9</strong> (eastern Valen) prohibits grid overlays on civilian maps.
+          </div>` : ''}
+
+        <div class="dir-block" data-ref="ref:dir_cities">
+          <div class="dir-block-title"><span>Official 1989 City Names</span><span class="dir-tag">DENY IF OLD</span></div>
+          <table class="city-table">
+            <thead><tr><th>Official (1989)</th><th>Deprecated</th></tr></thead>
+            <tbody>${cityRows}</tbody>
+          </table>
+        </div>
+
+        <div class="dir-block" data-ref="ref:dir_seals">
+          <div class="dir-block-title"><span>Verdict Priority</span><span class="dir-tag">SOP</span></div>
+          If a dossier contains both a clerical error (DENY) and a forgery/border tampering (FLAG), <strong>always FLAG</strong>.
+        </div>
+      `;
+
+      // 3. Seals & Cipher Tab
+      const sealCards = Object.values(RULEBOOK.regions).map(reg => `
+        <div class="seal-ref-card" data-ref="ref:seal_${reg.name.toLowerCase()}">
+          <div>${SEAL_RENDERER.render({
+            shape: reg.sealShape,
+            color: reg.sealColor,
+            label: reg.name,
+            serial: reg.sealPrefix + '###',
+            emblem: reg.emblem,
+            size: 74,
+            interactive: false
+          })}</div>
+          <div class="seal-ref-meta">
+            <strong>${reg.name}</strong><br>
+            Shape: <b>${reg.sealShapeLabel}</b><br>
+            Ink: <b>${reg.sealColorLabel}</b><br>
+            Serial: <b>${reg.sealPrefix}###</b><br>
+            Cipher: <b>${sh.requireRegionalCipher ? reg.cipherPrefix + '###' : 'CCB-###'}</b>
+          </div>
+        </div>
+      `).join('');
+
+      $('seals-content').innerHTML = `
+        <div class="dir-block" data-ref="ref:dir_seals">
+          <div class="dir-block-title"><span>Seal Inspection</span><span class="dir-tag">FLAG IF FORGED</span></div>
+          Match <strong>Shape</strong>, <strong>Ink Color</strong>, and <strong>Serial Prefix</strong> to the claimed region.
+        </div>
+        ${sealCards}
+        <div class="dir-block" data-ref="ref:dir_cipher">
+          <div class="dir-block-title"><span>Telegram Cipher Prefix</span><span class="dir-tag">${sh.forbidRedacted ? 'NO REDACT' : 'CHECK'}</span></div>
+          ${sh.requireRegionalCipher
+            ? `Must match region letter: <b>CCB-O###</b>, <b>CCB-V###</b>, or <b>CCB-K###</b>. Wrong letter → DENY.`
+            : `All Shifts 1–2 telegrams must use valid prefix <b>CCB-###</b>.`}
+          ${sh.forbidRedacted ? `<br><strong>[REDACTED]</strong> auth blocks are strictly forbidden → <strong>FLAG</strong>.` : ''}
+        </div>
+      `;
+    }
+
+    function switchBinderTab(tabName) {
+      AUDIO.playPageFlip();
+      document.querySelectorAll('.binder-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+      document.querySelectorAll('.binder-page').forEach(p => p.classList.toggle('active', p.id === 'page-' + tabName));
+    }
+
+    /* ---------- Dossier Rendering ---------- */
+    function resetCardTransforms() {
+      ['card-map', 'card-telegram', 'card-seal'].forEach(id => {
+        const el = $(id);
+        el.style.left = '';
+        el.style.top = '';
+        el.style.transform = '';
+        el.style.zIndex = '';
+      });
+    }
+
+    function renderActiveCase() {
+      const c = getActiveCase();
+      if (!c) return;
+      INSPECTOR.resetForCase();
+      state.lastStampPinned = false;
+      $('evidence-status').classList.remove('linked');
+      $('evidence-status').textContent = 'Click a Courier item + Binder rule to pin a contradiction (+$15).';
+
+      resetCardTransforms();
+      $('verdict-imprint').className = 'verdict-imprint';
+
+      const stage = $('dossier-stage');
+      stage.classList.remove('exiting', 'arriving');
+      void stage.offsetWidth;
+      stage.classList.add('arriving');
+      AUDIO.playPaperSlide();
+
+      $('hud-case-id').textContent = c.id;
+      $('map-serial-tag').textContent = c.surveyId;
+      $('tele-id-tag').textContent = c.tgId;
+      $('seal-slip-tag').textContent = c.region;
+
+      // Survey Map
+      const sh = getShift();
+      $('courier-map-container').innerHTML = MAP_RENDERER.render({
+        mode: 'courier',
+        uid: 'cur-' + c.id,
+        tarkovOwner: c.map.tarkovOwner,
+        sovaReversed: !!c.map.sovaReversed,
+        sovaSkipsBreg: !!c.map.sovaSkipsBreg,
+        dranReversed: !!c.map.dranReversed,
+        phantomRail: !!c.map.phantomRail,
+        showGridG9: !!c.map.showGridG9,
+        cityOverrides: c.map.cityOverrides || null,
+        closedCP: sh.closedCP
+      });
+
+      // Telegram
+      const authClass = c.auth.includes('REDACTED') ? 'tele-val redacted' : 'tele-val';
+      $('courier-telegram-container').innerHTML = `
+        <div class="tele-grid">
+          <span class="tele-label">Region:</span>
+          <span class="tele-val" data-ref="courier:tg_region">${c.region}</span>
+
+          <span class="tele-label">Date:</span>
+          <span class="tele-val" data-ref="courier:tg_date">${c.date}</span>
+
+          <span class="tele-label">City:</span>
+          <span class="tele-val" data-ref="courier:tg_city">${c.city}</span>
+
+          <span class="tele-label">Checkpoint:</span>
+          <span class="tele-val" data-ref="courier:tg_cp">${c.cp}</span>
+
+          <span class="tele-label">Rail Line:</span>
+          <span class="tele-val" data-ref="courier:tg_rail">${c.rail}</span>
+
+          <span class="tele-label">Auth Code:</span>
+          <span class="${authClass}" data-ref="courier:tg_auth">${c.auth}</span>
+        </div>
+        <div class="tele-note" id="tele-note-text"></div>
+      `;
+      playTypewriter($('tele-note-text'), c.note);
+
+      // Seal Slip
+      $('courier-seal-container').innerHTML = `
+        <div class="seal-slip-body">
+          <div class="seal-stamp-area">
+            ${SEAL_RENDERER.render({
+              shape: c.seal.shape,
+              color: c.seal.color,
+              label: c.region,
+              serial: c.seal.serial,
+              emblem: c.seal.emblem,
+              size: 108,
+              rotate: c.seal.rot || 0,
+              interactive: true
+            })}
+          </div>
+          <div class="seal-slip-row"><span>Claimed Region</span><strong>${c.region}</strong></div>
+          <div class="seal-slip-row"><span>Serial Stamp</span><strong data-ref="courier:seal_serial">${c.seal.serial}</strong></div>
+          <div class="seal-slip-row"><span>Courier Clerk</span><span>${c.clerk}</span></div>
+        </div>
+      `;
+
+      renderHUD();
+      setStampButtonsDisabled(false);
+    }
+
+    function setStampButtonsDisabled(dis) {
+      $('stamp-approve').disabled = dis;
+      $('stamp-deny').disabled = dis;
+      $('stamp-flag').disabled = dis;
+    }
+
+    function renderHUD() {
+      const sh = getShift();
+      const total = getCases().length;
+      const done = state.results.length;
+      const correctCount = state.results.filter(r => r.correct).length;
+      const acc = done ? Math.round((correctCount / done) * 100) : null;
+
+      $('hud-shift-label').textContent = `SHIFT ${sh.num}: ${sh.title.toUpperCase()}`;
+      $('hud-date-label').textContent = sh.dateLabel;
+      $('hud-salary-label').textContent = `PAY: $${STORAGE.get().totalSalary + state.shiftSalary}`;
+      $('hud-quota').textContent = `${done} / ${total}`;
+      $('hud-acc-mini').textContent = acc === null ? 'ACC: --%' : `ACC: ${acc}%`;
+      $('hud-strike-text').textContent = `${state.strikes} / ${CONFIG.MAX_STRIKES} MAX`;
+
+      for (let i = 1; i <= 3; i++) {
+        $('lamp-' + i).classList.toggle('lit', i <= state.strikes);
+      }
+
+      const pips = getCases().map((c, idx) => {
+        const res = state.results[idx];
+        let cls = 'q-pip';
+        if (res) cls += res.correct ? ' done-ok' : ' done-bad';
+        else if (idx === state.caseIdx) cls += ' current';
+        return `<div class="${cls}" title="${c.id}"></div>`;
+      }).join('');
+      $('queue-pips').innerHTML = pips;
+    }
+
+    function appendDrawerItem(html, cls) {
+      const list = $('drawer-list');
+      if (list.firstElementChild && list.firstElementChild.style && list.firstElementChild.style.fontStyle === 'italic') {
+        list.innerHTML = '';
+      }
+      const div = document.createElement('div');
+      div.className = 'drawer-item ' + (cls || '');
+      div.innerHTML = html;
+      list.prepend(div);
+      $('drawer-count').textContent = list.children.length;
+    }
+
+    function showBanner(type, title, body, ms = 2700) {
+      const b = $('citation-banner');
+      b.className = `citation-banner ${type} show`;
+      b.innerHTML = `<strong>${title}</strong> — ${body}`;
+      clearTimeout(state.bannerTimer);
+      state.bannerTimer = setTimeout(() => b.classList.remove('show'), ms);
+    }
+
+    /* ---------- Start / Stamp / Finish ---------- */
+    function startShift(shiftNum) {
+      AUDIO.unlock();
+      state.shiftNum = Math.max(1, Math.min(5, shiftNum));
+      state.caseIdx = 0;
+      state.strikes = 0;
+      state.results = [];
+      state.shiftSalary = 0;
+      state.shiftEvidenceBonus = 0;
+      state.paused = false;
+      state.busyStamp = false;
+      state.timeLeft = getShift().clockSec;
+
+      $('drawer-list').innerHTML = '<div style="color:#879087; font-style:italic;">Awaiting first dossier...</div>';
+      $('drawer-count').textContent = '0';
+
+      closeModal('modal-shifts');
+      closeModal('modal-audit');
+      closeModal('modal-pause');
+      closeModal('modal-guide');
+
+      showScreen('game');
+      switchBinderTab(shiftNum >= 2 ? 'directives' : 'atlas');
+      renderBinder();
+      renderActiveCase();
+      startTimer();
+
+      if (shiftNum > 1) {
+        showBanner('info', `DAY ${shiftNum}: ${getShift().title.toUpperCase()}`, 'New bureau directive added — inspect the Directives tab.', 3600);
+      }
+    }
+
+    function issueStamp(verdict) {
+      if (state.screen !== 'game' || state.paused || state.busyStamp) return;
+      const c = getActiveCase();
+      if (!c) return;
+
+      AUDIO.unlock();
+      state.busyStamp = true;
+      setStampButtonsDisabled(true);
+      stopTypewriter();
+
+      // Physical imprint & micro-shake
+      const imp = $('verdict-imprint');
+      imp.textContent = verdict;
+      imp.className = `verdict-imprint ${verdict} show`;
+      $('zone-desk').classList.remove('desk-shake');
+      void $('zone-desk').offsetWidth;
+      $('zone-desk').classList.add('desk-shake');
+      AUDIO.playStampThud(verdict);
+
+      const correct = (verdict === c.verdict);
+      const evidenceEarned = (correct && INSPECTOR.getLinkedCount() > 0) ? CONFIG.EVIDENCE_BONUS : 0;
+
+      state.results.push({
+        id: c.id,
+        verdict,
+        expected: c.verdict,
+        correct,
+        evidenceBonus: evidenceEarned
+      });
+
+      if (correct) {
+        state.shiftSalary += CONFIG.BASE_CASE_PAY + evidenceEarned;
+        state.shiftEvidenceBonus += evidenceEarned;
+        const bonusTxt = evidenceEarned ? ` (+$${evidenceEarned} evidence)` : '';
+        appendDrawerItem(`<b>${c.id}</b>: ${verdict} ✓${bonusTxt}`, 'ok');
+        showBanner('correct', `RECORDED: ${verdict}`, `${c.explanation}${bonusTxt}`, 2400);
+      } else {
+        state.strikes += 1;
+        setTimeout(() => AUDIO.playErrorBuzz(), 160);
+        appendDrawerItem(`<b>${c.id}</b>: Stamped ${verdict}, expected <b>${c.verdict}</b> — ${c.explanation}`, 'err');
+        showBanner('strike', `CITATION / STRIKE ${state.strikes}/${CONFIG.MAX_STRIKES}`, `Expected <b>${c.verdict}</b>. ${c.explanation}`, 3400);
+      }
+
+      renderHUD();
+
+      const delay = correct ? 820 : 1280;
+      setTimeout(() => {
+        if (state.screen !== 'game') return;
+        $('dossier-stage').classList.add('exiting');
+
+        setTimeout(() => {
+          state.busyStamp = false;
+          if (state.strikes >= CONFIG.MAX_STRIKES) {
+            stopTimer();
+            finishShift(true, false);
+          } else if (state.caseIdx + 1 >= getCases().length) {
+            stopTimer();
+            finishShift(false, false);
+          } else {
+            state.caseIdx += 1;
+            renderActiveCase();
+          }
+        }, 320);
+      }, delay);
+    }
+
+    function getRank(acc) {
+      return CONFIG.RANKS.find(r => acc >= r.min).title;
+    }
+
+    function finishShift(dismissed, timedOut) {
+      AUDIO.playShiftBell();
+      const sh = getShift();
+      const total = getCases().length;
+      const done = state.results.length;
+      const correctCount = state.results.filter(r => r.correct).length;
+      const correctFlags = state.results.filter(r => r.correct && r.verdict === 'FLAG').length;
+      const acc = total ? Math.round((correctCount / total) * 100) : 0;
+      const timeBonus = (!dismissed && !timedOut) ? Math.floor(state.timeLeft / 10) * CONFIG.TIME_BONUS_PER_10S : 0;
+      const finalPay = dismissed ? 0 : (state.shiftSalary + timeBonus);
+      const rank = dismissed ? 'DISMISSED' : getRank(acc);
+
+      const stampEl = $('audit-stamp-badge');
+      if (dismissed) {
+        $('audit-heading').textContent = 'Notice of Dismissal';
+        stampEl.textContent = 'TERMINATED';
+        stampEl.className = 'audit-stamp bad';
+        $('audit-remark').innerHTML = `<strong>Reason:</strong> Reached 3 Strikes in a single shift. Bureau security has suspended your desk clearance. Press <strong>R</strong> or click below to retry.`;
+      } else if (timedOut) {
+        $('audit-heading').textContent = 'Shift Clock Expired';
+        stampEl.textContent = done === total ? 'CLEARED' : 'INCOMPLETE';
+        stampEl.className = done === total ? 'audit-stamp' : 'audit-stamp bad';
+        $('audit-remark').innerHTML = `<strong>End-of-Shift Memo:</strong> Processed ${done} of ${total} dossiers before closing bell. Accuracy reflects full shift quota.`;
+      } else {
+        $('audit-heading').textContent = 'Bureau Shift Audit';
+        stampEl.textContent = 'PROMOTED';
+        stampEl.className = 'audit-stamp';
+        $('audit-remark').innerHTML = `<strong>Directorate Review:</strong> Performance logged as <strong>${rank}</strong>. ${sh.num < 5 ? `Shift ${sh.num + 1} has been unlocked.` : 'You completed all 5 shifts of the October 1989 audit!'}`;
+      }
+
+      if (!dismissed && done > 0) {
+        STORAGE.recordShiftComplete(sh.num, acc, rank, finalPay);
+      }
+
+      $('audit-shift-sub').textContent = `Shift ${sh.num} — ${sh.day}: ${sh.title} (${sh.dateLabel})`;
+      $('audit-table').innerHTML = `
+        <tr><td>Cases Processed</td><td>${done} / ${total}</td></tr>
+        <tr><td>Accuracy</td><td>${acc}%</td></tr>
+        <tr><td>Correct Security Flags</td><td>${correctFlags}</td></tr>
+        <tr><td>Strikes Issued</td><td>${state.strikes} / ${CONFIG.MAX_STRIKES}</td></tr>
+        <tr><td>Evidence Bonus</td><td>$${state.shiftEvidenceBonus}</td></tr>
+        <tr><td>Time Bonus</td><td>$${timeBonus}</td></tr>
+        <tr><td><strong>Shift Salary Earned</strong></td><td style="color:${dismissed ? '#b52a2a' : '#2d6a4f'}">$${finalPay}</td></tr>
+        <tr><td><strong>Rank / Standing</strong></td><td>${rank}</td></tr>
+      `;
+
+      const actions = $('audit-actions');
+      actions.innerHTML = '';
+      if (!dismissed && sh.num < 5) {
+        const nextBtn = document.createElement('button');
+        nextBtn.className = 'btn-bureau primary';
+        nextBtn.style.gridColumn = 'auto';
+        nextBtn.textContent = `Start Shift ${sh.num + 1}`;
+        nextBtn.onclick = () => startShift(sh.num + 1);
+        actions.appendChild(nextBtn);
+      }
+      const retryBtn = document.createElement('button');
+      retryBtn.className = dismissed ? 'btn-bureau danger' : 'btn-bureau';
+      retryBtn.textContent = dismissed ? 'Retry Shift (R)' : 'Replay Shift (R)';
+      retryBtn.onclick = () => startShift(sh.num);
+      actions.appendChild(retryBtn);
+
+      const menuBtn = document.createElement('button');
+      menuBtn.className = 'btn-bureau muted';
+      menuBtn.textContent = 'Title Screen';
+      menuBtn.onclick = () => { closeModal('modal-audit'); showScreen('title'); };
+      actions.appendChild(menuBtn);
+
+      openModal('modal-audit');
+    }
+
+    function openShiftSelect() {
+      const save = STORAGE.get();
+      $('shift-select-list').innerHTML = RULEBOOK.shifts.map(sh => {
+        const locked = sh.num > save.unlockedShifts;
+        const best = save.bestByShift[sh.num];
+        return `
+          <div class="shift-row ${locked ? 'locked' : ''}">
+            <div>
+              <div class="shift-row-title">Shift ${sh.num} — ${sh.day}: ${sh.title}</div>
+              <div class="shift-row-sub">${sh.dateLabel} • ${CAMPAIGN_CASES[sh.num].length} Couriers • ${sh.clockSec}s${best ? ` • Best: ${best.accuracy}% (${best.rank})` : ''}</div>
+            </div>
+            <button class="btn-bureau ${locked ? 'muted' : 'primary'}" style="grid-column:auto; padding:7px 12px; font-size:11px;" ${locked ? 'disabled' : `data-start-shift="${sh.num}"`}>
+              ${locked ? 'LOCKED' : 'PLAY'}
+            </button>
+          </div>`;
+      }).join('');
+
+      document.querySelectorAll('[data-start-shift]').forEach(btn => {
+        btn.onclick = () => startShift(Number(btn.dataset.startShift));
+      });
+      openModal('modal-shifts');
+    }
+
+    function toggleInspectMode() {
+      state.inspectMode = !state.inspectMode;
+      document.body.classList.toggle('inspect-mode', state.inspectMode);
+      $('btn-inspect').classList.toggle('active', state.inspectMode);
+      if (!state.inspectMode) $('mag-ring').classList.remove('mag-visible');
+      AUDIO.playPageFlip();
+    }
+
+    function togglePause() {
+      if (state.screen !== 'game') return;
+      if ($('modal-audit').classList.contains('active')) return;
+      state.paused = !state.paused;
+      if (state.paused) openModal('modal-pause');
+      else closeModal('modal-pause');
+    }
+
+    /* ---------- Dragging cards neatly inside the desk ---------- */
+    function initCardDragging() {
+      let dragging = null;
+      let startX = 0, startY = 0, origX = 0, origY = 0;
+      let zCounter = 20;
+
+      document.querySelectorAll('.doc-drag-handle').forEach(handle => {
+        handle.addEventListener('pointerdown', e => {
+          const card = $(handle.dataset.drag);
+          if (!card) return;
+          card.style.zIndex = ++zCounter;
+          // Keep grid layout intact on simple click; enable relative offset drag
+          dragging = card;
+          startX = e.clientX;
+          startY = e.clientY;
+          origX = parseFloat(card.style.left) || 0;
+          origY = parseFloat(card.style.top) || 0;
+          handle.setPointerCapture(e.pointerId);
+        });
+        handle.addEventListener('pointermove', e => {
+          if (!dragging) return;
+          const dx = Math.max(-180, Math.min(180, e.clientX - startX));
+          const dy = Math.max(-140, Math.min(140, e.clientY - startY));
+          dragging.style.left = (origX + dx) + 'px';
+          dragging.style.top = (origY + dy) + 'px';
+        });
+        handle.addEventListener('pointerup', () => {
+          dragging = null;
+        });
+      });
+
+      document.querySelectorAll('.doc-card').forEach(card => {
+        card.addEventListener('pointerdown', () => {
+          document.querySelectorAll('.doc-card').forEach(c => c.classList.remove('focused'));
+          card.classList.add('focused');
+          card.style.zIndex = ++zCounter;
+        });
+      });
+    }
+
+    /* ---------- Event Binding ---------- */
+    function bindEvents() {
+      // Title
+      $('btn-start-shift').onclick = () => startShift(STORAGE.get().unlockedShifts);
+      $('btn-shift-select').onclick = openShiftSelect;
+      $('btn-how-to-play').onclick = () => openModal('modal-guide');
+      $('btn-title-audio').onclick = toggleAudio;
+
+      // Modal close buttons
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.onclick = () => {
+          closeModal(btn.dataset.close);
+          if (btn.dataset.close === 'modal-guide' && state.screen === 'game' && !$('modal-pause').classList.contains('active')) {
+            state.paused = false;
+          }
+        };
+      });
+
+      $('btn-reset-save').onclick = () => {
+        STORAGE.reset();
+        syncAudioButtons();
+        refreshTitleMeta();
+        openShiftSelect();
+      };
+
+      // Topbar
+      $('btn-game-guide').onclick = () => {
+        if (state.screen === 'game') state.paused = true;
+        openModal('modal-guide');
+      };
+      $('btn-game-audio').onclick = toggleAudio;
+      $('btn-game-pause').onclick = togglePause;
+      $('btn-game-menu').onclick = () => {
+        state.paused = false;
+        closeModal('modal-pause');
+        closeModal('modal-guide');
+        showScreen('title');
+      };
+
+      // Pause modal
+      $('btn-resume').onclick = togglePause;
+      $('btn-restart-shift').onclick = () => startShift(state.shiftNum);
+      $('btn-pause-menu').onclick = () => {
+        closeModal('modal-pause');
+        showScreen('title');
+      };
+
+      // Binder Tabs
+      document.querySelectorAll('.binder-tab').forEach(tab => {
+        tab.onclick = () => switchBinderTab(tab.dataset.tab);
+      });
+
+      // Desk focus view pills
+      document.querySelectorAll('.view-pill').forEach(pill => {
+        pill.onclick = () => {
+          document.querySelectorAll('.view-pill').forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+          const stage = $('dossier-stage');
+          stage.classList.remove('focus-map', 'focus-telegram', 'focus-seal');
+          if (pill.dataset.view !== 'all') {
+            stage.classList.add('focus-' + pill.dataset.view);
+          }
+          resetCardTransforms();
+          AUDIO.playPageFlip();
+        };
+      });
+
+      // Inspect & Stamps
+      $('btn-inspect').onclick = toggleInspectMode;
+      $('stamp-approve').onclick = () => issueStamp('APPROVE');
+      $('stamp-deny').onclick = () => issueStamp('DENY');
+      $('stamp-flag').onclick = () => issueStamp('FLAG');
+
+      // Magnifying ring follow pointer only over desk / reference binder
+      document.addEventListener('pointermove', e => {
+        const ring = $('mag-ring');
+        if (!state.inspectMode || !e.target.closest('.zone-desk, .zone-binder')) {
+          ring.classList.remove('mag-visible');
+          return;
+        }
+        ring.classList.add('mag-visible');
+        ring.style.left = e.clientX + 'px';
+        ring.style.top = e.clientY + 'px';
+      });
+
+      // Delegated hotspot click listener for Contradiction Pinning
+      $('desk-grid').addEventListener('click', e => {
+        if (state.screen !== 'game' || state.paused || state.busyStamp) return;
+        const target = e.target.closest('[data-ref]');
+        if (!target) return;
+        const c = getActiveCase();
+        if (!c) return;
+        INSPECTOR.handlePick(
+          target.dataset.ref,
+          target,
+          c,
+          (match) => {
+            $('evidence-status').classList.add('linked');
+            $('evidence-status').textContent = `EVIDENCE PINNED! Stamp correctly for +$${CONFIG.EVIDENCE_BONUS} bonus.`;
+            appendDrawerItem(`<b>PINNED</b>: ${match[0].split(':')[1]} ↔ ${match[1].split(':')[1]} (+$${CONFIG.EVIDENCE_BONUS})`, 'pin');
+            showBanner('info', 'CONTRADICTION PINNED', `Evidence linked! Stamp correctly to earn +$${CONFIG.EVIDENCE_BONUS}.`, 2100);
+          },
+          (msg, isLinked) => {
+            $('evidence-status').classList.toggle('linked', !!isLinked);
+            $('evidence-status').textContent = msg;
+          }
+        );
+      });
+
+      // Keyboard shortcuts
+      document.addEventListener('keydown', e => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        const k = e.key.toLowerCase();
+
+        if ($('modal-audit').classList.contains('active') && k === 'r') {
+          startShift(state.shiftNum);
+          return;
+        }
+        if (state.screen !== 'game') return;
+
+        if (k === 'escape' || k === 'p') {
+          if ($('modal-guide').classList.contains('active')) {
+            closeModal('modal-guide');
+            if (!$('modal-pause').classList.contains('active')) state.paused = false;
+          } else {
+            togglePause();
+          }
+          return;
+        }
+        if (k === '?') {
+          state.paused = true;
+          openModal('modal-guide');
+          return;
+        }
+        if (k === 'r' && state.paused) {
+          startShift(state.shiftNum);
+          return;
+        }
+        if (state.paused) return;
+
+        if (k === 'a' || k === '1') issueStamp('APPROVE');
+        else if (k === 'd' || k === '2') issueStamp('DENY');
+        else if (k === 'f' || k === '3') issueStamp('FLAG');
+        else if (k === 'i') toggleInspectMode();
+      });
+
+      initCardDragging();
+    }
+
+    function init() {
+      AUDIO.setMuted(STORAGE.get().muted);
+      syncAudioButtons();
+      refreshTitleMeta();
+      bindEvents();
+    }
+
+    return { init };
+  })();
+
+  UI.init();
+})();
+</script>
+</body>
+</html>
