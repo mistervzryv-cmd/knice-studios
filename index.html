@@ -584,6 +584,24 @@
     }
 
     
+    .lib-open-link {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      color: #64748b;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: var(--transition-standard);
+    }
+    .lib-open-link:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.1);
+    }
     .lib-star-btn {
       width: 26px;
       height: 26px;
@@ -995,6 +1013,7 @@
       display: flex;
       align-items: center;
       gap: 12px;
+      text-decoration: none;
       border-radius: var(--radius-lg) 0 0 var(--radius-lg);
       transition: var(--transition-standard);
       min-height: 54px;
@@ -1146,6 +1165,7 @@
       font-weight: 600;
       transition: var(--transition-standard);
       text-align: left;
+      text-decoration: none;
       min-height: 48px;
     }
     .dropdown-ver-item:hover {
@@ -1352,6 +1372,7 @@
       align-items: center;
       gap: 6px;
       white-space: nowrap;
+      text-decoration: none;
       transition: var(--transition-standard);
       min-height: 44px;
     }
@@ -1628,6 +1649,7 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
+      text-decoration: none;
       box-shadow: 0 0 20px rgba(var(--accent-rgb), 0.4);
       transition: var(--transition-standard);
     }
@@ -5104,10 +5126,10 @@
               <div class="hero-actions-col">
                 <div class="split-play-widget">
                   <!-- Monolithic Launch Button -->
-                  <button class="btn-launch-monolith" id="btnLaunchMonolith" onclick="launchActiveGame()">
+                  <a class="btn-launch-monolith" id="btnLaunchMonolith" href="./knice-bank/" onclick="return launchActiveGame(event)">
                     <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
                     <span>LAUNCH GAME</span>
-                  </button>
+                  </a>
 
                   <!-- Inline Version Dropdown Picker -->
                   <button class="btn-version-dropdown-trigger" id="btnVersionDropdownTrigger" onclick="toggleVersionDropdown(event)">
@@ -5204,14 +5226,14 @@
             <div class="ks-footer-col">
               <h4 class="ks-footer-heading" data-ks-i18n="ks_footer_col_web">Web Games</h4>
               <ul class="ks-footer-list">
-                <li><a class="ks-footer-link" href="Knice_Bank_10_2.html" onclick="return ksFooterOpenGame(event, 'bank')">Knice Bank</a></li>
-                <li><a class="ks-footer-link" href="omnichess/index.html" onclick="return ksFooterOpenGame(event, 'omnichess')">OmniChess</a></li>
-                <li><a class="ks-footer-link" href="frontline_4_1.html" onclick="return ksFooterOpenGame(event, 'frontline')">Frontline 1944</a></li>
-                <li><a class="ks-footer-link" href="hegemony_v3.html" onclick="return ksFooterOpenGame(event, 'hegemony')">Hegemony: Sands of Fate</a></li>
-                <li><a class="ks-footer-link" href="splinter/index.html" onclick="return ksFooterOpenGame(event, 'ancient4x')">Fracture of Empires</a></li>
-                <li><a class="ks-footer-link" href="./dead-reckoning.html" onclick="return ksFooterOpenGame(event, 'dead-reckoning')">Dead Reckoning: Strait Pilot</a></li>
-                <li><a class="ks-footer-link" href="./archive-1989.html" onclick="return ksFooterOpenGame(event, 'archive-1989')">Archive 1989</a></li>
-                <li><a class="ks-footer-link" href="./orbital-foundry.html" onclick="return ksFooterOpenGame(event, 'orbital-foundry')">Orbital Foundry</a></li>
+                <li><a class="ks-footer-link" href="./knice-bank/">Knice Bank</a></li>
+                <li><a class="ks-footer-link" href="./omnichess/">OmniChess</a></li>
+                <li><a class="ks-footer-link" href="./frontline-1944/">Frontline 1944</a></li>
+                <li><a class="ks-footer-link" href="./hegemony-sands-of-fate/">Hegemony: Sands of Fate</a></li>
+                <li><a class="ks-footer-link" href="./fracture-of-empires/">Fracture of Empires</a></li>
+                <li><a class="ks-footer-link" href="./dead-reckoning/">Dead Reckoning: Strait Pilot</a></li>
+                <li><a class="ks-footer-link" href="./archive-1989/">Archive 1989</a></li>
+                <li><a class="ks-footer-link" href="./orbital-foundry/">Orbital Foundry</a></li>
               </ul>
             </div>
 
@@ -5262,10 +5284,10 @@
         <span class="m-ver-main" id="mobileSelectedVersionLabel">v1.0 ▼</span>
       </button>
 
-      <button class="mobile-btn-launch-monolith" onclick="launchActiveGame()">
+      <a class="mobile-btn-launch-monolith" id="mobileBtnLaunch" href="./knice-bank/" onclick="return launchActiveGame(event)">
         <span>▶</span>
         <span>LAUNCH</span>
-      </button>
+      </a>
     </div>
 
     <!-- Desktop Bottom System Status Bar -->
@@ -6470,40 +6492,40 @@
           <rect x="210" y="15" width="100" height="20" rx="4" fill="rgba(56,189,248,0.2)"/>
           <text x="218" y="29" fill="#38bdf8" font-size="9" font-weight="bold">10.2.0 FINAL</text>
         </svg>`,
-        defaultUrl: 'Knice_Bank_10_2.html',
+        defaultUrl: './knice-bank/',
         defaultTitle: 'Knice Bank 10.2 (Definitive Master)',
         versions: [
-          { url: 'Knice_Bank_10_2.html', label: '10.2.0 (Definitive Master — Full Ecosystem)', category: 'latest', badge: 'Active Master' },
-          { url: 'Knice_Bank_10_1.html', label: '10.1 (Ultimate Final Master — Complete Ecosystem)', category: 'archive', badge: 'Stable' },
-          { url: 'Knice_Bank_10_0.html', label: '10.0.0 (Grand Finale Milestone)', category: 'archive', badge: 'Final Milestone' },
-          { url: 'Knice_Bank_9_0.html', label: '9.0.0 (OTC Desk, Whale Syndicate, Futures & Staking)', category: 'archive', badge: 'Stable' },
-          { url: 'Knice_Bank_8_7_1.html', label: '8.7.1 (Forex, Hammam, Startups)', category: 'archive', badge: 'Legacy' },
-          { url: 'Knice_Bank_8_8.html', label: '8.8.0 (Translations & Logic Test)', category: 'beta', badge: 'Unsuccessful Build' },
-          { url: 'Knice_Bank_8_7_0.html', label: '8.7.0 (Macroeconomics & Bubbles)', category: 'archive' },
-          { url: 'Knice_Bank_8_6_3.html', label: '8.6.3 (Candles & Order Book)', category: 'archive' },
-          { url: 'Knice_Bank_8_6_2.html', label: '8.6.2 (Limit Orders)', category: 'archive' },
-          { url: 'Knice_Bank_8_6_1.html', label: '8.6.1 (Tick Balancing)', category: 'archive' },
-          { url: 'Knice_Bank_8_6.html', label: '8.6.0 (Economy 2.0)', category: 'archive' },
-          { url: 'Knice_Bank_8_5_2.html', label: '8.5.2 (Hildeharoy & CBE)', category: 'archive' },
-          { url: 'Knice_Bank_8_5_1.html', label: '8.5.1 (Early Candlesticks)', category: 'archive' },
-          { url: 'Knice_Bank_8_5.html', label: '8.5.0 (Introduction of Hildeharoy)', category: 'archive' },
-          { url: 'Knice_Bank_8_4_4.html', label: '8.4.4 (Classic Exchange)', category: 'archive' },
-          { url: 'Knice_Bank_8_4_3.html', label: '8.4.3 (Background Autosaves)', category: 'archive' },
-          { url: 'Knice_Bank_8_4_2.html', label: '8.4.2 (Red Theme & CBE)', category: 'archive' },
-          { url: 'Knice_Bank_8_4.html', label: '8.4.0 (Exchange 2.0 Base)', category: 'archive' },
-          { url: 'Knice_Bank_8_3.html', label: '8.3.0 (Streamer Mode & News)', category: 'archive' },
-          { url: 'Knice_Bank_8_2.html', label: '8.2.0 (Red Theme & Terminal)', category: 'archive' },
-          { url: 'Knice_Bank_8_0_final_fixed.html', label: '8.1.0 (8.0 Final Verified)', category: 'archive' },
-          { url: 'Knice_Bank_8_0_complete.html', label: '8.0.0 (Dawn of 8.x)', category: 'archive' },
-          { url: 'Knice_Bank_7_5_2_mobile_verified.html', label: '7.1 (Mobile Port)', category: 'archive' },
-          { url: 'Knice_Bank_7_0.html', label: '7.0.0 (Retro UI 7.x)', category: 'archive' },
-          { url: 'Knice_Bank_6_0.html', label: '6.0.0 (Market Mechanics 6.x)', category: 'archive' },
-          { url: 'Knice_Bank_5_0.html', label: '5.0.0 (Classic CBE 5.x)', category: 'archive' },
-          { url: 'Knice_Bank_4_0.html', label: '4.0.0 (UI 4.x)', category: 'archive' },
-          { url: 'knice_bank_3_0.html', label: '3.0.0 (Early Archive)', category: 'archive' },
-          { url: 'knicebank2.html', label: '2.0.0 (Early Prototype)', category: 'archive' },
-          { url: 'knicebank1_5.html', label: '1.1.0 (Prototype 1.1)', category: 'archive' },
-          { url: 'knicebank1.html', label: '1.0.0 (Original Release)', category: 'archive' }
+          { url: './knice-bank/', label: '10.2.0 (Definitive Master — Full Ecosystem)', category: 'latest', badge: 'Active Master' },
+          { url: './knice-bank/Knice_Bank_10_1.html', label: '10.1 (Ultimate Final Master — Complete Ecosystem)', category: 'archive', badge: 'Stable' },
+          { url: './knice-bank/Knice_Bank_10_0.html', label: '10.0.0 (Grand Finale Milestone)', category: 'archive', badge: 'Final Milestone' },
+          { url: './knice-bank/Knice_Bank_9_0.html', label: '9.0.0 (OTC Desk, Whale Syndicate, Futures & Staking)', category: 'archive', badge: 'Stable' },
+          { url: './knice-bank/Knice_Bank_8_7_1.html', label: '8.7.1 (Forex, Hammam, Startups)', category: 'archive', badge: 'Legacy' },
+          { url: './knice-bank/Knice_Bank_8_8.html', label: '8.8.0 (Translations & Logic Test)', category: 'beta', badge: 'Unsuccessful Build' },
+          { url: './knice-bank/Knice_Bank_8_7_0.html', label: '8.7.0 (Macroeconomics & Bubbles)', category: 'archive' },
+          { url: './knice-bank/Knice_Bank_8_6_3.html', label: '8.6.3 (Candles & Order Book)', category: 'archive' },
+          { url: './knice-bank/Knice_Bank_8_6_2.html', label: '8.6.2 (Limit Orders)', category: 'archive' },
+          { url: './knice-bank/Knice_Bank_8_6_1.html', label: '8.6.1 (Tick Balancing)', category: 'archive' },
+          { url: './knice-bank/Knice_Bank_8_6.html', label: '8.6.0 (Economy 2.0)', category: 'archive' },
+          { url: './knice-bank/Knice_Bank_8_5_2.html', label: '8.5.2 (Hildeharoy & CBE)', category: 'archive' },
+          { url: './knice-bank/Knice_Bank_8_5_1.html', label: '8.5.1 (Early Candlesticks)', category: 'archive' },
+          { url: './knice-bank/Knice_Bank_8_5.html', label: '8.5.0 (Introduction of Hildeharoy)', category: 'archive' },
+          { url: './knice-bank/Knice_Bank_8_4_4.html', label: '8.4.4 (Classic Exchange)', category: 'archive' },
+          { url: './knice-bank/Knice_Bank_8_4_3.html', label: '8.4.3 (Background Autosaves)', category: 'archive' },
+          { url: './knice-bank/Knice_Bank_8_4_2.html', label: '8.4.2 (Red Theme & CBE)', category: 'archive' },
+          { url: './knice-bank/Knice_Bank_8_4.html', label: '8.4.0 (Exchange 2.0 Base)', category: 'archive' },
+          { url: './knice-bank/Knice_Bank_8_3.html', label: '8.3.0 (Streamer Mode & News)', category: 'archive' },
+          { url: './knice-bank/Knice_Bank_8_2.html', label: '8.2.0 (Red Theme & Terminal)', category: 'archive' },
+          { url: './knice-bank/Knice_Bank_8_0_final_fixed.html', label: '8.1.0 (8.0 Final Verified)', category: 'archive' },
+          { url: './knice-bank/Knice_Bank_8_0_complete.html', label: '8.0.0 (Dawn of 8.x)', category: 'archive' },
+          { url: './knice-bank/Knice_Bank_7_5_2_mobile_verified.html', label: '7.1 (Mobile Port)', category: 'archive' },
+          { url: './knice-bank/Knice_Bank_7_0.html', label: '7.0.0 (Retro UI 7.x)', category: 'archive' },
+          { url: './knice-bank/Knice_Bank_6_0.html', label: '6.0.0 (Market Mechanics 6.x)', category: 'archive' },
+          { url: './knice-bank/Knice_Bank_5_0.html', label: '5.0.0 (Classic CBE 5.x)', category: 'archive' },
+          { url: './knice-bank/Knice_Bank_4_0.html', label: '4.0.0 (UI 4.x)', category: 'archive' },
+          { url: './knice-bank/knice_bank_3_0.html', label: '3.0.0 (Early Archive)', category: 'archive' },
+          { url: './knice-bank/knicebank2.html', label: '2.0.0 (Early Prototype)', category: 'archive' },
+          { url: './knice-bank/knicebank1_5.html', label: '1.1.0 (Prototype 1.1)', category: 'archive' },
+          { url: './knice-bank/knicebank1.html', label: '1.0.0 (Original Release)', category: 'archive' }
         ]
       },
       {
@@ -6546,35 +6568,35 @@
           <line x1="250" y1="75" x2="250" y2="105" stroke="#a8a29e" stroke-width="2"/>
           <polygon points="250,75 270,82 250,90" fill="#dc2626"/>
         </svg>`,
-        defaultUrl: 'frontline_4_1.html',
+        defaultUrl: './frontline-1944/',
         defaultTitle: 'Frontline 1944: Total War (v4.1 Final)',
         versions: [
-          { url: 'frontline_4_1.html', label: '4.1.0 (Mobile Controls, Vision Gating & Full EN Localization)', category: 'latest', badge: 'Active Master' },
-          { url: 'frontline_4_0.html', label: '4.0.0 (The Great Finish — Tactical War Master)', category: 'archive', badge: 'Stable' },
-          { url: 'frontline_3_4.html', label: '3.4 (Major Tactical Campaign & AI)', category: 'archive', badge: 'Stable' },
-          { url: 'frontline_3_3_3.html', label: '3.3.3 (AI Fortifications & Reinforcements)', category: 'archive' },
-          { url: 'frontline_3_3_2.html', label: '3.3.2 (Tactical Balance & Artillery Patch)', category: 'archive' },
-          { url: 'frontline_3_3_1.html', label: '3.3.1 (Combat Overhaul Beta)', category: 'beta', badge: 'Beta' },
-          { url: 'frontline_3_3.html', label: '3.3.0 (Tanks & Terrain Update)', category: 'archive' },
-          { url: 'frontline_3_2.html', label: '3.2.0 (Tactical RTS, Artillery, Tanks)', category: 'archive' },
-          { url: 'frontline_3_1.html', label: '3.1.0 (Bugfixes & Polish)', category: 'archive' },
-          { url: 'frontline_3_0.html', label: '3.0.0 (Huge Engine Update)', category: 'archive' },
-          { url: 'frontline_2_9.html', label: '2.9.0 (Late Beta 2.x)', category: 'archive' },
-          { url: 'frontline_2_8.html', label: '2.8.0', category: 'archive' },
-          { url: 'frontline_2_7.html', label: '2.7.0', category: 'archive' },
-          { url: 'frontline_2_6_1.html', label: '2.6.1', category: 'archive' },
-          { url: 'frontline_2_6.html', label: '2.6.0', category: 'archive' },
-          { url: 'frontline_2_5.html', label: '2.5.0', category: 'archive' },
-          { url: 'frontline_2_4.html', label: '2.4.0', category: 'archive' },
-          { url: 'frontline_2_3.html', label: '2.3.0', category: 'archive' },
-          { url: 'frontline_2_2.html', label: '2.2.0', category: 'archive' },
-          { url: 'frontline_2_1.html', label: '2.1.0', category: 'archive' },
-          { url: 'frontline_2_0.html', label: '2.0.0 (Frontline Reboot)', category: 'archive' },
-          { url: 'warfront_1_2.html', label: '1.2.0 (Early Base)', category: 'archive' },
-          { url: 'warfront_1_1.html', label: '1.1.0', category: 'archive' },
-          { url: 'warfront_1_0.html', label: '1.0.0 (World Map & Woods)', category: 'archive' },
-          { url: 'warfront_0_1.html', label: '0.1.0 (Basic Infantry Action)', category: 'archive' },
-          { url: 'warfront_prototype.html', label: 'Prototype (Auto-battler)', category: 'archive' }
+          { url: './frontline-1944/', label: '4.1.0 (Mobile Controls, Vision Gating & Full EN Localization)', category: 'latest', badge: 'Active Master' },
+          { url: './frontline-1944/frontline_4_0.html', label: '4.0.0 (The Great Finish — Tactical War Master)', category: 'archive', badge: 'Stable' },
+          { url: './frontline-1944/frontline_3_4.html', label: '3.4 (Major Tactical Campaign & AI)', category: 'archive', badge: 'Stable' },
+          { url: './frontline-1944/frontline_3_3_3.html', label: '3.3.3 (AI Fortifications & Reinforcements)', category: 'archive' },
+          { url: './frontline-1944/frontline_3_3_2.html', label: '3.3.2 (Tactical Balance & Artillery Patch)', category: 'archive' },
+          { url: './frontline-1944/frontline_3_3_1.html', label: '3.3.1 (Combat Overhaul Beta)', category: 'beta', badge: 'Beta' },
+          { url: './frontline-1944/frontline_3_3.html', label: '3.3.0 (Tanks & Terrain Update)', category: 'archive' },
+          { url: './frontline-1944/frontline_3_2.html', label: '3.2.0 (Tactical RTS, Artillery, Tanks)', category: 'archive' },
+          { url: './frontline-1944/frontline_3_1.html', label: '3.1.0 (Bugfixes & Polish)', category: 'archive' },
+          { url: './frontline-1944/frontline_3_0.html', label: '3.0.0 (Huge Engine Update)', category: 'archive' },
+          { url: './frontline-1944/frontline_2_9.html', label: '2.9.0 (Late Beta 2.x)', category: 'archive' },
+          { url: './frontline-1944/frontline_2_8.html', label: '2.8.0', category: 'archive' },
+          { url: './frontline-1944/frontline_2_7.html', label: '2.7.0', category: 'archive' },
+          { url: './frontline-1944/frontline_2_6_1.html', label: '2.6.1', category: 'archive' },
+          { url: './frontline-1944/frontline_2_6.html', label: '2.6.0', category: 'archive' },
+          { url: './frontline-1944/frontline_2_5.html', label: '2.5.0', category: 'archive' },
+          { url: './frontline-1944/frontline_2_4.html', label: '2.4.0', category: 'archive' },
+          { url: './frontline-1944/frontline_2_3.html', label: '2.3.0', category: 'archive' },
+          { url: './frontline-1944/frontline_2_2.html', label: '2.2.0', category: 'archive' },
+          { url: './frontline-1944/frontline_2_1.html', label: '2.1.0', category: 'archive' },
+          { url: './frontline-1944/frontline_2_0.html', label: '2.0.0 (Frontline Reboot)', category: 'archive' },
+          { url: './frontline-1944/warfront_1_2.html', label: '1.2.0 (Early Base)', category: 'archive' },
+          { url: './frontline-1944/warfront_1_1.html', label: '1.1.0', category: 'archive' },
+          { url: './frontline-1944/warfront_1_0.html', label: '1.0.0 (World Map & Woods)', category: 'archive' },
+          { url: './frontline-1944/warfront_0_1.html', label: '0.1.0 (Basic Infantry Action)', category: 'archive' },
+          { url: './frontline-1944/warfront_prototype.html', label: 'Prototype (Auto-battler)', category: 'archive' }
         ]
       },
       {
@@ -6634,10 +6656,10 @@
           <rect x="205" y="14" width="105" height="20" rx="4" fill="rgba(241,196,15,0.2)"/>
           <text x="214" y="28" fill="#f1c40f" font-size="9.5" font-weight="bold">BRONZE AGE 4X</text>
         </svg>`,
-        defaultUrl: 'splinter/index.html',
+        defaultUrl: './fracture-of-empires/',
         defaultTitle: 'Fracture of Empires (Final Master)',
         versions: [
-          { url: 'splinter/index.html', label: 'Final Master (The Great Finish — Complete 6-Tier Build)', category: 'latest', badge: 'Active Master' }
+          { url: './fracture-of-empires/', label: 'Final Master (The Great Finish — Complete 6-Tier Build)', category: 'latest', badge: 'Active Master' }
         ]
       },
       {
@@ -6696,12 +6718,12 @@
           <rect x="180" y="14" width="130" height="20" rx="4" fill="rgba(212,164,55,0.22)" stroke="rgba(212,164,55,0.4)" stroke-width="1"/>
           <text x="190" y="28" fill="#f3c65f" font-size="9" font-weight="bold">SANDS OF FATE v1.2</text>
         </svg>`,
-        defaultUrl: 'hegemony_v3.html',
+        defaultUrl: './hegemony-sands-of-fate/',
         defaultTitle: 'Hegemony: Sands of Fate (v1.2)',
         versions: [
-          { url: 'hegemony_v3.html', label: 'v1.2 (Touch, Radial Menu & Pinch-Zoom)', category: 'latest', badge: 'Latest' },
-          { url: 'hegemony_v2.html', label: 'v1.1 (Voronoi Map, Sandstorms & A* AI)', category: 'archive' },
-          { url: 'hegemony.html', label: 'v1.0 (Classic 8x8 Grid Map Base)', category: 'archive' }
+          { url: './hegemony-sands-of-fate/', label: 'v1.2 (Touch, Radial Menu & Pinch-Zoom)', category: 'latest', badge: 'Latest' },
+          { url: './hegemony-sands-of-fate/hegemony_v2.html', label: 'v1.1 (Voronoi Map, Sandstorms & A* AI)', category: 'archive' },
+          { url: './hegemony-sands-of-fate/hegemony.html', label: 'v1.0 (Classic 8x8 Grid Map Base)', category: 'archive' }
         ]
       },
       {
@@ -6769,13 +6791,13 @@
           <rect x="175" y="14" width="135" height="20" rx="4" fill="rgba(0,240,255,0.18)" stroke="rgba(0,240,255,0.4)" stroke-width="1"/>
           <text x="184" y="28" fill="#00f0ff" font-size="9" font-weight="bold">3D GRAND STRATEGY</text>
         </svg>`,
-        defaultUrl: 'aetherion_final.html',
+        defaultUrl: './aetherion-nexus-command/',
         defaultTitle: 'AETHERION: Nexus Command (Final Master)',
         versions: [
-          { url: 'aetherion_final.html', label: '2.0.0 (Final Edition — Nexus Command Master)', category: 'latest', badge: 'Active Master' },
-          { url: 'aetherion_v3.html', label: '1.2.0 (RU/EN Switcher, Mobile & Polish)', category: 'archive', badge: 'Stable' },
-          { url: 'aetherion_v2.html', label: 'v1.1 (Mobile Touch, Orbit & Optimization)', category: 'archive' },
-          { url: 'aetherion.html', label: 'v1.0 (Original Three.js 3D Release)', category: 'archive' }
+          { url: './aetherion-nexus-command/', label: '2.0.0 (Final Edition — Nexus Command Master)', category: 'latest', badge: 'Active Master' },
+          { url: './aetherion-nexus-command/aetherion_v3.html', label: '1.2.0 (RU/EN Switcher, Mobile & Polish)', category: 'archive', badge: 'Stable' },
+          { url: './aetherion-nexus-command/aetherion_v2.html', label: 'v1.1 (Mobile Touch, Orbit & Optimization)', category: 'archive' },
+          { url: './aetherion-nexus-command/aetherion.html', label: 'v1.0 (Original Three.js 3D Release)', category: 'archive' }
         ]
       },
       {
@@ -6814,11 +6836,11 @@
           <circle cx="195" cy="70" r="5" fill="#38bdf8"/>
           <line x1="90" y1="57" x2="190" y2="69" stroke="#facc15" stroke-width="1.5" stroke-dasharray="3,3"/>
         </svg>`,
-        defaultUrl: 'idealworld_final.html',
+        defaultUrl: './ideal-world-2026/',
         defaultTitle: 'Идеальный Мир 2026: The Great Finish',
         versions: [
-          { url: 'idealworld_final.html', label: '2026.2 (The Great Finish — Reactive AI & God Mode)', category: 'latest', badge: 'Active Master' },
-          { url: 'rasulworld.html', label: '2026.1 (Global Geopolitics Live)', category: 'archive', badge: 'Legacy' }
+          { url: './ideal-world-2026/', label: '2026.2 (The Great Finish — Reactive AI & God Mode)', category: 'latest', badge: 'Active Master' },
+          { url: './ideal-world-2026/rasulworld.html', label: '2026.1 (Global Geopolitics Live)', category: 'archive', badge: 'Legacy' }
         ]
       },
       {
@@ -6862,16 +6884,16 @@
           <path d="M115,88 Q110,105 125,115" fill="none" stroke="#6ee7b7" stroke-width="2"/>
           <path d="M148,77 Q145,100 160,110" fill="none" stroke="#6ee7b7" stroke-width="2"/>
         </svg>`,
-        defaultUrl: 'megaevolution_3_0.html',
+        defaultUrl: './mega-evolution-spore/',
         defaultTitle: 'Mega Evolution: Spore 3.0 (Definitive Edition)',
         versions: [
-          { url: 'megaevolution_3_0.html', label: '3.0.0 (Definitive Edition — Organism Evolution)', category: 'latest', badge: 'Active Master' },
-          { url: 'megaevolution_2.1.html', label: '2.1 (Latest Master Build)', category: 'archive', badge: 'Stable' },
-          { url: 'megaevolution_2.0.html', label: '2.0.0 (Titan Ascension)', category: 'archive' },
-          { url: 'customevolution_1_1.html', label: '1.1.0 (Organic Skin Mesh)', category: 'archive' },
-          { url: 'customevolution_1_0.html', label: '1.0.0 (Procedural Skeleton)', category: 'archive' },
-          { url: 'customevolution_0_2.html', label: '0.2.0 (Mutation Matrix)', category: 'archive' },
-          { url: 'customevolution_0_1.html', label: '0.1.0 (Primordial Soup Base)', category: 'archive' }
+          { url: './mega-evolution-spore/', label: '3.0.0 (Definitive Edition — Organism Evolution)', category: 'latest', badge: 'Active Master' },
+          { url: './mega-evolution-spore/megaevolution_2.1.html', label: '2.1 (Latest Master Build)', category: 'archive', badge: 'Stable' },
+          { url: './mega-evolution-spore/megaevolution_2.0.html', label: '2.0.0 (Titan Ascension)', category: 'archive' },
+          { url: './mega-evolution-spore/customevolution_1_1.html', label: '1.1.0 (Organic Skin Mesh)', category: 'archive' },
+          { url: './mega-evolution-spore/customevolution_1_0.html', label: '1.0.0 (Procedural Skeleton)', category: 'archive' },
+          { url: './mega-evolution-spore/customevolution_0_2.html', label: '0.2.0 (Mutation Matrix)', category: 'archive' },
+          { url: './mega-evolution-spore/customevolution_0_1.html', label: '0.1.0 (Primordial Soup Base)', category: 'archive' }
         ]
       },
       {
@@ -6919,18 +6941,18 @@
           <circle cx="160" cy="78" r="16" fill="none" stroke="#22d3ee" stroke-width="1.2" stroke-dasharray="3,3"/>
           <circle cx="160" cy="78" r="1.5" fill="#22d3ee"/>
         </svg>`,
-        defaultUrl: 'flightsim_2_1.html',
+        defaultUrl: './ideal-flight-simulator-3d/',
         defaultTitle: 'Ideal 3D Flight Simulator 2.1 - Final Edition',
         versions: [
-          { url: 'flightsim_2_1.html', label: '2.1.0 (Continuous Ring Triggers & Plane-Aligned Chase Cam)', category: 'latest', badge: 'Active Master' },
-          { url: 'flightsim_2_0.html', label: '2.0.0 (Final Edition — Advanced Flight Physics & Cockpit)', category: 'archive', badge: 'Stable' },
-          { url: 'flightsim_1_6.html', label: '1.6 (Aerodynamics & Dual View Modes)', category: 'archive', badge: 'Stable' },
-          { url: 'flightsim_1_5.html', label: '1.5.0 (Cockpit Instrumentation)', category: 'archive' },
-          { url: 'flightsim_1_4.html', label: '1.4.0 (Terrain Generation)', category: 'archive' },
-          { url: 'flightsim_1_3.html', label: '1.3.0 (Stall Physics)', category: 'archive' },
-          { url: 'flightsim_1_2.html', label: '1.2.0 (Dual Cam)', category: 'archive' },
-          { url: 'flightsim_1_1.html', label: '1.1.0 (Flight Surfaces)', category: 'archive' },
-          { url: 'flightsim_1_0.html', label: '1.0.0 (First Release)', category: 'archive' }
+          { url: './ideal-flight-simulator-3d/', label: '2.1.0 (Continuous Ring Triggers & Plane-Aligned Chase Cam)', category: 'latest', badge: 'Active Master' },
+          { url: './ideal-flight-simulator-3d/flightsim_2_0.html', label: '2.0.0 (Final Edition — Advanced Flight Physics & Cockpit)', category: 'archive', badge: 'Stable' },
+          { url: './ideal-flight-simulator-3d/flightsim_1_6.html', label: '1.6 (Aerodynamics & Dual View Modes)', category: 'archive', badge: 'Stable' },
+          { url: './ideal-flight-simulator-3d/flightsim_1_5.html', label: '1.5.0 (Cockpit Instrumentation)', category: 'archive' },
+          { url: './ideal-flight-simulator-3d/flightsim_1_4.html', label: '1.4.0 (Terrain Generation)', category: 'archive' },
+          { url: './ideal-flight-simulator-3d/flightsim_1_3.html', label: '1.3.0 (Stall Physics)', category: 'archive' },
+          { url: './ideal-flight-simulator-3d/flightsim_1_2.html', label: '1.2.0 (Dual Cam)', category: 'archive' },
+          { url: './ideal-flight-simulator-3d/flightsim_1_1.html', label: '1.1.0 (Flight Surfaces)', category: 'archive' },
+          { url: './ideal-flight-simulator-3d/flightsim_1_0.html', label: '1.0.0 (First Release)', category: 'archive' }
         ]
       },
       {
@@ -6977,23 +6999,23 @@
           <rect x="195" y="14" width="115" height="18" rx="4" fill="rgba(34,197,94,0.2)"/>
           <text x="205" y="27" fill="#4ade80" font-size="9" font-weight="bold">HTML5 RTS v2.1</text>
         </svg>`,
-        defaultUrl: 'rts_2_1.html',
+        defaultUrl: './ironbound/',
         defaultTitle: 'Ironbound RTS v2.1 - The Great Finish (Bilingual Edition)',
         versions: [
-          { url: 'rts_2_1.html', label: '2.1.0 (The Great Finish — Bilingual Master Edition)', category: 'latest', badge: 'Active Master' },
-          { url: 'rts_2_0.html', label: '2.0.0 (The Great Finish Reboot)', category: 'archive', badge: 'Stable' },
-          { url: 'rts_1_2.html', label: '1.2.0 (Mobile & PC Touch Hybrid Edition)', category: 'archive', badge: 'Legacy' },
-          { url: 'rts_1_1.html', label: '1.1.0 (Master Edition with Audio & Control Groups)', category: 'archive', badge: 'Stable' },
-          { url: 'rts_1_0.html', label: '1.0 (Master Edition — Audio, Groups, Polish)', category: 'archive', badge: 'Stable' },
-          { url: 'rts_0_11.html', label: '0.11 (Victory, Defeat & Balance)', category: 'archive' },
-          { url: 'rts_0_10.html', label: '0.10 (Farms & Expanded Economy)', category: 'archive' },
-          { url: 'rts_0_9.html', label: '0.9 (Construction System)', category: 'archive' },
-          { url: 'rts_step8_ai_monolith.html', label: '0.8 (Enemy AI & Attack Waves)', category: 'archive' },
-          { url: 'rts_step7_combat_monolith.html', label: '0.7 (Combat & Unit Targeting)', category: 'archive' },
-          { url: 'rts_step6_monolith.html', label: '0.6 (Barracks & Warriors)', category: 'archive' },
-          { url: 'rts0_5.html', label: '0.5 (Resource Gathering & Economy)', category: 'archive' },
-          { url: 'rts0_2.html', label: '0.2 (Camera & Zoom System)', category: 'archive' },
-          { url: 'rts0_1.html', label: '0.1 (Tilemap Prototype)', category: 'archive' }
+          { url: './ironbound/', label: '2.1.0 (The Great Finish — Bilingual Master Edition)', category: 'latest', badge: 'Active Master' },
+          { url: './ironbound/rts_2_0.html', label: '2.0.0 (The Great Finish Reboot)', category: 'archive', badge: 'Stable' },
+          { url: './ironbound/rts_1_2.html', label: '1.2.0 (Mobile & PC Touch Hybrid Edition)', category: 'archive', badge: 'Legacy' },
+          { url: './ironbound/rts_1_1.html', label: '1.1.0 (Master Edition with Audio & Control Groups)', category: 'archive', badge: 'Stable' },
+          { url: './ironbound/rts_1_0.html', label: '1.0 (Master Edition — Audio, Groups, Polish)', category: 'archive', badge: 'Stable' },
+          { url: './ironbound/rts_0_11.html', label: '0.11 (Victory, Defeat & Balance)', category: 'archive' },
+          { url: './ironbound/rts_0_10.html', label: '0.10 (Farms & Expanded Economy)', category: 'archive' },
+          { url: './ironbound/rts_0_9.html', label: '0.9 (Construction System)', category: 'archive' },
+          { url: './ironbound/rts_step8_ai_monolith.html', label: '0.8 (Enemy AI & Attack Waves)', category: 'archive' },
+          { url: './ironbound/rts_step7_combat_monolith.html', label: '0.7 (Combat & Unit Targeting)', category: 'archive' },
+          { url: './ironbound/rts_step6_monolith.html', label: '0.6 (Barracks & Warriors)', category: 'archive' },
+          { url: './ironbound/rts0_5.html', label: '0.5 (Resource Gathering & Economy)', category: 'archive' },
+          { url: './ironbound/rts0_2.html', label: '0.2 (Camera & Zoom System)', category: 'archive' },
+          { url: './ironbound/rts0_1.html', label: '0.1 (Tilemap Prototype)', category: 'archive' }
         ]
       },
       {
@@ -7044,10 +7066,10 @@
           <rect x="180" y="12" width="125" height="18" rx="4" fill="rgba(0,240,255,0.2)"/>
           <text x="190" y="25" fill="#00f0ff" font-size="9" font-weight="bold">DIAG-OS v1.0</text>
         </svg>`,
-        defaultUrl: 'diag-os.html',
+        defaultUrl: './diag-os/',
         defaultTitle: 'DIAG-OS v1.0 (Embedded OS & Electronics Repair)',
         versions: [
-          { url: 'diag-os.html', label: '1.0.0 (Field Ops, Node Graphs & Firmware Patching)', category: 'latest', badge: 'Active Master' }
+          { url: './diag-os/', label: '1.0.0 (Field Ops, Node Graphs & Firmware Patching)', category: 'latest', badge: 'Active Master' }
         ]
       },
       {
@@ -7121,10 +7143,10 @@
           <rect x="184" y="12" width="124" height="18" rx="4" fill="rgba(168,85,247,0.22)" stroke="rgba(168,85,247,0.45)" stroke-width="0.8"/>
           <text x="193" y="24" fill="#e9d5ff" font-family="monospace" font-size="9" font-weight="bold">OMNICHESS v1.0</text>
         </svg>`,
-        defaultUrl: 'omnichess/index.html',
+        defaultUrl: './omnichess/',
         defaultTitle: 'OmniChess: Grand Wargame (v1.0 Master)',
         versions: [
-          { url: 'omnichess/index.html', label: '1.0.0 (Grand Wargame Master — 16 Boards, 40 Units & P2P)', category: 'latest', badge: 'Active Master' }
+          { url: './omnichess/', label: '1.0.0 (Grand Wargame Master — 16 Boards, 40 Units & P2P)', category: 'latest', badge: 'Active Master' }
         ]
       },
       {
@@ -7186,10 +7208,10 @@
           <rect x="176" y="11" width="132" height="18" rx="4" fill="rgba(34,211,238,0.16)" stroke="rgba(34,211,238,0.45)" stroke-width="0.8"/>
           <text x="184" y="23" fill="#cffafe" font-family="monospace" font-size="8.6" font-weight="bold">DEAD RECKONING v1.0</text>
         </svg>`,
-        defaultUrl: './dead-reckoning.html',
+        defaultUrl: './dead-reckoning/',
         defaultTitle: 'Dead Reckoning: Strait Pilot (v1.0)',
         versions: [
-          { url: './dead-reckoning.html', label: '1.0.0 (All-Vector Radar, 5 Straits & 3 Vessels)', category: 'latest', badge: 'Active Master' }
+          { url: './dead-reckoning/', label: '1.0.0 (All-Vector Radar, 5 Straits & 3 Vessels)', category: 'latest', badge: 'Active Master' }
         ]
       },
       {
@@ -7245,10 +7267,10 @@
           <rect x="190" y="11" width="118" height="18" rx="4" fill="rgba(245,158,11,0.18)" stroke="rgba(245,158,11,0.5)" stroke-width="0.8"/>
           <text x="200" y="23" fill="#fde68a" font-family="monospace" font-size="9" font-weight="bold">ARCHIVE 1989 v1.0</text>
         </svg>`,
-        defaultUrl: './archive-1989.html',
+        defaultUrl: './archive-1989/',
         defaultTitle: 'Archive 1989 (v1.0)',
         versions: [
-          { url: './archive-1989.html', label: '1.0.0 (5 Shifts, SVG Atlas & Inspection Audit)', category: 'latest', badge: 'Active Master' }
+          { url: './archive-1989/', label: '1.0.0 (5 Shifts, SVG Atlas & Inspection Audit)', category: 'latest', badge: 'Active Master' }
         ]
       },
       {
@@ -7309,10 +7331,10 @@
           <rect x="176" y="11" width="132" height="18" rx="4" fill="rgba(56,189,248,0.18)" stroke="rgba(56,189,248,0.48)" stroke-width="0.8"/>
           <text x="184" y="23" fill="#e0f2fe" font-family="monospace" font-size="8.6" font-weight="bold">ORBITAL FOUNDRY v1.0</text>
         </svg>`,
-        defaultUrl: './orbital-foundry.html',
+        defaultUrl: './orbital-foundry/',
         defaultTitle: 'Orbital Foundry (v1.0)',
         versions: [
-          { url: './orbital-foundry.html', label: '1.0.0 (Three.js 6-DOF Docking & 5 Assembly Missions)', category: 'latest', badge: 'Active Master' }
+          { url: './orbital-foundry/', label: '1.0.0 (Three.js 6-DOF Docking & 5 Assembly Missions)', category: 'latest', badge: 'Active Master' }
         ]
       }
     ];
@@ -7375,116 +7397,59 @@
         }
       });
 
-      // Auto-migrate previous default build selections to new stable masters
-      if (launcherState.games['bank']) {
-        if (!launcherState.games['bank'].selectedVersionUrl || 
-            launcherState.games['bank'].selectedVersionUrl === 'Knice_Bank_8_7_1.html' || 
-            launcherState.games['bank'].selectedVersionUrl === 'Knice_Bank_9_0.html' ||
-            launcherState.games['bank'].selectedVersionUrl === 'Knice_Bank_10_0.html' ||
-            launcherState.games['bank'].selectedVersionUrl === 'Knice_Bank_10_1_0.html' ||
-            launcherState.games['bank'].selectedVersionUrl === 'Knice_Bank_10_1.html') {
-          launcherState.games['bank'].selectedVersionUrl = 'Knice_Bank_10_2.html';
-          launcherState.games['bank'].selectedVersionLabel = '10.2.0 (Definitive Master — Full Ecosystem)';
+      // Auto-migrate legacy root HTML URLs to clean subfolder URLs
+      const subfolderByGame = {
+        bank: 'knice-bank',
+        frontline: 'frontline-1944',
+        ancient4x: 'fracture-of-empires',
+        hegemony: 'hegemony-sands-of-fate',
+        aetherion: 'aetherion-nexus-command',
+        rasulworld: 'ideal-world-2026',
+        mega: 'mega-evolution-spore',
+        flight: 'ideal-flight-simulator-3d',
+        rts: 'ironbound',
+        'diag-os': 'diag-os',
+        omnichess: 'omnichess',
+        'dead-reckoning': 'dead-reckoning',
+        'archive-1989': 'archive-1989',
+        'orbital-foundry': 'orbital-foundry'
+      };
+      const legacyMasters = {
+        bank: ['Knice_Bank_8_7_1.html', 'Knice_Bank_9_0.html', 'Knice_Bank_10_0.html', 'Knice_Bank_10_1_0.html', 'Knice_Bank_10_1.html', 'Knice_Bank_10_2.html'],
+        rts: ['rts_1_0.html', 'rts_1_1.html', 'rts_1_2.html', 'rts_2_0.html', 'rts_2_1.html'],
+        ancient4x: ['ancient-4x/index.html', 'ancient4x_final.html', 'splinter/index.html', 'index.html'],
+        frontline: ['frontline_3_3_3.html', 'frontline_3_4.html', 'frontline_4_0.html', 'frontline_4_1.html'],
+        aetherion: ['aetherion.html', 'aetherion_v2.html', 'aetherion_v3.html', 'aetherion_final.html'],
+        rasulworld: ['rasulworld.html', 'idealworld_final.html'],
+        mega: ['megaevolution_2.0.html', 'megaevolution_2.1.html', 'megaevolution_3_0.html'],
+        flight: ['flightsim_1_5.html', 'flightsim_1_6.html', 'flightsim_2_0.html', 'flightsim_2_1.html'],
+        hegemony: ['hegemony_v3.html'],
+        'diag-os': ['diag-os.html'],
+        omnichess: ['omnichess/index.html'],
+        'dead-reckoning': ['dead-reckoning.html'],
+        'archive-1989': ['archive-1989.html'],
+        'orbital-foundry': ['orbital-foundry.html']
+      };
+      GAMES.forEach(g => {
+        const gd = launcherState.games[g.id];
+        if (!gd) return;
+        const folder = subfolderByGame[g.id];
+        if (!folder) return;
+        const raw = String(gd.selectedVersionUrl || '').replace(/^\.\//, '');
+        if (!raw || (legacyMasters[g.id] && legacyMasters[g.id].includes(raw))) {
+          gd.selectedVersionUrl = g.defaultUrl;
+          gd.selectedVersionLabel = g.versions[0]?.label || g.defaultTitle;
+          return;
         }
-      }
-      if (launcherState.games['rts']) {
-        if (!launcherState.games['rts'].selectedVersionUrl || 
-            launcherState.games['rts'].selectedVersionUrl === 'rts_1_0.html' ||
-            launcherState.games['rts'].selectedVersionUrl === 'rts_1_1.html' ||
-            launcherState.games['rts'].selectedVersionUrl === 'rts_1_2.html' ||
-            launcherState.games['rts'].selectedVersionUrl === 'rts_2_0.html') {
-          launcherState.games['rts'].selectedVersionUrl = 'rts_2_1.html';
-          launcherState.games['rts'].selectedVersionLabel = '2.1.0 (The Great Finish — Bilingual Master Edition)';
+        if (!raw.startsWith(folder + '/')) {
+          const baseName = raw.split('/').pop();
+          const matched = g.versions.find(v => v.url === './' + folder + '/' + baseName);
+          gd.selectedVersionUrl = matched ? matched.url : g.defaultUrl;
+          gd.selectedVersionLabel = matched ? matched.label : (g.versions[0]?.label || g.defaultTitle);
+        } else if (raw === folder + '/index.html') {
+          gd.selectedVersionUrl = './' + folder + '/';
         }
-      }
-      if (launcherState.games['ancient4x']) {
-        if (!launcherState.games['ancient4x'].selectedVersionUrl || 
-            launcherState.games['ancient4x'].selectedVersionUrl === 'ancient-4x/index.html' || 
-            launcherState.games['ancient4x'].selectedVersionUrl === 'ancient4x_final.html' || 
-            launcherState.games['ancient4x'].selectedVersionUrl === './splinter/index.html' || 
-            launcherState.games['ancient4x'].selectedVersionUrl === 'index.html' ||
-            launcherState.games['ancient4x'].selectedVersionUrl !== 'splinter/index.html') {
-          launcherState.games['ancient4x'].selectedVersionUrl = 'splinter/index.html';
-          launcherState.games['ancient4x'].selectedVersionLabel = 'Final Master (The Great Finish — Complete 6-Tier Build)';
-        }
-      }
-      if (launcherState.games['frontline']) {
-        if (!launcherState.games['frontline'].selectedVersionUrl || 
-            launcherState.games['frontline'].selectedVersionUrl === 'frontline_3_4.html' ||
-            launcherState.games['frontline'].selectedVersionUrl === 'frontline_3_3_3.html' ||
-            launcherState.games['frontline'].selectedVersionUrl === 'frontline_4_0.html') {
-          launcherState.games['frontline'].selectedVersionUrl = 'frontline_4_1.html';
-          launcherState.games['frontline'].selectedVersionLabel = '4.1.0 (Mobile Controls, Vision Gating & Full EN Localization)';
-        }
-      }
-      if (launcherState.games['aetherion']) {
-        if (!launcherState.games['aetherion'].selectedVersionUrl || 
-            launcherState.games['aetherion'].selectedVersionUrl === 'aetherion_v3.html' ||
-            launcherState.games['aetherion'].selectedVersionUrl === 'aetherion_v2.html' ||
-            launcherState.games['aetherion'].selectedVersionUrl === 'aetherion.html') {
-          launcherState.games['aetherion'].selectedVersionUrl = 'aetherion_final.html';
-          launcherState.games['aetherion'].selectedVersionLabel = '2.0.0 (Final Edition — Nexus Command Master)';
-        }
-      }
-      if (launcherState.games['rasulworld']) {
-        if (!launcherState.games['rasulworld'].selectedVersionUrl || 
-            launcherState.games['rasulworld'].selectedVersionUrl === 'rasulworld.html') {
-          launcherState.games['rasulworld'].selectedVersionUrl = 'idealworld_final.html';
-          launcherState.games['rasulworld'].selectedVersionLabel = '2026.2 (The Great Finish — Reactive AI & God Mode)';
-        }
-      }
-      if (launcherState.games['mega']) {
-        if (!launcherState.games['mega'].selectedVersionUrl || 
-            launcherState.games['mega'].selectedVersionUrl === 'megaevolution_2.1.html' ||
-            launcherState.games['mega'].selectedVersionUrl === 'megaevolution_2.0.html') {
-          launcherState.games['mega'].selectedVersionUrl = 'megaevolution_3_0.html';
-          launcherState.games['mega'].selectedVersionLabel = '3.0.0 (Definitive Edition — Organism Evolution)';
-        }
-      }
-      if (launcherState.games['flight']) {
-        if (!launcherState.games['flight'].selectedVersionUrl || 
-            launcherState.games['flight'].selectedVersionUrl === 'flightsim_2_0.html' ||
-            launcherState.games['flight'].selectedVersionUrl === 'flightsim_1_6.html' ||
-            launcherState.games['flight'].selectedVersionUrl === 'flightsim_1_5.html') {
-          launcherState.games['flight'].selectedVersionUrl = 'flightsim_2_1.html';
-          launcherState.games['flight'].selectedVersionLabel = '2.1.0 (Continuous Ring Triggers & Plane-Aligned Chase Cam)';
-        }
-      }
-      if (launcherState.games['diag-os']) {
-        if (!launcherState.games['diag-os'].selectedVersionUrl) {
-          launcherState.games['diag-os'].selectedVersionUrl = 'diag-os.html';
-          launcherState.games['diag-os'].selectedVersionLabel = '1.0.0 (Field Ops, Node Graphs & Firmware Patching)';
-        }
-      }
-      if (launcherState.games['omnichess']) {
-        if (!launcherState.games['omnichess'].selectedVersionUrl ||
-            launcherState.games['omnichess'].selectedVersionUrl !== 'omnichess/index.html') {
-          launcherState.games['omnichess'].selectedVersionUrl = 'omnichess/index.html';
-          launcherState.games['omnichess'].selectedVersionLabel = '1.0.0 (Grand Wargame Master — 16 Boards, 40 Units & P2P)';
-        }
-      }
-      if (launcherState.games['dead-reckoning']) {
-        if (!launcherState.games['dead-reckoning'].selectedVersionUrl ||
-            launcherState.games['dead-reckoning'].selectedVersionUrl !== './dead-reckoning.html') {
-          launcherState.games['dead-reckoning'].selectedVersionUrl = './dead-reckoning.html';
-          launcherState.games['dead-reckoning'].selectedVersionLabel = '1.0.0 (All-Vector Radar, 5 Straits & 3 Vessels)';
-        }
-      }
-      if (launcherState.games['archive-1989']) {
-        if (!launcherState.games['archive-1989'].selectedVersionUrl ||
-            launcherState.games['archive-1989'].selectedVersionUrl !== './archive-1989.html') {
-          launcherState.games['archive-1989'].selectedVersionUrl = './archive-1989.html';
-          launcherState.games['archive-1989'].selectedVersionLabel = '1.0.0 (5 Shifts, SVG Atlas & Inspection Audit)';
-        }
-      }
-      if (launcherState.games['orbital-foundry']) {
-        if (!launcherState.games['orbital-foundry'].selectedVersionUrl ||
-            launcherState.games['orbital-foundry'].selectedVersionUrl !== './orbital-foundry.html') {
-          launcherState.games['orbital-foundry'].selectedVersionUrl = './orbital-foundry.html';
-          launcherState.games['orbital-foundry'].selectedVersionLabel = '1.0.0 (Three.js 6-DOF Docking & 5 Assembly Missions)';
-        }
-      }
-
+      });
 
       ACHIEVEMENTS.forEach(a => {
         if (!launcherState.achievements[a.id]) {
@@ -7532,25 +7497,11 @@
     let simulatedFpsInterval = null;
     let isGameMinimized = false;
 
-    function launchActiveGame() {
-      const game = GAMES.find(g => g.id === launcherState.activeGameId);
+    function recordGameLaunch(game, targetUrl) {
       if (!game) return;
-
       const gData = launcherState.games[game.id];
-      const targetUrl = gData.selectedVersionUrl || game.defaultUrl;
-      const targetLabel = gData.selectedVersionLabel || game.defaultTitle;
-
       SoundFX.playLaunch();
       SoundFX.stopAmbientDrone();
-
-      // Trigger fullscreen on mobile devices where user gesture supports it
-      if (window.innerWidth <= 900) {
-        try {
-          if (document.documentElement.requestFullscreen) {
-            document.documentElement.requestFullscreen().catch(() => {});
-          }
-        } catch(e) {}
-      }
 
       unlockAchievement('first_contact');
       if (game.id === 'bank') unlockAchievement('high_roller');
@@ -7562,18 +7513,30 @@
         unlockAchievement('archivist');
       }
 
-      gData.launchCount = (gData.launchCount || 0) + 1;
-      gData.lastPlayedTimestamp = Date.now();
+      if (gData) {
+        gData.launchCount = (gData.launchCount || 0) + 1;
+        gData.lastPlayedTimestamp = Date.now();
+      }
       saveState();
-
       checkStrategistAchievement();
+    }
 
-      // Check mobile orientation requirement
-      checkOrientationRequirements(game);
+    function launchActiveGame(event) {
+      const game = GAMES.find(g => g.id === launcherState.activeGameId);
+      if (!game) return false;
 
-      runBootSequence(game, targetLabel, () => {
-        executeGameFrame(targetUrl, `${game.title} — ${targetLabel}`, game.icon, game.id);
-      });
+      const gData = launcherState.games[game.id];
+      const targetUrl = (gData && gData.selectedVersionUrl) || game.defaultUrl;
+
+      recordGameLaunch(game, targetUrl);
+
+      if (event && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button === 1)) {
+        return true;
+      }
+      if (event) event.preventDefault();
+
+      window.location.href = targetUrl;
+      return false;
     }
 
     function checkOrientationRequirements(game) {
@@ -8009,6 +7972,7 @@
               <span class="lib-playtime">${playtimeStr}</span>
             </div>
           </div>
+          <a class="lib-open-link" href="${g.defaultUrl}" onclick="recordGameLaunch(GAMES.find(x => x.id === '${g.id}'), '${g.defaultUrl}'); event.stopPropagation();" title="Open ${g.title}">↗</a>
           <button class="lib-star-btn ${isFav ? 'starred' : ''}" onclick="toggleFavoriteGame('${g.id}', event)" title="${isFav ? 'Unpin Starred Game' : 'Pin to Top of Rail'}">
             ${isFav ? '★' : '☆'}
           </button>
@@ -8078,8 +8042,13 @@
       `;
 
       const activeVerLabel = gData.selectedVersionLabel || game.defaultTitle;
+      const activeVerUrl = gData.selectedVersionUrl || game.defaultUrl;
       document.getElementById('selectedVersionLabel').textContent = activeVerLabel;
       document.getElementById('mobileSelectedVersionLabel').textContent = `${activeVerLabel} ▼`;
+      const launchBtn = document.getElementById('btnLaunchMonolith');
+      if (launchBtn) launchBtn.setAttribute('href', activeVerUrl);
+      const mobileLaunchBtn = document.getElementById('mobileBtnLaunch');
+      if (mobileLaunchBtn) mobileLaunchBtn.setAttribute('href', activeVerUrl);
 
       updateHeroStatsDisplay();
 
@@ -8140,9 +8109,9 @@
             </div>
             <span class="archive-notes">${getBuildNote(game.id, ver.label)}</span>
           </div>
-          <button class="btn-archive-launch" onclick="chooseSpecificBuild('${ver.url}', '${ver.label}')">
+          <a class="btn-archive-launch" href="${ver.url}" onclick="return chooseSpecificBuild(event, '${ver.url}', '${ver.label.replace(/'/g, '\\\'')}')">
             <span>▶ LAUNCH BUILD</span>
-          </button>
+          </a>
         </div>
       `).join('');
     }
@@ -8321,11 +8290,16 @@
     }
 
     function createDropdownItem(ver, isSelected, isBeta) {
-      const item = document.createElement('div');
+      const item = document.createElement('a');
+      item.href = ver.url;
       item.className = `dropdown-ver-item ${isSelected ? 'selected' : ''} ${isBeta ? 'beta' : ''}`;
       item.onclick = (e) => {
         e.stopPropagation();
         selectVersion(ver.url, ver.label);
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button === 1) return true;
+        e.preventDefault();
+        launchActiveGame();
+        return false;
       };
 
       const labelSpan = document.createElement('span');
@@ -8420,12 +8394,17 @@
     }
 
     function createBottomSheetItem(ver, isSel, gameId) {
-      const item = document.createElement('div');
+      const item = document.createElement('a');
+      item.href = ver.url;
       item.className = `dropdown-ver-item ${isSel ? 'selected' : ''}`;
       item.style.padding = '14px 16px';
-      item.onclick = () => {
+      item.onclick = (e) => {
         selectVersion(ver.url, ver.label);
         closeVersionBottomSheet();
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button === 1) return true;
+        e.preventDefault();
+        launchActiveGame();
+        return false;
       };
 
       const textCol = document.createElement('div');
@@ -8474,14 +8453,23 @@
       saveState();
       document.getElementById('selectedVersionLabel').textContent = label;
       document.getElementById('mobileSelectedVersionLabel').textContent = `${label} ▼`;
+      const launchBtn = document.getElementById('btnLaunchMonolith');
+      if (launchBtn) launchBtn.setAttribute('href', url);
+      const mobileLaunchBtn = document.getElementById('mobileBtnLaunch');
+      if (mobileLaunchBtn) mobileLaunchBtn.setAttribute('href', url);
       closeVersionDropdown();
       populateVersionDropdown(game);
       showToast('⚡', 'Version Mounted', `${game.shortName} • ${label}`);
     }
 
-    function chooseSpecificBuild(url, label) {
+    function chooseSpecificBuild(event, url, label) {
+      if (typeof event === 'string') {
+        selectVersion(event, url);
+        launchActiveGame();
+        return false;
+      }
       selectVersion(url, label);
-      launchActiveGame();
+      return launchActiveGame(event);
     }
 
     function handleDropdownFilter() {
@@ -8969,85 +8957,85 @@
        ========================================================================== */
     function launchAetherionLatest() {
       switchGame('aetherion');
-      selectVersion('aetherion_final.html', 'AETHERION: Nexus Command (Final Master)');
+      selectVersion('./aetherion-nexus-command/', 'AETHERION: Nexus Command (Final Master)');
       launchActiveGame();
     }
 
     function launchAncient4X() {
       switchGame('ancient4x');
-      selectVersion('splinter/index.html', 'Fracture of Empires (Final Master)');
+      selectVersion('./fracture-of-empires/', 'Fracture of Empires (Final Master)');
       launchActiveGame();
     }
 
     function launchHegemonyLatest() {
       switchGame('hegemony');
-      selectVersion('hegemony_v3.html', 'Hegemony: Sands of Fate (v1.2)');
+      selectVersion('./hegemony-sands-of-fate/', 'Hegemony: Sands of Fate (v1.2)');
       launchActiveGame();
     }
 
     function launchBankLatest() {
       switchGame('bank');
-      selectVersion('Knice_Bank_10_2.html', 'Knice Bank 10.2 (Definitive Master)');
+      selectVersion('./knice-bank/', 'Knice Bank 10.2 (Definitive Master)');
       launchActiveGame();
     }
 
     function launchFrontlineLatest() {
       switchGame('frontline');
-      selectVersion('frontline_4_1.html', 'Frontline 1944: Total War (v4.1 Final)');
+      selectVersion('./frontline-1944/', 'Frontline 1944: Total War (v4.1 Final)');
       launchActiveGame();
     }
 
     function launchMegaLatest() {
       switchGame('mega');
-      selectVersion('megaevolution_3_0.html', 'Mega Evolution: Spore 3.0 (Definitive Edition)');
+      selectVersion('./mega-evolution-spore/', 'Mega Evolution: Spore 3.0 (Definitive Edition)');
       launchActiveGame();
     }
 
     function launchFlightLatest() {
       switchGame('flight');
-      selectVersion('flightsim_2_1.html', 'Ideal 3D Flight Simulator 2.1 - Final Edition');
+      selectVersion('./ideal-flight-simulator-3d/', 'Ideal 3D Flight Simulator 2.1 - Final Edition');
       launchActiveGame();
     }
 
     function launchRtsLatest() {
       switchGame('rts');
-      selectVersion('rts_2_1.html', 'Ironbound RTS v2.1 - The Great Finish (Bilingual Edition)');
+      selectVersion('./ironbound/', 'Ironbound RTS v2.1 - The Great Finish (Bilingual Edition)');
       launchActiveGame();
     }
 
     function launchIdealWorldLatest() {
       switchGame('rasulworld');
-      selectVersion('idealworld_final.html', 'Идеальный Мир 2026: The Great Finish');
+      selectVersion('./ideal-world-2026/', 'Идеальный Мир 2026: The Great Finish');
       launchActiveGame();
     }
 
     function launchDiagOsLatest() {
       switchGame('diag-os');
-      selectVersion('diag-os.html', 'DIAG-OS v1.0 (Embedded OS & Electronics Repair)');
+      selectVersion('./diag-os/', 'DIAG-OS v1.0 (Embedded OS & Electronics Repair)');
       launchActiveGame();
     }
 
     function launchOmniChessLatest() {
       switchGame('omnichess');
-      selectVersion('omnichess/index.html', 'OmniChess: Grand Wargame (v1.0 Master)');
+      selectVersion('./omnichess/', 'OmniChess: Grand Wargame (v1.0 Master)');
       launchActiveGame();
     }
 
     function launchDeadReckoningLatest() {
       switchGame('dead-reckoning');
-      selectVersion('./dead-reckoning.html', 'Dead Reckoning: Strait Pilot (v1.0)');
+      selectVersion('./dead-reckoning/', 'Dead Reckoning: Strait Pilot (v1.0)');
       launchActiveGame();
     }
 
     function launchArchive1989Latest() {
       switchGame('archive-1989');
-      selectVersion('./archive-1989.html', 'Archive 1989 (v1.0)');
+      selectVersion('./archive-1989/', 'Archive 1989 (v1.0)');
       launchActiveGame();
     }
 
     function launchOrbitalFoundryLatest() {
       switchGame('orbital-foundry');
-      selectVersion('./orbital-foundry.html', 'Orbital Foundry (v1.0)');
+      selectVersion('./orbital-foundry/', 'Orbital Foundry (v1.0)');
       launchActiveGame();
     }
 
