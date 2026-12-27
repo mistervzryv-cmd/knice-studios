@@ -11159,5 +11159,457 @@ color: var(--text-muted);
       }
     })();
   </script>
+
+  <!-- KniceAI Floating Assistant Widget -->
+  <style id="ks-ai-styles">
+    .ks-ai-launcher {
+      position: fixed;
+      right: 20px;
+      bottom: 44px;
+      z-index: 1650;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(var(--accent-rgb, 56, 189, 248), 0.5);
+      background: rgba(11, 15, 25, 0.96);
+      color: var(--text-main, #f8fafc);
+      font-family: var(--font-stack);
+      font-size: 0.84rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48), 0 0 18px rgba(var(--accent-rgb, 56, 189, 248), 0.22);
+      transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+    }
+    .ks-ai-launcher:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-color, #38bdf8);
+      background: rgba(17, 24, 39, 0.98);
+      color: #ffffff;
+    }
+    .ks-ai-launcher:active {
+      transform: scale(0.96);
+    }
+    .ks-ai-launcher:focus-visible {
+      outline: 2px solid var(--accent-color, #38bdf8);
+      outline-offset: 3px;
+    }
+    .ks-ai-launcher-icon {
+      width: 17px;
+      height: 17px;
+      color: var(--accent-color, #38bdf8);
+      flex-shrink: 0;
+    }
+    .ks-ai-launcher.is-open {
+      border-color: var(--accent-color, #38bdf8);
+      background: rgba(17, 24, 39, 0.98);
+    }
+
+    .ks-ai-drawer {
+      position: fixed;
+      right: 20px;
+      bottom: 96px;
+      z-index: 1650;
+      width: 340px;
+      max-width: calc(100vw - 24px);
+      height: 440px;
+      max-height: calc(100vh - 124px);
+      display: flex;
+      flex-direction: column;
+      border-radius: var(--radius-lg, 16px);
+      border: 1px solid rgba(var(--accent-rgb, 56, 189, 248), 0.35);
+      background: rgba(11, 15, 25, 0.97);
+      color: var(--text-main, #f8fafc);
+      font-family: var(--font-stack);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65), 0 0 24px rgba(var(--accent-rgb, 56, 189, 248), 0.14);
+      overflow: hidden;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(12px) scale(0.98);
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+    }
+    .ks-ai-drawer.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    .ks-ai-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      background: rgba(17, 24, 39, 0.95);
+      border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+      flex-shrink: 0;
+    }
+    .ks-ai-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .ks-ai-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-color, #38bdf8);
+      box-shadow: 0 0 8px rgba(var(--accent-rgb, 56, 189, 248), 0.8);
+      flex-shrink: 0;
+    }
+    .ks-ai-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ks-ai-close {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted, #94a3b8);
+      font-size: 0.88rem;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      flex-shrink: 0;
+    }
+    .ks-ai-close:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      border-color: var(--border-medium, rgba(255, 255, 255, 0.16));
+    }
+    .ks-ai-close:focus-visible {
+      outline: 2px solid var(--accent-color, #38bdf8);
+      outline-offset: 2px;
+    }
+
+    .ks-ai-messages {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overscroll-behavior: contain;
+    }
+    .ks-ai-msg {
+      max-width: 88%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      line-height: 1.48;
+      white-space: pre-wrap;
+      word-break: break-word;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .ks-ai-msg-bot {
+      align-self: flex-start;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      border-bottom-left-radius: 4px;
+    }
+    .ks-ai-msg-user {
+      align-self: flex-end;
+      background: rgba(var(--accent-rgb, 56, 189, 248), 0.2);
+      border: 1px solid rgba(var(--accent-rgb, 56, 189, 248), 0.42);
+      color: #f8fafc;
+      border-bottom-right-radius: 4px;
+    }
+    .ks-ai-msg-thinking {
+      align-self: flex-start;
+      background: rgba(30, 41, 59, 0.55);
+      border: 1px dashed rgba(var(--accent-rgb, 56, 189, 248), 0.35);
+      color: var(--text-muted, #94a3b8);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      border-bottom-left-radius: 4px;
+    }
+    .ks-ai-msg-error {
+      align-self: flex-start;
+      background: rgba(127, 29, 29, 0.38);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      color: #fecaca;
+      border-bottom-left-radius: 4px;
+    }
+
+    .ks-ai-status {
+      min-height: 16px;
+      padding: 0 14px 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #fbbf24;
+      flex-shrink: 0;
+    }
+
+    .ks-ai-form {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px 12px;
+      background: rgba(17, 24, 39, 0.92);
+      border-top: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+      flex-shrink: 0;
+    }
+    .ks-ai-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-medium, rgba(255, 255, 255, 0.16));
+      background: rgba(3, 7, 18, 0.85);
+      color: var(--text-main, #f8fafc);
+      font-family: var(--font-stack);
+      font-size: 0.82rem;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+      transition: border-color 0.15s ease;
+    }
+    .ks-ai-input::placeholder {
+      color: var(--text-dim, #64748b);
+    }
+    .ks-ai-input:focus {
+      border-color: var(--accent-color, #38bdf8);
+    }
+    .ks-ai-send {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: none;
+      background: var(--accent-color, #38bdf8);
+      color: #030712;
+      font-family: var(--font-stack);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+    .ks-ai-send:hover:not(:disabled) {
+      opacity: 0.9;
+    }
+    .ks-ai-send:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+    .ks-ai-send:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+    .ks-ai-send:focus-visible {
+      outline: 2px solid #ffffff;
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 900px) {
+      .ks-ai-launcher {
+        right: 12px;
+        bottom: calc(var(--mobile-sticky-bar-height, 72px) + 12px);
+        padding: 9px 14px;
+        font-size: 0.8rem;
+      }
+      .ks-ai-drawer {
+        right: 12px;
+        left: 12px;
+        width: auto;
+        max-width: 340px;
+        margin-left: auto;
+        bottom: calc(var(--mobile-sticky-bar-height, 72px) + 60px);
+        height: min(440px, calc(100vh - var(--mobile-sticky-bar-height, 72px) - 126px));
+      }
+    }
+  </style>
+
+  <button type="button" class="ks-ai-launcher" id="ksAiToggleBtn" aria-controls="ksAiDrawer" aria-expanded="false" aria-label="Open KniceAI assistant">
+    <svg class="ks-ai-launcher-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/>
+      <path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/>
+    </svg>
+    <span>KniceAI</span>
+  </button>
+
+  <section class="ks-ai-drawer" id="ksAiDrawer" role="dialog" aria-label="KniceAI Assistant" aria-hidden="true">
+    <div class="ks-ai-header">
+      <div class="ks-ai-title-wrap">
+        <span class="ks-ai-dot" aria-hidden="true"></span>
+        <span class="ks-ai-title">KniceAI • Knice Studios</span>
+      </div>
+      <button type="button" class="ks-ai-close" id="ksAiCloseBtn" aria-label="Close KniceAI">✕</button>
+    </div>
+    <div class="ks-ai-messages" id="ksAiMessages" role="log" aria-live="polite"></div>
+    <div class="ks-ai-status" id="ksAiStatus" role="status" aria-live="polite"></div>
+    <form class="ks-ai-form" id="ksAiForm">
+      <input type="text" class="ks-ai-input" id="ksAiInput" placeholder="Ask about Knice Studios games..." maxlength="500" autocomplete="off" />
+      <button type="submit" class="ks-ai-send" id="ksAiSendBtn">Send</button>
+    </form>
+  </section>
+
+  <script id="ks-ai-script">
+    (function initKniceAiWidget() {
+      const ENDPOINT = 'https://knice-ai-proxy.mistervzryv.workers.dev';
+      const COOLDOWN_MS = 5000;
+      const WELCOME_TEXT = "Hey! I'm KniceAI. Ask me about any Knice Studios game, tips, or what to play next.";
+
+      const toggleBtn = document.getElementById('ksAiToggleBtn');
+      const drawer = document.getElementById('ksAiDrawer');
+      const closeBtn = document.getElementById('ksAiCloseBtn');
+      const messagesEl = document.getElementById('ksAiMessages');
+      const statusEl = document.getElementById('ksAiStatus');
+      const formEl = document.getElementById('ksAiForm');
+      const inputEl = document.getElementById('ksAiInput');
+      const sendBtn = document.getElementById('ksAiSendBtn');
+      if (!toggleBtn || !drawer || !closeBtn || !messagesEl || !statusEl || !formEl || !inputEl || !sendBtn) return;
+
+      let isOpen = false;
+      let hasWelcomed = false;
+      let isRequesting = false;
+      let lastSentAt = 0;
+      let statusTimer = null;
+
+      function playClick() {
+        try {
+          if (typeof SoundFX !== 'undefined' && typeof SoundFX.playSelect === 'function') {
+            SoundFX.playSelect();
+          }
+        } catch (_) {}
+      }
+
+      function scrollToBottom() {
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
+
+      function appendMessage(text, kind) {
+        const el = document.createElement('div');
+        el.className = 'ks-ai-msg ks-ai-msg-' + kind;
+        el.textContent = text;
+        messagesEl.appendChild(el);
+        scrollToBottom();
+        return el;
+      }
+
+      function setStatusNotice(text, clearAfterMs) {
+        if (statusTimer) {
+          clearTimeout(statusTimer);
+          statusTimer = null;
+        }
+        statusEl.textContent = text || '';
+        if (text && clearAfterMs) {
+          statusTimer = setTimeout(() => {
+            statusEl.textContent = '';
+            statusTimer = null;
+          }, clearAfterMs);
+        }
+      }
+
+      function setOpen(nextOpen) {
+        isOpen = Boolean(nextOpen);
+        drawer.classList.toggle('is-open', isOpen);
+        drawer.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+        toggleBtn.classList.toggle('is-open', isOpen);
+        toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        if (isOpen) {
+          if (!hasWelcomed) {
+            appendMessage(WELCOME_TEXT, 'bot');
+            hasWelcomed = true;
+          }
+          setTimeout(() => {
+            try { inputEl.focus(); } catch (_) {}
+          }, 40);
+        }
+      }
+
+      toggleBtn.addEventListener('click', () => {
+        playClick();
+        setOpen(!isOpen);
+      });
+
+      closeBtn.addEventListener('click', () => {
+        playClick();
+        setOpen(false);
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isOpen) {
+          setOpen(false);
+        }
+      });
+
+      formEl.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (isRequesting) return;
+
+        const userText = inputEl.value.trim();
+        if (!userText) return;
+
+        const now = Date.now();
+        const elapsed = now - lastSentAt;
+        if (lastSentAt > 0 && elapsed < COOLDOWN_MS) {
+          setStatusNotice('Wait a moment...', Math.max(800, COOLDOWN_MS - elapsed));
+          return;
+        }
+
+        playClick();
+        setStatusNotice('');
+        inputEl.value = '';
+        appendMessage(userText, 'user');
+        const thinkingEl = appendMessage('Thinking...', 'thinking');
+
+        isRequesting = true;
+        lastSentAt = now;
+        sendBtn.disabled = true;
+
+        try {
+          const response = await fetch(ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prompt: userText, context: 'Knice Studios GameHub' })
+          });
+
+          if (response.status === 429) {
+            thinkingEl.remove();
+            appendMessage('KniceAI is taking a breather (free quota reached). Try again soon!', 'error');
+            return;
+          }
+
+          if (!response.ok) {
+            thinkingEl.remove();
+            appendMessage("Couldn't reach KniceAI right now. Try again in a moment.", 'error');
+            return;
+          }
+
+          const data = await response.json();
+          const reply = (data && typeof data.reply === 'string' && data.reply.trim())
+            ? data.reply.trim()
+            : "Couldn't reach KniceAI right now. Try again in a moment.";
+          thinkingEl.remove();
+          appendMessage(reply, 'bot');
+        } catch (_) {
+          thinkingEl.remove();
+          appendMessage("Couldn't reach KniceAI right now. Try again in a moment.", 'error');
+        } finally {
+          isRequesting = false;
+          sendBtn.disabled = false;
+          try { inputEl.focus(); } catch (_) {}
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
