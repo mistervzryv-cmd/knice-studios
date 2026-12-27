@@ -54,7 +54,7 @@
       --radius-xl: 22px;
       
       --glow-accent: 0 0 25px rgba(var(--accent-rgb), 0.35);
-      --transition-standard: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      --transition-standard: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
     }
 
     html, body {
@@ -157,11 +157,10 @@
     #topHeader {
       height: var(--header-height);
       min-height: var(--header-height);
-      background: rgba(11, 15, 25, 0.85);
+      background: rgba(11, 15, 25, 0.96);
       border-bottom: 1px solid var(--border-subtle);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      display: flex;
+
+display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 0 16px;
@@ -458,11 +457,10 @@
     #sidebarRail {
       width: var(--sidebar-width);
       min-width: var(--sidebar-width);
-      background: rgba(11, 15, 25, 0.88);
+      background: rgba(11, 15, 25, 0.96);
       border-right: 1px solid var(--border-subtle);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      display: flex;
+
+display: flex;
       flex-direction: column;
       z-index: 30;
       transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -573,6 +571,8 @@
     }
 
     .library-list {
+      contain: layout style;
+      overscroll-behavior: contain;
       flex: 1;
       overflow-y: auto;
       padding: 10px;
@@ -637,7 +637,7 @@
       border: 1px solid transparent;
       cursor: pointer;
       position: relative;
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
       min-height: 52px;
     }
     .library-item:hover {
@@ -774,6 +774,7 @@ z-index: 25;
        MAIN DYNAMIC SHOWCASE STAGE (HERO VIEWPORT)
        ========================================================================== */
     #heroStage {
+      overscroll-behavior: contain;
       flex: 1;
       height: 100%;
       overflow-y: auto;
@@ -823,7 +824,7 @@ z-index: 25;
       height: 6px;
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.2);
-      transition: all 0.25s ease;
+      transition: transform 0.25s ease, opacity 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
       cursor: pointer;
     }
     .carousel-dot.active {
@@ -839,10 +840,9 @@ z-index: 25;
       border-radius: var(--radius-xl);
       overflow: visible;
       border: 1px solid var(--border-subtle);
-      background: rgba(15, 23, 42, 0.6);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      background: rgba(15, 23, 42, 0.92);
+
+box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
       touch-action: pan-y;
       transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     }
@@ -1094,9 +1094,8 @@ z-index: 25;
       border: 1px solid var(--border-medium);
       border-radius: var(--radius-lg);
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), 0 0 25px rgba(var(--accent-rgb), 0.2);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      z-index: 200;
+
+z-index: 200;
       flex-direction: column;
       overflow: hidden;
       animation: slideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -1288,6 +1287,7 @@ z-index: 25;
       gap: 16px;
     }
     .spec-card {
+      contain: layout style;
       background: rgba(15, 23, 42, 0.6);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-lg);
@@ -1323,6 +1323,7 @@ z-index: 25;
       gap: 10px;
     }
     .archive-card {
+      contain: layout style;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1388,6 +1389,7 @@ z-index: 25;
       gap: 14px;
     }
     .trophy-card {
+      contain: layout style;
       display: flex;
       align-items: center;
       gap: 14px;
@@ -1515,9 +1517,8 @@ z-index: 25;
       height: var(--mobile-bottom-dock-height);
       background: rgba(11, 15, 25, 0.92);
       border-top: 1px solid var(--border-subtle);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      padding: 0 10px;
+
+padding: 0 10px;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
@@ -1575,9 +1576,8 @@ z-index: 25;
       height: var(--mobile-sticky-bar-height);
       background: rgba(7, 10, 18, 0.96);
       border-top: 1px solid var(--border-medium);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+
+padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
       z-index: 55;
       align-items: center;
       gap: 8px;
@@ -1981,9 +1981,8 @@ z-index: 1500;
       min-height: 52px;
       background: rgba(3, 7, 18, 0.96);
       border-bottom: 1px solid var(--border-medium);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      display: flex;
+
+display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
@@ -2774,9 +2773,8 @@ z-index: 1800;
       border-radius: var(--radius-md);
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
       z-index: 250;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      animation: slideUp 0.15s ease-out;
+
+animation: slideUp 0.15s ease-out;
     }
     .audio-control-cluster:hover .volume-slider-popover,
     .audio-control-cluster:focus-within .volume-slider-popover {
@@ -2798,7 +2796,7 @@ z-index: 1800;
       font-size: 0.82rem;
       padding: 4px 6px;
       color: #94a3b8;
-      transition: all 0.2s;
+      transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s;
     }
     .drone-toggle-btn:hover {
       background: rgba(255, 255, 255, 0.1);
@@ -2984,7 +2982,7 @@ z-index: 1800;
       border-radius: 4px;
       padding: 4px;
       font-size: 0.8rem;
-      transition: all 0.2s;
+      transition: transform 0.2s, opacity 0.2s, background-color 0.2s, border-color 0.2s, color 0.2s;
       flex-shrink: 0;
     }
     .btn-game-stat-reset:hover {
@@ -6226,10 +6224,13 @@ color: var(--text-muted);
         }
       },
 
+      _lastHoverTs: 0,
+
       playHover() {
-        if (this.muted) return;
-        this.init();
-        if (!this.ctx) return;
+        if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+        const tNow = performance.now();
+        if (tNow - this._lastHoverTs < 70) return;
+        this._lastHoverTs = tNow;
         try {
           const now = this.ctx.currentTime;
           const osc = this.ctx.createOscillator();
@@ -7446,7 +7447,7 @@ color: var(--text-muted);
         }
       });
 
-      SoundFX.setMuted(launcherState.muted);
+      SoundFX.muted = !!launcherState.muted;
     }
 
     function saveState(opts = {}) {
@@ -7817,20 +7818,61 @@ color: var(--text-muted);
        ========================================================================== */
     let currentCategoryFilter = 'all';
 
+    function updateActiveLibraryHighlight(prevId, nextId) {
+      const list = document.getElementById('libraryList');
+      if (!list || list.children.length === 0) {
+        renderLibraryList();
+        return;
+      }
+      if (prevId) {
+        const oldEl = list.querySelector(`.library-item[data-game-id="${prevId}"]`);
+        if (oldEl) {
+          oldEl.classList.remove('active');
+          const oldDot = oldEl.querySelector('.lib-active-dot');
+          if (oldDot) oldDot.style.display = 'none';
+        }
+      }
+      const newEl = list.querySelector(`.library-item[data-game-id="${nextId}"]`);
+      if (newEl) {
+        newEl.classList.add('active');
+        const newDot = newEl.querySelector('.lib-active-dot');
+        if (newDot) newDot.style.display = 'block';
+      } else {
+        renderLibraryList();
+      }
+    }
+
+    function updateActiveMobileHighlight(nextId) {
+      const isMobile = window.innerWidth <= 900;
+      const dock = document.getElementById('mobileBottomDock');
+      if (dock) {
+        if (dock.children.length > 0) {
+          dock.querySelectorAll('.dock-game-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.gameId === nextId);
+          });
+        } else if (isMobile) {
+          renderMobileBottomDock();
+        }
+      }
+      if (isMobile) {
+        renderMobileCarouselDots();
+      }
+    }
+
     function switchGame(gameId) {
-      if (launcherState.activeGameId === gameId && document.getElementById('heroTitleText').textContent !== 'Game Title') {
+      const prevId = launcherState.activeGameId;
+      if (prevId === gameId && document.getElementById('heroTitleText').textContent !== 'Game Title') {
         return;
       }
 
       SoundFX.playSelect();
       launcherState.activeGameId = gameId;
-      saveState();
 
-      renderHeroStage();
-      renderLibraryList();
-      renderMobileBottomDock();
-      renderMobileCarouselDots();
+      updateActiveLibraryHighlight(prevId, gameId);
+      updateActiveMobileHighlight(gameId);
       triggerAmbientCrossfade();
+      renderHeroStage();
+      saveState();
     }
 
     function ksFooterOpenGame(event, gameId) {
@@ -7933,6 +7975,7 @@ color: var(--text-muted);
 
         const item = document.createElement('div');
         item.className = `library-item ${isActive ? 'active' : ''}`;
+        item.dataset.gameId = g.id;
         item.style.setProperty('--active-accent-color', g.accentColor);
         item.style.setProperty('--active-accent-rgb', g.accentRgb);
 
@@ -7987,11 +8030,12 @@ color: var(--text-muted);
     }
 
     function renderMobileBottomDock() {
+      if (window.innerWidth > 900) return;
       const dock = document.getElementById('mobileBottomDock');
       dock.innerHTML = GAMES.map(g => {
         const isActive = (g.id === launcherState.activeGameId);
         return `
-          <button class="dock-game-btn ${isActive ? 'active' : ''}" onclick="switchGame('${g.id}')" title="${g.title}">
+          <button class="dock-game-btn ${isActive ? 'active' : ''}" data-game-id="${g.id}" onclick="switchGame('${g.id}')" title="${g.title}">
             <span class="dock-game-icon">${g.icon}</span>
             <span class="dock-game-lbl">${g.shortName}</span>
           </button>
@@ -8009,12 +8053,12 @@ color: var(--text-muted);
       `).join('');
     }
 
+    let _archiveTabDirty = true;
+    let _trophiesTabDirty = true;
+
     function renderHeroStage() {
       const game = GAMES.find(g => g.id === launcherState.activeGameId) || GAMES[0];
       const gData = launcherState.games[game.id];
-
-      document.documentElement.style.setProperty('--accent-color', game.accentColor);
-      document.documentElement.style.setProperty('--accent-rgb', game.accentRgb);
 
       document.getElementById('heroTitleText').textContent = game.title;
       document.getElementById('heroSynopsis').textContent = (launcherState.lang === 'ru' && game.synopsisRu) ? game.synopsisRu : game.synopsis;
@@ -8048,10 +8092,24 @@ color: var(--text-muted);
       `).join('');
 
       document.getElementById('archiveTabCount').textContent = game.versions.length;
-      renderArchiveTab(game);
-      renderTrophiesTab();
-      populateVersionDropdown(game);
-      populateVersionBottomSheet(game);
+      if (document.getElementById('tabContentArchive').classList.contains('active')) {
+        renderArchiveTab(game);
+        _archiveTabDirty = false;
+      } else {
+        _archiveTabDirty = true;
+      }
+      if (document.getElementById('tabContentTrophies').classList.contains('active')) {
+        renderTrophiesTab();
+        _trophiesTabDirty = false;
+      } else {
+        _trophiesTabDirty = true;
+      }
+      if (document.getElementById('versionDropdownMenu').classList.contains('active')) {
+        populateVersionDropdown(game);
+      }
+      if (document.getElementById('versionBottomSheet').classList.contains('active')) {
+        populateVersionBottomSheet(game);
+      }
     }
 
     function updateHeroStatsDisplay() {
@@ -8139,9 +8197,18 @@ color: var(--text-muted);
       } else if (tabKey === 'archive') {
         document.getElementById('tabBtnArchive').classList.add('active');
         document.getElementById('tabContentArchive').classList.add('active');
+        if (_archiveTabDirty) {
+          const g = GAMES.find(x => x.id === launcherState.activeGameId) || GAMES[0];
+          renderArchiveTab(g);
+          _archiveTabDirty = false;
+        }
       } else if (tabKey === 'trophies') {
         document.getElementById('tabBtnTrophies').classList.add('active');
         document.getElementById('tabContentTrophies').classList.add('active');
+        if (_trophiesTabDirty) {
+          renderTrophiesTab();
+          _trophiesTabDirty = false;
+        }
       }
     }
 
@@ -8207,6 +8274,8 @@ color: var(--text-muted);
       if (isOpen) {
         closeVersionDropdown();
       } else {
+        const g = GAMES.find(x => x.id === launcherState.activeGameId) || GAMES[0];
+        populateVersionDropdown(g);
         menu.classList.add('active');
         trigger.classList.add('open');
         document.getElementById('dropdownSearchInput').focus();
@@ -8557,6 +8626,20 @@ color: var(--text-muted);
       particleCanvas.height = window.innerHeight;
     }
     window.addEventListener('resize', resizeParticleCanvas);
+
+    let _scrollPauseTimer = null;
+    function pauseParticlesDuringScroll() {
+      stopAmbientParticles();
+      if (_scrollPauseTimer) clearTimeout(_scrollPauseTimer);
+      _scrollPauseTimer = setTimeout(() => {
+        _scrollPauseTimer = null;
+        startAmbientParticles();
+      }, 180);
+    }
+    const _hsEl = document.getElementById('heroStage');
+    const _llEl = document.getElementById('libraryList');
+    if (_hsEl) _hsEl.addEventListener('scroll', pauseParticlesDuringScroll, { passive: true });
+    if (_llEl) _llEl.addEventListener('scroll', pauseParticlesDuringScroll, { passive: true });
 
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
