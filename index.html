@@ -101,6 +101,7 @@
       z-index: 0;
       pointer-events: none;
       overflow: hidden;
+      contain: strict;
     }
 
     .ambient-layer {
@@ -110,6 +111,7 @@
       transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1);
       background-size: cover;
       background-position: center;
+      will-change: opacity;
     }
     .ambient-layer.active {
       opacity: 1;
@@ -118,17 +120,14 @@
     #ambientCanvas {
       position: absolute;
       inset: 0;
-      opacity: 0.45;
-      mix-blend-mode: screen;
+      opacity: 0.42;
     }
 
     .ambient-vignette {
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at 60% 40%, transparent 20%, rgba(3, 7, 18, 0.6) 70%, #030712 98%),
-                  linear-gradient(to right, rgba(3, 7, 18, 0.85) 0%, rgba(3, 7, 18, 0.3) 40%, rgba(3, 7, 18, 0.85) 100%);
-      backdrop-filter: blur(40px);
-      -webkit-backdrop-filter: blur(40px);
+      background: radial-gradient(circle at 60% 40%, transparent 20%, rgba(3, 7, 18, 0.65) 70%, #030712 98%),
+                  linear-gradient(to right, rgba(3, 7, 18, 0.88) 0%, rgba(3, 7, 18, 0.32) 40%, rgba(3, 7, 18, 0.88) 100%);
     }
 
     .ambient-scanlines {
@@ -160,8 +159,8 @@
       min-height: var(--header-height);
       background: rgba(11, 15, 25, 0.85);
       border-bottom: 1px solid var(--border-subtle);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -461,8 +460,8 @@
       min-width: var(--sidebar-width);
       background: rgba(11, 15, 25, 0.88);
       border-right: 1px solid var(--border-subtle);
-      backdrop-filter: blur(25px);
-      -webkit-backdrop-filter: blur(25px);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       display: flex;
       flex-direction: column;
       z-index: 30;
@@ -760,9 +759,8 @@
       position: fixed;
       inset: 0;
       background: rgba(3, 7, 18, 0.7);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      z-index: 25;
+
+z-index: 25;
       display: none;
       opacity: 0;
       transition: opacity 0.3s ease;
@@ -842,8 +840,8 @@
       overflow: visible;
       border: 1px solid var(--border-subtle);
       background: rgba(15, 23, 42, 0.6);
-      backdrop-filter: blur(25px);
-      -webkit-backdrop-filter: blur(25px);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
       touch-action: pan-y;
       transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -855,7 +853,6 @@
       opacity: 0.35;
       border-radius: inherit;
       overflow: hidden;
-      filter: blur(1px);
     }
     .hero-banner-backdrop svg {
       width: 100%;
@@ -1097,8 +1094,8 @@
       border: 1px solid var(--border-medium);
       border-radius: var(--radius-lg);
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), 0 0 25px rgba(var(--accent-rgb), 0.2);
-      backdrop-filter: blur(30px);
-      -webkit-backdrop-filter: blur(30px);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       z-index: 200;
       flex-direction: column;
       overflow: hidden;
@@ -1518,8 +1515,8 @@
       height: var(--mobile-bottom-dock-height);
       background: rgba(11, 15, 25, 0.92);
       border-top: 1px solid var(--border-subtle);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       padding: 0 10px;
       align-items: center;
       justify-content: space-between;
@@ -1578,8 +1575,8 @@
       height: var(--mobile-sticky-bar-height);
       background: rgba(7, 10, 18, 0.96);
       border-top: 1px solid var(--border-medium);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
       z-index: 55;
       align-items: center;
@@ -1665,9 +1662,8 @@
       position: fixed;
       inset: 0;
       background: rgba(3, 7, 18, 0.7);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      z-index: 1500;
+
+z-index: 1500;
       display: none;
       flex-direction: column;
       justify-content: flex-end;
@@ -1806,9 +1802,8 @@
       align-items: center;
       justify-content: center;
       padding: 24px;
-      backdrop-filter: blur(40px);
-      -webkit-backdrop-filter: blur(40px);
-    }
+
+}
     #bootOverlay.active {
       display: flex;
       animation: fadeIn 0.15s ease-out;
@@ -1986,8 +1981,8 @@
       min-height: 52px;
       background: rgba(3, 7, 18, 0.96);
       border-bottom: 1px solid var(--border-medium);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -2062,8 +2057,7 @@
       display: flex;
       align-items: center;
       gap: 5px;
-      backdrop-filter: blur(8px);
-      white-space: nowrap;
+white-space: nowrap;
     }
     .hud-fps-indicator {
       color: #4ade80;
@@ -2089,8 +2083,7 @@
       justify-content: center;
       gap: 5px;
       transition: var(--transition-standard);
-      backdrop-filter: blur(8px);
-      min-height: 36px;
+min-height: 36px;
       white-space: nowrap;
     }
     .btn-hud-action:hover {
@@ -2169,9 +2162,8 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      transition: var(--transition-standard);
+
+transition: var(--transition-standard);
     }
     #mobileInGameFab:active {
       transform: scale(0.9);
@@ -2192,9 +2184,8 @@
       gap: 10px;
       z-index: 125;
       min-width: 240px;
-      backdrop-filter: blur(25px);
-      -webkit-backdrop-filter: blur(25px);
-      animation: fadeIn 0.2s ease-out;
+
+animation: fadeIn 0.2s ease-out;
     }
     #mobileInGameSheet.active {
       display: flex;
@@ -2230,10 +2221,9 @@
     .passport-modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(3, 7, 18, 0.85);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      z-index: 1800;
+      background: rgba(3, 7, 18, 0.90);
+
+z-index: 1800;
       display: none;
       align-items: center;
       justify-content: center;
@@ -2554,14 +2544,11 @@
         display: none !important;
       }
 
-      /* Lighten backdrop blur for mobile 60 FPS performance */
-      .ambient-vignette {
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
-      }
+      /* Eliminate heavy mobile blur passes for smooth 60 FPS */
       .hero-banner-container {
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
+        background: rgba(15, 23, 42, 0.88);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
       }
       #toastContainer {
         bottom: calc(var(--mobile-sticky-bar-height) + 20px);
@@ -2787,8 +2774,8 @@
       border-radius: var(--radius-md);
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
       z-index: 250;
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       animation: slideUp 0.15s ease-out;
     }
     .audio-control-cluster:hover .volume-slider-popover,
@@ -4724,10 +4711,9 @@
        STEAM-INSPIRED MULTI-COLUMN FOOTER (KS-FOOTER)
        ========================================================================== */
     .ks-footer {
-      background: rgba(11, 15, 25, 0.92);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      color: var(--text-muted);
+      background: rgba(11, 15, 25, 0.95);
+
+color: var(--text-muted);
       font-family: var(--font-stack);
       font-size: 13px;
       line-height: 1.6;
@@ -8495,6 +8481,7 @@
        ========================================================================== */
     let activeAmbientLayer = 'A';
     let lastAmbientKey = '';
+    let cachedParticleRgb = '56, 189, 248';
 
     function triggerAmbientCrossfade() {
       const game = GAMES.find(g => g.id === launcherState.activeGameId);
@@ -8503,6 +8490,7 @@
       const bgGrad = (launcherState.accentLock && ACCENT_GRADIENTS[launcherState.accentLock]) || game.bgGradient;
       const activeColor = launcherState.accentLock || game.accentColor;
       const activeRgb = (launcherState.accentLock && ACCENT_RGBS[launcherState.accentLock]) || game.accentRgb;
+      cachedParticleRgb = activeRgb || '56, 189, 248';
       const ambientKey = `${activeColor}|${activeRgb}|${bgGrad}`;
       if (ambientKey === lastAmbientKey) return;
       lastAmbientKey = ambientKey;
@@ -8529,24 +8517,39 @@
     const particleCanvas = document.getElementById('ambientCanvas');
     const particleCtx = particleCanvas.getContext('2d');
     let particles = [];
+    let particleAnimFrameId = null;
+    let lastParticleFrameTs = 0;
+
+    function stopAmbientParticles() {
+      if (particleAnimFrameId !== null) {
+        cancelAnimationFrame(particleAnimFrameId);
+        particleAnimFrameId = null;
+      }
+    }
+
+    function startAmbientParticles() {
+      if (launcherState.ecoMode || document.hidden) return;
+      if (particleAnimFrameId !== null) return;
+      lastParticleFrameTs = 0;
+      particleAnimFrameId = requestAnimationFrame(renderAmbientParticles);
+    }
 
     function initAmbientParticles() {
+      stopAmbientParticles();
       resizeParticleCanvas();
       particles = [];
-      const count = window.innerWidth <= 900 ? 15 : 35; // Lighter particle load on mobile GPUs
+      const count = window.innerWidth <= 900 ? 12 : 22;
       for (let i = 0; i < count; i++) {
         particles.push({
           x: Math.random() * particleCanvas.width,
           y: Math.random() * particleCanvas.height,
-          radius: Math.random() * 2 + 0.6,
-          vx: (Math.random() - 0.5) * 0.4,
-          vy: -Math.random() * 0.5 - 0.1,
-          alpha: Math.random() * 0.6 + 0.2
+          radius: Math.random() * 1.8 + 0.6,
+          vx: (Math.random() - 0.5) * 0.38,
+          vy: -Math.random() * 0.48 - 0.1,
+          alpha: Math.random() * 0.55 + 0.2
         });
       }
-      if (!launcherState.ecoMode) {
-        particleAnimFrameId = requestAnimationFrame(renderAmbientParticles);
-      }
+      startAmbientParticles();
     }
 
     function resizeParticleCanvas() {
@@ -8555,35 +8558,51 @@
     }
     window.addEventListener('resize', resizeParticleCanvas);
 
-    let particleAnimFrameId = null;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        stopAmbientParticles();
+      } else {
+        startAmbientParticles();
+      }
+    });
 
-    function renderAmbientParticles() {
-      if (launcherState.ecoMode) {
-        particleCtx.clearRect(0, 0, particleCanvas.width, particleCanvas.height);
+    function renderAmbientParticles(ts) {
+      if (launcherState.ecoMode || document.hidden) {
+        if (launcherState.ecoMode) {
+          particleCtx.clearRect(0, 0, particleCanvas.width, particleCanvas.height);
+        }
         particleAnimFrameId = null;
         return;
       }
 
-      particleCtx.clearRect(0, 0, particleCanvas.width, particleCanvas.height);
-      const game = GAMES.find(g => g.id === launcherState.activeGameId) || GAMES[0];
-      const rgb = game.accentRgb || '56, 189, 248';
+      if (lastParticleFrameTs && (ts - lastParticleFrameTs) < 33) {
+        particleAnimFrameId = requestAnimationFrame(renderAmbientParticles);
+        return;
+      }
+      lastParticleFrameTs = ts || 0;
 
-      particles.forEach(p => {
+      particleCtx.clearRect(0, 0, particleCanvas.width, particleCanvas.height);
+      const rgb = cachedParticleRgb;
+      const w = particleCanvas.width;
+      const h = particleCanvas.height;
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
         p.x += p.vx;
         p.y += p.vy;
 
         if (p.y < 0) {
-          p.y = particleCanvas.height + 5;
-          p.x = Math.random() * particleCanvas.width;
+          p.y = h + 5;
+          p.x = Math.random() * w;
         }
-        if (p.x < 0) p.x = particleCanvas.width;
-        if (p.x > particleCanvas.width) p.x = 0;
+        if (p.x < 0) p.x = w;
+        if (p.x > w) p.x = 0;
 
         particleCtx.beginPath();
         particleCtx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
         particleCtx.fillStyle = `rgba(${rgb}, ${p.alpha})`;
         particleCtx.fill();
-      });
+      }
 
       particleAnimFrameId = requestAnimationFrame(renderAmbientParticles);
     }
@@ -10206,21 +10225,24 @@
       initBatteryMonitor();
       applyEcoMode();
       initAmbientParticles();
-      applyLibraryView();
-      applyCallsignAndAvatar();
-      updateAudioUi();
-      updateAccentLockButtons();
-      applyLanguage();
-      renderHeroStage();
-      renderLibraryList();
-      renderMobileBottomDock();
-      renderMobileCarouselDots();
-      triggerAmbientCrossfade();
-      updateHeaderTrophyCount();
-      updateSystemBarPlaytime();
-      const sortSelect = document.getElementById('librarySortSelect');
-      if (sortSelect) sortSelect.value = launcherState.librarySort || 'default';
-      if (launcherState.droneEnabled) SoundFX.startAmbientDrone();
+      _isApplyingMergedUi = true;
+      try {
+        applyLanguage(); // also runs applyLibraryView, updateTopBarNowPlaying, renderHeroStage, updateStudioTelemetry
+        applyCallsignAndAvatar();
+        updateAudioUi();
+        updateAccentLockButtons();
+        renderLibraryList();
+        renderMobileBottomDock();
+        renderMobileCarouselDots();
+        triggerAmbientCrossfade();
+        updateHeaderTrophyCount();
+        updateSystemBarPlaytime();
+        const sortSelect = document.getElementById('librarySortSelect');
+        if (sortSelect) sortSelect.value = launcherState.librarySort || 'default';
+        if (launcherState.droneEnabled) SoundFX.startAmbientDrone();
+      } finally {
+        _isApplyingMergedUi = false;
+      }
       if (typeof updateCloudUi === 'function') updateCloudUi();
     });
 
