@@ -11165,62 +11165,196 @@ color: var(--text-muted);
     })();
   </script>
 
-  <!-- KniceAI Floating Assistant Widget -->
+  <!-- KniceAI Floating Hex-Pet Assistant Widget -->
   <style id="ks-ai-styles">
+    @keyframes ksAiBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-1.5px); }
+    }
+    @keyframes ksAiBlink {
+      0%, 88%, 100% { transform: scaleY(1); }
+      92%, 95% { transform: scaleY(0.08); }
+    }
+    @keyframes ksAiLegWiggleL {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-11deg); }
+    }
+    @keyframes ksAiLegWiggleR {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(11deg); }
+    }
+    @keyframes ksAiWalkA {
+      0%, 100% { transform: rotate(-14deg) translateY(0); }
+      50% { transform: rotate(14deg) translateY(-1.5px); }
+    }
+    @keyframes ksAiWalkB {
+      0%, 100% { transform: rotate(14deg) translateY(-1.5px); }
+      50% { transform: rotate(-14deg) translateY(0); }
+    }
+    @keyframes ksAiLand {
+      0% { transform: scale(1, 1); }
+      28% { transform: scale(1.14, 0.82); }
+      62% { transform: scale(0.94, 1.08); }
+      100% { transform: scale(1, 1); }
+    }
+    @keyframes ksAiHop {
+      0% { transform: translateY(0) scale(1, 1); }
+      16% { transform: translateY(1px) scale(1.09, 0.88); }
+      48% { transform: translateY(-16px) scale(0.94, 1.08); }
+      78% { transform: translateY(0) scale(1.11, 0.87); }
+      92% { transform: translateY(-2px) scale(0.98, 1.03); }
+      100% { transform: translateY(0) scale(1, 1); }
+    }
+    @keyframes ksAiPeek {
+      0%, 100% { transform: translateX(0); }
+      22%, 42% { transform: translateX(-1.7px); }
+      62%, 82% { transform: translateX(1.7px); }
+    }
+
     .ks-ai-launcher {
       position: fixed;
-      right: 20px;
-      bottom: 44px;
+      left: 0;
+      top: 0;
       z-index: 2100;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 10px 16px;
+      gap: 7px;
+      padding: 5px 14px 5px 7px;
       border-radius: 999px;
-      border: 1px solid rgba(var(--accent-rgb, 56, 189, 248), 0.5);
+      border: 1px solid rgba(var(--accent-rgb, 56, 189, 248), 0.52);
       background: rgba(11, 15, 25, 0.96);
       color: var(--text-main, #f8fafc);
       font-family: var(--font-stack);
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 800;
       letter-spacing: 0.03em;
-      cursor: pointer;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48), 0 0 18px rgba(var(--accent-rgb, 56, 189, 248), 0.22);
-      transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+      cursor: grab;
+      touch-action: none;
+      transform: translate3d(0, 0, 0);
+      will-change: transform;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5), 0 0 16px rgba(var(--accent-rgb, 56, 189, 248), 0.22);
+      transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
     }
     .ks-ai-launcher:hover {
-      transform: translateY(-2px);
       border-color: var(--accent-color, #38bdf8);
       background: rgba(17, 24, 39, 0.98);
       color: #ffffff;
-    }
-    .ks-ai-launcher:active {
-      transform: scale(0.96);
     }
     .ks-ai-launcher:focus-visible {
       outline: 2px solid var(--accent-color, #38bdf8);
       outline-offset: 3px;
     }
-    .ks-ai-launcher-icon {
-      width: 17px;
-      height: 17px;
-      color: var(--accent-color, #38bdf8);
-      flex-shrink: 0;
-    }
     .ks-ai-launcher.is-open {
       border-color: var(--accent-color, #38bdf8);
       background: rgba(17, 24, 39, 0.98);
     }
+    .ks-ai-launcher.is-grabbed {
+      cursor: grabbing;
+      border-color: var(--accent-color, #38bdf8);
+    }
+
+    .ks-ai-pet-flip {
+      width: 32px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.16s ease;
+    }
+    .ks-ai-pet-flip.is-flipped {
+      transform: scaleX(-1);
+    }
+    .ks-ai-pet-svg {
+      width: 32px;
+      height: 32px;
+      display: block;
+      overflow: visible;
+    }
+    .ks-ai-pet-svg-sm {
+      width: 26px;
+      height: 26px;
+      display: block;
+      overflow: visible;
+      flex-shrink: 0;
+    }
+    .ks-ai-pet-body {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: ksAiBob 2.6s ease-in-out infinite;
+    }
+    .ks-ai-pet-eyes {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: ksAiBlink 4.8s ease-in-out infinite;
+    }
+    .ks-ai-pet-leg {
+      transform-box: fill-box;
+      transform-origin: top center;
+    }
+    .ks-ai-pet-leg-r {
+      transform-origin: top center;
+    }
+    .ks-ai-launcher:hover .ks-ai-pet-body,
+    .ks-ai-launcher.is-loading .ks-ai-pet-body,
+    .ks-ai-pet-svg-sm.is-loading .ks-ai-pet-body {
+      animation: ksAiBob 0.72s ease-in-out infinite;
+    }
+    .ks-ai-launcher:hover .ks-ai-pet-leg-l,
+    .ks-ai-launcher.is-loading .ks-ai-pet-leg-l,
+    .ks-ai-pet-svg-sm.is-loading .ks-ai-pet-leg-l {
+      animation: ksAiLegWiggleL 0.45s ease-in-out infinite;
+    }
+    .ks-ai-launcher:hover .ks-ai-pet-leg-r,
+    .ks-ai-launcher.is-loading .ks-ai-pet-leg-r,
+    .ks-ai-pet-svg-sm.is-loading .ks-ai-pet-leg-r {
+      animation: ksAiLegWiggleR 0.45s ease-in-out infinite;
+    }
+    .ks-ai-launcher.is-grabbed .ks-ai-pet-body {
+      animation: none;
+      transform: rotate(-10deg) translateY(-1px);
+    }
+    .ks-ai-launcher.is-grabbed .ks-ai-pet-leg-l {
+      animation: none;
+      transform: rotate(18deg) translateY(1.5px);
+    }
+    .ks-ai-launcher.is-grabbed .ks-ai-pet-leg-r {
+      animation: none;
+      transform: rotate(-18deg) translateY(1.5px);
+    }
+    .ks-ai-launcher.is-landing .ks-ai-pet-body {
+      animation: ksAiLand 0.36s cubic-bezier(0.22, 1, 0.36, 1) 1;
+    }
+    .ks-ai-launcher.is-hopping .ks-ai-pet-body {
+      animation: ksAiHop 0.56s cubic-bezier(0.22, 1, 0.36, 1) 1;
+    }
+    .ks-ai-launcher.is-walking .ks-ai-pet-body {
+      animation: ksAiBob 0.34s ease-in-out infinite;
+    }
+    .ks-ai-launcher.is-walking .ks-ai-pet-leg-a {
+      animation: ksAiWalkA 0.3s ease-in-out infinite;
+    }
+    .ks-ai-launcher.is-walking .ks-ai-pet-leg-b {
+      animation: ksAiWalkB 0.3s ease-in-out infinite;
+    }
+    .ks-ai-launcher.is-peeking .ks-ai-pet-eyes {
+      animation: ksAiPeek 1.4s ease-in-out 1;
+    }
+    body.eco-mode .ks-ai-pet-body,
+    body.eco-mode .ks-ai-pet-eyes,
+    body.eco-mode .ks-ai-pet-leg {
+      animation: none !important;
+    }
 
     .ks-ai-drawer {
       position: fixed;
-      right: 20px;
-      bottom: 96px;
+      left: 0;
+      top: 0;
       z-index: 2100;
       width: 340px;
       max-width: calc(100vw - 24px);
       height: 440px;
-      max-height: calc(100vh - 124px);
+      max-height: calc(100vh - 104px);
       display: flex;
       flex-direction: column;
       border-radius: var(--radius-lg, 16px);
@@ -11233,22 +11367,22 @@ color: var(--text-muted);
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      transform: translateY(12px) scale(0.98);
-      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+      transform: translate3d(0, 0, 0);
+      will-change: transform, opacity;
+      transition: opacity 0.16s ease, visibility 0.16s ease;
     }
     .ks-ai-drawer.is-open {
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
-      transform: translateY(0) scale(1);
     }
 
     .ks-ai-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 12px 14px;
+      gap: 8px;
+      padding: 10px 12px;
       background: rgba(17, 24, 39, 0.95);
       border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
       flex-shrink: 0;
@@ -11256,25 +11390,93 @@ color: var(--text-muted);
     .ks-ai-title-wrap {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       min-width: 0;
     }
-    .ks-ai-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent-color, #38bdf8);
-      box-shadow: 0 0 8px rgba(var(--accent-rgb, 56, 189, 248), 0.8);
-      flex-shrink: 0;
-    }
     .ks-ai-title {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 800;
       letter-spacing: 0.02em;
       color: #f8fafc;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+    .ks-ai-header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .ks-ai-roam-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted, #94a3b8);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      flex-shrink: 0;
+    }
+    .ks-ai-roam-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      border-color: rgba(var(--accent-rgb, 56, 189, 248), 0.55);
+    }
+    .ks-ai-roam-btn.is-frozen {
+      color: #fbbf24;
+      border-color: rgba(251, 191, 36, 0.5);
+      background: rgba(120, 53, 15, 0.35);
+    }
+    .ks-ai-roam-btn:focus-visible {
+      outline: 2px solid var(--accent-color, #38bdf8);
+      outline-offset: 2px;
+    }
+    .ks-ai-roam-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+    .ks-ai-watch-btn {
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-medium, rgba(255, 255, 255, 0.16));
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted, #94a3b8);
+      font-family: var(--font-stack);
+      font-size: 0.69rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .ks-ai-watch-btn:hover {
+      color: #ffffff;
+      border-color: rgba(var(--accent-rgb, 56, 189, 248), 0.55);
+      background: rgba(255, 255, 255, 0.1);
+    }
+    .ks-ai-watch-btn.is-watching {
+      color: #86efac;
+      border-color: rgba(74, 222, 128, 0.55);
+      background: rgba(22, 101, 52, 0.42);
+    }
+    .ks-ai-watch-btn:focus-visible {
+      outline: 2px solid var(--accent-color, #38bdf8);
+      outline-offset: 2px;
+    }
+    .ks-ai-watch-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
     }
     .ks-ai-close {
       width: 28px;
@@ -11352,186 +11554,15 @@ color: var(--text-muted);
       color: #fecaca;
       border-bottom-left-radius: 4px;
     }
-
-    .ks-ai-status {
-      min-height: 16px;
-      padding: 0 14px 4px;
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: #fbbf24;
-      flex-shrink: 0;
-    }
-
-    .ks-ai-form {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 12px 12px;
-      background: rgba(17, 24, 39, 0.92);
-      border-top: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
-      flex-shrink: 0;
-    }
-    .ks-ai-input {
-      flex: 1 1 auto;
-      min-width: 0;
-      height: 36px;
-      padding: 0 11px;
-      border-radius: 8px;
-      border: 1px solid var(--border-medium, rgba(255, 255, 255, 0.16));
-      background: rgba(3, 7, 18, 0.85);
-      color: var(--text-main, #f8fafc);
-      font-family: var(--font-stack);
-      font-size: 0.82rem;
-      outline: none;
-      user-select: text;
-      -webkit-user-select: text;
-      transition: border-color 0.15s ease;
-    }
-    .ks-ai-input::placeholder {
-      color: var(--text-dim, #64748b);
-    }
-    .ks-ai-input:focus {
-      border-color: var(--accent-color, #38bdf8);
-    }
-    .ks-ai-screen-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
-      border: 1px solid var(--border-medium, rgba(255, 255, 255, 0.16));
-      background: rgba(3, 7, 18, 0.85);
-      color: var(--text-muted, #94a3b8);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
-    }
-    .ks-ai-screen-btn:hover {
-      color: #f8fafc;
-      border-color: rgba(var(--accent-rgb, 56, 189, 248), 0.55);
-      background: rgba(30, 41, 59, 0.9);
-    }
-    .ks-ai-screen-btn:active {
-      transform: scale(0.95);
-    }
-    .ks-ai-screen-btn.is-attached {
-      color: #030712;
-      background: var(--accent-color, #38bdf8);
-      border-color: var(--accent-color, #38bdf8);
-    }
-    .ks-ai-screen-btn:focus-visible {
-      outline: 2px solid var(--accent-color, #38bdf8);
-      outline-offset: 2px;
-    }
-    .ks-ai-screen-btn svg {
-      width: 17px;
-      height: 17px;
-    }
-    .ks-ai-status-row {
-      min-height: 20px;
-      padding: 0 12px 4px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-    .ks-ai-attached-pill {
-      display: none;
-      align-items: center;
-      gap: 5px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(var(--accent-rgb, 56, 189, 248), 0.16);
-      border: 1px solid rgba(var(--accent-rgb, 56, 189, 248), 0.42);
+    .ks-ai-msg-meta {
+      display: block;
+      margin-bottom: 3px;
+      font-size: 0.67rem;
+      font-weight: 700;
       color: var(--accent-color, #38bdf8);
-      font-size: 0.69rem;
-      font-weight: 700;
-      white-space: nowrap;
+      opacity: 0.9;
     }
-    .ks-ai-attached-pill.is-attached {
-      display: inline-flex;
-    }
-    .ks-ai-header-actions {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-    .ks-ai-watch-btn {
-      height: 28px;
-      padding: 0 9px;
-      border-radius: 999px;
-      border: 1px solid var(--border-medium, rgba(255, 255, 255, 0.16));
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--text-muted, #94a3b8);
-      font-family: var(--font-stack);
-      font-size: 0.7rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      white-space: nowrap;
-      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-    }
-    .ks-ai-watch-btn:hover {
-      color: #ffffff;
-      border-color: rgba(var(--accent-rgb, 56, 189, 248), 0.55);
-      background: rgba(255, 255, 255, 0.1);
-    }
-    .ks-ai-watch-btn.is-watching {
-      color: #86efac;
-      border-color: rgba(74, 222, 128, 0.55);
-      background: rgba(22, 101, 52, 0.42);
-    }
-    .ks-ai-watch-btn:focus-visible {
-      outline: 2px solid var(--accent-color, #38bdf8);
-      outline-offset: 2px;
-    }
-    .ks-ai-watch-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: currentColor;
-      flex-shrink: 0;
-    }
-    .ks-ai-img-btn {
-      width: 34px;
-      height: 36px;
-      border-radius: 8px;
-      border: 1px solid var(--border-medium, rgba(255, 255, 255, 0.16));
-      background: rgba(3, 7, 18, 0.85);
-      color: var(--text-muted, #94a3b8);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
-    }
-    .ks-ai-img-btn:hover {
-      color: #f8fafc;
-      border-color: rgba(var(--accent-rgb, 56, 189, 248), 0.55);
-      background: rgba(30, 41, 59, 0.9);
-    }
-    .ks-ai-img-btn:active {
-      transform: scale(0.95);
-    }
-    .ks-ai-img-btn.is-attached {
-      color: #030712;
-      background: var(--accent-color, #38bdf8);
-      border-color: var(--accent-color, #38bdf8);
-    }
-    .ks-ai-img-btn:focus-visible {
-      outline: 2px solid var(--accent-color, #38bdf8);
-      outline-offset: 2px;
-    }
-    .ks-ai-img-btn svg {
-      width: 16px;
-      height: 16px;
-    }
+
     .ks-ai-preview-bar {
       display: none;
       align-items: center;
@@ -11584,26 +11615,116 @@ color: var(--text-muted);
       background: rgba(239, 68, 68, 0.28);
       color: #fecaca;
     }
-    .ks-ai-hidden-video {
-      position: fixed;
-      left: -9999px;
-      top: -9999px;
-      width: 2px;
-      height: 2px;
-      opacity: 0;
-      pointer-events: none;
+
+    .ks-ai-status-row {
+      min-height: 20px;
+      padding: 0 12px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
     }
-    .ks-ai-msg-meta {
-      display: block;
-      margin-bottom: 3px;
-      font-size: 0.67rem;
-      font-weight: 700;
+    .ks-ai-attached-pill {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(var(--accent-rgb, 56, 189, 248), 0.16);
+      border: 1px solid rgba(var(--accent-rgb, 56, 189, 248), 0.42);
       color: var(--accent-color, #38bdf8);
-      opacity: 0.9;
+      font-size: 0.69rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .ks-ai-attached-pill.is-attached {
+      display: inline-flex;
+    }
+    .ks-ai-status {
+      min-height: 0;
+      padding: 0;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #fbbf24;
+      flex-shrink: 0;
+    }
+
+    .ks-ai-form {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 12px 12px;
+      background: rgba(17, 24, 39, 0.92);
+      border-top: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+      flex-shrink: 0;
+    }
+    .ks-ai-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-medium, rgba(255, 255, 255, 0.16));
+      background: rgba(3, 7, 18, 0.85);
+      color: var(--text-main, #f8fafc);
+      font-family: var(--font-stack);
+      font-size: 0.82rem;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+      transition: border-color 0.15s ease;
+    }
+    .ks-ai-input::placeholder {
+      color: var(--text-dim, #64748b);
+    }
+    .ks-ai-input:focus {
+      border-color: var(--accent-color, #38bdf8);
+    }
+    .ks-ai-img-btn,
+    .ks-ai-screen-btn {
+      width: 34px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border-medium, rgba(255, 255, 255, 0.16));
+      background: rgba(3, 7, 18, 0.85);
+      color: var(--text-muted, #94a3b8);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+    }
+    .ks-ai-img-btn:hover,
+    .ks-ai-screen-btn:hover {
+      color: #f8fafc;
+      border-color: rgba(var(--accent-rgb, 56, 189, 248), 0.55);
+      background: rgba(30, 41, 59, 0.9);
+    }
+    .ks-ai-img-btn:active,
+    .ks-ai-screen-btn:active {
+      transform: scale(0.95);
+    }
+    .ks-ai-img-btn.is-attached,
+    .ks-ai-screen-btn.is-attached {
+      color: #030712;
+      background: var(--accent-color, #38bdf8);
+      border-color: var(--accent-color, #38bdf8);
+    }
+    .ks-ai-img-btn:focus-visible,
+    .ks-ai-screen-btn:focus-visible {
+      outline: 2px solid var(--accent-color, #38bdf8);
+      outline-offset: 2px;
+    }
+    .ks-ai-img-btn svg,
+    .ks-ai-screen-btn svg {
+      width: 16px;
+      height: 16px;
     }
     .ks-ai-send {
       height: 36px;
-      padding: 0 14px;
+      padding: 0 13px;
       border-radius: 8px;
       border: none;
       background: var(--accent-color, #38bdf8);
@@ -11630,41 +11751,102 @@ color: var(--text-muted);
       outline: 2px solid #ffffff;
       outline-offset: 2px;
     }
+    .ks-ai-hidden-video {
+      position: fixed;
+      left: -9999px;
+      top: -9999px;
+      width: 2px;
+      height: 2px;
+      opacity: 0;
+      pointer-events: none;
+    }
 
     @media (max-width: 900px) {
       .ks-ai-launcher {
-        right: 12px;
-        bottom: calc(var(--mobile-sticky-bar-height, 72px) + 12px);
-        padding: 9px 14px;
-        font-size: 0.8rem;
+        padding: 4px 12px 4px 6px;
+        font-size: 0.78rem;
       }
       .ks-ai-drawer {
-        right: 12px;
-        left: 12px;
-        width: auto;
-        max-width: 340px;
-        margin-left: auto;
-        bottom: calc(var(--mobile-sticky-bar-height, 72px) + 60px);
-        height: min(440px, calc(100vh - var(--mobile-sticky-bar-height, 72px) - 126px));
+        max-height: calc(100vh - var(--mobile-sticky-bar-height, 72px) - 36px);
       }
     }
   </style>
 
   <button type="button" class="ks-ai-launcher" id="ksAiToggleBtn" aria-controls="ksAiDrawer" aria-expanded="false" aria-label="Open KniceAI assistant">
-    <svg class="ks-ai-launcher-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/>
-      <path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/>
-    </svg>
+    <span class="ks-ai-pet-flip" id="ksAiPetFlip" aria-hidden="true">
+      <svg class="ks-ai-pet-svg" id="ksAiLauncherPet" viewBox="0 0 36 36" fill="none">
+        <defs>
+          <linearGradient id="ksAiPetGradBtn" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0ea5e9"/>
+            <stop offset="55%" stop-color="#2563eb"/>
+            <stop offset="100%" stop-color="#6366f1"/>
+          </linearGradient>
+        </defs>
+        <g class="ks-ai-pet-body">
+          <!-- Articulated stubby bot legs (3 left, 3 right) -->
+          <path class="ks-ai-pet-leg ks-ai-pet-leg-l ks-ai-pet-leg-a" d="M8.5 18.5 L4 21 L2.5 25" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="ks-ai-pet-leg ks-ai-pet-leg-l ks-ai-pet-leg-b" d="M10.5 23 L6.5 26.5 L5.5 31" stroke="#60a5fa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="ks-ai-pet-leg ks-ai-pet-leg-l ks-ai-pet-leg-a" d="M14 26.5 L11.5 30 L11 33.5" stroke="#818cf8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="ks-ai-pet-leg ks-ai-pet-leg-r ks-ai-pet-leg-b" d="M27.5 18.5 L32 21 L33.5 25" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="ks-ai-pet-leg ks-ai-pet-leg-r ks-ai-pet-leg-a" d="M25.5 23 L29.5 26.5 L30.5 31" stroke="#60a5fa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="ks-ai-pet-leg ks-ai-pet-leg-r ks-ai-pet-leg-b" d="M22 26.5 L24.5 30 L25 33.5" stroke="#818cf8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Outer Knice blue-indigo hexagon rim -->
+          <polygon points="18,2.5 31,10 31,23.5 18,30.5 5,23.5 5,10" fill="url(#ksAiPetGradBtn)"/>
+          <!-- Crisp white hexagon shell -->
+          <polygon points="18,5 28.8,11.2 28.8,22.2 18,28.2 7.2,22.2 7.2,11.2" fill="#f8fafc"/>
+          <!-- Inner dark-blue visor -->
+          <rect x="10.2" y="12.6" width="15.6" height="8.2" rx="3.4" fill="#0b1224" stroke="#0ea5e9" stroke-width="0.8"/>
+          <!-- Blinking glowing pill eyes -->
+          <g class="ks-ai-pet-eyes">
+            <rect x="12.6" y="14.6" width="3.6" height="4.4" rx="1.6" fill="#38bdf8"/>
+            <rect x="19.8" y="14.6" width="3.6" height="4.4" rx="1.6" fill="#38bdf8"/>
+            <circle cx="13.8" cy="15.7" r="0.7" fill="#e0f2fe"/>
+            <circle cx="21" cy="15.7" r="0.7" fill="#e0f2fe"/>
+          </g>
+        </g>
+      </svg>
+    </span>
     <span>KniceAI</span>
   </button>
 
   <section class="ks-ai-drawer" id="ksAiDrawer" role="dialog" aria-label="KniceAI Assistant" aria-hidden="true">
     <div class="ks-ai-header">
       <div class="ks-ai-title-wrap">
-        <span class="ks-ai-dot" aria-hidden="true"></span>
+        <svg class="ks-ai-pet-svg-sm" id="ksAiHeaderPet" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="ksAiPetGradHdr" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0ea5e9"/>
+              <stop offset="55%" stop-color="#2563eb"/>
+              <stop offset="100%" stop-color="#6366f1"/>
+            </linearGradient>
+          </defs>
+          <g class="ks-ai-pet-body">
+            <path class="ks-ai-pet-leg ks-ai-pet-leg-l ks-ai-pet-leg-a" d="M8.5 18.5 L4 21 L2.5 25" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path class="ks-ai-pet-leg ks-ai-pet-leg-l ks-ai-pet-leg-b" d="M10.5 23 L6.5 26.5 L5.5 31" stroke="#60a5fa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path class="ks-ai-pet-leg ks-ai-pet-leg-l ks-ai-pet-leg-a" d="M14 26.5 L11.5 30 L11 33.5" stroke="#818cf8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+            <path class="ks-ai-pet-leg ks-ai-pet-leg-r ks-ai-pet-leg-b" d="M27.5 18.5 L32 21 L33.5 25" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path class="ks-ai-pet-leg ks-ai-pet-leg-r ks-ai-pet-leg-a" d="M25.5 23 L29.5 26.5 L30.5 31" stroke="#60a5fa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path class="ks-ai-pet-leg ks-ai-pet-leg-r ks-ai-pet-leg-b" d="M22 26.5 L24.5 30 L25 33.5" stroke="#818cf8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+            <polygon points="18,2.5 31,10 31,23.5 18,30.5 5,23.5 5,10" fill="url(#ksAiPetGradHdr)"/>
+            <polygon points="18,5 28.8,11.2 28.8,22.2 18,28.2 7.2,22.2 7.2,11.2" fill="#f8fafc"/>
+            <rect x="10.2" y="12.6" width="15.6" height="8.2" rx="3.4" fill="#0b1224" stroke="#0ea5e9" stroke-width="0.8"/>
+            <g class="ks-ai-pet-eyes">
+              <rect x="12.6" y="14.6" width="3.6" height="4.4" rx="1.6" fill="#38bdf8"/>
+              <rect x="19.8" y="14.6" width="3.6" height="4.4" rx="1.6" fill="#38bdf8"/>
+              <circle cx="13.8" cy="15.7" r="0.7" fill="#e0f2fe"/>
+              <circle cx="21" cy="15.7" r="0.7" fill="#e0f2fe"/>
+            </g>
+          </g>
+        </svg>
         <span class="ks-ai-title">KniceAI • Knice Studios</span>
       </div>
       <div class="ks-ai-header-actions">
+        <button type="button" class="ks-ai-roam-btn" id="ksAiRoamBtn" title="Freeze KniceAI in place" aria-label="Toggle KniceAI roaming" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 17v5"/>
+            <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>
+          </svg>
+        </button>
         <button type="button" class="ks-ai-watch-btn" id="ksAiWatchBtn" title="Share a screen/tab so KniceAI automatically sees each message" aria-pressed="false">
           <span class="ks-ai-watch-dot" aria-hidden="true"></span>
           <span id="ksAiWatchLabel">Watch</span>
@@ -11680,7 +11862,7 @@ color: var(--text-muted);
     </div>
     <div class="ks-ai-status-row">
       <span class="ks-ai-attached-pill" id="ksAiAttachedPill">Screen attached</span>
-      <span class="ks-ai-status" id="ksAiStatus" role="status" aria-live="polite" style="padding:0;min-height:0;"></span>
+      <span class="ks-ai-status" id="ksAiStatus" role="status" aria-live="polite"></span>
     </div>
     <form class="ks-ai-form" id="ksAiForm">
       <input type="text" class="ks-ai-input" id="ksAiInput" placeholder="Ask about Knice Studios games..." maxlength="500" autocomplete="off" />
@@ -11712,11 +11894,17 @@ color: var(--text-muted);
       const MAX_UPLOAD_DATA_URL_LEN = 340000;
       const MAX_TEXT_SNIPPET = 600;
       const MAX_HISTORY_SEND = 6;
+      const ROAM_STORAGE_KEY = 'ks_ai_roam';
+      const DRAG_THRESHOLD_PX = 6;
+      const VIEWPORT_PAD = 12;
       const WELCOME_TEXT = "Hey! I'm KniceAI. Ask me about any Knice Studios game, tips, or what to play next.";
 
       const toggleBtn = document.getElementById('ksAiToggleBtn');
+      const petFlip = document.getElementById('ksAiPetFlip');
+      const headerPet = document.getElementById('ksAiHeaderPet');
       const drawer = document.getElementById('ksAiDrawer');
       const closeBtn = document.getElementById('ksAiCloseBtn');
+      const roamBtn = document.getElementById('ksAiRoamBtn');
       const watchBtn = document.getElementById('ksAiWatchBtn');
       const watchLabel = document.getElementById('ksAiWatchLabel');
       const watchVideo = document.getElementById('ksAiWatchVideo');
@@ -11733,7 +11921,7 @@ color: var(--text-muted);
       const imgBtn = document.getElementById('ksAiImgBtn');
       const screenBtn = document.getElementById('ksAiScreenBtn');
       const sendBtn = document.getElementById('ksAiSendBtn');
-      if (!toggleBtn || !drawer || !closeBtn || !watchBtn || !watchLabel || !watchVideo || !messagesEl || !previewBar || !previewImg || !previewLabel || !previewRemove || !statusEl || !attachedPill || !formEl || !inputEl || !fileInput || !imgBtn || !screenBtn || !sendBtn) return;
+      if (!toggleBtn || !petFlip || !headerPet || !drawer || !closeBtn || !roamBtn || !watchBtn || !watchLabel || !watchVideo || !messagesEl || !previewBar || !previewImg || !previewLabel || !previewRemove || !statusEl || !attachedPill || !formEl || !inputEl || !fileInput || !imgBtn || !screenBtn || !sendBtn) return;
 
       const ksAiHistory = [];
       let isOpen = false;
@@ -11744,6 +11932,281 @@ color: var(--text-muted);
       let uploadedPhotoDataUrl = null;
       let lastSentAt = 0;
       let statusTimer = null;
+
+      // Pet coordinates & Shimeji roaming state (pure translate3d, zero reflows)
+      let petX = 0;
+      let petY = 0;
+      let roamEnabled = true;
+      try {
+        roamEnabled = localStorage.getItem(ROAM_STORAGE_KEY) !== 'false';
+      } catch (_) {}
+      let isDragging = false;
+      let dragPointerId = null;
+      let dragStartClientX = 0;
+      let dragStartClientY = 0;
+      let dragOriginX = 0;
+      let dragOriginY = 0;
+      let dragMaxDist = 0;
+      let suppressNextClick = false;
+      let roamTimer = null;
+      let walkRafId = null;
+      let animClearTimer = null;
+
+      function getBottomBarReserve() {
+        return window.innerWidth <= 900 ? 72 : 32;
+      }
+
+      function getPetBounds() {
+        const rect = toggleBtn.getBoundingClientRect();
+        const w = Math.max(88, Math.round(rect.width || 116));
+        const h = Math.max(36, Math.round(rect.height || 44));
+        const reserve = getBottomBarReserve();
+        const minX = VIEWPORT_PAD;
+        const maxX = Math.max(minX, window.innerWidth - w - VIEWPORT_PAD);
+        const minY = VIEWPORT_PAD;
+        const maxY = Math.max(minY, window.innerHeight - reserve - h - VIEWPORT_PAD);
+        return { w, h, minX, maxX, minY, maxY, reserve };
+      }
+
+      function clampPetPosition(x, y) {
+        const b = getPetBounds();
+        return {
+          x: Math.max(b.minX, Math.min(b.maxX, x)),
+          y: Math.max(b.minY, Math.min(b.maxY, y)),
+          bounds: b
+        };
+      }
+
+      function applyPetTransform() {
+        toggleBtn.style.transform = `translate3d(${Math.round(petX)}px, ${Math.round(petY)}px, 0)`;
+      }
+
+      function positionDrawerNearPet() {
+        const b = getPetBounds();
+        const drawerW = Math.min(340, Math.max(240, window.innerWidth - VIEWPORT_PAD * 2));
+        const drawerH = Math.min(440, Math.max(280, window.innerHeight - b.reserve - VIEWPORT_PAD * 2));
+        drawer.style.width = `${drawerW}px`;
+        drawer.style.height = `${drawerH}px`;
+
+        // Prefer aligning right edge with pet, flipping left/right if needed
+        let dx = petX + b.w - drawerW;
+        if (dx < VIEWPORT_PAD) {
+          dx = petX;
+        }
+        dx = Math.max(VIEWPORT_PAD, Math.min(window.innerWidth - drawerW - VIEWPORT_PAD, dx));
+
+        // Prefer opening above pet, flipping below if near the top edge
+        let dy = petY - drawerH - 10;
+        if (dy < VIEWPORT_PAD) {
+          dy = petY + b.h + 10;
+        }
+        dy = Math.max(VIEWPORT_PAD, Math.min(window.innerHeight - b.reserve - drawerH - VIEWPORT_PAD, dy));
+
+        drawer.style.transform = `translate3d(${Math.round(dx)}px, ${Math.round(dy)}px, 0)`;
+      }
+
+      function cancelPetMotion() {
+        if (walkRafId !== null) {
+          cancelAnimationFrame(walkRafId);
+          walkRafId = null;
+        }
+        if (animClearTimer !== null) {
+          clearTimeout(animClearTimer);
+          animClearTimer = null;
+        }
+        toggleBtn.classList.remove('is-walking', 'is-hopping', 'is-peeking');
+      }
+
+      function triggerLandingBounce() {
+        toggleBtn.classList.remove('is-landing');
+        void toggleBtn.offsetWidth;
+        toggleBtn.classList.add('is-landing');
+        if (animClearTimer !== null) clearTimeout(animClearTimer);
+        animClearTimer = setTimeout(() => {
+          toggleBtn.classList.remove('is-landing');
+          animClearTimer = null;
+        }, 380);
+      }
+
+      function canRoamNow() {
+        const ecoActive = (typeof launcherState === 'object' && launcherState && Boolean(launcherState.ecoMode));
+        return roamEnabled && !isOpen && !isDragging && !document.hidden && !ecoActive;
+      }
+
+      function updateRoamUi() {
+        roamBtn.classList.toggle('is-frozen', !roamEnabled);
+        roamBtn.setAttribute('aria-pressed', roamEnabled ? 'false' : 'true');
+        roamBtn.title = roamEnabled ? 'Freeze KniceAI in place' : 'Allow KniceAI to roam';
+      }
+
+      function scheduleNextRoam() {
+        if (roamTimer !== null) {
+          clearTimeout(roamTimer);
+          roamTimer = null;
+        }
+        if (!roamEnabled) return;
+        const delay = 6000 + Math.random() * 8000;
+        roamTimer = setTimeout(() => {
+          roamTimer = null;
+          runRoamAction();
+        }, delay);
+      }
+
+      function startStroll() {
+        const b = getPetBounds();
+        const step = 80 + Math.random() * 100;
+        let dir;
+        if (petX - step < b.minX) dir = 1;
+        else if (petX + step > b.maxX) dir = -1;
+        else dir = Math.random() < 0.5 ? -1 : 1;
+
+        const targetX = Math.max(b.minX, Math.min(b.maxX, petX + dir * step));
+        const deltaX = targetX - petX;
+        if (Math.abs(deltaX) < 18) {
+          triggerHop();
+          return;
+        }
+
+        petFlip.classList.toggle('is-flipped', deltaX < 0);
+        toggleBtn.classList.add('is-walking');
+        const startX = petX;
+        const duration = 1700 + Math.random() * 700;
+        const startTs = performance.now();
+
+        function tick(now) {
+          if (!canRoamNow()) {
+            cancelPetMotion();
+            scheduleNextRoam();
+            return;
+          }
+          const t = Math.min(1, (now - startTs) / duration);
+          const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+          petX = startX + deltaX * eased;
+          applyPetTransform();
+          if (t < 1) {
+            walkRafId = requestAnimationFrame(tick);
+          } else {
+            walkRafId = null;
+            toggleBtn.classList.remove('is-walking');
+            petFlip.classList.remove('is-flipped');
+            scheduleNextRoam();
+          }
+        }
+        walkRafId = requestAnimationFrame(tick);
+      }
+
+      function triggerHop() {
+        toggleBtn.classList.add('is-hopping');
+        animClearTimer = setTimeout(() => {
+          toggleBtn.classList.remove('is-hopping');
+          animClearTimer = null;
+          scheduleNextRoam();
+        }, 580);
+      }
+
+      function triggerPeek() {
+        toggleBtn.classList.add('is-peeking');
+        animClearTimer = setTimeout(() => {
+          toggleBtn.classList.remove('is-peeking');
+          animClearTimer = null;
+          scheduleNextRoam();
+        }, 1450);
+      }
+
+      function runRoamAction() {
+        if (!canRoamNow()) {
+          scheduleNextRoam();
+          return;
+        }
+        cancelPetMotion();
+        const roll = Math.random();
+        if (roll < 0.4) {
+          startStroll();
+        } else if (roll < 0.75) {
+          triggerHop();
+        } else {
+          triggerPeek();
+        }
+      }
+
+      function initPetPlacement() {
+        const b = getPetBounds();
+        petX = Math.max(b.minX, b.maxX - 8);
+        petY = Math.max(b.minY, b.maxY - 8);
+        applyPetTransform();
+        updateRoamUi();
+        scheduleNextRoam();
+      }
+
+      // Pointer drag-and-drop (Mouse + Touch, <6px click threshold)
+      toggleBtn.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+        isDragging = true;
+        dragPointerId = e.pointerId;
+        dragStartClientX = e.clientX;
+        dragStartClientY = e.clientY;
+        dragOriginX = petX;
+        dragOriginY = petY;
+        dragMaxDist = 0;
+        cancelPetMotion();
+        toggleBtn.classList.add('is-grabbed');
+        try { toggleBtn.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+
+      toggleBtn.addEventListener('pointermove', (e) => {
+        if (!isDragging || e.pointerId !== dragPointerId) return;
+        const dx = e.clientX - dragStartClientX;
+        const dy = e.clientY - dragStartClientY;
+        const dist = Math.hypot(dx, dy);
+        if (dist > dragMaxDist) dragMaxDist = dist;
+        if (dragMaxDist >= DRAG_THRESHOLD_PX) {
+          const clamped = clampPetPosition(dragOriginX + dx, dragOriginY + dy);
+          petX = clamped.x;
+          petY = clamped.y;
+          petFlip.classList.toggle('is-flipped', dx < -4);
+          applyPetTransform();
+          if (isOpen) positionDrawerNearPet();
+        }
+      });
+
+      function endPetDrag(e) {
+        if (!isDragging || (e && e.pointerId !== dragPointerId)) return;
+        const moved = dragMaxDist;
+        isDragging = false;
+        try {
+          if (dragPointerId !== null) toggleBtn.releasePointerCapture(dragPointerId);
+        } catch (_) {}
+        dragPointerId = null;
+        toggleBtn.classList.remove('is-grabbed');
+        petFlip.classList.remove('is-flipped');
+
+        if (moved >= DRAG_THRESHOLD_PX) {
+          suppressNextClick = true;
+          setTimeout(() => { suppressNextClick = false; }, 120);
+          triggerLandingBounce();
+          if (isOpen) positionDrawerNearPet();
+        }
+        scheduleNextRoam();
+      }
+
+      toggleBtn.addEventListener('pointerup', endPetDrag);
+      toggleBtn.addEventListener('pointercancel', endPetDrag);
+
+      window.addEventListener('resize', () => {
+        const clamped = clampPetPosition(petX, petY);
+        petX = clamped.x;
+        petY = clamped.y;
+        applyPetTransform();
+        if (isOpen) positionDrawerNearPet();
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          cancelPetMotion();
+        } else {
+          scheduleNextRoam();
+        }
+      });
 
       function playClick() {
         try {
@@ -11791,6 +12254,13 @@ color: var(--text-muted);
         screenBtn.classList.toggle('is-attached', isScreenAttached);
         screenBtn.setAttribute('aria-pressed', isScreenAttached ? 'true' : 'false');
         refreshAttachedPill();
+      }
+
+      function setLoadingState(loading) {
+        isRequesting = Boolean(loading);
+        sendBtn.disabled = isRequesting;
+        toggleBtn.classList.toggle('is-loading', isRequesting);
+        headerPet.classList.toggle('is-loading', isRequesting);
       }
 
       function clearUploadedPhoto() {
@@ -12065,6 +12535,10 @@ color: var(--text-muted);
 
       function setOpen(nextOpen) {
         isOpen = Boolean(nextOpen);
+        if (isOpen) {
+          cancelPetMotion();
+          positionDrawerNearPet();
+        }
         drawer.classList.toggle('is-open', isOpen);
         drawer.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
         toggleBtn.classList.toggle('is-open', isOpen);
@@ -12077,10 +12551,17 @@ color: var(--text-muted);
           setTimeout(() => {
             try { inputEl.focus(); } catch (_) {}
           }, 40);
+        } else {
+          scheduleNextRoam();
         }
       }
 
-      toggleBtn.addEventListener('click', () => {
+      toggleBtn.addEventListener('click', (e) => {
+        if (suppressNextClick) {
+          suppressNextClick = false;
+          e.preventDefault();
+          return;
+        }
         playClick();
         setOpen(!isOpen);
       });
@@ -12088,6 +12569,18 @@ color: var(--text-muted);
       closeBtn.addEventListener('click', () => {
         playClick();
         setOpen(false);
+      });
+
+      roamBtn.addEventListener('click', () => {
+        playClick();
+        roamEnabled = !roamEnabled;
+        try {
+          localStorage.setItem(ROAM_STORAGE_KEY, roamEnabled ? 'true' : 'false');
+        } catch (_) {}
+        if (!roamEnabled) cancelPetMotion();
+        updateRoamUi();
+        setStatusNotice(roamEnabled ? 'Roam enabled' : 'Pinned in place', 1800);
+        scheduleNextRoam();
       });
 
       watchBtn.addEventListener('click', () => {
@@ -12169,9 +12662,8 @@ color: var(--text-muted);
         appendMessage(userText, 'user', metaLabel);
         const thinkingEl = appendMessage('Thinking...', 'thinking');
 
-        isRequesting = true;
         lastSentAt = now;
-        sendBtn.disabled = true;
+        setLoadingState(true);
 
         try {
           const response = await fetch(ENDPOINT, {
@@ -12213,11 +12705,12 @@ color: var(--text-muted);
           thinkingEl.remove();
           appendMessage("Couldn't reach KniceAI right now. Try again in a moment.", 'error');
         } finally {
-          isRequesting = false;
-          sendBtn.disabled = false;
+          setLoadingState(false);
           try { inputEl.focus(); } catch (_) {}
         }
       });
+
+      initPetPlacement();
     })();
   </script>
 </body>
