@@ -9298,9 +9298,12 @@ color: var(--text-muted);
       document.getElementById('trophyHeaderCount').textContent = `${unlocked} / ${ACHIEVEMENTS.length}`;
 
       const totalMins = Math.floor(getTotalPlaytimeSeconds() / 60);
-      const level = Math.max(1, Math.floor(10 + unlocked * 2 + totalMins * 0.1));
+      const level = (typeof getCommanderLevel === 'function')
+        ? getCommanderLevel()
+        : (1 + Math.floor((Number(launcherState.commanderXp) || 0) / 250) + Math.floor((totalMins * 60) / 600));
+      const xpVal = Math.max(0, Number(launcherState.commanderXp) || 0);
       document.getElementById('profileLevelText').textContent = `Level ${level}`;
-      document.getElementById('passportRankTitle').textContent = `Level ${level} • High Strategist`;
+      document.getElementById('passportRankTitle').textContent = `Level ${level} • ${xpVal} XP`;
     }
 
     function toggleFullscreen() {
