@@ -536,16 +536,16 @@ display: flex;
 
     .filter-chips {
       display: flex;
-      gap: 6px;
-      overflow-x: auto;
+      flex-wrap: wrap;
+      gap: 5px;
       padding-bottom: 2px;
-      -webkit-overflow-scrolling: touch;
+      width: 100%;
     }
     .filter-chips::-webkit-scrollbar { display: none; }
     .filter-chip {
-      padding: 6px 12px;
+      padding: 4px 9px;
       border-radius: 99px;
-      font-size: 0.76rem;
+      font-size: 0.71rem;
       font-weight: 700;
       color: #94a3b8;
       background: rgba(255, 255, 255, 0.04);
@@ -553,8 +553,8 @@ display: flex;
       cursor: pointer;
       white-space: nowrap;
       transition: var(--transition-standard);
-      min-height: 36px;
-      display: flex;
+      min-height: 28px;
+      display: inline-flex;
       align-items: center;
     }
     .filter-chip:hover {
@@ -2617,10 +2617,9 @@ z-index: 1800;
        ========================================================================== */
     .filter-controls-row {
       display: flex;
-      align-items: center;
-      gap: 6px;
-      justify-content: space-between;
-      overflow: hidden;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 7px;
     }
     .btn-lib-view-toggle {
       display: flex;
@@ -4996,8 +4995,13 @@ color: var(--text-muted);
           <div class="filter-controls-row">
             <div class="filter-chips">
               <button class="filter-chip active" id="filterChipAll" onclick="filterCategory('all', this)">All (14)</button>
-              <button class="filter-chip" id="filterChipStrategy" onclick="filterCategory('Strategy', this)">Strategy</button>
               <button class="filter-chip" id="filterChipSimulation" onclick="filterCategory('Simulation', this)">Simulation</button>
+              <button class="filter-chip" id="filterChipPuzzle" onclick="filterCategory('Puzzle', this)">Puzzle</button>
+              <button class="filter-chip" id="filterChip4X" onclick="filterCategory('4X', this)">4X</button>
+              <button class="filter-chip" id="filterChipGrandStrategy" onclick="filterCategory('Grand Strategy', this)">Grand Strategy</button>
+              <button class="filter-chip" id="filterChipRTS" onclick="filterCategory('RTS', this)">RTS</button>
+              <button class="filter-chip" id="filterChipBoardTactics" onclick="filterCategory('Board / Tactics', this)">Board / Tactics</button>
+              <button class="filter-chip" id="filterChipSandbox" onclick="filterCategory('Sandbox', this)">Sandbox</button>
               <button class="filter-chip" id="filterChipAction" onclick="filterCategory('Action', this)">Action</button>
             </div>
             <button class="btn-lib-view-toggle" id="btnLibViewToggle" onclick="toggleLibraryView()" title="Toggle Compact / Card View">
@@ -5225,9 +5229,9 @@ color: var(--text-muted);
             <div class="ks-footer-col">
               <h4 class="ks-footer-heading" data-ks-i18n="ks_footer_col_roblox">Roblox</h4>
               <ul class="ks-footer-list">
-                <li><a class="ks-footer-link" href="https://www.roblox.com/games/88261173073085/ChronoAtlas-Conquest" target="_blank" rel="noopener noreferrer">ChronoAtlas: Conquest</a></li>
-                <li><a class="ks-footer-link" href="https://www.roblox.com/games/136271813212391/Linkdegrees" target="_blank" rel="noopener noreferrer">Linkdegrees</a></li>
-                <li><a class="ks-footer-link" href="https://www.roblox.com/games/77035014704640/Cosmos-Sandbox" target="_blank" rel="noopener noreferrer" data-ks-i18n="ks_footer_cosmos">Cosmos Sandbox</a></li>
+                <li><a class="ks-footer-link" href="https://www.roblox.com/games/88261173073085/ChronoAtlas-Conquest" target="_blank" rel="noopener noreferrer" title="Roblox • Grand Strategy &amp; Map Sim">ChronoAtlas: Conquest</a></li>
+                <li><a class="ks-footer-link" href="https://www.roblox.com/games/136271813212391/Linkdegrees" target="_blank" rel="noopener noreferrer" title="Roblox • Puzzle">Linkdegrees</a></li>
+                <li><a class="ks-footer-link" href="https://www.roblox.com/games/77035014704640/Cosmos-Sandbox" target="_blank" rel="noopener noreferrer" title="Roblox • Space Sandbox &amp; Simulation" data-ks-i18n="ks_footer_cosmos">Cosmos Sandbox</a></li>
               </ul>
             </div>
 
@@ -6448,6 +6452,7 @@ color: var(--text-muted);
         shortName: 'Knice Bank',
         icon: '🏦',
         category: 'Simulation',
+        genres: ['Simulation', 'Sandbox'],
         genreTag: 'Financial Sandbox',
         accentColor: '#38bdf8',
         accentRgb: '56, 189, 248',
@@ -6520,8 +6525,9 @@ color: var(--text-muted);
         title: 'Frontline 1944: Total War',
         shortName: 'Frontline 1944',
         icon: '🪖',
-        category: 'Action',
-        genreTag: 'Tactical 2D Warfare',
+        category: 'RTS',
+        genres: ['RTS', 'Action'],
+        genreTag: 'Tactical 2D RTS & Warfare',
         accentColor: '#f97316',
         accentRgb: '249, 115, 22',
         bgGradient: 'radial-gradient(ellipse at 75% 25%, rgba(249, 115, 22, 0.28) 0%, rgba(180, 83, 9, 0.16) 45%, #030712 85%)',
@@ -6591,7 +6597,8 @@ color: var(--text-muted);
         title: 'Fracture of Empires',
         shortName: 'Fracture of Empires',
         icon: '🏛️',
-        category: 'Strategy',
+        category: '4X',
+        genres: ['4X', 'Grand Strategy'],
         genreTag: 'Bronze Age 4X',
         accentColor: '#f1c40f',
         accentRgb: '241, 196, 15',
@@ -6654,7 +6661,8 @@ color: var(--text-muted);
         title: 'Hegemony: Sands of Fate',
         shortName: 'Hegemony',
         icon: '☀️',
-        category: 'Strategy',
+        category: 'Grand Strategy',
+        genres: ['4X', 'Grand Strategy'],
         genreTag: 'Desert 4X Grand Strategy',
         accentColor: '#f59e0b',
         accentRgb: '245, 158, 11',
@@ -6718,8 +6726,9 @@ color: var(--text-muted);
         title: 'AETHERION: Nexus Command',
         shortName: 'AETHERION',
         icon: '💠',
-        category: 'Strategy',
-        genreTag: '3D Grand Strategy',
+        category: 'RTS',
+        genres: ['RTS', 'Grand Strategy'],
+        genreTag: '3D RTS & Grand Strategy',
         accentColor: '#00f0ff',
         accentRgb: '0, 240, 255',
         bgGradient: 'radial-gradient(ellipse at 80% 20%, rgba(0, 240, 255, 0.28) 0%, rgba(2, 132, 199, 0.16) 45%, #030712 85%)',
@@ -6792,7 +6801,8 @@ color: var(--text-muted);
         title: 'Ideal World 2026',
         shortName: 'Ideal World',
         icon: '🗺️',
-        category: 'Strategy',
+        category: 'Grand Strategy',
+        genres: ['Grand Strategy', 'Sandbox'],
         genreTag: 'Geopolitical Sandbox',
         accentColor: '#3b82f6',
         accentRgb: '59, 130, 246',
@@ -6836,7 +6846,8 @@ color: var(--text-muted);
         shortName: 'Mega Evolution',
         icon: '🧬',
         category: 'Simulation',
-        genreTag: 'Evolutionary Biology',
+        genres: ['Simulation', 'Sandbox'],
+        genreTag: 'Evolutionary Sandbox',
         accentColor: '#10b981',
         accentRgb: '16, 185, 129',
         bgGradient: 'radial-gradient(ellipse at 80% 25%, rgba(16, 185, 129, 0.28) 0%, rgba(6, 182, 212, 0.16) 45%, #030712 85%)',
@@ -6889,6 +6900,7 @@ color: var(--text-muted);
         shortName: '3D Flight Sim',
         icon: '✈️',
         category: 'Simulation',
+        genres: ['Simulation', 'Action'],
         genreTag: 'Aerospace Flight Sim',
         accentColor: '#38bdf8',
         accentRgb: '56, 189, 248',
@@ -6947,7 +6959,8 @@ color: var(--text-muted);
         title: 'Ironbound: Age of Conquest',
         shortName: 'Ironbound RTS',
         icon: '⚔️',
-        category: 'Strategy',
+        category: 'RTS',
+        genres: ['RTS'],
         genreTag: 'Classic Real-Time Strategy',
         accentColor: '#22c55e',
         accentRgb: '34, 197, 94',
@@ -7010,8 +7023,9 @@ color: var(--text-muted);
         title: 'DIAG-OS: Embedded Repair Sim',
         shortName: 'DIAG-OS',
         icon: '🖲️',
-        category: 'Simulation',
-        genreTag: 'Embedded OS Repair Sim',
+        category: 'Puzzle',
+        genres: ['Puzzle', 'Simulation'],
+        genreTag: 'Embedded OS Repair Puzzle',
         accentColor: '#00f0ff',
         accentRgb: '0, 240, 255',
         bgGradient: 'radial-gradient(ellipse at 80% 20%, rgba(0, 240, 255, 0.25) 0%, rgba(13, 148, 136, 0.16) 45%, #030712 85%)',
@@ -7064,7 +7078,8 @@ color: var(--text-muted);
         title: 'OmniChess: Grand Wargame',
         shortName: 'OmniChess',
         icon: '♟️',
-        category: 'Strategy',
+        category: 'Board / Tactics',
+        genres: ['Board / Tactics', 'Grand Strategy'],
         genreTag: 'Tactical Grand Wargame',
         accentColor: '#a855f7',
         accentRgb: '168, 85, 247',
@@ -7142,6 +7157,7 @@ color: var(--text-muted);
         shortName: 'Dead Reckoning',
         icon: '🧭',
         category: 'Simulation',
+        genres: ['Simulation'],
         genreTag: 'Maritime Radar Navigation',
         accentColor: '#22d3ee',
         accentRgb: '34, 211, 238',
@@ -7206,7 +7222,8 @@ color: var(--text-muted);
         title: 'Archive 1989',
         shortName: 'Archive 1989',
         icon: '🗂️',
-        category: 'Strategy',
+        category: 'Puzzle',
+        genres: ['Puzzle'],
         genreTag: 'Cold War Cartography Puzzle',
         accentColor: '#f59e0b',
         accentRgb: '245, 158, 11',
@@ -7266,6 +7283,7 @@ color: var(--text-muted);
         shortName: 'Orbital Foundry',
         icon: '🛰️',
         category: 'Simulation',
+        genres: ['Simulation', 'Action'],
         genreTag: '6-DOF Zero-G Docking Sim',
         accentColor: '#38bdf8',
         accentRgb: '56, 189, 248',
@@ -7927,10 +7945,18 @@ color: var(--text-muted);
 
       // Filter games by category and search
       let filtered = GAMES.filter(g => {
-        const matchesCategory = (currentCategoryFilter === 'all' || g.category.toLowerCase() === currentCategoryFilter.toLowerCase());
+        const needle = currentCategoryFilter.toLowerCase();
+        const gameGenres = Array.isArray(g.genres) ? g.genres : [g.category];
+        const matchesCategory = (
+          needle === 'all' ||
+          gameGenres.some(gen => gen.toLowerCase() === needle) ||
+          g.category.toLowerCase() === needle ||
+          (Array.isArray(g.tags) && g.tags.some(tg => tg.toLowerCase() === needle))
+        );
         const matchesSearch = !searchTerm || (
           g.title.toLowerCase().includes(searchTerm) ||
           g.genreTag.toLowerCase().includes(searchTerm) ||
+          gameGenres.some(gen => gen.toLowerCase().includes(searchTerm)) ||
           g.tags.some(t => t.toLowerCase().includes(searchTerm)) ||
           g.desc.toLowerCase().includes(searchTerm)
         );
@@ -8070,10 +8096,13 @@ color: var(--text-muted);
       document.getElementById('heroBannerSvgBackdrop').innerHTML = game.svg;
 
       const badgesRow = document.getElementById('heroBadgesRow');
+      const heroGenres = Array.isArray(game.genres) ? game.genres : [game.category];
+      const genreSet = new Set(heroGenres.map(x => x.toLowerCase()));
+      const extraTags = game.tags.filter(tag => !genreSet.has(tag.toLowerCase())).slice(0, 2);
       badgesRow.innerHTML = `
         <span class="hero-tag accent">${game.badge}</span>
-        <span class="hero-tag">${game.category}</span>
-        ${game.tags.slice(0, 3).map(t => `<span class="hero-tag">${t}</span>`).join('')}
+        ${heroGenres.map(gen => `<span class="hero-tag">${gen}</span>`).join('')}
+        ${extraTags.map(t => `<span class="hero-tag">${t}</span>`).join('')}
       `;
 
       const activeVerLabel = gData.selectedVersionLabel || game.defaultTitle;
@@ -9257,6 +9286,12 @@ color: var(--text-muted);
         all: 'All (14)',
         strategy: 'Strategy',
         simulation: 'Simulation',
+        puzzle: 'Puzzle',
+        genre_4x: '4X',
+        grand_strategy: 'Grand Strategy',
+        rts: 'RTS',
+        board_tactics: 'Board / Tactics',
+        sandbox: 'Sandbox',
         action: 'Action',
         compact_view: 'Compact View',
         card_view: 'Card View',
@@ -9427,6 +9462,12 @@ color: var(--text-muted);
         all: 'Все (14)',
         strategy: 'Стратегии',
         simulation: 'Симуляторы',
+        puzzle: 'Головоломки',
+        genre_4x: '4X',
+        grand_strategy: 'Гранд-стратегии',
+        rts: 'RTS',
+        board_tactics: 'Настольные / Тактика',
+        sandbox: 'Песочница',
         action: 'Экшен',
         compact_view: 'Компактный вид',
         card_view: 'Карточки',
@@ -9615,14 +9656,21 @@ color: var(--text-muted);
       const searchInp = document.getElementById('librarySearchInput');
       if (searchInp) searchInp.placeholder = t('search_ph');
 
-      const fAll = document.getElementById('filterChipAll');
-      if (fAll) fAll.textContent = t('all');
-      const fStrat = document.getElementById('filterChipStrategy');
-      if (fStrat) fStrat.textContent = t('strategy');
-      const fSim = document.getElementById('filterChipSimulation');
-      if (fSim) fSim.textContent = t('simulation');
-      const fAct = document.getElementById('filterChipAction');
-      if (fAct) fAct.textContent = t('action');
+      const chipMap = {
+        filterChipAll: 'all',
+        filterChipSimulation: 'simulation',
+        filterChipPuzzle: 'puzzle',
+        filterChip4X: 'genre_4x',
+        filterChipGrandStrategy: 'grand_strategy',
+        filterChipRTS: 'rts',
+        filterChipBoardTactics: 'board_tactics',
+        filterChipSandbox: 'sandbox',
+        filterChipAction: 'action'
+      };
+      Object.entries(chipMap).forEach(([elId, key]) => {
+        const el = document.getElementById(elId);
+        if (el) el.textContent = t(key);
+      });
 
       const sortLbl = document.getElementById('sortLabelText');
       if (sortLbl) sortLbl.textContent = t('sort_by');
@@ -12409,7 +12457,8 @@ color: var(--text-muted);
 
       function buildTextFallbackContext(rootDoc) {
         const doc = rootDoc || document;
-        const root = doc.querySelector('main, #app, body');
+        // Prefer main showcase / hero content over body/header so account & theme UI text is excluded
+        const root = doc.querySelector('.hero-content-wrapper, main, #app, body');
         const rawText = (root && typeof root.innerText === 'string') ? root.innerText : '';
         const cleaned = rawText.replace(/\s+/g, ' ').trim().slice(0, MAX_TEXT_SNIPPET);
         const title = doc.title || 'Knice Studios GameHub';
@@ -12442,7 +12491,7 @@ color: var(--text-muted);
         return best;
       }
 
-      function captureLiveContextAndImage(hasUploadedPhoto) {
+      function captureLiveContextAndImage(hasUploadedPhoto, manualScreenAttached, isFirstTurn) {
         let contextParts = [];
         let image = null;
         let sourceLabel = '';
@@ -12496,7 +12545,9 @@ color: var(--text-muted);
             } catch (_) {}
           }
         } else {
-          if (typeof window.getKniceAIGameContext === 'function') {
+          // Only attach hub context/screen when meaningful (custom hook, Watch, manual toggle, photo, or first turn)
+          const hasCustomHook = (typeof window.getKniceAIGameContext === 'function');
+          if (hasCustomHook) {
             try {
               const custom = window.getKniceAIGameContext();
               if (custom && typeof custom === 'object') {
@@ -12514,7 +12565,7 @@ color: var(--text-muted);
             image = captureWatchFrame();
             if (image) sourceLabel = 'Live watch frame';
           }
-          if (!hasUploadedPhoto && !image) {
+          if (!hasUploadedPhoto && !image && manualScreenAttached) {
             const targetCv = findLargestVisibleCanvas(document, window);
             if (targetCv) {
               image = captureCanvasToJpeg(targetCv);
@@ -12522,12 +12573,16 @@ color: var(--text-muted);
             }
           }
           if (contextParts.length === 0) {
-            contextParts.push(buildTextFallbackContext(document));
+            if (manualScreenAttached) {
+              contextParts.push(buildTextFallbackContext(document));
+            } else if (isFirstTurn) {
+              contextParts.push('Knice Studios GameHub');
+            }
           }
         }
 
         return {
-          context: contextParts.join(' | ') || 'Knice Studios GameHub',
+          context: contextParts.join(' | '),
           image,
           sourceLabel
         };
@@ -12644,17 +12699,23 @@ color: var(--text-muted);
         }
 
         const photoToSend = uploadedPhotoDataUrl;
-        const autoCaptured = captureLiveContextAndImage(Boolean(photoToSend));
+        const manualAttach = isScreenAttached;
+        const isFirstTurn = (ksAiHistory.length === 0);
+        const autoCaptured = captureLiveContextAndImage(Boolean(photoToSend), manualAttach, isFirstTurn);
         const liveContext = autoCaptured.context;
         const imageDataUrl = photoToSend || autoCaptured.image || null;
         const metaLabel = photoToSend
           ? 'Photo attached'
-          : (autoCaptured.sourceLabel || (isScreenAttached ? 'Screen attached (text)' : ''));
+          : (autoCaptured.sourceLabel || (manualAttach ? 'Screen attached (text)' : ''));
 
         if (isScreenAttached) setScreenAttached(false);
         if (photoToSend) clearUploadedPhoto();
 
-        const historySlice = ksAiHistory.slice(-MAX_HISTORY_SEND);
+        // Snapshot strictly the previous turns (never duplicate current prompt) in { role: 'user'|'model', text } format
+        const historySlice = ksAiHistory.slice(-MAX_HISTORY_SEND).map(m => ({
+          role: m.role === 'model' ? 'model' : 'user',
+          text: String(m.text || '')
+        }));
 
         playClick();
         setStatusNotice('');
@@ -12696,8 +12757,8 @@ color: var(--text-muted);
           thinkingEl.remove();
           appendMessage(reply, 'bot');
 
-          ksAiHistory.push({ role: 'user', content: userText });
-          ksAiHistory.push({ role: 'assistant', content: reply });
+          ksAiHistory.push({ role: 'user', text: userText });
+          ksAiHistory.push({ role: 'model', text: reply });
           if (ksAiHistory.length > 20) {
             ksAiHistory.splice(0, ksAiHistory.length - 20);
           }
