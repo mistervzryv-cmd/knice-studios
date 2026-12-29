@@ -5525,6 +5525,9 @@ color: var(--text-muted);
 
                 <!-- Secondary Actions -->
                 <div class="hero-secondary-actions">
+                  <button class="btn-secondary-action" onclick="launchActiveGameInOverlay()" title="Run game inside launcher overlay so KniceAI floats on top">
+                    <span>🤖 KniceAI Overlay</span>
+                  </button>
                   <button class="btn-secondary-action" onclick="openCurrentInNewTab()" title="Open build directly in external browser tab">
                     <span>↗ Popout to New Tab</span>
                   </button>
@@ -6418,7 +6421,7 @@ color: var(--text-muted);
                 <span class="roadmap-badge completed" id="roadP2Badge">COMPLETED</span>
               </div>
               <p class="studio-timeline-desc" id="roadP2Desc">
-                Creation and master cut optimization of 14 complete games: Knice Bank 10.2, Frontline 1944 v4.1, Fracture of Empires, Hegemony v3, AETHERION, Ideal World 2026, Mega Evolution 3.0, Flight Sim 2.1, Ironbound RTS 2.1, DIAG-OS v1.0, OmniChess: Grand Wargame v1.0, Dead Reckoning: Strait Pilot v1.0, Archive 1989 v1.0, and Orbital Foundry v1.0.
+                Creation and master cut optimization of 14 complete games: Knice Bank 10.2, Frontline 1944 v4.1, Fracture of Empires, Hegemony v3, AETHERION, Ideal World 2026, Mega Evolution 3.0, Flight Sim 2.1, Ironbound RTS 2.1, DIAG-OS v1.0, OmniChess: Grand Wargame v1.0, Dead Reckoning: Strait Pilot v1.1, Archive 1989 v1.1, and Orbital Foundry v1.1.
               </p>
             </div>
 
@@ -7584,7 +7587,7 @@ color: var(--text-muted);
         accentColor: '#22d3ee',
         accentRgb: '34, 211, 238',
         bgGradient: 'radial-gradient(ellipse at 75% 25%, rgba(34, 211, 238, 0.24) 0%, rgba(15, 118, 110, 0.16) 45%, #020810 85%)',
-        badge: 'v1.0 VECTOR MASTER',
+        badge: 'v1.1 VECTOR MASTER',
         desc: 'Zero-dependency HTML5 Canvas radar & maritime piloting sim: navigate 5 treacherous straits using active sonar, foghorn signals, drift compensation, and hull damage control.',
         synopsis: 'Take the helm of three vessels (Kestrel, Boreal, Leviathan) across 5 real-world maritime chokepoints—The Bosphorus, Gibraltar, Hormuz, Øresund Narrows, and Magellan Passage. Read fading radar sweeps, ping active sonar to reveal submerged reefs and sea mines, sound the foghorn to yield traffic, manage current drift, and earn all 15 campaign stars.',
         synopsisRu: 'Встаньте за штурвал трёх судов (Kestrel, Boreal, Leviathan) и проведите их через 5 опаснейших проливов: Босфор, Гибралтар, Ормузский пролив, Эресунн и Магелланов пролив. Читайте затухающую развёртку радара, включайте активный сонар для обнаружения рифов и мин, подавайте сигналы горном и зарабатывайте 15 звёзд кампании.',
@@ -7592,7 +7595,7 @@ color: var(--text-muted);
         requiresLandscape: false,
         techInfo: {
           engine: 'All-Vector HTML5 Canvas 2D',
-          releaseState: 'Release v1.0',
+          releaseState: 'Release v1.1',
           developer: 'Knice Maritime Labs',
           input: 'Keyboard, Touch & Helm'
         },
@@ -7631,12 +7634,12 @@ color: var(--text-muted);
           <circle cx="174" cy="44" r="2.8" fill="#22d3ee"/>
           <polygon points="155,66 160,80 155,77 150,80" fill="#e0f2fe" stroke="#22d3ee" stroke-width="0.9"/>
           <rect x="176" y="11" width="132" height="18" rx="4" fill="rgba(34,211,238,0.16)" stroke="rgba(34,211,238,0.45)" stroke-width="0.8"/>
-          <text x="184" y="23" fill="#cffafe" font-family="monospace" font-size="8.6" font-weight="bold">DEAD RECKONING v1.0</text>
+          <text x="184" y="23" fill="#cffafe" font-family="monospace" font-size="8.6" font-weight="bold">DEAD RECKONING v1.1</text>
         </svg>`,
         defaultUrl: './dead-reckoning/',
-        defaultTitle: 'Dead Reckoning: Strait Pilot (v1.0)',
+        defaultTitle: 'Dead Reckoning: Strait Pilot (v1.1)',
         versions: [
-          { url: './dead-reckoning/', label: '1.0.0 (All-Vector Radar, 5 Straits & 3 Vessels)', category: 'latest', badge: 'Active Master' }
+          { url: './dead-reckoning/', label: '1.1.0 (Mobile Safe-Area, Touch Polish & Vector Radar)', category: 'latest', badge: 'Active Master' }
         ]
       },
       {
@@ -7650,7 +7653,7 @@ color: var(--text-muted);
         accentColor: '#f59e0b',
         accentRgb: '245, 158, 11',
         bgGradient: 'radial-gradient(ellipse at 70% 25%, rgba(245, 158, 11, 0.22) 0%, rgba(120, 53, 15, 0.16) 45%, #0c0905 85%)',
-        badge: 'v1.0 RESTRICTED',
+        badge: 'v1.1 RESTRICTED',
         desc: 'Cold War borderland audit & SVG document-puzzle game: cross-reference courier survey maps, transit telegrams, and cipher seals across 5 escalating shifts in October 1989.',
         synopsis: 'Report to Sector 7 of the Central Cartographic Bureau for the Valen–Ostrov borderland audit (Oct 12–16, 1989). Cross-examine incoming Border Survey Maps, Transit Telegrams, and Official Seal Slips against your Reference Atlas and Bureau Directives. Pin contradictions in Inspect Mode for bonuses, approve valid dossiers, deny clerical errors, and flag espionage forgeries.',
         synopsisRu: 'Приступайте к службе в Секторе 7 Центрального картографического бюро для аудита границы Вален–Остров (12–16 октября 1989 г.). Сверяйте поступающие карты, транзитные телеграммы и печати с официальным атласом и директивами. Выявляйте расхождения в режиме инспекции, утверждайте верные документы, отклоняйте ошибки и помечайте подделки.',
@@ -7658,7 +7661,7 @@ color: var(--text-muted);
         requiresLandscape: false,
         techInfo: {
           engine: 'Procedural SVG & DOM Desk Engine',
-          releaseState: 'Release v1.0',
+          releaseState: 'Release v1.1',
           developer: 'Knice Narrative Labs',
           input: 'Mouse, Touch & Hotkeys'
         },
@@ -7691,12 +7694,12 @@ color: var(--text-muted);
           <rect x="218" y="88" width="66" height="22" rx="2" fill="rgba(239,68,68,0.16)" stroke="#ef4444" stroke-width="1.4" transform="rotate(-6 251 99)"/>
           <text x="228" y="102" fill="#fca5a5" font-family="monospace" font-size="9" font-weight="bold" transform="rotate(-6 251 99)">FLAGGED</text>
           <rect x="190" y="11" width="118" height="18" rx="4" fill="rgba(245,158,11,0.18)" stroke="rgba(245,158,11,0.5)" stroke-width="0.8"/>
-          <text x="200" y="23" fill="#fde68a" font-family="monospace" font-size="9" font-weight="bold">ARCHIVE 1989 v1.0</text>
+          <text x="200" y="23" fill="#fde68a" font-family="monospace" font-size="9" font-weight="bold">ARCHIVE 1989 v1.1</text>
         </svg>`,
         defaultUrl: './archive-1989/',
-        defaultTitle: 'Archive 1989 (v1.0)',
+        defaultTitle: 'Archive 1989 (v1.1)',
         versions: [
-          { url: './archive-1989/', label: '1.0.0 (5 Shifts, SVG Atlas & Inspection Audit)', category: 'latest', badge: 'Active Master' }
+          { url: './archive-1989/', label: '1.1.0 (Mobile Touch UX, Toast Citations & SVG Atlas)', category: 'latest', badge: 'Active Master' }
         ]
       },
       {
@@ -7710,7 +7713,7 @@ color: var(--text-muted);
         accentColor: '#38bdf8',
         accentRgb: '56, 189, 248',
         bgGradient: 'radial-gradient(ellipse at 72% 24%, rgba(56, 189, 248, 0.25) 0%, rgba(30, 58, 138, 0.2) 48%, #02040a 86%)',
-        badge: 'v1.0 WEBGL 6-DOF',
+        badge: 'v1.1 WEBGL 6-DOF',
         desc: 'Three.js 6-DOF zero-G orbital docking & station assembly simulator: align optical crosshairs, fire RCS thrusters, grapple modules, and assemble 5 low-orbit stations.',
         synopsis: 'Pilot an orbital tug in full six degrees of freedom using Three.js WebGL. Manage RCS propellant and hull integrity across 5 precision assembly missions—Low-Orbit Relay, Fuel Depot Alpha, Research Outpost, Shadow Side Salvage, and Foundry Grand Assembly—switching between Nose Optical Dock Cam and Chase Cam while holding relative docking speed below 0.90 m/s.',
         synopsisRu: 'Управляйте орбитальным буксиром с 6 степенями свободы на движке Three.js WebGL. Контролируйте запас топлива RCS и прочность корпуса в 5 миссиях по сборке станций: Low-Orbit Relay, Fuel Depot Alpha, Research Outpost, Shadow Side Salvage и Foundry Grand Assembly. Переключайтесь между оптической камерой стыковки и внешней камерой и держите скорость сближения ниже 0.90 м/с.',
@@ -7718,7 +7721,7 @@ color: var(--text-muted);
         requiresLandscape: false,
         techInfo: {
           engine: 'Three.js r170 WebGL 6-DOF',
-          releaseState: 'Release v1.0',
+          releaseState: 'Release v1.1',
           developer: 'Knice Aerospace Labs',
           input: 'Keyboard, Mouse & Touch'
         },
@@ -7756,12 +7759,12 @@ color: var(--text-muted);
           <line x1="190" y1="76" x2="234" y2="76" stroke="#38bdf8" stroke-width="0.8"/>
           <path d="M 190 66 L 178 70 L 178 82 L 190 86 Z" fill="#0f172a" stroke="#4ade80" stroke-width="1"/>
           <rect x="176" y="11" width="132" height="18" rx="4" fill="rgba(56,189,248,0.18)" stroke="rgba(56,189,248,0.48)" stroke-width="0.8"/>
-          <text x="184" y="23" fill="#e0f2fe" font-family="monospace" font-size="8.6" font-weight="bold">ORBITAL FOUNDRY v1.0</text>
+          <text x="184" y="23" fill="#e0f2fe" font-family="monospace" font-size="8.6" font-weight="bold">ORBITAL FOUNDRY v1.1</text>
         </svg>`,
         defaultUrl: './orbital-foundry/',
-        defaultTitle: 'Orbital Foundry (v1.0)',
+        defaultTitle: 'Orbital Foundry (v1.1)',
         versions: [
-          { url: './orbital-foundry/', label: '1.0.0 (Three.js 6-DOF Docking & 5 Assembly Missions)', category: 'latest', badge: 'Active Master' }
+          { url: './orbital-foundry/', label: '1.1.0 (Mobile Viewport, Touch Controls & 6-DOF Docking)', category: 'latest', badge: 'Active Master' }
         ]
       }
     ];
@@ -7886,6 +7889,9 @@ color: var(--text-muted);
         } else if (raw === folder + '/index.html') {
           gd.selectedVersionUrl = './' + folder + '/';
         }
+        if (gd.selectedVersionUrl === g.defaultUrl && g.versions[0] && String(gd.selectedVersionLabel || '').startsWith('1.0.0') && g.versions[0].label.startsWith('1.1.0')) {
+          gd.selectedVersionLabel = g.versions[0].label;
+        }
       });
 
       ACHIEVEMENTS.forEach(a => {
@@ -7973,7 +7979,6 @@ color: var(--text-muted);
 
       const gData = launcherState.games[game.id];
       const targetUrl = (gData && gData.selectedVersionUrl) || game.defaultUrl;
-      const targetLabel = (gData && gData.selectedVersionLabel) || game.defaultTitle;
 
       recordGameLaunch(game, targetUrl);
 
@@ -7982,12 +7987,21 @@ color: var(--text-muted);
       }
       if (event) event.preventDefault();
 
-      checkOrientationRequirements(game);
+      window.location.href = targetUrl;
+      return false;
+    }
 
+    function launchActiveGameInOverlay() {
+      const game = GAMES.find(g => g.id === launcherState.activeGameId);
+      if (!game) return;
+      const gData = launcherState.games[game.id];
+      const targetUrl = (gData && gData.selectedVersionUrl) || game.defaultUrl;
+      const targetLabel = (gData && gData.selectedVersionLabel) || game.defaultTitle;
+      recordGameLaunch(game, targetUrl);
+      checkOrientationRequirements(game);
       runBootSequence(game, targetLabel, () => {
         executeGameFrame(targetUrl, `${game.title} — ${targetLabel}`, game.icon, game.id);
       });
-      return false;
     }
 
     function checkOrientationRequirements(game) {
@@ -9639,19 +9653,19 @@ color: var(--text-muted);
 
     function launchDeadReckoningLatest() {
       switchGame('dead-reckoning');
-      selectVersion('./dead-reckoning/', 'Dead Reckoning: Strait Pilot (v1.0)');
+      selectVersion('./dead-reckoning/', 'Dead Reckoning: Strait Pilot (v1.1)');
       launchActiveGame();
     }
 
     function launchArchive1989Latest() {
       switchGame('archive-1989');
-      selectVersion('./archive-1989/', 'Archive 1989 (v1.0)');
+      selectVersion('./archive-1989/', 'Archive 1989 (v1.1)');
       launchActiveGame();
     }
 
     function launchOrbitalFoundryLatest() {
       switchGame('orbital-foundry');
-      selectVersion('./orbital-foundry/', 'Orbital Foundry (v1.0)');
+      selectVersion('./orbital-foundry/', 'Orbital Foundry (v1.1)');
       launchActiveGame();
     }
 
@@ -9862,7 +9876,7 @@ color: var(--text-muted);
         studio_road_p1_t: 'Phase 1: Core Foundation & Sandbox Runtime',
         studio_road_p1_d: 'Single-page client architecture, isolated iframe sandboxing, procedural Web Audio SFX engine, localStorage persistence, and Commander Dossier passport.',
         studio_road_p2_t: 'Phase 2: "The Great Finish" & 14 Game Engines',
-        studio_road_p2_d: 'Creation and master cut optimization of 14 complete games: Knice Bank 10.2, Frontline 1944 v4.1, Fracture of Empires, Hegemony v3, AETHERION, Ideal World 2026, Mega Evolution 3.0, Flight Sim 2.1, Ironbound RTS 2.1, DIAG-OS v1.0, OmniChess: Grand Wargame v1.0, Dead Reckoning: Strait Pilot v1.0, Archive 1989 v1.0, and Orbital Foundry v1.0.',
+        studio_road_p2_d: 'Creation and master cut optimization of 14 complete games: Knice Bank 10.2, Frontline 1944 v4.1, Fracture of Empires, Hegemony v3, AETHERION, Ideal World 2026, Mega Evolution 3.0, Flight Sim 2.1, Ironbound RTS 2.1, DIAG-OS v1.0, OmniChess: Grand Wargame v1.0, Dead Reckoning: Strait Pilot v1.1, Archive 1989 v1.1, and Orbital Foundry v1.1.',
         studio_road_p3_t: 'Phase 3: Touch Ergonomics & Power Efficiency',
         studio_road_p3_d: 'Ultra-responsive mobile layout, bottom-sheet version selectors, battery saver eco mode, dynamic neon glow accent lock, and surveillance snapshot gallery.',
         studio_road_p4_t: 'Phase 4: Knicepedia Deep-Linking & WASM Kernel',
@@ -10062,7 +10076,7 @@ color: var(--text-muted);
         studio_road_p1_t: 'Этап 1: Базовая архитектура и среда исполнения',
         studio_road_p1_d: 'Архитектура одностраничного клиента, изолированные iframe-песочницы, процедурные звуки Web Audio, локальные сохранения и Досье Командующего.',
         studio_road_p2_t: 'Этап 2: Релиз "The Great Finish" и 14 движков',
-        studio_road_p2_d: 'Создание и финализация 14 полноценных игр: Knice Bank 10.2, Frontline 1944 v4.1, Fracture of Empires, Hegemony v3, AETHERION, Ideal World 2026, Mega Evolution 3.0, Flight Sim 2.1, Ironbound RTS 2.1, DIAG-OS v1.0, OmniChess: Grand Wargame v1.0, Dead Reckoning: Strait Pilot v1.0, Archive 1989 v1.0 и Orbital Foundry v1.0.',
+        studio_road_p2_d: 'Создание и финализация 14 полноценных игр: Knice Bank 10.2, Frontline 1944 v4.1, Fracture of Empires, Hegemony v3, AETHERION, Ideal World 2026, Mega Evolution 3.0, Flight Sim 2.1, Ironbound RTS 2.1, DIAG-OS v1.0, OmniChess: Grand Wargame v1.0, Dead Reckoning: Strait Pilot v1.1, Archive 1989 v1.1 и Orbital Foundry v1.1.',
         studio_road_p3_t: 'Этап 3: Мобильная эргономика и энергосбережение',
         studio_road_p3_d: 'Адаптивный мобильный макет, шторка выбора версий, режим энергосбережения Eco Mode, фиксация неонового свечения и галерея скриншотов.',
         studio_road_p4_t: 'Этап 4: Интеграция Knicepedia и ядро WebAssembly',
@@ -11642,7 +11656,7 @@ color: var(--text-muted);
     /* ==========================================================================
        17. DESKTOP CLIENT UPGRADES (PHASES 1–3)
        ========================================================================== */
-    const CURRENT_PATCH_VERSION = '2.6.0';
+    const CURRENT_PATCH_VERSION = '2.6.1';
     let currentLeaderboardSort = 'level';
     let cmdPaletteSelectedIdx = 0;
     let cmdPaletteItems = [];
@@ -12042,6 +12056,14 @@ color: var(--text-muted);
     // 9. Patch Notes / What's New Modal + Unread Indicator
     const PATCH_NOTES_DATA = [
       {
+        ver: 'v2.6.1',
+        date: '2026-12-30',
+        titleEn: 'v1.1 Builds & Direct Subfolder URL Launch',
+        titleRu: 'Сборки v1.1 и прямой запуск по URL подпапок',
+        bodyEn: 'Updated Dead Reckoning: Strait Pilot, Archive 1989, and Orbital Foundry in-place to v1.1 (mobile safe-area, 100dvh, touch polish). Restored direct subfolder launching (/knice-studios/<game>/) while keeping an optional KniceAI Overlay button.',
+        bodyRu: 'Обновлены Dead Reckoning: Strait Pilot, Archive 1989 и Orbital Foundry до v1.1 (мобильные отступы safe-area, 100dvh, улучшенное сенсорное управление). Возвращён прямой запуск по URL подпапок с отдельной кнопкой оверлея KniceAI.'
+      },
+      {
         ver: 'v2.6.0',
         date: '2026-12-30',
         titleEn: 'Desktop Client Upgrade & PWA',
@@ -12409,7 +12431,7 @@ color: var(--text-muted);
       <div class="passport-header">
         <div class="passport-user-info">
           <span class="passport-username" id="patchNotesTitle">What's New — Patch Notes</span>
-          <span class="passport-rank" id="patchNotesSub">Knice Studios GameHub v2.6.0 • 14 Mounted Titles</span>
+          <span class="passport-rank" id="patchNotesSub">Knice Studios GameHub v2.6.1 • 14 Mounted Titles</span>
         </div>
         <button class="win-btn close" onclick="closePatchNotesModal()" aria-label="Close Patch Notes">✕</button>
       </div>

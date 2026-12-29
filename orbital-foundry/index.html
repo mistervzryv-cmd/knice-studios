@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>Orbital Foundry — Knice Studios</title>
 <style>
   :root {
@@ -18,6 +18,10 @@
     --text: #e6f3fa;
     --muted: #7f9db0;
     --mono: 'SF Mono', 'Cascadia Code', 'JetBrains Mono', 'Consolas', 'Menlo', 'Courier New', monospace;
+    --sat: env(safe-area-inset-top, 0px);
+    --sar: env(safe-area-inset-right, 0px);
+    --sab: env(safe-area-inset-bottom, 0px);
+    --sal: env(safe-area-inset-left, 0px);
   }
 
   * {
@@ -26,17 +30,22 @@
     padding: 0;
     -webkit-user-select: none;
     user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
   }
 
   html, body {
     width: 100vw;
     height: 100vh;
+    height: 100dvh;
     overflow: hidden;
     background: var(--bg-space);
     color: var(--text);
     font-family: var(--mono);
     font-size: 13px;
     line-height: 1.35;
+    touch-action: none;
+    overscroll-behavior: none;
   }
 
   #gl-canvas {
@@ -44,9 +53,11 @@
     inset: 0;
     width: 100vw;
     height: 100vh;
+    height: 100dvh;
     display: block;
     z-index: 1;
     cursor: grab;
+    touch-action: none;
   }
   #gl-canvas:active { cursor: grabbing; }
 
@@ -259,8 +270,8 @@
 
   /* Top-left panel */
   #hud-tl {
-    top: 16px;
-    left: 16px;
+    top: calc(16px + var(--sat));
+    left: calc(16px + var(--sal));
     width: 268px;
   }
   .mission-kicker {
@@ -374,8 +385,8 @@
 
   /* Top-right panel */
   #hud-tr {
-    top: 16px;
-    right: 16px;
+    top: calc(16px + var(--sat));
+    right: calc(16px + var(--sar));
     width: 246px;
     display: flex;
     flex-direction: column;
@@ -481,7 +492,7 @@
 
   /* Bottom-center Docking Telemetry Box */
   #telemetry {
-    bottom: 16px;
+    bottom: calc(16px + var(--sab));
     left: 50%;
     transform: translateX(-50%);
     width: min(560px, calc(100vw - 500px));
@@ -494,7 +505,162 @@
   }
   @media (max-width: 960px) {
     #hud-bl, #hud-br { display: none; }
-    #telemetry { min-width: 320px; width: calc(100vw - 32px); grid-template-columns: 96px 1fr 128px; gap: 10px; }
+    #telemetry { min-width: 320px; width: calc(100vw - 32px - var(--sal) - var(--sar)); grid-template-columns: 96px 1fr 128px; gap: 10px; }
+  }
+
+  /* Touch Controls Layer (active on touch devices or narrow viewports) */
+  #touch-controls {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 11;
+    display: none;
+  }
+  body.touch-active #hud.active ~ #touch-controls {
+    display: block;
+  }
+  .tc-cluster {
+    position: absolute;
+    bottom: calc(14px + var(--sab));
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    pointer-events: none;
+  }
+  .tc-left { left: calc(14px + var(--sal)); }
+  .tc-right { right: calc(14px + var(--sar)); flex-direction: row-reverse; }
+
+  .tc-joy {
+    position: relative;
+    width: 118px;
+    height: 118px;
+    border-radius: 50%;
+    background: radial-gradient(circle at center, rgba(56, 232, 255, 0.10) 0%, rgba(4, 12, 24, 0.62) 72%);
+    border: 1.5px solid rgba(56, 232, 255, 0.42);
+    box-shadow: 0 0 22px rgba(0, 0, 0, 0.45), inset 0 0 18px rgba(56, 232, 255, 0.08);
+    pointer-events: auto;
+    touch-action: none;
+  }
+  .tc-joy::before, .tc-joy::after {
+    content: '';
+    position: absolute;
+    background: rgba(56, 232, 255, 0.22);
+    pointer-events: none;
+  }
+  .tc-joy::before { left: 16%; right: 16%; top: 50%; height: 1px; transform: translateY(-50%); }
+  .tc-joy::after { top: 16%; bottom: 16%; left: 50%; width: 1px; transform: translateX(-50%); }
+  .tc-joy-lbl {
+    position: absolute;
+    font-size: 8px;
+    letter-spacing: 0.12em;
+    color: rgba(180, 224, 244, 0.62);
+    pointer-events: none;
+  }
+  .tc-joy-lbl.n { top: 5px; left: 50%; transform: translateX(-50%); }
+  .tc-joy-lbl.s { bottom: 5px; left: 50%; transform: translateX(-50%); }
+  .tc-joy-lbl.w { left: 6px; top: 50%; transform: translateY(-50%); }
+  .tc-joy-lbl.e { right: 6px; top: 50%; transform: translateY(-50%); }
+  .tc-joy-puck {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle at 38% 35%, rgba(160, 244, 255, 0.65), rgba(20, 120, 165, 0.55));
+    border: 1.5px solid var(--cyan);
+    box-shadow: 0 0 14px rgba(56, 232, 255, 0.48);
+    pointer-events: none;
+  }
+  .tc-joy.active {
+    border-color: var(--cyan);
+    box-shadow: 0 0 24px rgba(56, 232, 255, 0.3);
+  }
+
+  .tc-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .tc-row {
+    display: flex;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .tc-btn {
+    pointer-events: auto;
+    touch-action: none;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--text);
+    background: rgba(5, 16, 30, 0.72);
+    border: 1.5px solid rgba(56, 232, 255, 0.38);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    transition: background 0.08s ease, border-color 0.08s ease, transform 0.08s ease;
+  }
+  .tc-btn .tc-ico { font-size: 15px; line-height: 1.1; }
+  .tc-btn .tc-sub { font-size: 8px; letter-spacing: 0.12em; opacity: 0.8; margin-top: 2px; }
+  .tc-btn.pressed, .tc-btn:active {
+    background: rgba(56, 232, 255, 0.32);
+    border-color: var(--cyan);
+    transform: scale(0.94);
+  }
+  .tc-vert {
+    width: 52px;
+    height: 52px;
+    border-radius: 10px;
+  }
+  .tc-roll {
+    width: 54px;
+    height: 46px;
+    border-radius: 10px;
+  }
+  .tc-grapple {
+    width: 116px;
+    height: 62px;
+    border-radius: 12px;
+    border-color: rgba(127, 157, 176, 0.42);
+    color: var(--muted);
+    background: rgba(5, 14, 26, 0.72);
+  }
+  .tc-grapple.amber {
+    border-color: var(--amber);
+    color: var(--amber);
+    background: rgba(255, 184, 56, 0.18);
+    box-shadow: 0 0 18px rgba(255, 184, 56, 0.38);
+  }
+  .tc-grapple.cyan {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    background: rgba(56, 232, 255, 0.16);
+    box-shadow: 0 0 14px rgba(56, 232, 255, 0.28);
+  }
+  .tc-grapple.green {
+    border-color: var(--green);
+    color: var(--green);
+    background: rgba(52, 245, 153, 0.22);
+    box-shadow: 0 0 22px rgba(52, 245, 153, 0.48);
+  }
+  .tc-drag-hint {
+    position: absolute;
+    bottom: calc(136px + var(--sab));
+    right: calc(18px + var(--sar));
+    font-size: 8px;
+    letter-spacing: 0.14em;
+    color: rgba(180, 224, 244, 0.42);
+    text-align: right;
+    pointer-events: none;
   }
 
   .tele-scope-wrap {
@@ -921,6 +1087,189 @@
     margin-bottom: 18px;
   }
   @media (max-width: 640px) { .ctrl-grid { grid-template-columns: 1fr; } }
+
+  /* Portrait / narrow phone layout */
+  @media (max-width: 680px) {
+    #hud-tl {
+      top: calc(8px + var(--sat));
+      left: calc(8px + var(--sal));
+      width: calc(52vw - 12px - var(--sal));
+      padding: 7px 8px;
+    }
+    #hud-tr {
+      top: calc(8px + var(--sat));
+      right: calc(8px + var(--sar));
+      width: calc(48vw - 12px - var(--sar));
+      padding: 7px 8px;
+      gap: 6px;
+    }
+    .mission-kicker { font-size: 8px; letter-spacing: 0.12em; }
+    .mission-title { font-size: 11px; margin: 1px 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .eclipse-pill { font-size: 7px; padding: 0 3px; margin-left: 3px; }
+    .manifest-title { font-size: 8px; margin-bottom: 2px; }
+    .manifest-list { gap: 2px; margin-bottom: 5px; max-height: 54px; overflow-y: auto; }
+    .manifest-item { font-size: 9px; padding: 2px 4px; }
+    .manifest-state { font-size: 7px; }
+    .bar-header { font-size: 8px; letter-spacing: 0.08em; }
+    .bar-track { height: 5px; }
+    .badge-grid { gap: 4px; }
+    .hud-btn, .status-badge { font-size: 9px; padding: 6px 3px; letter-spacing: 0.04em; min-height: 28px; }
+    .hud-timer-row { font-size: 8px; padding-top: 4px; letter-spacing: 0.06em; }
+
+    #telemetry {
+      width: calc(100vw - 16px - var(--sal) - var(--sar));
+      min-width: 0;
+      padding: 7px 9px;
+      grid-template-columns: 72px 1fr 104px;
+      gap: 8px;
+      bottom: calc(16px + var(--sab));
+    }
+    body.touch-active #telemetry {
+      bottom: calc(156px + var(--sab));
+    }
+    .tele-scope { width: 64px; height: 64px; }
+    .tele-ring { width: 22px; height: 22px; }
+    .tele-scope-cap { font-size: 7px; letter-spacing: 0.06em; }
+    .tele-mode-line { font-size: 7px; letter-spacing: 0.08em; flex-direction: column; gap: 1px; }
+    .tele-big-grid { gap: 5px; }
+    .tele-metric { padding: 3px 5px; }
+    .tele-lbl { font-size: 7px; letter-spacing: 0.08em; }
+    .tele-num { font-size: 13px; }
+    .tele-unit { font-size: 8px; }
+    .tele-angles { gap: 4px; }
+    .ang-row { grid-template-columns: 24px 1fr 30px; gap: 4px; font-size: 8px; }
+
+    .tc-cluster { bottom: calc(10px + var(--sab)); gap: 7px; }
+    .tc-left { left: calc(10px + var(--sal)); }
+    .tc-right { right: calc(10px + var(--sar)); }
+    .tc-joy { width: 112px; height: 112px; }
+    .tc-joy-puck { width: 42px; height: 42px; }
+    .tc-vert { width: 46px; height: 50px; }
+    .tc-roll { width: 52px; height: 44px; }
+    .tc-grapple { width: 112px; height: 56px; }
+    .tc-drag-hint { bottom: calc(126px + var(--sab)); right: calc(12px + var(--sar)); font-size: 7px; }
+
+    .dc-tag { top: calc(148px + var(--sat)); font-size: 9px; padding: 2px 7px; letter-spacing: 0.14em; }
+    .dc-cross { width: 150px; height: 150px; }
+    .dc-ring { width: 68px; height: 68px; }
+    .dc-ring-outer { width: 124px; height: 124px; }
+    .dc-tl { top: calc(10px + var(--sat)); left: calc(10px + var(--sal)); width: 22px; height: 22px; }
+    .dc-tr { top: calc(10px + var(--sat)); right: calc(10px + var(--sar)); width: 22px; height: 22px; }
+    .dc-bl { bottom: calc(10px + var(--sab)); left: calc(10px + var(--sal)); width: 22px; height: 22px; }
+    .dc-br { bottom: calc(10px + var(--sab)); right: calc(10px + var(--sar)); width: 22px; height: 22px; }
+
+    #toast-msg {
+      top: calc(150px + var(--sat));
+      font-size: 10px;
+      padding: 5px 10px;
+      letter-spacing: 0.1em;
+      max-width: calc(100vw - 24px);
+      text-align: center;
+    }
+    #action-prompt {
+      top: calc(190px + var(--sat));
+      font-size: 10px;
+      padding: 5px 10px;
+      letter-spacing: 0.1em;
+      max-width: calc(100vw - 24px);
+    }
+
+    #screen-title {
+      justify-content: center;
+      align-items: flex-end;
+      padding: calc(20px + var(--sat)) calc(20px + var(--sar)) calc(34px + var(--sab)) calc(20px + var(--sal));
+      background: linear-gradient(0deg, rgba(2, 4, 8, 0.88) 0%, rgba(2, 4, 8, 0.56) 52%, rgba(2, 4, 8, 0.08) 100%);
+    }
+    .title-wrap { width: 100%; max-width: 380px; text-align: center; }
+    .studio-sub { font-size: 10px; letter-spacing: 0.3em; margin-bottom: 6px; }
+    .game-title { font-size: clamp(32px, 10vw, 44px); }
+    .game-tagline { font-size: 11px; margin: 10px auto 0; max-width: 320px; }
+    .btn-stack { width: 100%; margin-top: 18px; gap: 8px; }
+    .btn { padding: 13px 16px; min-height: 44px; font-size: 11px; }
+
+    .screen.modal-backdrop { padding: calc(12px + var(--sat)) calc(12px + var(--sar)) calc(12px + var(--sab)) calc(12px + var(--sal)); }
+    .modal-card { padding: 16px 14px; max-height: 92dvh; }
+    .modal-title { font-size: 19px; margin-bottom: 12px; }
+    .m-card { padding: 9px 10px; }
+    .m-card-head { font-size: 11px; flex-wrap: wrap; gap: 5px; }
+    .m-card-desc { font-size: 10px; }
+    .stars { font-size: 15px; letter-spacing: 1px; }
+    .stat-box .val { font-size: 15px; }
+    .modal-actions .btn { min-width: 110px; }
+    .wp-marker { font-size: 9px; }
+    .wp-diamond { width: 13px; height: 13px; }
+  }
+
+  /* Landscape phone layout (short viewport height) */
+  @media (max-height: 540px) and (min-width: 520px) {
+    #hud-bl, #hud-br { display: none; }
+    #hud-tl {
+      top: calc(8px + var(--sat));
+      left: calc(10px + var(--sal));
+      width: 196px;
+      padding: 6px 8px;
+    }
+    #hud-tr {
+      top: calc(8px + var(--sat));
+      right: calc(10px + var(--sar));
+      width: 194px;
+      padding: 6px 8px;
+      gap: 5px;
+    }
+    .mission-kicker { font-size: 8px; }
+    .mission-title { font-size: 11px; margin: 1px 0 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .manifest-title { font-size: 8px; margin-bottom: 2px; }
+    .manifest-list { gap: 2px; margin-bottom: 4px; max-height: 38px; overflow-y: auto; }
+    .manifest-item { font-size: 9px; padding: 1px 4px; }
+    .bar-header { font-size: 8px; }
+    .bar-track { height: 5px; }
+    .badge-grid { gap: 4px; }
+    .hud-btn, .status-badge { font-size: 8px; padding: 4px 3px; min-height: 24px; }
+    .hud-timer-row { font-size: 8px; padding-top: 3px; }
+
+    #telemetry {
+      bottom: calc(8px + var(--sab));
+      width: min(360px, calc(100vw - 360px - var(--sal) - var(--sar)));
+      min-width: 248px;
+      padding: 6px 8px;
+      grid-template-columns: 60px 1fr 94px;
+      gap: 7px;
+    }
+    .tele-scope { width: 54px; height: 54px; }
+    .tele-ring { width: 18px; height: 18px; }
+    .tele-scope-cap { font-size: 6px; letter-spacing: 0.05em; }
+    .tele-mode-line { font-size: 7px; letter-spacing: 0.06em; }
+    .tele-metric { padding: 2px 4px; }
+    .tele-lbl { font-size: 6px; }
+    .tele-num { font-size: 12px; }
+    .tele-unit { font-size: 7px; }
+    .tele-angles { gap: 3px; }
+    .ang-row { grid-template-columns: 22px 1fr 28px; gap: 3px; font-size: 7px; }
+
+    .tc-cluster { bottom: calc(8px + var(--sab)); gap: 6px; }
+    .tc-left { left: calc(10px + var(--sal)); }
+    .tc-right { right: calc(10px + var(--sar)); }
+    .tc-joy { width: 96px; height: 96px; }
+    .tc-joy-puck { width: 38px; height: 38px; }
+    .tc-vert { width: 42px; height: 44px; }
+    .tc-roll { width: 46px; height: 40px; }
+    .tc-grapple { width: 98px; height: 48px; font-size: 9px; }
+    .tc-drag-hint { bottom: calc(112px + var(--sab)); right: calc(12px + var(--sar)); font-size: 7px; }
+
+    #toast-msg { top: calc(12px + var(--sat)); font-size: 10px; padding: 5px 12px; }
+    #action-prompt { top: calc(52px + var(--sat)); font-size: 10px; padding: 4px 10px; }
+    .dc-tag { top: calc(12px + var(--sat)); font-size: 8px; padding: 2px 6px; }
+    .dc-cross { width: 130px; height: 130px; }
+    .dc-ring { width: 58px; height: 58px; }
+    .dc-ring-outer { width: 108px; height: 108px; }
+    #screen-title { padding: calc(12px + var(--sat)) 24px calc(12px + var(--sab)) calc(28px + var(--sal)); }
+    .game-title { font-size: 32px; }
+    .game-tagline { font-size: 10px; margin-top: 6px; }
+    .btn-stack { margin-top: 12px; gap: 6px; width: 240px; }
+    .btn { padding: 8px 14px; font-size: 11px; }
+    .modal-card { padding: 14px 18px; max-height: 94dvh; }
+    .modal-title { font-size: 18px; margin-bottom: 8px; }
+  }
   .ctrl-group h4 {
     font-size: 10px;
     letter-spacing: 0.2em;
@@ -1110,6 +1459,37 @@
   </div>
 </div>
 
+<!-- Multi-Touch Mobile Controls -->
+<div id="touch-controls">
+  <div class="tc-cluster tc-left">
+    <div class="tc-joy" id="tc-joy" aria-label="Translation joystick">
+      <span class="tc-joy-lbl n">FWD</span>
+      <span class="tc-joy-lbl s">REV</span>
+      <span class="tc-joy-lbl w">L</span>
+      <span class="tc-joy-lbl e">R</span>
+      <div class="tc-joy-puck" id="tc-joy-puck"></div>
+    </div>
+    <div class="tc-col">
+      <button type="button" class="tc-btn tc-vert" id="tc-up" aria-label="Thrust Up"><span class="tc-ico">&#9650;</span><span class="tc-sub">UP</span></button>
+      <button type="button" class="tc-btn tc-vert" id="tc-down" aria-label="Thrust Down"><span class="tc-ico">&#9660;</span><span class="tc-sub">DN</span></button>
+    </div>
+  </div>
+
+  <div class="tc-drag-hint">DRAG SKY: PITCH / YAW</div>
+  <div class="tc-cluster tc-right">
+    <div class="tc-col" style="align-items:flex-end;">
+      <div class="tc-row">
+        <button type="button" class="tc-btn tc-roll" id="tc-roll-l" aria-label="Roll Left"><span class="tc-ico">&#8634;</span><span class="tc-sub">ROL L</span></button>
+        <button type="button" class="tc-btn tc-roll" id="tc-roll-r" aria-label="Roll Right"><span class="tc-ico">&#8635;</span><span class="tc-sub">ROL R</span></button>
+      </div>
+      <button type="button" class="tc-btn tc-grapple" id="tc-grapple" aria-label="Grapple or Dock">
+        <span id="tc-grapple-label">GRAPPLE</span>
+        <span class="tc-sub" id="tc-grapple-sub">STANDBY</span>
+      </button>
+    </div>
+  </div>
+</div>
+
 <div id="action-prompt"></div>
 <div id="toast-msg"></div>
 
@@ -1121,7 +1501,7 @@
     <div class="game-tagline">
       True 6-DOF zero-G orbital docking &amp; station assembly. Grapple drifting modules, kill relative velocity, align collars, and build in low Earth orbit before RCS propellant runs dry.
     </div>
-    <div class="title-version">RELEASE v1.0 // LEO ASSEMBLY SIM</div>
+    <div class="title-version">RELEASE v1.1 // LEO ASSEMBLY SIM</div>
     <div class="btn-stack">
       <button class="btn primary" id="btn-launch"><span>LAUNCH CAMPAIGN</span><span>&#9654;</span></button>
       <button class="btn" id="btn-missions"><span>MISSION SELECT</span><span id="title-stars-summary">0/15 &#9733;</span></button>
@@ -1172,11 +1552,12 @@
         <div class="ctrl-row"><span><span class="k">ESC</span> / <span class="k">P</span></span><span>Pause Flight</span></div>
       </div>
       <div class="ctrl-group">
-        <h4>DOCKING PROCEDURE</h4>
+        <h4>DOCKING &amp; TOUCH</h4>
         <div style="font-size:11px; color:var(--muted); line-height:1.55;">
-          1. Approach the highlighted module's glowing <strong style="color:var(--amber)">amber grapple pin</strong> and press <span class="k">G</span>.<br/>
-          2. Follow the cyan waypoint diamond &amp; 3D alignment corridor to the active station port.<br/>
-          3. Zero out <strong style="color:var(--green)">Pitch / Yaw / Roll</strong>, center the crosshair, keep speed below threshold, and soft-dock!
+          1. Approach the glowing <strong style="color:var(--amber)">amber grapple pin</strong> and press <span class="k">G</span> (or tap <strong>GRAPPLE</strong>).<br/>
+          2. Follow the cyan waypoint &amp; alignment corridor to the active port.<br/>
+          3. Zero out <strong style="color:var(--green)">Pitch / Yaw / Roll</strong>, stay below safe speed, and soft-dock!<br/>
+          <span style="color:var(--cyan);">Touch:</span> Left stick = Fwd/Back/Strafe · ▲/▼ = Up/Down · Drag open screen = Pitch/Yaw · ↺/↻ = Roll.
         </div>
       </div>
     </div>
@@ -2984,6 +3365,15 @@ const dom = {
   failReason: document.getElementById('fail-reason'),
   failMods: document.getElementById('fail-mods'),
   failTime: document.getElementById('fail-time'),
+  tcJoy: document.getElementById('tc-joy'),
+  tcJoyPuck: document.getElementById('tc-joy-puck'),
+  tcUp: document.getElementById('tc-up'),
+  tcDown: document.getElementById('tc-down'),
+  tcRollL: document.getElementById('tc-roll-l'),
+  tcRollR: document.getElementById('tc-roll-r'),
+  tcGrapple: document.getElementById('tc-grapple'),
+  tcGrappleLabel: document.getElementById('tc-grapple-label'),
+  tcGrappleSub: document.getElementById('tc-grapple-sub'),
 };
 
 let renderer;
@@ -3003,6 +3393,16 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x020408);
 
 const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.12, 1600);
+function applyCameraProjection() {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const aspect = w / Math.max(1, h);
+  camera.aspect = aspect;
+  // Widen vertical FOV on portrait phones so horizontal orbital view stays generous
+  camera.fov = aspect < 1 ? THREE.MathUtils.clamp(58 / Math.sqrt(aspect), 58, 88) : 58;
+  camera.updateProjectionMatrix();
+}
+applyCameraProjection();
 
 // Lighting Rig
 const sunLight = new THREE.DirectionalLight(0xfff6e8, 3.15);
@@ -3079,10 +3479,61 @@ const state = {
 // Input State
 const keys = {};
 let isDragging = false;
+let lookPointerId = null;
 let lastPointerX = 0;
 let lastPointerY = 0;
 let dragPitchAccum = 0;
 let dragYawAccum = 0;
+
+// Touch / Mobile State
+const touchState = {
+  forceTouch: false,
+  joyPointerId: null,
+  joyCenterX: 0,
+  joyCenterY: 0,
+  joyRadius: 42,
+  joyX: 0, // -1 (left/A) .. +1 (right/D)
+  joyZ: 0, // -1 (fwd/W) .. +1 (rev/S)
+  upIds: new Set(),
+  downIds: new Set(),
+  rollLIds: new Set(),
+  rollRIds: new Set(),
+};
+
+function isCompactViewport() {
+  return window.innerWidth <= 680 || window.innerHeight <= 540;
+}
+
+function isTouchMode() {
+  return touchState.forceTouch ||
+    window.innerWidth <= 900 ||
+    (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+    ('ontouchstart' in window && navigator.maxTouchPoints > 0);
+}
+
+function syncTouchMode() {
+  document.body.classList.toggle('touch-active', isTouchMode());
+}
+syncTouchMode();
+
+function resetTouchInputs() {
+  isDragging = false;
+  lookPointerId = null;
+  dragPitchAccum = 0;
+  dragYawAccum = 0;
+  touchState.joyPointerId = null;
+  touchState.joyX = 0;
+  touchState.joyZ = 0;
+  touchState.upIds.clear();
+  touchState.downIds.clear();
+  touchState.rollLIds.clear();
+  touchState.rollRIds.clear();
+  if (dom.tcJoy) dom.tcJoy.classList.remove('active');
+  if (dom.tcJoyPuck) dom.tcJoyPuck.style.transform = 'translate(-50%, -50%)';
+  for (const el of [dom.tcUp, dom.tcDown, dom.tcRollL, dom.tcRollR, dom.tcGrapple]) {
+    if (el) el.classList.remove('pressed');
+  }
+}
 
 // Scratch vectors/quaternions (zero GC inside game loop)
 const _v1 = new THREE.Vector3();
@@ -3166,7 +3617,8 @@ function setActionPrompt(text, cls = '') {
 
 function updateAudioLabels() {
   const on = !audio.muted;
-  dom.btnAudio.textContent = on ? 'AUDIO: ON' : 'AUDIO: OFF';
+  const compact = isCompactViewport();
+  dom.btnAudio.textContent = compact ? (on ? 'SND: ON' : 'SND: OFF') : (on ? 'AUDIO: ON' : 'AUDIO: OFF');
   dom.btnTitleAudio.innerHTML = `<span>AUDIO: ${on ? 'ON' : 'OFF'}</span><span>${on ? '&#9834;' : '&#10005;'}</span>`;
 }
 
@@ -3436,10 +3888,16 @@ function getCurrentDockTargetModule() {
 }
 
 function updateHudBadges() {
-  dom.btnSas.textContent = state.sas ? 'SAS: ON [Z]' : 'SAS: OFF [Z]';
+  const compact = isCompactViewport();
+  dom.btnSas.textContent = compact
+    ? (state.sas ? 'SAS: ON' : 'SAS: OFF')
+    : (state.sas ? 'SAS: ON [Z]' : 'SAS: OFF [Z]');
   dom.btnSas.className = 'status-badge ' + (state.sas ? 'on' : 'off');
-  dom.btnCam.textContent = state.camMode === 'chase' ? 'CHASE [C]' : 'DOCK CAM [C]';
+  dom.btnCam.textContent = compact
+    ? (state.camMode === 'chase' ? 'CHASE CAM' : 'DOCK CAM')
+    : (state.camMode === 'chase' ? 'CHASE [C]' : 'DOCK CAM [C]');
   dom.btnCam.className = 'hud-btn' + (state.camMode === 'dock' ? ' status-badge cam-dock' : '');
+  dom.btnPause.textContent = compact ? 'PAUSE' : 'PAUSE [P]';
   dom.dockCamOverlay.classList.toggle('active', state.mode === 'playing' && state.camMode === 'dock');
   updateAudioLabels();
 }
@@ -3620,6 +4078,7 @@ function applyHullDamage(impactSpeed, threshold = state.mission.tol.speed) {
 
 function completeMission() {
   state.mode = 'complete';
+  resetTouchInputs();
   const m = state.mission;
   const fuelPct = Math.round((state.fuel / state.fuelMax) * 100);
   let stars = 1;
@@ -3652,6 +4111,7 @@ function completeMission() {
 function failMission(reason) {
   if (state.mode !== 'playing') return;
   state.mode = 'fail';
+  resetTouchInputs();
   audio.playMissionFail();
   corridor.group.visible = false;
   dom.dockCamOverlay.classList.remove('active');
@@ -3743,16 +4203,18 @@ function stepPhysics(dt) {
   const mass = CFG.tugMass + (state.carried ? state.carried.mass : 0);
   const inertia = CFG.tugInertia + (state.carried ? state.carried.mass * 0.72 : 0);
 
-  // Read player thrust commands in Tug local space
+  // Read player thrust commands in Tug local space (keyboard + proportional touch)
+  const touchVert = (touchState.upIds.size > 0 ? 1 : 0) - (touchState.downIds.size > 0 ? 1 : 0);
+  const touchRoll = (touchState.rollLIds.size > 0 ? 1 : 0) - (touchState.rollRIds.size > 0 ? 1 : 0);
   const linCmd = new THREE.Vector3(
-    (keys['KeyD'] ? 1 : 0) - (keys['KeyA'] ? 1 : 0),
-    (keys['KeyR'] ? 1 : 0) - (keys['KeyF'] ? 1 : 0),
-    (keys['KeyS'] ? 1 : 0) - (keys['KeyW'] ? 1 : 0)
+    THREE.MathUtils.clamp(((keys['KeyD'] ? 1 : 0) - (keys['KeyA'] ? 1 : 0)) + touchState.joyX, -1, 1),
+    THREE.MathUtils.clamp(((keys['KeyR'] ? 1 : 0) - (keys['KeyF'] ? 1 : 0)) + touchVert, -1, 1),
+    THREE.MathUtils.clamp(((keys['KeyS'] ? 1 : 0) - (keys['KeyW'] ? 1 : 0)) + touchState.joyZ, -1, 1)
   );
   const angCmd = new THREE.Vector3(
     (keys['ArrowUp'] ? 1 : 0) - (keys['ArrowDown'] ? 1 : 0),   // Pitch: +X lifts -Z nose UP
     (keys['ArrowLeft'] ? 1 : 0) - (keys['ArrowRight'] ? 1 : 0),// Yaw: +Y turns -Z nose LEFT
-    (keys['KeyQ'] ? 1 : 0) - (keys['KeyE'] ? 1 : 0)            // Roll: +Z rolls LEFT
+    THREE.MathUtils.clamp(((keys['KeyQ'] ? 1 : 0) - (keys['KeyE'] ? 1 : 0)) + touchRoll, -1, 1) // Roll: +Z rolls LEFT
   );
 
   // Apply accumulated smooth mouse drag pitch/yaw impulse
@@ -4026,15 +4488,21 @@ function emitRcsPlumes(linAccelLocal, angAccelLocal) {
 function updateCamera(dt) {
   if (state.mode === 'title' || (state.mode !== 'playing' && state.mode !== 'paused' && !state.modules.length)) {
     state.titleAngle += dt * 0.11;
-    const r = 24.5;
+    const isPortrait = window.innerWidth <= 680 && window.innerHeight > window.innerWidth;
+    const r = isPortrait ? 22.5 : 24.5;
     camera.position.set(
       Math.sin(state.titleAngle) * r,
-      6.8 + Math.sin(state.titleAngle * 0.6) * 1.4,
+      (isPortrait ? 5.2 : 6.8) + Math.sin(state.titleAngle * 0.6) * 1.4,
       Math.cos(state.titleAngle) * r
     );
-    // Offset look target slightly left so the station frames cleanly on the right side of the title screen
-    const rightVec = _v1.set(Math.cos(state.titleAngle), 0, -Math.sin(state.titleAngle));
-    camera.lookAt(_v2.copy(rightVec).multiplyScalar(-4.2).setY(0.5));
+    if (isPortrait) {
+      // Push station up into upper half above the mobile title/buttons stack
+      camera.lookAt(0, -3.4, 0);
+    } else {
+      // Offset look target slightly left so the station frames cleanly on the right side of the title screen
+      const rightVec = _v1.set(Math.cos(state.titleAngle), 0, -Math.sin(state.titleAngle));
+      camera.lookAt(_v2.copy(rightVec).multiplyScalar(-4.2).setY(0.5));
+    }
     return;
   }
 
@@ -4170,8 +4638,19 @@ function updateWaypoints() {
   if (state.mode !== 'playing') return;
   const w = window.innerWidth;
   const h = window.innerHeight;
-  const padX = 96;
-  const padY = 64;
+  const touch = isTouchMode();
+  let padX = 96;
+  let padTop = 64;
+  let padBot = 64;
+  if (w <= 680) {
+    padX = 60;
+    padTop = Math.min(162, h * 0.28);
+    padBot = Math.min(touch ? 262 : 122, h * 0.40);
+  } else if (h <= 540) {
+    padX = 112;
+    padTop = Math.min(108, h * 0.30);
+    padBot = Math.min(126, h * 0.36);
+  }
   const nextActive = getNextActiveModule();
 
   for (const m of state.modules) {
@@ -4210,7 +4689,7 @@ function updateWaypoints() {
       sy = h - sy;
     }
 
-    const offScreen = behind || sx < padX || sx > w - padX || sy < padY || sy > h - padY;
+    const offScreen = behind || sx < padX || sx > w - padX || sy < padTop || sy > h - padBot;
     const arrowEl = m.wpEl.children[0];
     const diamEl = m.wpEl.children[1];
     const lblEl = m.wpEl.children[2];
@@ -4219,11 +4698,15 @@ function updateWaypoints() {
     const tone = showPort ? 'amber' : (isPrimary ? '' : '');
 
     if (offScreen) {
-      const cx = w * 0.5;
-      const cy = h * 0.5;
+      const boxLeft = padX;
+      const boxRight = w - padX;
+      const boxTop = padTop;
+      const boxBot = h - padBot;
+      const cx = (boxLeft + boxRight) * 0.5;
+      const cy = (boxTop + boxBot) * 0.5;
       const ang = Math.atan2(sy - cy, sx - cx);
-      const maxX = w * 0.5 - padX;
-      const maxY = h * 0.5 - padY;
+      const maxX = Math.max(10, (boxRight - boxLeft) * 0.5);
+      const maxY = Math.max(10, (boxBot - boxTop) * 0.5);
       const cos = Math.cos(ang);
       const sin = Math.sin(ang);
       const tx = Math.abs(cos) > 0.001 ? maxX / Math.abs(cos) : 9999;
@@ -4331,12 +4814,21 @@ function updateHUD(dt) {
     updateAngleBar(dom.pipYaw, dom.valYaw, ev.angErr.yaw, tol.angle);
     updateAngleBar(dom.pipRoll, dom.valRoll, ev.angErr.roll, tol.angle);
 
+    const touch = isTouchMode();
     if (ev.dist < tol.dist * 1.5 && ev.aligned && ev.spdOk) {
-      setActionPrompt('PRESS [G] TO MAGNETIC SNAP DOCK', 'green');
-    } else if (ev.dist < 5.5 && speed > tol.speed) {
-      setActionPrompt(`REDUCE SPEED < ${tol.speed.toFixed(2)} m/s`, 'red');
+      setActionPrompt(touch ? 'TAP [SNAP DOCK] TO LOCK' : 'PRESS [G] TO MAGNETIC SNAP DOCK', 'green');
+      dom.tcGrapple.className = 'tc-btn tc-grapple green';
+      dom.tcGrappleLabel.textContent = 'SNAP DOCK';
+      dom.tcGrappleSub.textContent = 'ALIGNED';
     } else {
-      setActionPrompt('');
+      dom.tcGrapple.className = 'tc-btn tc-grapple cyan';
+      dom.tcGrappleLabel.textContent = 'RELEASE';
+      dom.tcGrappleSub.textContent = state.carried.spec.label.toUpperCase();
+      if (ev.dist < 5.5 && speed > tol.speed) {
+        setActionPrompt(`REDUCE SPEED < ${tol.speed.toFixed(2)} m/s`, 'red');
+      } else {
+        setActionPrompt('');
+      }
     }
   } else if (nextActive) {
     // Approach mode -> show telemetry to next module's grapple pin
@@ -4366,10 +4858,25 @@ function updateHUD(dt) {
     updateAngleBar(dom.pipRoll, dom.valRoll, angErr.roll, 35);
 
     const cand = findGrappleCandidate();
+    const touch = isTouchMode();
     if (cand) {
-      setActionPrompt(`PRESS [G] TO GRAPPLE ${cand.module.spec.label.toUpperCase()}`, 'amber');
+      setActionPrompt(
+        touch ? `TAP [GRAPPLE] ${cand.module.spec.label.toUpperCase()}` : `PRESS [G] TO GRAPPLE ${cand.module.spec.label.toUpperCase()}`,
+        'amber'
+      );
+      dom.tcGrapple.className = 'tc-btn tc-grapple amber';
+      dom.tcGrappleLabel.textContent = 'GRAPPLE';
+      dom.tcGrappleSub.textContent = 'IN RANGE';
+    } else if (state.carried) {
+      setActionPrompt('');
+      dom.tcGrapple.className = 'tc-btn tc-grapple cyan';
+      dom.tcGrappleLabel.textContent = 'RELEASE';
+      dom.tcGrappleSub.textContent = 'WRONG ORDER';
     } else {
       setActionPrompt('');
+      dom.tcGrapple.className = 'tc-btn tc-grapple';
+      dom.tcGrappleLabel.textContent = 'GRAPPLE';
+      dom.tcGrappleSub.textContent = `${d.toFixed(0)}m AWAY`;
     }
   }
 }
@@ -4455,32 +4962,137 @@ window.addEventListener('keyup', (e) => {
 
 window.addEventListener('blur', () => {
   for (const k of Object.keys(keys)) keys[k] = false;
-  isDragging = false;
+  resetTouchInputs();
 });
 
+// Enable touch UI automatically on first touch pointer on hybrid devices
+window.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'touch' && !touchState.forceTouch) {
+    touchState.forceTouch = true;
+    syncTouchMode();
+  }
+}, { passive: true, capture: true });
+
+// Multi-touch pitch/yaw look drag on open canvas (independent pointerId)
 canvas.addEventListener('pointerdown', (e) => {
   audio.unlock();
-  if (state.mode !== 'playing') return;
+  if (state.mode !== 'playing' || lookPointerId !== null) return;
   isDragging = true;
+  lookPointerId = e.pointerId;
   lastPointerX = e.clientX;
   lastPointerY = e.clientY;
+  try { canvas.setPointerCapture(e.pointerId); } catch {}
 });
-window.addEventListener('pointermove', (e) => {
-  if (!isDragging || state.mode !== 'playing') return;
+canvas.addEventListener('pointermove', (e) => {
+  if (!isDragging || e.pointerId !== lookPointerId || state.mode !== 'playing') return;
   const dx = e.clientX - lastPointerX;
   const dy = e.clientY - lastPointerY;
   lastPointerX = e.clientX;
   lastPointerY = e.clientY;
+  const sens = e.pointerType === 'touch' ? 0.55 : 0.45;
   // Drag left -> yaw left (+Y), drag right -> yaw right (-Y)
   // Drag up -> pitch up (+X), drag down -> pitch down (-X)
-  dragYawAccum = THREE.MathUtils.clamp(dragYawAccum - dx * 0.45, -16, 16);
-  dragPitchAccum = THREE.MathUtils.clamp(dragPitchAccum - dy * 0.45, -16, 16);
+  dragYawAccum = THREE.MathUtils.clamp(dragYawAccum - dx * sens, -16, 16);
+  dragPitchAccum = THREE.MathUtils.clamp(dragPitchAccum - dy * sens, -16, 16);
 });
-window.addEventListener('pointerup', () => { isDragging = false; });
+function endLookDrag(e) {
+  if (e.pointerId === lookPointerId) {
+    isDragging = false;
+    lookPointerId = null;
+  }
+}
+canvas.addEventListener('pointerup', endLookDrag);
+canvas.addEventListener('pointercancel', endLookDrag);
+canvas.addEventListener('lostpointercapture', endLookDrag);
+
+// Virtual Translation Joystick (proportional X/Z thrust)
+function updateJoystickFromPointer(clientX, clientY) {
+  const dx = clientX - touchState.joyCenterX;
+  const dy = clientY - touchState.joyCenterY;
+  const r = touchState.joyRadius;
+  const dist = Math.hypot(dx, dy);
+  const clamped = Math.min(dist, r);
+  const ang = Math.atan2(dy, dx);
+  const ox = dist > 0.001 ? Math.cos(ang) * clamped : 0;
+  const oy = dist > 0.001 ? Math.sin(ang) * clamped : 0;
+  const normX = ox / r;
+  const normY = oy / r;
+  // Small deadzone for clean zeroing
+  touchState.joyX = Math.abs(normX) < 0.08 ? 0 : normX;
+  touchState.joyZ = Math.abs(normY) < 0.08 ? 0 : normY;
+  dom.tcJoyPuck.style.transform = `translate(calc(-50% + ${ox}px), calc(-50% + ${oy}px))`;
+}
+
+dom.tcJoy.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  audio.unlock();
+  if (state.mode !== 'playing' || touchState.joyPointerId !== null) return;
+  const rect = dom.tcJoy.getBoundingClientRect();
+  touchState.joyPointerId = e.pointerId;
+  touchState.joyCenterX = rect.left + rect.width * 0.5;
+  touchState.joyCenterY = rect.top + rect.height * 0.5;
+  touchState.joyRadius = Math.max(28, rect.width * 0.36);
+  dom.tcJoy.classList.add('active');
+  try { dom.tcJoy.setPointerCapture(e.pointerId); } catch {}
+  updateJoystickFromPointer(e.clientX, e.clientY);
+});
+dom.tcJoy.addEventListener('pointermove', (e) => {
+  if (e.pointerId !== touchState.joyPointerId) return;
+  e.preventDefault();
+  updateJoystickFromPointer(e.clientX, e.clientY);
+});
+function endJoy(e) {
+  if (e.pointerId !== touchState.joyPointerId) return;
+  touchState.joyPointerId = null;
+  touchState.joyX = 0;
+  touchState.joyZ = 0;
+  dom.tcJoy.classList.remove('active');
+  dom.tcJoyPuck.style.transform = 'translate(-50%, -50%)';
+}
+dom.tcJoy.addEventListener('pointerup', endJoy);
+dom.tcJoy.addEventListener('pointercancel', endJoy);
+dom.tcJoy.addEventListener('lostpointercapture', endJoy);
+
+// Multi-touch hold buttons (Up / Down / Roll L / Roll R)
+function bindHoldButton(el, idSet) {
+  el.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    audio.unlock();
+    idSet.add(e.pointerId);
+    el.classList.add('pressed');
+    try { el.setPointerCapture(e.pointerId); } catch {}
+  });
+  const release = (e) => {
+    idSet.delete(e.pointerId);
+    if (idSet.size === 0) el.classList.remove('pressed');
+  };
+  el.addEventListener('pointerup', release);
+  el.addEventListener('pointercancel', release);
+  el.addEventListener('lostpointercapture', release);
+}
+bindHoldButton(dom.tcUp, touchState.upIds);
+bindHoldButton(dom.tcDown, touchState.downIds);
+bindHoldButton(dom.tcRollL, touchState.rollLIds);
+bindHoldButton(dom.tcRollR, touchState.rollRIds);
+
+// Grapple / Release / Snap Dock action button
+dom.tcGrapple.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  audio.unlock();
+  dom.tcGrapple.classList.add('pressed');
+  handleGrappleKey();
+});
+const releaseGrappleBtn = () => dom.tcGrapple.classList.remove('pressed');
+dom.tcGrapple.addEventListener('pointerup', releaseGrappleBtn);
+dom.tcGrapple.addEventListener('pointercancel', releaseGrappleBtn);
 
 function pauseGame() {
   if (state.mode !== 'playing') return;
   state.mode = 'paused';
+  resetTouchInputs();
   audio.updateContinuous(0, false, 0.016, null);
   showScreen(dom.screenPause);
 }
@@ -4494,6 +5106,7 @@ function resumeGame() {
 
 function openMainMenu() {
   state.mode = 'title';
+  resetTouchInputs();
   dom.hud.classList.remove('active');
   dom.dockCamOverlay.classList.remove('active');
   setActionPrompt('');
@@ -4607,12 +5220,13 @@ document.getElementById('btn-fail-menu').addEventListener('click', () => {
   openMainMenu();
 });
 
-// Responsive resize
+// Responsive resize (including orientation changes)
 window.addEventListener('resize', () => {
   const w = window.innerWidth;
   const h = window.innerHeight;
-  camera.aspect = w / h;
-  camera.updateProjectionMatrix();
+  applyCameraProjection();
+  syncTouchMode();
+  updateHudBadges();
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(w, h);
 });
@@ -4646,7 +5260,7 @@ requestAnimationFrame(animate);
 
 <!-- Knice Studios GameHub Return Link -->
 <style>
-  .ks-hub-return{position:fixed;bottom:10px;left:10px;z-index:2147483000;display:inline-flex;align-items:center;gap:4px;padding:4px 6px 4px 10px;border-radius:999px;background:rgba(11,15,25,0.78);border:1px solid rgba(255,255,255,0.16);color:#e2e8f0;font:600 11px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;opacity:0.55;transition:opacity .15s ease,border-color .15s ease;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(0,0,0,0.35);}
+  .ks-hub-return{position:fixed;bottom:10px;left:10px;z-index:2147483000;display:inline-flex;align-items:center;gap:4px;padding:4px 6px 4px 10px;border-radius:999px;background:rgba(11,15,25,0.78);border:1px solid rgba(255,255,255,0.16);color:#e2e8f0;font:600 11px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;opacity:0.55;transition:opacity .15s ease,border-color .15s ease;box-shadow:0 4px 14px rgba(0,0,0,0.35);}
   .ks-hub-return:hover,.ks-hub-return:focus-within{opacity:1;border-color:rgba(56,189,248,0.55);}
   .ks-hub-return a{color:#e2e8f0;text-decoration:none;white-space:nowrap;}
   .ks-hub-return a:hover,.ks-hub-return a:focus-visible{color:#38bdf8;outline:none;}

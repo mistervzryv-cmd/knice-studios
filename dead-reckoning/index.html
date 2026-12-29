@@ -19,6 +19,10 @@
     --cyan-dim: rgba(51, 221, 255, 0.4);
     --red: #ff4444;
     --red-dim: rgba(255, 68, 68, 0.45);
+    --sat: env(safe-area-inset-top, 0px);
+    --sab: env(safe-area-inset-bottom, 0px);
+    --sal: env(safe-area-inset-left, 0px);
+    --sar: env(safe-area-inset-right, 0px);
     --font: ui-monospace, "Cascadia Mono", "SFMono-Regular", "Roboto Mono", Menlo, Consolas, monospace;
   }
 
@@ -29,11 +33,13 @@
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
   }
 
   html, body {
     width: 100%;
     height: 100%;
+    height: 100dvh;
     overflow: hidden;
     background: var(--bg);
     color: var(--green);
@@ -41,13 +47,14 @@
     font-size: 13px;
     line-height: 1.35;
     touch-action: none;
+    overscroll-behavior: none;
   }
 
   #gameCanvas {
     position: fixed;
     inset: 0;
-    width: 100vw;
-    height: 100vh;
+    width: 100%;
+    height: 100%;
     display: block;
     background: var(--bg);
   }
@@ -99,13 +106,21 @@
     display: none;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    padding: 20px;
+    justify-content: flex-start;
+    padding: calc(16px + var(--sat)) calc(14px + var(--sar)) calc(16px + var(--sab)) calc(14px + var(--sal));
     background: rgba(3, 8, 10, 0.56);
     backdrop-filter: blur(2px);
     overflow-y: auto;
+    overflow-x: hidden;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
   }
   .screen.active { display: flex; }
+  .screen > .panel {
+    margin: auto;
+    flex-shrink: 0;
+  }
 
   .panel {
     background: var(--panel);
@@ -214,7 +229,8 @@
 
   /* Title Screen */
   .title-card {
-    width: min(500px, 94vw);
+    width: min(500px, 100%);
+    max-width: 100%;
     text-align: center;
     padding: 32px 28px 26px;
   }
@@ -270,10 +286,15 @@
 
   /* Wide Screens (Campaign / Vessels / How To Play) */
   .modal-wide {
-    width: min(940px, 95vw);
-    max-height: 92vh;
+    width: min(940px, 100%);
+    max-width: 100%;
+    max-height: calc(100dvh - 32px - var(--sat) - var(--sab));
     overflow-y: auto;
+    overflow-x: hidden;
     padding: 20px 24px 24px;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
   }
   .modal-header {
     display: flex;
@@ -300,7 +321,7 @@
   /* Campaign Grid */
   .stage-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
     gap: 12px;
   }
   .stage-card {
@@ -375,7 +396,7 @@
   /* Vessel Cards */
   .vessel-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(235px, 100%), 1fr));
     gap: 14px;
   }
   .vessel-card {
@@ -432,7 +453,7 @@
   /* How To Play */
   .help-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
     gap: 18px;
   }
   .help-section h3 {
@@ -447,7 +468,8 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 10px;
+    flex-wrap: wrap;
+    gap: 6px 10px;
     padding: 4px 0;
     font-size: 11px;
     color: rgba(215, 255, 228, 0.88);
@@ -471,7 +493,8 @@
 
   /* Debrief / Lost / Pause */
   .dialog-card {
-    width: min(440px, 94vw);
+    width: min(440px, 100%);
+    max-width: 100%;
     text-align: center;
     padding: 24px;
   }
@@ -543,16 +566,16 @@
   }
 
   #hudLeft {
-    top: 12px;
-    left: 12px;
+    top: calc(12px + var(--sat));
+    left: calc(12px + var(--sal));
     width: 222px;
     display: flex;
     flex-direction: column;
     gap: 8px;
   }
   #hudRight {
-    top: 12px;
-    right: 12px;
+    top: calc(12px + var(--sat));
+    right: calc(12px + var(--sar));
     width: 222px;
     display: flex;
     flex-direction: column;
@@ -778,59 +801,161 @@
     display: none;
     justify-content: space-between;
     align-items: flex-end;
-    padding: 10px 10px calc(12px + env(safe-area-inset-bottom));
+    padding: 8px calc(8px + var(--sar)) calc(10px + var(--sab)) calc(8px + var(--sal));
     pointer-events: none;
   }
   body.is-touch #touchControls.active { display: flex; }
   body.is-touch #hudBottomInfo { display: none; }
-  body.is-touch #ticker { bottom: 138px; }
+  body.is-touch #ticker { bottom: calc(118px + var(--sab)); }
+  body.is-touch .key-hint { display: none; }
+  body.is-touch #btnHudRange,
+  body.is-touch #btnHudHorn,
+  body.is-touch #btnHudPatch { display: none; }
+  body.is-touch .hud-btn-grid .btn.small {
+    padding: 6px 2px;
+    min-height: 28px;
+  }
 
   .touch-cluster {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 5px;
     pointer-events: auto;
   }
   .touch-row {
     display: flex;
-    gap: 6px;
+    gap: 5px;
   }
   .t-btn {
     min-width: 48px;
     height: 44px;
-    padding: 0 10px;
-    border: 1px solid rgba(51, 255, 119, 0.48);
-    background: rgba(5, 14, 18, 0.78);
+    padding: 0 8px;
+    border: 1px solid rgba(51, 255, 119, 0.5);
+    background: rgba(5, 14, 18, 0.84);
     color: var(--green);
     font-family: var(--font);
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.05em;
     display: flex;
     align-items: center;
     justify-content: center;
+    touch-action: none;
+    white-space: nowrap;
   }
+  .t-btn.wide { min-width: 56px; }
   .t-btn:active, .t-btn.pressed {
     background: rgba(51, 255, 119, 0.3);
     border-color: var(--green);
     color: #fff;
   }
-  .t-btn.cyan { border-color: rgba(51, 221, 255, 0.55); color: var(--cyan); }
-  .t-btn.amber { border-color: rgba(255, 187, 51, 0.55); color: var(--amber); }
+  .t-btn.cyan { border-color: rgba(51, 221, 255, 0.58); color: var(--cyan); }
+  .t-btn.amber { border-color: rgba(255, 187, 51, 0.58); color: var(--amber); }
+  .t-btn.cooling {
+    opacity: 0.45;
+  }
+  .t-btn.active-toggle {
+    background: rgba(51, 221, 255, 0.24);
+    border-color: var(--cyan);
+    color: #fff;
+  }
+  .t-lbl-short { display: none; }
 
   @media (max-width: 680px) {
     #hudLeft, #hudRight {
-      width: calc(50vw - 14px);
-      padding: 7px 8px;
-      top: 8px;
-      gap: 5px;
+      width: calc(50vw - 12px - max(var(--sal), var(--sar)) * 0.5);
+      padding: 6px 7px;
+      top: calc(6px + var(--sat));
+      gap: 4px;
     }
-    #hudLeft { left: 8px; }
-    #hudRight { right: 8px; }
-    .readout-val { font-size: 14px; }
-    .hud-btn-grid { grid-template-columns: repeat(3, 1fr); }
+    #hudLeft { left: calc(6px + var(--sal)); }
+    #hudRight { right: calc(6px + var(--sar)); }
+    .hud-title-row { font-size: 9px; letter-spacing: 0.08em; padding-bottom: 3px; }
+    .readout { padding: 3px 5px; }
+    .readout-label { font-size: 8px; }
+    .readout-val { font-size: 13px; }
+    .telegraph-header { font-size: 8px; letter-spacing: 0.06em; }
+    .t-notch { height: 14px; font-size: 7px; }
+    .drift-row { padding: 4px 6px; gap: 5px; }
+    .drift-val { font-size: 11px; }
+    .hud-btn-grid { grid-template-columns: repeat(3, 1fr); gap: 3px; }
     #hullMiniCanvas { display: none; }
-    #driftCanvas { width: 28px; height: 28px; }
+    #driftCanvas { width: 26px; height: 26px; }
+    .t-lbl-full { display: none; }
+    .t-lbl-short { display: inline; }
+    .t-btn {
+      min-width: 44px;
+      height: 44px;
+      padding: 0 6px;
+      font-size: 10px;
+    }
+    .t-btn.wide { min-width: 52px; }
+    #hudBottomInfo { display: none !important; }
+    .modal-wide { padding: 14px 12px 18px; width: 100%; }
+    .title-card { padding: 22px 16px 18px; }
+    .dialog-card { padding: 18px 14px; }
+    #ticker {
+      font-size: 10px;
+      padding: 5px 10px;
+      letter-spacing: 0.08em;
+      max-width: calc(100vw - 20px - var(--sal) - var(--sar));
+    }
+  }
+
+  /* Compact layout for short landscape phones (e.g. 812x375, 667x375) */
+  @media (max-height: 500px) {
+    #hudLeft, #hudRight {
+      width: 172px;
+      padding: 5px 6px;
+      top: calc(5px + var(--sat));
+      gap: 3px;
+    }
+    #hudLeft { left: calc(6px + var(--sal)); }
+    #hudRight { right: calc(6px + var(--sar)); }
+    .hud-title-row { font-size: 8px; padding-bottom: 2px; }
+    .readout { padding: 2px 4px; }
+    .readout-label { font-size: 7px; }
+    .readout-val { font-size: 12px; }
+    .telegraph-header { font-size: 8px; letter-spacing: 0.05em; }
+    .t-notch { height: 12px; font-size: 7px; }
+    .rudder-track { height: 8px; }
+    .hull-bar-outer { height: 8px; }
+    .bar-outer { height: 6px; }
+    #hullMiniCanvas { display: none; }
+    #driftCanvas { width: 24px; height: 24px; }
+    .drift-row { padding: 3px 5px; gap: 4px; }
+    .drift-val { font-size: 10px; }
+    .hud-btn-grid .btn.small { font-size: 9px; padding: 3px 2px; min-height: 24px; }
+    #touchControls {
+      padding: 4px calc(6px + var(--sar)) calc(6px + var(--sab)) calc(6px + var(--sal));
+    }
+    .touch-cluster { gap: 4px; }
+    .touch-row { gap: 4px; }
+    .t-btn {
+      min-width: 44px;
+      height: 38px;
+      padding: 0 7px;
+      font-size: 10px;
+    }
+    .t-btn.wide { min-width: 50px; }
+    body.is-touch #ticker,
+    #ticker {
+      top: calc(6px + var(--sat));
+      bottom: auto;
+      max-width: calc(100vw - 380px - var(--sal) - var(--sar));
+      font-size: 9px;
+      padding: 4px 10px;
+    }
+    .title-card { padding: 14px 20px; width: min(440px, 92vw); }
+    .game-title { font-size: 24px; margin-bottom: 3px; }
+    .game-subtitle { font-size: 12px; margin-bottom: 10px; }
+    .title-meta { margin-bottom: 12px; padding: 5px 0; }
+    .menu-stack { gap: 6px; }
+    .menu-stack .btn { padding: 7px 14px; font-size: 11px; }
+    .version-tag { margin-top: 10px; }
+    .dialog-card { padding: 14px 18px; }
+    .debrief-stars { font-size: 24px; margin: 4px 0 8px; }
+    .metric-table { margin-bottom: 10px; padding: 6px 0; gap: 3px; }
   }
 </style>
 </head>
@@ -916,7 +1041,7 @@
     </div>
     <div class="telegraph-wrap">
       <div class="telegraph-header">
-        <span style="color:var(--cyan)">SONAR [SPACE]</span>
+        <span style="color:var(--cyan)">SONAR<span class="key-hint"> [SPACE]</span></span>
         <span id="hudSonarLabel" style="color:var(--cyan)">READY</span>
       </div>
       <div class="bar-outer">
@@ -924,15 +1049,15 @@
       </div>
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;font-size:9px;color:rgba(51,255,119,0.72)">
-      <span>DC PATCH [X]: <strong id="hudPatchCount" style="color:var(--cyan)">1</strong></span>
+      <span>DC PATCH<span class="key-hint"> [X]</span>: <strong id="hudPatchCount" style="color:var(--cyan)">1</strong></span>
       <span id="hudAcousticTag" style="color:var(--amber);opacity:0">NOISE ▲</span>
     </div>
     <div class="hud-btn-grid">
-      <button class="btn small cyan" id="btnHudRange" title="Toggle Radar Range (E)">RNG [E]</button>
-      <button class="btn small amber" id="btnHudHorn" title="Sound Foghorn (F)">HRN [F]</button>
-      <button class="btn small" id="btnHudPatch" title="Emergency Hull Patch (X)">DC [X]</button>
+      <button class="btn small cyan" id="btnHudRange" title="Toggle Radar Range (E)">RNG<span class="key-hint"> [E]</span></button>
+      <button class="btn small amber" id="btnHudHorn" title="Sound Foghorn (F)">HRN<span class="key-hint"> [F]</span></button>
+      <button class="btn small" id="btnHudPatch" title="Emergency Hull Patch (X)">DC<span class="key-hint"> [X]</span></button>
       <button class="btn small" id="btnHudMute" title="Toggle Audio">SND</button>
-      <button class="btn small" id="btnHudRestart" title="Restart Strait (R)">RST [R]</button>
+      <button class="btn small" id="btnHudRestart" title="Restart Strait (R)">RST<span class="key-hint"> [R]</span></button>
       <button class="btn small" id="btnHudPause" title="Pause (Esc/P)">PSE</button>
     </div>
   </div>
@@ -945,24 +1070,24 @@
 <div id="touchControls">
   <div class="touch-cluster">
     <div class="touch-row">
-      <button class="t-btn" id="tThrotUp">SPD +</button>
-      <button class="t-btn amber" id="tThrotStop">STOP</button>
-      <button class="t-btn" id="tThrotDn">SPD −</button>
+      <button class="t-btn" id="tThrotUp" aria-label="Increase throttle"><span class="t-lbl-full">SPD +</span><span class="t-lbl-short">+SPD</span></button>
+      <button class="t-btn amber" id="tThrotStop" aria-label="All stop">STOP</button>
+      <button class="t-btn" id="tThrotDn" aria-label="Decrease throttle"><span class="t-lbl-full">SPD −</span><span class="t-lbl-short">−SPD</span></button>
     </div>
     <div class="touch-row">
-      <button class="t-btn" id="tLeft">◀ PORT</button>
-      <button class="t-btn amber" id="tCenter">MID</button>
-      <button class="t-btn" id="tRight">STBD ▶</button>
+      <button class="t-btn" id="tLeft" aria-label="Rudder port"><span class="t-lbl-full">◀ PORT</span><span class="t-lbl-short">◀</span></button>
+      <button class="t-btn amber" id="tCenter" aria-label="Center rudder">MID</button>
+      <button class="t-btn" id="tRight" aria-label="Rudder starboard"><span class="t-lbl-full">STBD ▶</span><span class="t-lbl-short">▶</span></button>
     </div>
   </div>
   <div class="touch-cluster">
     <div class="touch-row" style="justify-content:flex-end;">
-      <button class="t-btn" id="tRange">RNG</button>
-      <button class="t-btn" id="tPatch">DC</button>
+      <button class="t-btn wide" id="tRange" aria-label="Toggle radar range">RNG</button>
+      <button class="t-btn wide" id="tPatch" aria-label="Emergency hull patch">DC:1</button>
     </div>
     <div class="touch-row">
-      <button class="t-btn amber" id="tHorn">HORN</button>
-      <button class="t-btn cyan" id="tPing">SONAR</button>
+      <button class="t-btn amber wide" id="tHorn" aria-label="Sound foghorn">HORN</button>
+      <button class="t-btn cyan wide" id="tPing" aria-label="Active sonar ping"><span class="t-lbl-full">SONAR</span><span class="t-lbl-short">PING</span></button>
     </div>
   </div>
 </div>
@@ -983,7 +1108,7 @@
       <button class="btn" id="btnHowTo">HOW TO PLAY</button>
       <button class="btn amber" id="btnAudioToggle">AUDIO: ON</button>
     </div>
-    <div class="version-tag">RELEASE v1.0 · ALL VECTOR · ZERO DEPS</div>
+    <div class="version-tag">RELEASE v1.1 · ALL VECTOR · ZERO DEPS</div>
   </div>
 </div>
 
@@ -1056,6 +1181,15 @@
           • Currents push your ship sideways — compensate with your heading against the cyan drift vector.<br><br>
           • <strong>Supertankers</strong> have massive momentum and wide turning circles. Throttle down well before sharp bends!
         </p>
+      </div>
+      <div class="help-section">
+        <h3>TOUCH CONTROLS (MOBILE)</h3>
+        <div class="key-row"><span>Throttle Up / Stop / Down</span><span class="kbd">+SPD · STOP · −SPD</span></div>
+        <div class="key-row"><span>Hold Rudder / Center</span><span class="kbd">◀ · MID · ▶</span></div>
+        <div class="key-row"><span>Active Sonar Ping</span><span class="kbd">PING / SONAR</span></div>
+        <div class="key-row"><span>Foghorn / Range / Patch</span><span class="kbd">HORN · RNG · DC</span></div>
+        <div class="key-row"><span>Jump Telegraph Notch</span><span class="kbd">TAP 7-BAR</span></div>
+        <div class="key-row"><span>Mute / Restart / Pause</span><span class="kbd">SND · RST · PSE</span></div>
       </div>
     </div>
   </div>
@@ -1998,15 +2132,23 @@
     keys: new Set(),
     touchLeft: false,
     touchRight: false,
+    touchThrotUp: false,
+    touchThrotDn: false,
     throtRepeat: 0,
     isTouch: false,
   };
 
-  function detectTouch() {
+  function detectTouch(forceTouch = false) {
     if (Input.isTouch) return;
-    if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+    const urlTouch = /[?&]touch=1(?:&|$)/.test(window.location.search);
+    const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    const compactTouch = navigator.maxTouchPoints > 0 && Math.min(window.innerWidth, window.innerHeight) <= 1024;
+    if (forceTouch || urlTouch || coarse || compactTouch) {
       Input.isTouch = true;
       document.body.classList.add('is-touch');
+      if (gameMode === 'playing') {
+        document.getElementById('hudBottomInfo').style.display = 'none';
+      }
     }
   }
 
@@ -2076,13 +2218,16 @@
   let viewW = 1, viewH = 1, dpr = 1;
   function resizeCanvas() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-    viewW = window.innerWidth;
-    viewH = window.innerHeight;
+    const vv = window.visualViewport;
+    viewW = Math.max(1, Math.round(vv ? vv.width : window.innerWidth));
+    viewH = Math.max(1, Math.round(vv ? vv.height : window.innerHeight));
     canvas.width = Math.round(viewW * dpr);
     canvas.height = Math.round(viewH * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   window.addEventListener('resize', resizeCanvas);
+  window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 80));
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', resizeCanvas);
   resizeCanvas();
 
   let gameMode = 'title'; // 'title' | 'campaign' | 'vessels' | 'help' | 'playing' | 'paused' | 'win' | 'lose'
@@ -2156,6 +2301,7 @@
       document.getElementById('ticker').classList.remove('show');
       ticker.timer = 0;
     }
+    if (name !== 'playing') resetTouchInput();
     gameMode = name;
   }
 
@@ -2434,11 +2580,11 @@
       }
     }
 
-    // Input: Rudder & Throttle repeat
+    // Input: Rudder & Throttle repeat (Keyboard + Touch)
     if (Input.throtRepeat > 0) Input.throtRepeat -= dt;
-    if (Input.keys.has('KeyW') || Input.keys.has('ArrowUp')) {
+    if (Input.keys.has('KeyW') || Input.keys.has('ArrowUp') || Input.touchThrotUp) {
       if (Input.throtRepeat <= 0) { stepTelegraph(1); Input.throtRepeat = 0.24; }
-    } else if (Input.keys.has('KeyS') || Input.keys.has('ArrowDown')) {
+    } else if (Input.keys.has('KeyS') || Input.keys.has('ArrowDown') || Input.touchThrotDn) {
       if (Input.throtRepeat <= 0) { stepTelegraph(-1); Input.throtRepeat = 0.24; }
     }
     const leftHeld = Input.keys.has('KeyA') || Input.keys.has('ArrowLeft') || Input.touchLeft;
@@ -2905,9 +3051,47 @@
   /* =========================================================================
    * 11. RENDERER
    * ========================================================================= */
-  function getZoomScale() {
-    const radiusPx = Math.min(viewW, viewH) * 0.45;
-    return radiusPx / (radar.currentRangeNm * NM);
+  function getRadarLayout() {
+    const hudLeft = document.getElementById('hudLeft');
+    const hudRight = document.getElementById('hudRight');
+    const tc = document.getElementById('touchControls');
+    const isShortLandscape = viewH <= 500 && viewW > 540;
+    const isPortraitCompact = viewW <= 680 && !isShortLandscape;
+
+    let leftPad = 0, rightPad = 0, topPad = 0, botPad = 0;
+    if (hudLeft && hudRight && (gameMode === 'playing' || gameMode === 'paused')) {
+      if (isShortLandscape) {
+        const lRect = hudLeft.getBoundingClientRect();
+        const rRect = hudRight.getBoundingClientRect();
+        leftPad = Math.max(0, lRect.right + 6);
+        rightPad = Math.max(0, viewW - rRect.left + 6);
+        topPad = 44; // clear top-center ticker & EXT label
+        botPad = Input.isTouch ? 18 : 30;
+      } else if (isPortraitCompact) {
+        const lRect = hudLeft.getBoundingClientRect();
+        const rRect = hudRight.getBoundingClientRect();
+        topPad = Math.max(lRect.bottom, rRect.bottom) + 6;
+        if (tc && Input.isTouch && gameMode === 'playing') {
+          botPad = Math.max(0, viewH - tc.getBoundingClientRect().top + 18);
+        } else {
+          botPad = 28;
+        }
+      }
+    }
+
+    const availW = Math.max(160, viewW - leftPad - rightPad);
+    const availH = Math.max(160, viewH - topPad - botPad);
+    const cx = leftPad + availW * 0.5;
+    const cy = topPad + availH * 0.5;
+    const maxRingPx = (isPortraitCompact || isShortLandscape)
+      ? Math.max(92, Math.min(availW, availH) * 0.44)
+      : Math.min(viewW, viewH) * 0.45;
+    return { cx, cy, maxRingPx };
+  }
+
+  function getZoomScale(layout) {
+    const rPx = layout ? layout.maxRingPx : getRadarLayout().maxRingPx;
+    return rPx / (radar.currentRangeNm * NM);
   }
 
   function drawShipSilhouette(c, kind, length, beam, color, lineWidth = 1.6) {
@@ -3054,10 +3238,11 @@
     ctx.fillStyle = COLORS.bg;
     ctx.fillRect(0, 0, viewW, viewH);
 
-    const cx = viewW * 0.5 + (Math.random() - 0.5) * fx.shake;
-    const cy = viewH * 0.5 + (Math.random() - 0.5) * fx.shake;
-    const zoom = getZoomScale();
-    const maxRingPx = Math.min(viewW, viewH) * 0.45;
+    const layout = getRadarLayout();
+    const cx = layout.cx + (Math.random() - 0.5) * fx.shake;
+    const cy = layout.cy + (Math.random() - 0.5) * fx.shake;
+    const zoom = getZoomScale(layout);
+    const maxRingPx = layout.maxRingPx;
 
     // World space transform centered on player
     ctx.save();
@@ -3433,6 +3618,10 @@
     ctx.lineWidth = 1.2;
     ctx.stroke();
 
+    const extAng = Math.atan2(stage.extraction.y - player.y, stage.extraction.x - player.x);
+    function clampLabel(x, y) {
+      return [clamp(x, 12, viewW - 12), clamp(y, 12, viewH - 12)];
+    }
     for (let d = 0; d < 360; d += 10) {
       const a = (d - 90) * Math.PI / 180;
       const major = d % 30 === 0;
@@ -3442,16 +3631,17 @@
       ctx.lineTo(Math.cos(a) * maxRingPx, Math.sin(a) * maxRingPx);
       ctx.strokeStyle = major ? 'rgba(51, 255, 119, 0.4)' : 'rgba(51, 255, 119, 0.18)';
       ctx.stroke();
-      if (d % 90 === 0) {
+      if (d % 90 === 0 && Math.abs(angleDiff(extAng, a)) > 0.26) {
         const lbl = ['N', 'E', 'S', 'W'][d / 90];
+        const [lx, ly] = clampLabel(cx + Math.cos(a) * (maxRingPx + 12), cy + Math.sin(a) * (maxRingPx + 12) + 4);
         ctx.fillStyle = 'rgba(51, 255, 119, 0.65)';
         ctx.textAlign = 'center';
-        ctx.fillText(lbl, Math.cos(a) * (maxRingPx + 12), Math.sin(a) * (maxRingPx + 12) + 4);
+        ctx.fillText(lbl, lx - cx, ly - cy);
       }
     }
 
     // Rotating Compass Rose directly around the ship (shows relative lubber ticks)
-    const roseR = Math.max(46, Math.min(72, vSpec.length * zoom * 1.15 + 18));
+    const roseR = Math.max(32, Math.min(68, vSpec.length * zoom * 1.15 + 16));
     ctx.save();
     ctx.rotate(player.heading + Math.PI / 2);
     ctx.beginPath();
@@ -3469,8 +3659,7 @@
     }
     ctx.restore();
 
-    // Bearing Chevron + Degree label toward Extraction Zone on outer ring
-    const extAng = Math.atan2(stage.extraction.y - player.y, stage.extraction.x - player.x);
+    // Bearing Chevron + Degree label toward Extraction Zone on outer ring (clamped inside viewport)
     ctx.save();
     ctx.rotate(extAng);
     ctx.translate(maxRingPx - 1, 0);
@@ -3483,10 +3672,13 @@
     ctx.fill();
     ctx.restore();
     const extBrg = String(headingDeg(extAng)).padStart(3, '0');
-    ctx.fillStyle = 'rgba(51, 221, 255, 0.85)';
+    const lblMinY = (viewH <= 500 && viewW > 540) ? 42 : 14;
+    const lblRelX = clamp(cx + Math.cos(extAng) * (maxRingPx + 24), 30, viewW - 30) - cx;
+    const lblRelY = clamp(cy + Math.sin(extAng) * (maxRingPx + 24) + 3, lblMinY, viewH - 12) - cy;
+    ctx.fillStyle = 'rgba(51, 221, 255, 0.88)';
     ctx.font = 'bold 10px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText(`EXT ${extBrg}°`, Math.cos(extAng) * (maxRingPx + 24), Math.sin(extAng) * (maxRingPx + 24) + 3);
+    ctx.fillText(`EXT ${extBrg}°`, lblRelX, lblRelY);
 
     // Squall rain static streaks
     if (radar.inSquall) {
@@ -3597,6 +3789,27 @@
     // DC Patch & Noise
     document.getElementById('hudPatchCount').textContent = String(player.dcPatches);
     document.getElementById('hudAcousticTag').style.opacity = player.acousticTimer > 0 ? '1' : '0';
+
+    // Live Touch Button Feedback (cooldowns, counts, range toggle)
+    if (Input.isTouch) {
+      const tPing = document.getElementById('tPing');
+      const tHorn = document.getElementById('tHorn');
+      const tPatch = document.getElementById('tPatch');
+      const tRange = document.getElementById('tRange');
+      const isCompact = viewW <= 680;
+      if (radar.sonarCooldown > 0) {
+        tPing.textContent = `${Math.ceil(radar.sonarCooldown)}s`;
+        tPing.classList.add('cooling');
+      } else {
+        tPing.textContent = isCompact ? 'PING' : 'SONAR';
+        tPing.classList.remove('cooling');
+      }
+      tHorn.classList.toggle('cooling', player.hornCooldown > 0);
+      tPatch.textContent = `DC:${player.dcPatches}`;
+      tPatch.classList.toggle('cooling', player.dcPatches <= 0 || player.hull >= 99.5);
+      tRange.textContent = radar.longRange ? 'LNG' : 'SHRT';
+      tRange.classList.toggle('active-toggle', radar.longRange);
+    }
 
     // Mini Directional Hull Wireframe
     drawMiniHull();
@@ -3802,8 +4015,19 @@
   /* =========================================================================
    * 14. EVENT LISTENERS
    * ========================================================================= */
+  function resetTouchInput() {
+    Input.touchLeft = false;
+    Input.touchRight = false;
+    Input.touchThrotUp = false;
+    Input.touchThrotDn = false;
+    document.querySelectorAll('#touchControls .t-btn.pressed').forEach(el => el.classList.remove('pressed'));
+  }
+
   window.addEventListener('pointerdown', () => AudioEngine.unlock(), { once: true });
-  window.addEventListener('touchstart', detectTouch, { passive: true, once: true });
+  window.addEventListener('touchstart', () => detectTouch(true), { passive: true, once: true });
+  document.getElementById('touchControls').addEventListener('contextmenu', (e) => e.preventDefault());
+  // Prevent iOS Safari pinch-zoom gesture
+  window.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
 
   window.addEventListener('keydown', (e) => {
     AudioEngine.unlock();
@@ -3823,7 +4047,10 @@
     Input.keys.add(k);
   });
   window.addEventListener('keyup', (e) => Input.keys.delete(e.code));
-  window.addEventListener('blur', () => { Input.keys.clear(); Input.touchLeft = false; Input.touchRight = false; });
+  window.addEventListener('blur', () => { Input.keys.clear(); resetTouchInput(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { Input.keys.clear(); resetTouchInput(); }
+  });
 
   // Menu buttons
   const wire = (id, fn) => document.getElementById(id).addEventListener('click', () => { AudioEngine.unlock(); AudioEngine.playUiClick(); fn(); });
@@ -3859,26 +4086,55 @@
   wire('btnLoseStages', () => { renderCampaignCards(); setActiveScreen('campaign'); });
   wire('btnLoseMenu', () => { refreshTitleMeta(); setActiveScreen('title'); });
 
-  // Touch Controls wiring
+  // Click/Tap telegraph notches directly to jump to any speed notch
+  document.querySelectorAll('#telegraphNotches .t-notch').forEach(el => {
+    el.style.cursor = 'pointer';
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      AudioEngine.unlock();
+      if (gameMode === 'playing' && player) {
+        player.telegraphIdx = clamp(Number(el.dataset.i), 0, TELEGRAPH_STEPS.length - 1);
+        AudioEngine.playUiClick();
+      }
+    });
+  });
+
+  // Touch Controls wiring (pointer-id tracked for solid multi-touch steering + hold-repeat throttle)
   const bindHold = (id, onDown, onUp) => {
     const el = document.getElementById(id);
-    const start = (e) => { e.preventDefault(); AudioEngine.unlock(); el.classList.add('pressed'); onDown(); };
-    const end = (e) => { e.preventDefault(); el.classList.remove('pressed'); onUp(); };
+    const activeIds = new Set();
+    const start = (e) => {
+      e.preventDefault();
+      AudioEngine.unlock();
+      activeIds.add(e.pointerId);
+      try { el.setPointerCapture(e.pointerId); } catch (_) {}
+      el.classList.add('pressed');
+      if (activeIds.size === 1) onDown();
+    };
+    const end = (e) => {
+      if (!activeIds.has(e.pointerId)) return;
+      activeIds.delete(e.pointerId);
+      try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+      if (activeIds.size === 0) {
+        el.classList.remove('pressed');
+        onUp();
+      }
+    };
     el.addEventListener('pointerdown', start);
     el.addEventListener('pointerup', end);
     el.addEventListener('pointercancel', end);
-    el.addEventListener('pointerleave', end);
+    el.addEventListener('lostpointercapture', end);
   };
   bindHold('tLeft', () => { Input.touchLeft = true; }, () => { Input.touchLeft = false; });
   bindHold('tRight', () => { Input.touchRight = true; }, () => { Input.touchRight = false; });
-  document.getElementById('tCenter').addEventListener('pointerdown', (e) => { e.preventDefault(); if (player) player.rudder = 0; });
-  document.getElementById('tThrotUp').addEventListener('pointerdown', (e) => { e.preventDefault(); stepTelegraph(1); });
-  document.getElementById('tThrotDn').addEventListener('pointerdown', (e) => { e.preventDefault(); stepTelegraph(-1); });
-  document.getElementById('tThrotStop').addEventListener('pointerdown', (e) => { e.preventDefault(); if (player) { player.telegraphIdx = 2; AudioEngine.playUiClick(); } });
-  document.getElementById('tPing').addEventListener('pointerdown', (e) => { e.preventDefault(); triggerSonarPulse(false); });
-  document.getElementById('tHorn').addEventListener('pointerdown', (e) => { e.preventDefault(); triggerFoghorn(); });
-  document.getElementById('tRange').addEventListener('pointerdown', (e) => { e.preventDefault(); toggleRadarRange(); });
-  document.getElementById('tPatch').addEventListener('pointerdown', (e) => { e.preventDefault(); triggerDcPatch(); });
+  bindHold('tThrotUp', () => { stepTelegraph(1); Input.touchThrotUp = true; Input.throtRepeat = 0.34; }, () => { Input.touchThrotUp = false; });
+  bindHold('tThrotDn', () => { stepTelegraph(-1); Input.touchThrotDn = true; Input.throtRepeat = 0.34; }, () => { Input.touchThrotDn = false; });
+  document.getElementById('tCenter').addEventListener('pointerdown', (e) => { e.preventDefault(); AudioEngine.unlock(); if (player) { player.rudder = 0; AudioEngine.playUiClick(); showTicker('RUDDER AMIDSHIPS', 'green', 1.2); } });
+  document.getElementById('tThrotStop').addEventListener('pointerdown', (e) => { e.preventDefault(); AudioEngine.unlock(); if (player) { player.telegraphIdx = 2; AudioEngine.playUiClick(); } });
+  document.getElementById('tPing').addEventListener('pointerdown', (e) => { e.preventDefault(); AudioEngine.unlock(); triggerSonarPulse(false); });
+  document.getElementById('tHorn').addEventListener('pointerdown', (e) => { e.preventDefault(); AudioEngine.unlock(); triggerFoghorn(); });
+  document.getElementById('tRange').addEventListener('pointerdown', (e) => { e.preventDefault(); AudioEngine.unlock(); toggleRadarRange(); });
+  document.getElementById('tPatch').addEventListener('pointerdown', (e) => { e.preventDefault(); AudioEngine.unlock(); triggerDcPatch(); });
 
   /* =========================================================================
    * 15. MAIN LOOP (requestAnimationFrame + Clamped dt)
@@ -3914,7 +4170,7 @@
 
 <!-- Knice Studios GameHub Return Link -->
 <style>
-  .ks-hub-return{position:fixed;bottom:10px;left:10px;z-index:2147483000;display:inline-flex;align-items:center;gap:4px;padding:4px 6px 4px 10px;border-radius:999px;background:rgba(11,15,25,0.78);border:1px solid rgba(255,255,255,0.16);color:#e2e8f0;font:600 11px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;opacity:0.55;transition:opacity .15s ease,border-color .15s ease;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(0,0,0,0.35);}
+  .ks-hub-return{position:fixed;bottom:10px;left:10px;z-index:2147483000;display:inline-flex;align-items:center;gap:4px;padding:4px 6px 4px 10px;border-radius:999px;background:rgba(11,15,25,0.78);border:1px solid rgba(255,255,255,0.16);color:#e2e8f0;font:600 11px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;opacity:0.55;transition:opacity .15s ease,border-color .15s ease;box-shadow:0 4px 14px rgba(0,0,0,0.35);}
   .ks-hub-return:hover,.ks-hub-return:focus-within{opacity:1;border-color:rgba(56,189,248,0.55);}
   .ks-hub-return a{color:#e2e8f0;text-decoration:none;white-space:nowrap;}
   .ks-hub-return a:hover,.ks-hub-return a:focus-visible{color:#38bdf8;outline:none;}

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Archive 1989 — Knice Studios</title>
 <style>
   :root {
@@ -40,14 +40,16 @@
   }
 
   html, body {
-    width: 100vw;
+    width: 100%;
     height: 100vh;
+    height: 100dvh;
     overflow: hidden;
     background: var(--desk-dark);
     color: var(--ink);
     font-family: var(--font-mono);
     font-size: 13px;
     line-height: 1.35;
+    -webkit-tap-highlight-color: transparent;
   }
 
   /* Subtle paper & desk surface grain */
@@ -715,6 +717,7 @@
     padding-bottom: 3px;
     margin-bottom: 6px;
     cursor: grab;
+    touch-action: none;
   }
   .doc-drag-handle:active {
     cursor: grabbing;
@@ -862,14 +865,14 @@
     filter: drop-shadow(0 0 5px rgba(181, 42, 42, 0.9)) !important;
   }
 
-  /* Feedback Citation Toast slipping from top of desk */
+  /* Feedback Citation Toast (global bottom-center inside game screen) */
   .citation-banner {
-    position: absolute;
-    bottom: 10px;
+    position: fixed;
+    bottom: 12px;
     left: 50%;
-    transform: translate(-50%, 130%);
-    width: min(560px, 94%);
-    z-index: 75;
+    transform: translate(-50%, calc(100% + 40px));
+    width: min(560px, 92vw);
+    z-index: 120;
     padding: 9px 12px;
     border: 2px solid var(--ink);
     box-shadow: 0 10px 26px rgba(0,0,0,0.65);
@@ -1186,6 +1189,20 @@
   body.inspect-mode #mag-ring.mag-visible {
     display: block;
   }
+  @media (hover: none), (pointer: coarse) {
+    #mag-ring,
+    body.inspect-mode #mag-ring.mag-visible {
+      display: none !important;
+    }
+  }
+
+  /* Mobile-only UI chrome (hidden on desktop/tablet) */
+  .mobile-status-strip,
+  .mobile-nav-tabs,
+  .mobile-pin-banner,
+  .mobile-stamp-bar {
+    display: none;
+  }
 
   /* Contradiction connector line SVG overlay */
   #link-overlay {
@@ -1383,22 +1400,396 @@
   }
   @media (max-width: 720px) {
     html, body {
-      overflow-y: auto;
+      height: 100dvh;
+      overflow: hidden;
+      overflow-x: hidden;
     }
+
+    /* Compact single-row topbar */
+    .topbar {
+      height: 44px;
+      padding: 0 8px;
+      padding-top: env(safe-area-inset-top);
+      gap: 6px;
+    }
+    .topbar-brand {
+      font-size: 12px;
+      letter-spacing: 1.2px;
+    }
+    .topbar-left {
+      gap: 6px;
+      overflow: hidden;
+    }
+    .topbar-right {
+      gap: 4px;
+    }
+    .topbar-pill.date,
+    .topbar-pill.hide-sm {
+      display: none;
+    }
+    .topbar-pill {
+      font-size: 10px;
+      padding: 2px 5px;
+      max-width: 112px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .topbar-btn {
+      padding: 6px 7px;
+      font-size: 10px;
+      min-height: 30px;
+      letter-spacing: 0.4px;
+    }
+    .btn-label-long {
+      display: none;
+    }
+
+    /* Mobile live status strip */
+    .mobile-status-strip {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 10px;
+      background: #171c19;
+      border-bottom: 1px solid #3c443e;
+      color: var(--paper);
+      font-size: 11px;
+    }
+    .m-stat {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .m-clock {
+      color: #f3d79b;
+      font-weight: bold;
+      letter-spacing: 1px;
+      font-size: 13px;
+    }
+    .m-clock.urgent {
+      color: #ff6262;
+      animation: pulseUrgent 0.8s infinite alternate;
+    }
+    .m-lamps {
+      display: flex;
+      gap: 4px;
+    }
+    .m-lamp {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #2f3530;
+      border: 1.5px solid #5e6660;
+    }
+    .m-lamp.lit {
+      background: var(--red);
+      border-color: #ff9c9c;
+      box-shadow: 0 0 6px rgba(215, 50, 50, 0.9);
+    }
+
+    /* Mobile segmented tabs */
+    .mobile-nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      flex-shrink: 0;
+      background: #232a25;
+      border-bottom: 2px solid #121614;
+    }
+    .mobile-nav-btn {
+      position: relative;
+      min-height: 40px;
+      padding: 6px 4px;
+      background: transparent;
+      color: #b7c0b5;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      border-bottom: 3px solid transparent;
+    }
+    .mobile-nav-btn.active {
+      color: #f5ecd6;
+      background: rgba(232, 223, 200, 0.08);
+      border-bottom-color: var(--brass);
+    }
+    .mobile-nav-btn .pin-dot {
+      display: none;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--amber);
+      margin-left: 5px;
+      vertical-align: middle;
+      box-shadow: 0 0 6px rgba(201, 138, 28, 0.9);
+    }
+    .mobile-nav-btn.has-pin-target .pin-dot {
+      display: inline-block;
+    }
+
+    /* Active contradiction pinning banner on mobile */
+    .mobile-pin-banner {
+      display: none;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 10px;
+      background: #3a2d12;
+      border-bottom: 1.5px solid var(--amber);
+      color: #f7e1aa;
+      font-size: 10.5px;
+      line-height: 1.25;
+    }
+    .mobile-pin-banner.show {
+      display: flex;
+    }
+    .m-pin-actions {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .m-pin-btn {
+      padding: 4px 8px;
+      font-size: 10px;
+      font-weight: bold;
+      border-radius: 2px;
+      background: var(--amber);
+      color: #1c1810;
+    }
+    .m-pin-btn.clear {
+      background: rgba(255,255,255,0.14);
+      color: #f7e1aa;
+    }
+
+    /* Show only the selected mobile panel, filling middle viewport cleanly */
     .desk-grid {
-      grid-template-columns: 1fr;
-      grid-template-rows: auto auto auto;
-      overflow-y: auto;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
+    .zone-binder,
+    .zone-desk,
     .zone-controls {
-      border-left: none;
-      border-top: 3px solid #141816;
+      display: none !important;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      border: none;
+    }
+    #screen-game[data-mobile-tab="binder"] .zone-binder {
+      display: flex !important;
+      padding: 8px;
+      padding-bottom: 14px;
+    }
+    #screen-game[data-mobile-tab="desk"] .zone-desk {
+      display: flex !important;
+    }
+    #screen-game[data-mobile-tab="log"] .zone-controls {
+      display: flex !important;
+      padding: 10px;
+      padding-bottom: 16px;
+    }
+
+    /* Hide desktop-only stamps & inspect box inside Log tab (they live in sticky bottom bar) */
+    .zone-controls .stamps-group,
+    .zone-controls .desktop-inspect-box {
+      display: none !important;
+    }
+    .zone-controls .citation-drawer {
+      min-height: 180px;
+    }
+
+    /* Comfortable mobile dossier layout */
+    .binder-rings {
+      display: none;
+    }
+    .binder-tab {
+      min-height: 36px;
+      font-size: 10.5px;
+    }
+    .desk-subbar {
+      height: 38px;
+      padding: 0 8px;
+    }
+    .desk-hint {
+      display: none;
+    }
+    .desk-view-pills {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .view-pill {
+      min-height: 28px;
+      font-size: 10px;
+      text-align: center;
+    }
+    .desk-surface {
+      padding: 8px;
+      -webkit-overflow-scrolling: touch;
     }
     .dossier-stage {
       grid-template-columns: 1fr;
+      gap: 10px;
+      padding-bottom: 12px;
     }
-    .topbar-pill.hide-sm {
-      display: none;
+    .doc-card.doc-map,
+    .doc-card.doc-telegram,
+    .doc-card.doc-seal {
+      transform: none;
+    }
+    .doc-drag-handle {
+      cursor: default;
+      touch-action: auto;
+    }
+    .tele-grid {
+      font-size: 12.5px;
+      gap: 6px 10px;
+    }
+    .tele-val {
+      padding: 3px 5px;
+      min-height: 26px;
+    }
+    .dir-block {
+      padding: 9px 10px;
+      font-size: 11.5px;
+    }
+    .verdict-imprint {
+      font-size: 26px;
+      padding: 6px 16px;
+      top: 32%;
+    }
+
+    /* Sticky bottom stamp bar */
+    .mobile-stamp-bar {
+      display: grid;
+      grid-template-columns: 56px 1fr 1fr 1fr;
+      gap: 6px;
+      flex-shrink: 0;
+      padding: 7px 8px calc(8px + env(safe-area-inset-bottom));
+      background: linear-gradient(180deg, #272e29 0%, #171c19 100%);
+      border-top: 2px solid #0f1210;
+      z-index: 60;
+    }
+    .m-bar-btn {
+      min-height: 46px;
+      border-radius: 3px;
+      border: 2px solid #121513;
+      font-weight: 900;
+      font-size: 11px;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+    }
+    .m-bar-btn:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+    .m-bar-btn:disabled {
+      opacity: 0.45;
+    }
+    .m-bar-btn.inspect {
+      background: #333c36;
+      color: var(--paper);
+      border-color: #656e67;
+      font-size: 8.5px;
+      letter-spacing: 0.4px;
+    }
+    .m-bar-btn.inspect.active {
+      background: var(--amber);
+      color: #1c1810;
+      border-color: #f7db9e;
+    }
+    .m-bar-btn.approve {
+      background: linear-gradient(180deg, #357c5d, var(--green));
+      color: #eef5e9;
+      box-shadow: 0 3px 0 #153828;
+    }
+    .m-bar-btn.deny {
+      background: linear-gradient(180deg, #c93737, var(--red));
+      color: #fdf2ee;
+      box-shadow: 0 3px 0 #591111;
+    }
+    .m-bar-btn.flag {
+      background: linear-gradient(180deg, #dda02a, var(--amber));
+      color: #1f1708;
+      box-shadow: 0 3px 0 #664207;
+    }
+    .m-bar-btn small {
+      font-size: 8px;
+      font-weight: bold;
+      opacity: 0.85;
+      letter-spacing: 0.3px;
+    }
+
+    /* Disable floating mouse loupe on mobile viewports too */
+    #mag-ring,
+    body.inspect-mode #mag-ring.mag-visible {
+      display: none !important;
+    }
+
+    /* Citation feedback banner floats cleanly above sticky bottom bar across all tabs */
+    .citation-banner {
+      bottom: calc(74px + env(safe-area-inset-bottom));
+      transform: translate(-50%, calc(100% + 120px));
+      width: calc(100vw - 16px);
+      font-size: 10.5px;
+      padding: 8px 10px;
+      z-index: 120;
+    }
+
+    /* Title screen & modals on phones */
+    #screen-title {
+      padding: 20px 14px;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+    .title-dossier {
+      padding: 40px 20px 20px;
+      transform: none;
+      animation: none;
+      width: 100%;
+      max-width: 440px;
+    }
+    .title-stamp-classified {
+      top: 12px;
+      right: 12px;
+      font-size: 9.5px;
+      padding: 2px 6px;
+      transform: rotate(6deg);
+    }
+    .title-actions {
+      grid-template-columns: 1fr;
+    }
+    .btn-bureau {
+      min-height: 44px;
+    }
+    .modal-card {
+      padding: 18px 16px;
+      max-height: 88dvh;
+    }
+    .modal-actions {
+      flex-direction: column;
+    }
+    .modal-actions .btn-bureau {
+      width: 100%;
+    }
+    .shift-row {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+    .shift-row .btn-bureau {
+      width: 100%;
     }
   }
 </style>
@@ -1431,11 +1822,11 @@
       <button id="btn-title-audio" class="btn-bureau muted" style="grid-column: 1 / -1;">Audio: On</button>
     </div>
   </div>
-  <div class="title-footer">Sector 7 • Cold War Cartographic Verification • v1.0</div>
+  <div class="title-footer">Sector 7 • Cold War Cartographic Verification • v1.1</div>
 </section>
 
 <!-- ================= ACTIVE GAME SCREEN ================= -->
-<section id="screen-game" class="screen">
+<section id="screen-game" class="screen" data-mobile-tab="desk">
   <header class="topbar">
     <div class="topbar-left">
       <span class="topbar-brand">ARCHIVE 1989</span>
@@ -1444,12 +1835,41 @@
       <span class="topbar-pill hide-sm" id="hud-salary-label">PAY: $0</span>
     </div>
     <div class="topbar-right">
-      <button class="topbar-btn" id="btn-game-guide">Guide (?)</button>
-      <button class="topbar-btn" id="btn-game-audio">Audio: On</button>
-      <button class="topbar-btn" id="btn-game-pause">Pause (P)</button>
-      <button class="topbar-btn" id="btn-game-menu">Menu</button>
+      <button class="topbar-btn" id="btn-game-guide" aria-label="Guide">?<span class="btn-label-long"> Guide</span></button>
+      <button class="topbar-btn" id="btn-game-audio" aria-label="Toggle Audio"><span class="btn-label-long">Audio: </span><span id="hud-audio-state">On</span></button>
+      <button class="topbar-btn" id="btn-game-pause" aria-label="Pause">II<span class="btn-label-long"> Pause</span></button>
+      <button class="topbar-btn" id="btn-game-menu" aria-label="Menu">Menu</button>
     </div>
   </header>
+
+  <!-- Mobile live status strip -->
+  <div class="mobile-status-strip">
+    <div class="m-stat"><span class="m-clock" id="m-hud-clock">03:00</span></div>
+    <div class="m-stat"><span id="m-hud-quota">0/4</span> • <span id="m-hud-pay">$0</span></div>
+    <div class="m-stat">
+      <div class="m-lamps" aria-label="Strikes">
+        <div class="m-lamp" id="m-lamp-1"></div>
+        <div class="m-lamp" id="m-lamp-2"></div>
+        <div class="m-lamp" id="m-lamp-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile tab switcher -->
+  <nav class="mobile-nav-tabs" aria-label="Desk sections">
+    <button class="mobile-nav-btn" data-mobile-target="binder">Binder<span class="pin-dot"></span></button>
+    <button class="mobile-nav-btn active" data-mobile-target="desk">Dossier<span class="pin-dot"></span></button>
+    <button class="mobile-nav-btn" data-mobile-target="log">Log</button>
+  </nav>
+
+  <!-- Mobile contradiction pinning bar -->
+  <div class="mobile-pin-banner" id="mobile-pin-banner">
+    <span id="mobile-pin-text">Selected item</span>
+    <div class="m-pin-actions">
+      <button class="m-pin-btn" id="mobile-pin-go">Open Binder</button>
+      <button class="m-pin-btn clear" id="mobile-pin-clear" aria-label="Clear selection">✕</button>
+    </div>
+  </div>
 
   <main class="desk-grid" id="desk-grid">
     <!-- LEFT: REFERENCE BINDER -->
@@ -1550,8 +1970,6 @@
           <div class="verdict-imprint" id="verdict-imprint">APPROVE</div>
         </div>
       </div>
-
-      <div class="citation-banner" id="citation-banner"></div>
     </section>
 
     <!-- RIGHT: CONTROLS, CLOCK, STAMPS, CITATION DRAWER -->
@@ -1584,7 +2002,7 @@
         </div>
       </div>
 
-      <div class="panel-box" style="display:flex; flex-direction:column; gap:6px;">
+      <div class="panel-box desktop-inspect-box" style="display:flex; flex-direction:column; gap:6px;">
         <button class="btn-inspect" id="btn-inspect" title="Toggle Magnifying Glass / Hotspot Brackets (I)">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <circle cx="11" cy="11" r="7"></circle>
@@ -1629,6 +2047,22 @@
       </div>
     </aside>
   </main>
+
+  <!-- Mobile sticky thumb-friendly stamp bar -->
+  <footer class="mobile-stamp-bar" aria-label="Stamps">
+    <button class="m-bar-btn inspect" id="m-btn-inspect" aria-label="Toggle Inspect Mode">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <circle cx="11" cy="11" r="7"></circle>
+        <line x1="16.5" y1="16.5" x2="21.5" y2="21.5"></line>
+      </svg>
+      INSP
+    </button>
+    <button class="m-bar-btn approve" id="m-stamp-approve">APPROVE<small>MATCH</small></button>
+    <button class="m-bar-btn deny" id="m-stamp-deny">DENY<small>CLERICAL</small></button>
+    <button class="m-bar-btn flag" id="m-stamp-flag">FLAG<small>FORGERY</small></button>
+  </footer>
+
+  <div class="citation-banner" id="citation-banner"></div>
 </section>
 
 <!-- ================= SHIFT SELECT MODAL ================= -->
@@ -2231,6 +2665,7 @@
         const ring = closed ? '#5e0e0e' : '#183b2b';
         return `
           <g data-ref="${p}:map_${refId}" class="map-hotspot">
+            <circle cx="${cp.x}" cy="${cp.y}" r="18" fill="transparent"/>
             <rect x="${cp.x - 7}" y="${cp.y - 7}" width="14" height="14" rx="2" fill="${fill}" stroke="${ring}" stroke-width="1.5"/>
             ${closed
               ? `<line x1="${cp.x - 4}" y1="${cp.y - 4}" x2="${cp.x + 4}" y2="${cp.y + 4}" stroke="#fff" stroke-width="1.8"/><line x1="${cp.x + 4}" y1="${cp.y - 4}" x2="${cp.x - 4}" y2="${cp.y + 4}" stroke="#fff" stroke-width="1.8"/>`
@@ -2364,22 +2799,27 @@
 
         <!-- CITIES -->
         <g data-ref="${p}:map_mirn">
+          <circle cx="96" cy="104" r="16" fill="transparent"/>
           <rect x="91" y="99" width="10" height="10" fill="#1c1c1a" stroke="#e8dfc8" stroke-width="1.2"/>
           <text x="96" y="92" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1c1c1a" font-family="Courier New, monospace">${cityName('mirn', 'MIRN')}</text>
         </g>
         <g data-ref="${p}:map_breg">
+          <circle cx="165" cy="168" r="16" fill="transparent"/>
           <circle cx="165" cy="168" r="4.5" fill="#1c1c1a" stroke="#e8dfc8" stroke-width="1"/>
           <text x="165" y="156" text-anchor="middle" font-size="10" font-weight="bold" fill="#1c1c1a" font-family="Courier New, monospace">${cityName('breg', 'BREG')}</text>
         </g>
         <g data-ref="${p}:map_kord">
+          <circle cx="348" cy="128" r="16" fill="transparent"/>
           <circle cx="348" cy="128" r="4.8" fill="#1c1c1a" stroke="#e8dfc8" stroke-width="1"/>
           <text x="348" y="116" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1c1c1a" font-family="Courier New, monospace">${cityName('kord', 'KORD')}</text>
         </g>
         <g data-ref="${p}:map_vilna">
+          <circle cx="482" cy="256" r="18" fill="transparent"/>
           <rect x="477" y="251" width="10" height="10" fill="#1c1c1a" stroke="#e8dfc8" stroke-width="1.2"/>
           <text x="482" y="276" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1c1c1a" font-family="Courier New, monospace">${cityName('vilna', 'PORT VILNA')}</text>
         </g>
         <g data-ref="${p}:map_selin">
+          <circle cx="124" cy="332" r="16" fill="transparent"/>
           <rect x="119" y="327" width="10" height="10" fill="#1c1c1a" stroke="#e8dfc8" stroke-width="1.2"/>
           <text x="124" y="352" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1c1c1a" font-family="Courier New, monospace">${cityName('selin', 'SELIN')}</text>
         </g>
@@ -3079,6 +3519,16 @@
         document.querySelectorAll('.sel-linked').forEach(el => el.classList.remove('sel-linked'));
       },
 
+      clearSelection() {
+        selectedCourierRef = null;
+        selectedRefRef = null;
+        clearVisualSelection();
+      },
+
+      getSelectionState() {
+        return { courier: selectedCourierRef, ref: selectedRefRef };
+      },
+
       getLinkedCount() {
         return linkedPairs.length;
       },
@@ -3127,6 +3577,7 @@
             clearVisualSelection();
             selectedCourierRef = null;
             selectedRefRef = null;
+            onStatus(null, linkedPairs.length > 0);
           }, 320);
         } else {
           const pretty = refStr.split(':')[1].replace(/_/g, ' ').toUpperCase();
@@ -3189,7 +3640,12 @@
     function syncAudioButtons() {
       const label = AUDIO.isMuted() ? 'Audio: Off' : 'Audio: On';
       $('btn-title-audio').textContent = label;
-      $('btn-game-audio').textContent = label;
+      const shortState = $('hud-audio-state');
+      if (shortState) {
+        shortState.textContent = AUDIO.isMuted() ? 'Off' : 'On';
+      } else {
+        $('btn-game-audio').textContent = label;
+      }
     }
 
     function toggleAudio() {
@@ -3241,9 +3697,53 @@
     function renderClock() {
       const m = Math.floor(state.timeLeft / 60);
       const s = state.timeLeft % 60;
+      const txt = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
       const el = $('hud-clock');
-      el.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      el.textContent = txt;
       el.classList.toggle('urgent', state.timeLeft <= 30);
+      const mEl = $('m-hud-clock');
+      if (mEl) {
+        mEl.textContent = txt;
+        mEl.classList.toggle('urgent', state.timeLeft <= 30);
+      }
+    }
+
+    function switchMobileTab(tab) {
+      $('screen-game').dataset.mobileTab = tab;
+      document.querySelectorAll('.mobile-nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.mobileTarget === tab);
+      });
+      AUDIO.playPageFlip();
+    }
+
+    function syncMobilePinBanner() {
+      const sel = INSPECTOR.getSelectionState();
+      const banner = $('mobile-pin-banner');
+      const binderBtn = document.querySelector('.mobile-nav-btn[data-mobile-target="binder"]');
+      const deskBtn = document.querySelector('.mobile-nav-btn[data-mobile-target="desk"]');
+      if (!banner) return;
+
+      if (sel.courier && !sel.ref) {
+        const pretty = sel.courier.split(':')[1].replace(/_/g, ' ').toUpperCase();
+        $('mobile-pin-text').textContent = `PIN: [${pretty}] — tap matching Binder rule`;
+        $('mobile-pin-go').textContent = 'Binder';
+        $('mobile-pin-go').dataset.goTab = 'binder';
+        banner.classList.add('show');
+        if (binderBtn) binderBtn.classList.add('has-pin-target');
+        if (deskBtn) deskBtn.classList.remove('has-pin-target');
+      } else if (sel.ref && !sel.courier) {
+        const pretty = sel.ref.split(':')[1].replace(/_/g, ' ').toUpperCase();
+        $('mobile-pin-text').textContent = `PIN: [${pretty}] — tap Courier item`;
+        $('mobile-pin-go').textContent = 'Dossier';
+        $('mobile-pin-go').dataset.goTab = 'desk';
+        banner.classList.add('show');
+        if (deskBtn) deskBtn.classList.add('has-pin-target');
+        if (binderBtn) binderBtn.classList.remove('has-pin-target');
+      } else {
+        banner.classList.remove('show');
+        if (binderBtn) binderBtn.classList.remove('has-pin-target');
+        if (deskBtn) deskBtn.classList.remove('has-pin-target');
+      }
     }
 
     /* ---------- Typewriter ---------- */
@@ -3495,6 +3995,7 @@
       `;
 
       renderHUD();
+      syncMobilePinBanner();
       setStampButtonsDisabled(false);
     }
 
@@ -3502,6 +4003,9 @@
       $('stamp-approve').disabled = dis;
       $('stamp-deny').disabled = dis;
       $('stamp-flag').disabled = dis;
+      $('m-stamp-approve').disabled = dis;
+      $('m-stamp-deny').disabled = dis;
+      $('m-stamp-flag').disabled = dis;
     }
 
     function renderHUD() {
@@ -3510,16 +4014,21 @@
       const done = state.results.length;
       const correctCount = state.results.filter(r => r.correct).length;
       const acc = done ? Math.round((correctCount / done) * 100) : null;
+      const pay = STORAGE.get().totalSalary + state.shiftSalary;
 
       $('hud-shift-label').textContent = `SHIFT ${sh.num}: ${sh.title.toUpperCase()}`;
       $('hud-date-label').textContent = sh.dateLabel;
-      $('hud-salary-label').textContent = `PAY: $${STORAGE.get().totalSalary + state.shiftSalary}`;
+      $('hud-salary-label').textContent = `PAY: $${pay}`;
       $('hud-quota').textContent = `${done} / ${total}`;
       $('hud-acc-mini').textContent = acc === null ? 'ACC: --%' : `ACC: ${acc}%`;
       $('hud-strike-text').textContent = `${state.strikes} / ${CONFIG.MAX_STRIKES} MAX`;
 
+      if ($('m-hud-quota')) $('m-hud-quota').textContent = `${done}/${total}`;
+      if ($('m-hud-pay')) $('m-hud-pay').textContent = `$${pay}`;
+
       for (let i = 1; i <= 3; i++) {
         $('lamp-' + i).classList.toggle('lit', i <= state.strikes);
+        if ($('m-lamp-' + i)) $('m-lamp-' + i).classList.toggle('lit', i <= state.strikes);
       }
 
       const pips = getCases().map((c, idx) => {
@@ -3574,6 +4083,10 @@
       closeModal('modal-guide');
 
       showScreen('game');
+      $('screen-game').dataset.mobileTab = 'desk';
+      document.querySelectorAll('.mobile-nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.mobileTarget === 'desk');
+      });
       switchBinderTab(shiftNum >= 2 ? 'directives' : 'atlas');
       renderBinder();
       renderActiveCase();
@@ -3752,6 +4265,7 @@
       state.inspectMode = !state.inspectMode;
       document.body.classList.toggle('inspect-mode', state.inspectMode);
       $('btn-inspect').classList.toggle('active', state.inspectMode);
+      if ($('m-btn-inspect')) $('m-btn-inspect').classList.toggle('active', state.inspectMode);
       if (!state.inspectMode) $('mag-ring').classList.remove('mag-visible');
       AUDIO.playPageFlip();
     }
@@ -3772,6 +4286,7 @@
 
       document.querySelectorAll('.doc-drag-handle').forEach(handle => {
         handle.addEventListener('pointerdown', e => {
+          if (window.innerWidth <= 720) return;
           const card = $(handle.dataset.drag);
           if (!card) return;
           card.style.zIndex = ++zCounter;
@@ -3871,16 +4386,34 @@
         };
       });
 
-      // Inspect & Stamps
+      // Inspect & Stamps (desktop + mobile sticky bar)
       $('btn-inspect').onclick = toggleInspectMode;
       $('stamp-approve').onclick = () => issueStamp('APPROVE');
       $('stamp-deny').onclick = () => issueStamp('DENY');
       $('stamp-flag').onclick = () => issueStamp('FLAG');
+      $('m-btn-inspect').onclick = toggleInspectMode;
+      $('m-stamp-approve').onclick = () => issueStamp('APPROVE');
+      $('m-stamp-deny').onclick = () => issueStamp('DENY');
+      $('m-stamp-flag').onclick = () => issueStamp('FLAG');
 
-      // Magnifying ring follow pointer only over desk / reference binder
+      // Mobile section tab switcher & pin jump bar
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        btn.onclick = () => switchMobileTab(btn.dataset.mobileTarget);
+      });
+      $('mobile-pin-go').onclick = () => {
+        const targetTab = $('mobile-pin-go').dataset.goTab || 'binder';
+        switchMobileTab(targetTab);
+      };
+      $('mobile-pin-clear').onclick = () => {
+        INSPECTOR.clearSelection();
+        syncMobilePinBanner();
+        $('evidence-status').textContent = 'Click a Courier item + Binder rule to pin a contradiction (+$15).';
+      };
+
+      // Magnifying ring follow pointer only over desk / reference binder on desktop
       document.addEventListener('pointermove', e => {
         const ring = $('mag-ring');
-        if (!state.inspectMode || !e.target.closest('.zone-desk, .zone-binder')) {
+        if (!state.inspectMode || window.innerWidth <= 720 || !e.target.closest('.zone-desk, .zone-binder')) {
           ring.classList.remove('mag-visible');
           return;
         }
@@ -3905,10 +4438,14 @@
             $('evidence-status').textContent = `EVIDENCE PINNED! Stamp correctly for +$${CONFIG.EVIDENCE_BONUS} bonus.`;
             appendDrawerItem(`<b>PINNED</b>: ${match[0].split(':')[1]} ↔ ${match[1].split(':')[1]} (+$${CONFIG.EVIDENCE_BONUS})`, 'pin');
             showBanner('info', 'CONTRADICTION PINNED', `Evidence linked! Stamp correctly to earn +$${CONFIG.EVIDENCE_BONUS}.`, 2100);
+            syncMobilePinBanner();
           },
           (msg, isLinked) => {
-            $('evidence-status').classList.toggle('linked', !!isLinked);
-            $('evidence-status').textContent = msg;
+            if (msg !== null) {
+              $('evidence-status').classList.toggle('linked', !!isLinked);
+              $('evidence-status').textContent = msg;
+            }
+            syncMobilePinBanner();
           }
         );
       });
@@ -3969,7 +4506,7 @@
 
 <!-- Knice Studios GameHub Return Link -->
 <style>
-  .ks-hub-return{position:fixed;bottom:10px;left:10px;z-index:2147483000;display:inline-flex;align-items:center;gap:4px;padding:4px 6px 4px 10px;border-radius:999px;background:rgba(11,15,25,0.78);border:1px solid rgba(255,255,255,0.16);color:#e2e8f0;font:600 11px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;opacity:0.55;transition:opacity .15s ease,border-color .15s ease;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(0,0,0,0.35);}
+  .ks-hub-return{position:fixed;bottom:10px;left:10px;z-index:2147483000;display:inline-flex;align-items:center;gap:4px;padding:4px 6px 4px 10px;border-radius:999px;background:rgba(11,15,25,0.78);border:1px solid rgba(255,255,255,0.16);color:#e2e8f0;font:600 11px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;opacity:0.55;transition:opacity .15s ease,border-color .15s ease;box-shadow:0 4px 14px rgba(0,0,0,0.35);}
   .ks-hub-return:hover,.ks-hub-return:focus-within{opacity:1;border-color:rgba(56,189,248,0.55);}
   .ks-hub-return a{color:#e2e8f0;text-decoration:none;white-space:nowrap;}
   .ks-hub-return a:hover,.ks-hub-return a:focus-visible{color:#38bdf8;outline:none;}
