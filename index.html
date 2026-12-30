@@ -9312,15 +9312,70 @@ color: var(--text-muted);
     let lastAmbientKey = '';
     let cachedParticleRgb = '56, 189, 248';
 
+    const HUB_THEME_PALETTES = {
+      gold: {
+        color: '#f59e0b',
+        rgb: '245, 158, 11',
+        bgGrad: 'radial-gradient(ellipse at 70% 25%, rgba(245, 158, 11, 0.24) 0%, rgba(120, 53, 15, 0.14) 48%, #090704 86%)'
+      },
+      minimal: {
+        color: '#94a3b8',
+        rgb: '148, 163, 184',
+        bgGrad: 'radial-gradient(ellipse at 65% 25%, rgba(148, 163, 184, 0.14) 0%, rgba(30, 41, 59, 0.12) 48%, #0d1117 88%)'
+      }
+    };
+
+    function hexToRgbTuple(hex) {
+      const clean = String(hex || '').replace('#', '').trim();
+      if (/^[0-9a-fA-F]{3}$/.test(clean)) {
+        return [
+          parseInt(clean[0] + clean[0], 16),
+          parseInt(clean[1] + clean[1], 16),
+          parseInt(clean[2] + clean[2], 16)
+        ].join(', ');
+      }
+      if (/^[0-9a-fA-F]{6}$/.test(clean)) {
+        return [
+          parseInt(clean.slice(0, 2), 16),
+          parseInt(clean.slice(2, 4), 16),
+          parseInt(clean.slice(4, 6), 16)
+        ].join(', ');
+      }
+      return null;
+    }
+
     function triggerAmbientCrossfade() {
       const game = GAMES.find(g => g.id === launcherState.activeGameId);
       if (!game) return;
 
-      const bgGrad = (launcherState.accentLock && ACCENT_GRADIENTS[launcherState.accentLock]) || game.bgGradient;
-      const activeColor = launcherState.accentLock || game.accentColor;
-      const activeRgb = (launcherState.accentLock && ACCENT_RGBS[launcherState.accentLock]) || game.accentRgb;
+      const themePreset = HUB_THEME_PALETTES[launcherState.hubTheme] || null;
+      const activeMod = (typeof loadCommunityMods === 'function')
+        ? loadCommunityMods().find(m => m && m.enabled && m.theme && m.theme.accentColor)
+        : null;
+      const modColor = activeMod ? activeMod.theme.accentColor : null;
+      const modRgb = modColor ? hexToRgbTuple(modColor) : null;
+
+      let activeColor, activeRgb, bgGrad;
+      if (modColor && modRgb) {
+        activeColor = modColor;
+        activeRgb = modRgb;
+        bgGrad = `radial-gradient(ellipse at 70% 25%, rgba(${modRgb}, 0.22) 0%, rgba(${modRgb}, 0.08) 48%, #030712 86%)`;
+      } else if (launcherState.accentLock) {
+        activeColor = launcherState.accentLock;
+        activeRgb = ACCENT_RGBS[launcherState.accentLock] || game.accentRgb;
+        bgGrad = ACCENT_GRADIENTS[launcherState.accentLock] || game.bgGradient;
+      } else if (themePreset) {
+        activeColor = themePreset.color;
+        activeRgb = themePreset.rgb;
+        bgGrad = themePreset.bgGrad;
+      } else {
+        activeColor = game.accentColor;
+        activeRgb = game.accentRgb;
+        bgGrad = game.bgGradient;
+      }
+
       cachedParticleRgb = activeRgb || '56, 189, 248';
-      const ambientKey = `${activeColor}|${activeRgb}|${bgGrad}`;
+      const ambientKey = `${launcherState.hubTheme || 'cyber'}|${activeColor}|${activeRgb}|${bgGrad}`;
       if (ambientKey === lastAmbientKey) return;
       lastAmbientKey = ambientKey;
 
@@ -12785,9 +12840,9 @@ color: var(--text-muted);
     }
 
     function applyActiveModTheme() {
-      const active = loadCommunityMods().find(m => m.enabled && m.theme && m.theme.accentColor);
-      if (active && active.theme.accentColor) {
-        document.documentElement.style.setProperty('--accent-color', active.theme.accentColor);
+      lastAmbientKey = '';
+      if (typeof triggerAmbientCrossfade === 'function') {
+        triggerAmbientCrossfade();
       }
     }
 
@@ -12822,6 +12877,7 @@ color: var(--text-muted);
       },
       remove(id) {
         saveCommunityMods(loadCommunityMods().filter(x => x.id !== id));
+        applyActiveModTheme();
       }
     };
 
