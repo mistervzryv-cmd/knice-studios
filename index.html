@@ -5731,12 +5731,12 @@ color: var(--text-muted);
                 <li><a class="ks-footer-link" href="./knice-bank/">Knice Bank</a></li>
                 <li><a class="ks-footer-link" href="./omnichess/">OmniChess</a></li>
                 <li><a class="ks-footer-link" href="./frontline-1944/">Frontline 1944</a></li>
+                <li><a class="ks-footer-link" href="./frontline-spearhead/">Frontline 1944: Spearhead</a></li>
                 <li><a class="ks-footer-link" href="./hegemony-sands-of-fate/">Hegemony: Sands of Fate</a></li>
                 <li><a class="ks-footer-link" href="./fracture-of-empires/">Fracture of Empires</a></li>
                 <li><a class="ks-footer-link" href="./dead-reckoning/">Dead Reckoning: Strait Pilot</a></li>
                 <li><a class="ks-footer-link" href="./archive-1989/">Archive 1989</a></li>
                 <li><a class="ks-footer-link" href="./orbital-foundry/">Orbital Foundry</a></li>
-                <li><a class="ks-footer-link" href="./frontline-spearhead/">Frontline 1944: Spearhead</a></li>
               </ul>
             </div>
 
@@ -7252,6 +7252,68 @@ color: var(--text-muted);
         ]
       },
       {
+        id: 'spearhead',
+        title: 'Frontline 1944: Spearhead',
+        shortName: 'Spearhead 3D',
+        icon: '🎯',
+        category: 'Action',
+        genres: ['Action', 'RTS', 'Simulation'],
+        genreTag: '3D FPS Squad & Armor Combat',
+        accentColor: '#4ade80',
+        accentRgb: '74, 222, 128',
+        bgGradient: 'radial-gradient(ellipse at 74% 28%, rgba(74, 222, 128, 0.24) 0%, rgba(161, 130, 56, 0.16) 46%, #060b07 86%)',
+        badge: 'v2.0 3D SPEARHEAD',
+        desc: 'Three.js r128 3D WW2 FPS with Enlisted-style 4-soldier AI squad switching, drivable tanks, turrets, radio binoculars, weather & factions, and PeerJS P2P 1v1.',
+        synopsis: 'Drop onto three low-poly WW2 battlefields—Sawmill, Trench Line, and Hill 104—in full 3D first-person combat powered by Three.js r128. Lead a 4-soldier AI squad with instant Enlisted-style switching, crew heavy/scout tanks and emplaced turrets, call artillery and smoke via radio binoculars, upgrade your Armory, and battle online in PeerJS P2P 1v1.',
+        synopsisRu: 'Сражайтесь на трёх трёхмерных полях боя Второй мировой — Лесопилка, Линия окопов и Высота 104 — на движке Three.js r128. Управляйте отрядом из 4 бойцов с мгновенным переключением в стиле Enlisted, садитесь в танки и турели, вызывайте арту и дым через бинокль, прокачивайте арсенал и играйте 1 на 1 по P2P (PeerJS).',
+        tags: ['Three.js 3D', 'FPS + Squads', 'Tanks', 'P2P 1v1', 'EN / RU'],
+        requiresLandscape: true,
+        techInfo: {
+          engine: 'Three.js r128 WebGL 3D FPS',
+          releaseState: 'Release v2.0',
+          developer: 'Knice Tactical Labs',
+          input: 'Keyboard, Mouse & Touch'
+        },
+        specs: [
+          { icon: '🗺️', title: '3 Maps: Sawmill, Trench Line, Hill 104', desc: 'Distinct low-poly 3D terrain, trenches, cover, weather presets & 5 capture sectors (A–E)' },
+          { icon: '🪖', title: '3 Classes & 4-Soldier AI Squad', desc: 'Assault, Gunner & Sniper with Enlisted-style instant squadmate switching on death or command' },
+          { icon: '🛡️', title: 'Tanks, Turrets & Radio Binoculars', desc: 'Drive heavy/scout armor with coax MG, man emplaced turrets & call artillery/smoke barrages' },
+          { icon: '⚔️', title: 'Armory, Weather & PeerJS P2P 1v1', desc: 'Persistent rank/upgrade progression, dynamic factions/weather & zero-backend WebRTC 1v1' }
+        ],
+        svg: `<svg viewBox="0 0 320 145" width="100%" height="100%">
+          <defs>
+            <linearGradient id="spSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1a2416"/>
+              <stop offset="58%" stop-color="#2c3522"/>
+              <stop offset="100%" stop-color="#0d130e"/>
+            </linearGradient>
+            <radialGradient id="spSun" cx="72%" cy="32%" r="48%">
+              <stop offset="0%" stop-color="#f5cd79" stop-opacity="0.34"/>
+              <stop offset="55%" stop-color="#4ade80" stop-opacity="0.14"/>
+              <stop offset="100%" stop-color="#090e09" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="320" height="145" fill="url(#spSky)"/>
+          <rect width="320" height="145" fill="url(#spSun)"/>
+          <polygon points="0,110 58,76 118,96 178,68 242,88 320,64 320,145 0,145" fill="#182217"/>
+          <polygon points="0,122 86,98 156,112 224,90 320,104 320,145 0,145" fill="#111811"/>
+          <polygon points="118,100 184,96 196,108 112,110" fill="#3a4a2e" stroke="#4ade80" stroke-width="1"/>
+          <polygon points="134,88 172,88 178,98 128,98" fill="#4b5d3b" stroke="#86efac" stroke-width="0.9"/>
+          <rect x="172" y="90" width="38" height="4" rx="1" fill="#d4af37"/>
+          <circle cx="242" cy="74" r="24" fill="none" stroke="rgba(74,222,128,0.42)" stroke-width="1" stroke-dasharray="4,3"/>
+          <line x1="214" y1="74" x2="270" y2="74" stroke="rgba(245,205,121,0.55)" stroke-width="0.9"/>
+          <line x1="242" y1="46" x2="242" y2="102" stroke="rgba(245,205,121,0.55)" stroke-width="0.9"/>
+          <circle cx="242" cy="74" r="3" fill="#f5cd79"/>
+          <rect x="178" y="11" width="130" height="18" rx="4" fill="rgba(74,222,128,0.18)" stroke="rgba(74,222,128,0.5)" stroke-width="0.8"/>
+          <text x="187" y="23" fill="#dcfce7" font-family="monospace" font-size="8.6" font-weight="bold">SPEARHEAD 3D v2.0</text>
+        </svg>`,
+        defaultUrl: './frontline-spearhead/',
+        defaultTitle: 'Frontline 1944: Spearhead (3D FPS)',
+        versions: [
+          { url: './frontline-spearhead/', label: '2.0.0 (3D FPS, 4-Soldier Squads, Armor & PeerJS P2P)', category: 'latest', badge: 'Active Master' }
+        ]
+      },
+      {
         id: 'ancient4x',
         title: 'Fracture of Empires',
         shortName: 'Fracture of Empires',
@@ -8003,68 +8065,6 @@ color: var(--text-muted);
         versions: [
           { url: './orbital-foundry/', label: '1.1.0 (Mobile Viewport, Touch Controls & 6-DOF Docking)', category: 'latest', badge: 'Active Master' },
           { url: './orbital-foundry/orbital_foundry_1_0.html', label: '1.0.0 (Initial Release — Three.js 6-DOF Docking & 5 Missions)', category: 'archive', badge: 'Stable' }
-        ]
-      },
-      {
-        id: 'spearhead',
-        title: 'Frontline 1944: Spearhead',
-        shortName: 'Spearhead 3D',
-        icon: '🎯',
-        category: 'Action',
-        genres: ['Action', 'RTS', 'Simulation'],
-        genreTag: '3D FPS Squad & Armor Combat',
-        accentColor: '#4ade80',
-        accentRgb: '74, 222, 128',
-        bgGradient: 'radial-gradient(ellipse at 74% 28%, rgba(74, 222, 128, 0.24) 0%, rgba(161, 130, 56, 0.16) 46%, #060b07 86%)',
-        badge: 'v2.0 3D SPEARHEAD',
-        desc: 'Three.js r128 3D WW2 FPS with Enlisted-style 4-soldier AI squad switching, drivable tanks, turrets, radio binoculars, weather & factions, and PeerJS P2P 1v1.',
-        synopsis: 'Drop onto three low-poly WW2 battlefields—Sawmill, Trench Line, and Hill 104—in full 3D first-person combat powered by Three.js r128. Lead a 4-soldier AI squad with instant Enlisted-style switching, crew heavy/scout tanks and emplaced turrets, call artillery and smoke via radio binoculars, upgrade your Armory, and battle online in PeerJS P2P 1v1.',
-        synopsisRu: 'Сражайтесь на трёх трёхмерных полях боя Второй мировой — Лесопилка, Линия окопов и Высота 104 — на движке Three.js r128. Управляйте отрядом из 4 бойцов с мгновенным переключением в стиле Enlisted, садитесь в танки и турели, вызывайте арту и дым через бинокль, прокачивайте арсенал и играйте 1 на 1 по P2P (PeerJS).',
-        tags: ['Three.js 3D', 'FPS + Squads', 'Tanks', 'P2P 1v1', 'EN / RU'],
-        requiresLandscape: true,
-        techInfo: {
-          engine: 'Three.js r128 WebGL 3D FPS',
-          releaseState: 'Release v2.0',
-          developer: 'Knice Tactical Labs',
-          input: 'Keyboard, Mouse & Touch'
-        },
-        specs: [
-          { icon: '🗺️', title: '3 Maps: Sawmill, Trench Line, Hill 104', desc: 'Distinct low-poly 3D terrain, trenches, cover, weather presets & 5 capture sectors (A–E)' },
-          { icon: '🪖', title: '3 Classes & 4-Soldier AI Squad', desc: 'Assault, Gunner & Sniper with Enlisted-style instant squadmate switching on death or command' },
-          { icon: '🛡️', title: 'Tanks, Turrets & Radio Binoculars', desc: 'Drive heavy/scout armor with coax MG, man emplaced turrets & call artillery/smoke barrages' },
-          { icon: '⚔️', title: 'Armory, Weather & PeerJS P2P 1v1', desc: 'Persistent rank/upgrade progression, dynamic factions/weather & zero-backend WebRTC 1v1' }
-        ],
-        svg: `<svg viewBox="0 0 320 145" width="100%" height="100%">
-          <defs>
-            <linearGradient id="spSky" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#1a2416"/>
-              <stop offset="58%" stop-color="#2c3522"/>
-              <stop offset="100%" stop-color="#0d130e"/>
-            </linearGradient>
-            <radialGradient id="spSun" cx="72%" cy="32%" r="48%">
-              <stop offset="0%" stop-color="#f5cd79" stop-opacity="0.34"/>
-              <stop offset="55%" stop-color="#4ade80" stop-opacity="0.14"/>
-              <stop offset="100%" stop-color="#090e09" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-          <rect width="320" height="145" fill="url(#spSky)"/>
-          <rect width="320" height="145" fill="url(#spSun)"/>
-          <polygon points="0,110 58,76 118,96 178,68 242,88 320,64 320,145 0,145" fill="#182217"/>
-          <polygon points="0,122 86,98 156,112 224,90 320,104 320,145 0,145" fill="#111811"/>
-          <polygon points="118,100 184,96 196,108 112,110" fill="#3a4a2e" stroke="#4ade80" stroke-width="1"/>
-          <polygon points="134,88 172,88 178,98 128,98" fill="#4b5d3b" stroke="#86efac" stroke-width="0.9"/>
-          <rect x="172" y="90" width="38" height="4" rx="1" fill="#d4af37"/>
-          <circle cx="242" cy="74" r="24" fill="none" stroke="rgba(74,222,128,0.42)" stroke-width="1" stroke-dasharray="4,3"/>
-          <line x1="214" y1="74" x2="270" y2="74" stroke="rgba(245,205,121,0.55)" stroke-width="0.9"/>
-          <line x1="242" y1="46" x2="242" y2="102" stroke="rgba(245,205,121,0.55)" stroke-width="0.9"/>
-          <circle cx="242" cy="74" r="3" fill="#f5cd79"/>
-          <rect x="178" y="11" width="130" height="18" rx="4" fill="rgba(74,222,128,0.18)" stroke="rgba(74,222,128,0.5)" stroke-width="0.8"/>
-          <text x="187" y="23" fill="#dcfce7" font-family="monospace" font-size="8.6" font-weight="bold">SPEARHEAD 3D v2.0</text>
-        </svg>`,
-        defaultUrl: './frontline-spearhead/',
-        defaultTitle: 'Frontline 1944: Spearhead (3D FPS)',
-        versions: [
-          { url: './frontline-spearhead/', label: '2.0.0 (3D FPS, 4-Soldier Squads, Armor & PeerJS P2P)', category: 'latest', badge: 'Active Master' }
         ]
       }
     ];
@@ -9978,7 +9978,7 @@ color: var(--text-muted);
 
     function launchFrontlineLatest() {
       switchGame('frontline');
-      selectVersion('./frontline-1944/', 'Frontline 1944: Total War (v4.1 Final)');
+      selectVersion('./frontline-1944/', 'Frontline 1944: Total War (v4.2 P2P)');
       launchActiveGame();
     }
 
