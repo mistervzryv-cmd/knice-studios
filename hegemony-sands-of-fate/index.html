@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -893,6 +893,19 @@
     }
   }
 </style>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+  <style>
+    .heg-p2p-pill{position:fixed;top:54px;left:50%;transform:translateX(-50%);z-index:2500;display:none;align-items:center;gap:8px;padding:5px 14px;border-radius:999px;background:rgba(16,13,9,0.92);border:1px solid rgba(212,175,55,0.55);color:#f3e5ab;font:700 12px/1.2 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,0.45);}
+    .heg-p2p-pill.visible{display:inline-flex;}
+    .heg-p2p-pill.my-turn{border-color:#22c55e;color:#bbf7d0;}
+    .heg-p2p-pill.waiting{border-color:#f59e0b;color:#fde68a;}
+    .heg-p2p-backdrop{position:fixed;inset:0;z-index:3500;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.72);padding:16px;}
+    .heg-p2p-backdrop.open{display:flex;}
+    .heg-p2p-card{width:100%;max-width:440px;background:#1a1510;border:1px solid rgba(212,175,55,0.5);border-radius:12px;padding:18px;color:#f3e5ab;box-shadow:0 20px 50px rgba(0,0,0,0.7);display:flex;flex-direction:column;gap:12px;font-family:system-ui,sans-serif;}
+    .heg-p2p-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+    .heg-p2p-input{flex:1 1 150px;background:#0e0b08;border:1px solid rgba(212,175,55,0.4);color:#fff;padding:8px 10px;border-radius:6px;font:700 13px monospace;}
+    .heg-p2p-status{font-size:12px;color:#cbd5e1;background:rgba(0,0,0,0.35);padding:8px 10px;border-radius:6px;border:1px solid rgba(255,255,255,0.08);}
+  </style>
 </head>
 <body>
 
@@ -956,6 +969,7 @@
       <span>📊 Инфо ▾</span>
     </button>
 
+    <button class="btn btn-sm" onclick="HEG_P2P.openModal()" id="top-p2p-btn" title="WebRTC P2P Multiplayer">👥 P2P</button>
     <button class="btn btn-sm" onclick="toggleLanguage()" id="top-lang-btn">🌐 EN</button>
     <button class="btn btn-sm" onclick="showMainMenu()" data-i18n="top.menu">☰</button>
   </div>
@@ -2846,6 +2860,7 @@ function enactEdict(type) {
    ============================================================================ */
 function endTurn() {
   if (gameState.gameOver) return;
+  if (window.HEG_P2P && window.HEG_P2P.interceptEndTurn()) return;
   cancelMarchMode();
   closeRadialMenu();
 
@@ -2896,7 +2911,7 @@ function processAITurns() {
   const playerProvsCount = getFactionProvinces(pId).length;
 
   gameState.factions.forEach(ai => {
-    if (!ai.alive || ai.isPlayer) return;
+    if (!ai.alive || ai.isPlayer || (window.HEG_P2P && window.HEG_P2P.isHumanFaction(ai.id))) return;
     const aiProvs = getFactionProvinces(ai.id);
     if (aiProvs.length === 0) {
       ai.alive = false;
@@ -3128,5 +3143,332 @@ window.onload = () => {
   <a href="../" title="Back to Knice Studios GameHub">← GameHub</a>
   <button type="button" aria-label="Hide GameHub link" title="Hide" onclick="this.parentElement.remove()">×</button>
 </div>
+
+<div class="heg-p2p-pill" id="heg-p2p-pill" onclick="HEG_P2P.openModal()">
+  <span id="heg-p2p-pill-txt">P2P</span>
+</div>
+
+<div class="heg-p2p-backdrop" id="heg-p2p-modal" onclick="if(event.target===this)HEG_P2P.closeModal()">
+  <div class="heg-p2p-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="margin:0;color:#d4af37;font-size:17px;">👥 Hegemony P2P Multiplayer (v1.3)</h3>
+      <button class="btn btn-sm" onclick="HEG_P2P.closeModal()">✕</button>
+    </div>
+    <div class="heg-p2p-status" id="heg-p2p-status">Offline — Host a room or enter a friend's HEGM-XXXX code.</div>
+    <div class="heg-p2p-row">
+      <input class="heg-p2p-input" id="heg-p2p-code" placeholder="HEGM-XXXX" maxlength="16" />
+      <button class="btn btn-primary btn-sm" onclick="HEG_P2P.host()">Host Room</button>
+      <button class="btn btn-sm" onclick="HEG_P2P.join()">Join →</button>
+    </div>
+    <div class="heg-p2p-row">
+      <button class="btn btn-sm" id="heg-p2p-copy" onclick="HEG_P2P.copyInvite()" style="display:none;">📋 Copy Invite URL</button>
+      <button class="btn btn-sm" id="heg-p2p-leave" onclick="HEG_P2P.disconnect()" style="display:none;color:#f87171;">Leave Room</button>
+    </div>
+    <div style="font-size:11px;color:#94a3b8;line-height:1.45;">
+      Turn-Handoff WebRTC sync (2–4 players via PeerJS). Host starts the campaign and runs AI factions once all connected human players end their turn.
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  function runFullRoundSimulation() {
+    cancelMarchMode();
+    closeRadialMenu();
+    gameState.factions.forEach(f => {
+      if (!f.alive) return;
+      f.gold = Math.max(0, f.gold + getFactionNetIncome(f.id));
+      f.authority = Math.min(100, f.authority + 6);
+      f.aggressiveExpansion = Math.max(0, f.aggressiveExpansion - 2);
+    });
+    processSandstorms();
+    gameState.grid.forEach(tile => {
+      if (tile.owner !== null) {
+        if (tile.templeLevel > 0) tile.stability = Math.min(100, tile.stability + 3);
+        if (tile.stability < 35 && Math.random() < 0.28) {
+          const rebels = 180 + Math.floor(Math.random() * 140);
+          if (rebels > tile.army) {
+            const oldOwner = tile.owner;
+            tile.owner = null;
+            tile.army = rebels;
+            tile.stability = 70;
+            addLog("log.rebel_win", { prov: getProvName(tile), faction: t('faction.' + oldOwner + '.name') }, "war");
+          } else {
+            tile.army = Math.max(20, tile.army - Math.floor(rebels * 0.5));
+            tile.stability += 15;
+            addLog("log.rebel_crush", { prov: getProvName(tile) }, "");
+          }
+        }
+      }
+    });
+    processAITurns();
+    gameState.turn++;
+    gameState.year += 2;
+    if (Math.random() < 0.45 && !gameState.gameOver) triggerRandomEvent();
+    checkVictoryConditions();
+    updateAllUI();
+  }
+
+  function genCode() {
+    const c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let s = 'HEGM-';
+    for (let i = 0; i < 4; i++) s += c[Math.floor(Math.random() * c.length)];
+    return s;
+  }
+
+  function serializeState() {
+    return JSON.parse(JSON.stringify(gameState));
+  }
+
+  function applyState(remote) {
+    const keepLang = gameState.lang;
+    const keepMy = HEG_P2P.myFaction;
+    Object.keys(remote).forEach(k => { gameState[k] = remote[k]; });
+    gameState.lang = keepLang;
+    if (keepMy !== null && gameState.factions[keepMy]) {
+      gameState.selectedPlayerFaction = keepMy;
+      gameState.factions.forEach(f => { f.isPlayer = (f.id === keepMy); });
+    }
+    const menu = document.getElementById('main-menu');
+    if (menu) menu.style.display = 'none';
+    updateAllUI();
+  }
+
+  const HEG_P2P = {
+    peer: null,
+    role: null,
+    roomCode: null,
+    myFaction: null,
+    hostFaction: 0,
+    activeTurnFaction: 0,
+    conns: new Map(), // peerId -> { conn, factionId }
+    hostConn: null,
+    humanFactions: new Set(),
+
+    openModal() { document.getElementById('heg-p2p-modal').classList.add('open'); this.renderUI(); },
+    closeModal() { document.getElementById('heg-p2p-modal').classList.remove('open'); },
+    isOnline() { return this.role === 'host' || this.role === 'guest'; },
+    isHumanFaction(id) { return this.humanFactions.has(id); },
+
+    getActiveHumanOrder() {
+      const ids = Array.from(this.humanFactions).filter(id => gameState.factions[id] && gameState.factions[id].alive);
+      ids.sort((a, b) => (a === this.hostFaction ? -1 : b === this.hostFaction ? 1 : a - b));
+      return ids;
+    },
+
+    renderUI(customMsg) {
+      const st = document.getElementById('heg-p2p-status');
+      const pill = document.getElementById('heg-p2p-pill');
+      const ptxt = document.getElementById('heg-p2p-pill-txt');
+      const copyBtn = document.getElementById('heg-p2p-copy');
+      const leaveBtn = document.getElementById('heg-p2p-leave');
+      if (customMsg && st) st.textContent = customMsg;
+      if (!this.isOnline()) {
+        if (pill) pill.classList.remove('visible', 'my-turn', 'waiting');
+        if (copyBtn) copyBtn.style.display = 'none';
+        if (leaveBtn) leaveBtn.style.display = 'none';
+        if (st && !customMsg) st.textContent = 'Offline — Host a room or enter a friend\'s HEGM-XXXX code.';
+        return;
+      }
+      if (copyBtn) copyBtn.style.display = 'inline-flex';
+      if (leaveBtn) leaveBtn.style.display = 'inline-flex';
+      const myTurn = (this.activeTurnFaction === this.myFaction);
+      const activeName = gameState.factions[this.activeTurnFaction] ? t('faction.' + this.activeTurnFaction + '.name') : ('F' + this.activeTurnFaction);
+      if (pill && ptxt) {
+        pill.classList.add('visible');
+        pill.classList.toggle('my-turn', myTurn);
+        pill.classList.toggle('waiting', !myTurn);
+        ptxt.textContent = myTurn
+          ? ('🟢 YOUR TURN • ' + this.roomCode + ' (' + this.humanFactions.size + 'P)')
+          : ('⏳ Waiting: ' + activeName + ' • ' + this.roomCode);
+      }
+      if (st && !customMsg) {
+        st.textContent = (this.role === 'host' ? 'Hosting ' : 'Joined ') + this.roomCode + ' • You control ' + t('faction.' + this.myFaction + '.name') + ' • Turn: ' + activeName + ' • Players: ' + this.humanFactions.size;
+      }
+    },
+
+    broadcast(msg, exceptPeerId) {
+      this.conns.forEach((entry, pid) => {
+        if (pid !== exceptPeerId && entry.conn && entry.conn.open) {
+          try { entry.conn.send(msg); } catch (_) {}
+        }
+      });
+    },
+
+    host() {
+      if (typeof window.Peer !== 'function') { this.renderUI('PeerJS unavailable (check internet / CDN).'); return; }
+      this.disconnect(true);
+      const code = genCode();
+      this.roomCode = code;
+      this.role = 'host';
+      this.myFaction = gameState.selectedPlayerFaction || 0;
+      this.hostFaction = this.myFaction;
+      this.activeTurnFaction = this.myFaction;
+      this.humanFactions = new Set([this.myFaction]);
+      document.getElementById('heg-p2p-code').value = code;
+      this.renderUI('Opening room ' + code + '...');
+      this.peer = new window.Peer('hegemony-' + code.toLowerCase());
+      this.peer.on('open', () => {
+        window.history.replaceState(null, '', '#room=' + code);
+        this.renderUI();
+      });
+      this.peer.on('connection', (conn) => {
+        conn.on('open', () => {
+          const aliveCandidates = gameState.factions.filter(f => f.alive && !this.humanFactions.has(f.id));
+          if (!aliveCandidates.length) { conn.send({ type: 'HEG_FULL' }); conn.close(); return; }
+          const assigned = aliveCandidates[0].id;
+          this.conns.set(conn.peer, { conn, factionId: assigned });
+          this.humanFactions.add(assigned);
+          conn.send({
+            type: 'HEG_WELCOME',
+            roomCode: this.roomCode,
+            assignedFaction: assigned,
+            hostFaction: this.hostFaction,
+            activeTurnFaction: this.activeTurnFaction,
+            humans: Array.from(this.humanFactions),
+            state: serializeState()
+          });
+          this.broadcast({ type: 'HEG_ROSTER', humans: Array.from(this.humanFactions), activeTurnFaction: this.activeTurnFaction }, conn.peer);
+          this.renderUI();
+        });
+        conn.on('data', (msg) => this.handleHostData(conn.peer, msg));
+        conn.on('close', () => {
+          const entry = this.conns.get(conn.peer);
+          if (entry) this.humanFactions.delete(entry.factionId);
+          this.conns.delete(conn.peer);
+          if (!this.humanFactions.has(this.activeTurnFaction)) this.activeTurnFaction = this.hostFaction;
+          this.broadcast({ type: 'HEG_ROSTER', humans: Array.from(this.humanFactions), activeTurnFaction: this.activeTurnFaction });
+          this.renderUI();
+        });
+      });
+      this.peer.on('error', () => this.renderUI('Connection error. Try hosting again or check firewall.'));
+    },
+
+    join(explicitCode) {
+      if (typeof window.Peer !== 'function') { this.renderUI('PeerJS unavailable (check internet / CDN).'); return; }
+      const raw = (explicitCode || document.getElementById('heg-p2p-code').value || '').trim().toUpperCase().replace(/^#?ROOM=/i, '');
+      if (!raw || raw.length < 4) { this.renderUI('Enter a valid HEGM-XXXX code.'); return; }
+      this.disconnect(true);
+      this.roomCode = raw;
+      this.role = 'guest';
+      document.getElementById('heg-p2p-code').value = raw;
+      this.renderUI('Connecting to ' + raw + '...');
+      this.peer = new window.Peer();
+      this.peer.on('open', () => {
+        const conn = this.peer.connect('hegemony-' + raw.toLowerCase(), { reliable: true });
+        this.hostConn = conn;
+        conn.on('open', () => {
+          window.history.replaceState(null, '', '#room=' + raw);
+        });
+        conn.on('data', (msg) => this.handleGuestData(msg));
+        conn.on('close', () => this.disconnect(false, 'Host closed the room.'));
+      });
+      this.peer.on('error', () => this.renderUI('Could not reach host ' + raw + '.'));
+    },
+
+    handleHostData(peerId, msg) {
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.type === 'HEG_END_TURN') {
+        const entry = this.conns.get(peerId);
+        if (!entry || entry.factionId !== this.activeTurnFaction) return;
+        applyState(msg.state);
+        const order = this.getActiveHumanOrder();
+        const curIdx = order.indexOf(entry.factionId);
+        if (curIdx !== -1 && curIdx < order.length - 1) {
+          this.activeTurnFaction = order[curIdx + 1];
+          this.broadcast({ type: 'HEG_TURN', state: serializeState(), activeTurnFaction: this.activeTurnFaction, humans: order });
+        } else {
+          // Last human in round finished -> run AI + economy + advance turn
+          runFullRoundSimulation();
+          this.activeTurnFaction = this.hostFaction;
+          this.broadcast({ type: 'HEG_TURN', state: serializeState(), activeTurnFaction: this.activeTurnFaction, humans: order });
+        }
+        this.renderUI();
+      }
+    },
+
+    handleGuestData(msg) {
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.type === 'HEG_FULL') { this.disconnect(false, 'Room is full (max 4 players).'); return; }
+      if (msg.type === 'HEG_WELCOME') {
+        this.myFaction = msg.assignedFaction;
+        this.hostFaction = msg.hostFaction;
+        this.activeTurnFaction = msg.activeTurnFaction;
+        this.humanFactions = new Set(msg.humans || [msg.hostFaction, msg.assignedFaction]);
+        applyState(msg.state);
+        this.renderUI();
+      } else if (msg.type === 'HEG_TURN') {
+        this.activeTurnFaction = msg.activeTurnFaction;
+        if (Array.isArray(msg.humans)) this.humanFactions = new Set(msg.humans);
+        applyState(msg.state);
+        this.renderUI();
+      } else if (msg.type === 'HEG_ROSTER') {
+        if (Array.isArray(msg.humans)) this.humanFactions = new Set(msg.humans);
+        this.activeTurnFaction = msg.activeTurnFaction;
+        this.renderUI();
+      }
+    },
+
+    interceptEndTurn() {
+      if (!this.isOnline()) return false;
+      const order = this.getActiveHumanOrder();
+      if (order.length <= 1) return false; // Solo host runs normal turn
+      if (this.activeTurnFaction !== this.myFaction) {
+        this.renderUI('Not your turn yet — waiting for active faction.');
+        this.openModal();
+        return true;
+      }
+      if (this.role === 'host') {
+        const nextGuest = order.find(id => id !== this.hostFaction);
+        this.activeTurnFaction = nextGuest;
+        this.broadcast({ type: 'HEG_TURN', state: serializeState(), activeTurnFaction: nextGuest, humans: order });
+        this.renderUI();
+        return true;
+      } else {
+        if (this.hostConn && this.hostConn.open) {
+          this.activeTurnFaction = -1;
+          this.hostConn.send({ type: 'HEG_END_TURN', state: serializeState(), fromFaction: this.myFaction });
+          this.renderUI('Turn submitted to host...');
+        }
+        return true;
+      }
+    },
+
+    copyInvite() {
+      if (!this.roomCode) return;
+      const url = window.location.href.split('#')[0] + '#room=' + this.roomCode;
+      if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
+      this.renderUI('Copied invite URL: ' + url);
+    },
+
+    disconnect(silent, msg) {
+      if (this.peer) { try { this.peer.destroy(); } catch (_) {} }
+      this.peer = null;
+      this.role = null;
+      this.roomCode = null;
+      this.myFaction = null;
+      this.conns.clear();
+      this.hostConn = null;
+      this.humanFactions.clear();
+      if (!silent) this.renderUI(msg || 'Disconnected from P2P room.');
+    }
+  };
+
+  window.HEG_P2P = HEG_P2P;
+
+  window.addEventListener('load', () => {
+    const m = window.location.hash.match(/room=(HEGM-[A-Z0-9]+)/i) || window.location.hash.match(/room=([A-Z0-9-]+)/i);
+    if (m) {
+      const code = m[1].toUpperCase();
+      setTimeout(() => {
+        document.getElementById('heg-p2p-code').value = code;
+        HEG_P2P.openModal();
+        if (typeof window.Peer === 'function') HEG_P2P.join(code);
+      }, 600);
+    }
+  });
+})();
+</script>
+
 </body>
 </html>

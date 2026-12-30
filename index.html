@@ -6420,7 +6420,7 @@ color: var(--text-muted);
                 <span class="passport-stat-lbl" id="telEnginesLbl">Mounted Games</span>
               </div>
               <div class="passport-stat-box">
-                <span class="passport-stat-num" id="telBuildsCount" style="color:#38bdf8">105</span>
+                <span class="passport-stat-num" id="telBuildsCount" style="color:#38bdf8">107</span>
                 <span class="passport-stat-lbl" id="telBuildsLbl">Playable Builds</span>
               </div>
               <div class="passport-stat-box">
@@ -7219,9 +7219,10 @@ color: var(--text-muted);
           <polygon points="250,75 270,82 250,90" fill="#dc2626"/>
         </svg>`,
         defaultUrl: './frontline-1944/',
-        defaultTitle: 'Frontline 1944: Total War (v4.1 Final)',
+        defaultTitle: 'Frontline 1944: Total War (v4.2 P2P)',
         versions: [
-          { url: './frontline-1944/', label: '4.1.0 (Mobile Controls, Vision Gating & Full EN Localization)', category: 'latest', badge: 'Active Master' },
+          { url: './frontline-1944/', label: '4.2.0 (WebRTC P2P 1v1 Multiplayer, Mobile & EN)', category: 'latest', badge: 'Active Master' },
+          { url: './frontline-1944/frontline_4_1.html', label: '4.1.0 (Mobile Controls, Vision Gating & Full EN Localization)', category: 'archive', badge: 'Stable' },
           { url: './frontline-1944/frontline_4_0.html', label: '4.0.0 (The Great Finish — Tactical War Master)', category: 'archive', badge: 'Stable' },
           { url: './frontline-1944/frontline_3_4.html', label: '3.4 (Major Tactical Campaign & AI)', category: 'archive', badge: 'Stable' },
           { url: './frontline-1944/frontline_3_3_3.html', label: '3.3.3 (AI Fortifications & Reinforcements)', category: 'archive' },
@@ -7371,9 +7372,10 @@ color: var(--text-muted);
           <text x="190" y="28" fill="#f3c65f" font-size="9" font-weight="bold">SANDS OF FATE v1.2</text>
         </svg>`,
         defaultUrl: './hegemony-sands-of-fate/',
-        defaultTitle: 'Hegemony: Sands of Fate (v1.2)',
+        defaultTitle: 'Hegemony: Sands of Fate (v1.3 P2P)',
         versions: [
-          { url: './hegemony-sands-of-fate/', label: 'v1.2 (Touch, Radial Menu & Pinch-Zoom)', category: 'latest', badge: 'Latest' },
+          { url: './hegemony-sands-of-fate/', label: 'v1.3 (WebRTC P2P Turn-Handoff Multiplayer 2–4P)', category: 'latest', badge: 'Latest' },
+          { url: './hegemony-sands-of-fate/hegemony_v3.html', label: 'v1.2 (Touch, Radial Menu & Pinch-Zoom)', category: 'archive', badge: 'Stable' },
           { url: './hegemony-sands-of-fate/hegemony_v2.html', label: 'v1.1 (Voronoi Map, Sandstorms & A* AI)', category: 'archive' },
           { url: './hegemony-sands-of-fate/hegemony.html', label: 'v1.0 (Classic 8x8 Grid Map Base)', category: 'archive' }
         ]
@@ -9900,7 +9902,7 @@ color: var(--text-muted);
 
     function launchHegemonyLatest() {
       switchGame('hegemony');
-      selectVersion('./hegemony-sands-of-fate/', 'Hegemony: Sands of Fate (v1.2)');
+      selectVersion('./hegemony-sands-of-fate/', 'Hegemony: Sands of Fate (v1.3 P2P)');
       launchActiveGame();
     }
 
@@ -10197,7 +10199,7 @@ color: var(--text-muted);
         p45_e2ee_rem: 'Remember passphrase for this browser tab only (sessionStorage)',
         p45_e2ee_manage: 'Configure E2EE',
         p45_p2p_title: 'WebRTC P2P Multiplayer Lobby',
-        p45_p2p_sub: 'Zero-backend PeerJS room launcher • Active for OmniChess + hooks for tactical titles',
+        p45_p2p_sub: 'Zero-backend PeerJS rooms • Active across OmniChess, Hegemony, Fracture & Frontline',
         p45_mods_title: 'Community Mods & Scenario Packs',
         p45_mods_sub: 'Safe schema-validated JSON loader (knice-mod-pack-v1) — no arbitrary scripts',
         studio_badge_comp: 'COMPLETED',
@@ -10413,7 +10415,7 @@ color: var(--text-muted);
         p45_e2ee_rem: 'Запомнить фразу только на эту вкладку (sessionStorage)',
         p45_e2ee_manage: 'Настроить E2EE',
         p45_p2p_title: 'WebRTC P2P лобби мультиплеера',
-        p45_p2p_sub: 'PeerJS без бэкенда • Активно для OmniChess + хуки для тактических игр',
+        p45_p2p_sub: 'PeerJS без бэкенда • Активно для OmniChess, Hegemony, Fracture и Frontline',
         p45_mods_title: 'Моды сообщества и пакеты сценариев',
         p45_mods_sub: 'Безопасный загрузчик JSON (knice-mod-pack-v1) без выполнения чужого кода',
         studio_badge_comp: 'ЗАВЕРШЕНО',
@@ -12060,7 +12062,7 @@ color: var(--text-muted);
     /* ==========================================================================
        17. DESKTOP CLIENT UPGRADES (PHASES 1–3)
        ========================================================================== */
-    const CURRENT_PATCH_VERSION = '2.7.0';
+    const CURRENT_PATCH_VERSION = '2.8.0';
     let currentLeaderboardSort = 'level';
     let cmdPaletteSelectedIdx = 0;
     let cmdPaletteItems = [];
@@ -12656,14 +12658,21 @@ color: var(--text-muted);
       } catch (_) {}
     }
 
-    /* ---------- Phase 5.2: WebRTC P2P Multiplayer Lobby & Reusable Hooks ---------- */
+    /* ---------- Phase 5.2: WebRTC P2P Multiplayer Lobby (4 Active Games) ---------- */
     const P2P_ROOMS_KEY = 'knice_p2p_rooms_v1';
     const P2P_COMPAT = [
-      { id: 'omnichess', name: 'OmniChess: Grand Wargame', status: 'live', launchBase: './omnichess/' },
-      { id: 'hegemony', name: 'Hegemony: Sands of Fate', status: 'hook', launchBase: './hegemony-sands-of-fate/' },
-      { id: 'ancient4x', name: 'Fracture of Empires', status: 'hook', launchBase: './fracture-of-empires/' },
-      { id: 'frontline', name: 'Frontline 1944', status: 'hook', launchBase: './frontline-1944/' }
+      { id: 'omnichess', name: 'OmniChess: Grand Wargame', prefix: 'OMNI', modeEn: 'PeerJS Turn/WEGO (2–8P)', modeRu: 'PeerJS Пошаг/WEGO (2–8P)', status: 'live', launchBase: './omnichess/' },
+      { id: 'hegemony', name: 'Hegemony: Sands of Fate', prefix: 'HEGM', modeEn: 'PeerJS Turn-Handoff (2–4P)', modeRu: 'PeerJS Передача хода (2–4P)', status: 'live', launchBase: './hegemony-sands-of-fate/' },
+      { id: 'ancient4x', name: 'Fracture of Empires', prefix: 'FRAC', modeEn: 'PeerJS Turn-Handoff (2–4P)', modeRu: 'PeerJS Передача хода (2–4P)', status: 'live', launchBase: './fracture-of-empires/' },
+      { id: 'frontline', name: 'Frontline 1944', prefix: 'FL44', modeEn: 'PeerJS Real-Time 1v1 PvP', modeRu: 'PeerJS Реалтайм 1v1 PvP', status: 'live', launchBase: './frontline-1944/' }
     ];
+
+    function getP2pGameMeta(idOrCode) {
+      const s = String(idOrCode || '').trim().toUpperCase();
+      return P2P_COMPAT.find(x => x.id.toUpperCase() === s)
+        || P2P_COMPAT.find(x => s.startsWith(x.prefix + '-'))
+        || P2P_COMPAT[0];
+    }
 
     function genP2pRoomCode(prefix = 'OMNI') {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -12688,16 +12697,18 @@ color: var(--text-muted);
     window.KniceP2PLobby = {
       open: (gameId) => openP2PLobbyModal(gameId),
       host: (gameId = 'omnichess') => {
-        const code = genP2pRoomCode(gameId === 'omnichess' ? 'OMNI' : gameId.slice(0, 4).toUpperCase());
-        const url = './omnichess/#room=' + code;
-        saveRecentP2pRoom({ code, gameId, ts: Date.now() });
-        return { code, url };
+        const meta = getP2pGameMeta(gameId);
+        const code = genP2pRoomCode(meta.prefix);
+        const url = meta.launchBase + '#room=' + code;
+        saveRecentP2pRoom({ code, gameId: meta.id, ts: Date.now() });
+        return { code, url, gameId: meta.id };
       },
-      join: (rawCode) => {
+      join: (rawCode, gameIdOverride) => {
         const clean = String(rawCode || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
         if (!clean || clean.length < 4) return null;
-        saveRecentP2pRoom({ code: clean, gameId: 'omnichess', ts: Date.now() });
-        return './omnichess/#room=' + clean;
+        const meta = getP2pGameMeta(clean.includes('-') ? clean : (gameIdOverride || 'omnichess'));
+        saveRecentP2pRoom({ code: clean, gameId: meta.id, ts: Date.now() });
+        return meta.launchBase + '#room=' + clean;
       },
       getRecentRooms: loadRecentP2pRooms
     };
@@ -12708,15 +12719,27 @@ color: var(--text-muted);
         const room = window.KniceP2PLobby.host(e.data.gameId || 'omnichess');
         try { e.source?.postMessage({ type: 'KNICE_P2P_STATUS', ...room }, '*'); } catch (_) {}
       } else if (e.data.type === 'KNICE_P2P_JOIN' && e.data.code) {
-        const url = window.KniceP2PLobby.join(e.data.code);
+        const url = window.KniceP2PLobby.join(e.data.code, e.data.gameId);
         try { e.source?.postMessage({ type: 'KNICE_P2P_STATUS', url, code: e.data.code }, '*'); } catch (_) {}
       }
     });
 
-    function openP2PLobbyModal() {
+    function openP2PLobbyModal(preselectGameId) {
       SoundFX.playSelect();
+      const sel = document.getElementById('p2pGameSelect');
+      if (sel && preselectGameId && P2P_COMPAT.some(x => x.id === preselectGameId)) {
+        sel.value = preselectGameId;
+        p2pUpdatePlaceholder();
+      }
       renderP2pLobby();
       document.getElementById('p2pLobbyModal')?.classList.add('active');
+    }
+
+    function p2pUpdatePlaceholder() {
+      const sel = document.getElementById('p2pGameSelect');
+      const inp = document.getElementById('p2pRoomInput');
+      const meta = getP2pGameMeta(sel ? sel.value : 'omnichess');
+      if (inp) inp.placeholder = meta.prefix + '-XXXX';
     }
 
     function closeP2PLobbyModal() {
@@ -12739,16 +12762,29 @@ color: var(--text-muted);
           name.textContent = item.name;
           const sub = document.createElement('span');
           sub.className = 'ks-p45-item-sub';
-          sub.textContent = item.status === 'live'
-            ? (isRu ? 'PeerJS WebRTC комнаты (#room=OMNI-XXXX)' : 'PeerJS WebRTC Rooms (#room=OMNI-XXXX)')
-            : (isRu ? 'Хук KNICE_P2P_* готов для будущих патчей' : 'KNICE_P2P_* postMessage hook ready');
+          sub.textContent = (isRu ? item.modeRu : item.modeEn) + ' • #' + item.prefix + '-XXXX';
           meta.appendChild(name);
           meta.appendChild(sub);
+          const right = document.createElement('div');
+          right.className = 'ks-p45-row';
           const tag = document.createElement('span');
-          tag.className = 'ks-p45-status-tag ' + item.status;
-          tag.textContent = item.status === 'live' ? (isRu ? 'АКТИВНО' : 'ACTIVE') : (isRu ? 'ХУК ГОТОВ' : 'HOOK READY');
+          tag.className = 'ks-p45-status-tag live';
+          tag.textContent = isRu ? 'АКТИВНО' : 'ACTIVE';
+          const pickBtn = document.createElement('button');
+          pickBtn.type = 'button';
+          pickBtn.className = 'ks-p45-btn ghost';
+          pickBtn.style.padding = '3px 8px';
+          pickBtn.style.fontSize = '0.68rem';
+          pickBtn.textContent = isRu ? 'Выбрать' : 'Select';
+          pickBtn.onclick = () => {
+            const sel = document.getElementById('p2pGameSelect');
+            if (sel) sel.value = item.id;
+            p2pUpdatePlaceholder();
+          };
+          right.appendChild(tag);
+          right.appendChild(pickBtn);
           row.appendChild(meta);
-          row.appendChild(tag);
+          row.appendChild(right);
           compatEl.appendChild(row);
         });
       }
@@ -12762,17 +12798,18 @@ color: var(--text-muted);
           recentEl.appendChild(empty);
         } else {
           rooms.forEach(r => {
+            const gm = getP2pGameMeta(r.gameId || r.code);
             const row = document.createElement('div');
             row.className = 'ks-p45-item';
             const meta = document.createElement('span');
             meta.className = 'ks-p45-item-sub';
             meta.style.color = '#e2e8f0';
-            meta.textContent = r.code;
+            meta.textContent = r.code + ' • ' + gm.name;
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'ks-p45-btn';
             btn.textContent = isRu ? 'Войти →' : 'Join →';
-            btn.onclick = () => { window.location.href = './omnichess/#room=' + encodeURIComponent(r.code); };
+            btn.onclick = () => { window.location.href = gm.launchBase + '#room=' + encodeURIComponent(r.code); };
             row.appendChild(meta);
             row.appendChild(btn);
             recentEl.appendChild(row);
@@ -12783,32 +12820,36 @@ color: var(--text-muted);
 
     function p2pHostOmniChess() {
       SoundFX.playSelect();
-      const { code, url } = window.KniceP2PLobby.host('omnichess');
+      const sel = document.getElementById('p2pGameSelect');
+      const { code, url } = window.KniceP2PLobby.host(sel ? sel.value : 'omnichess');
       const fullUrl = window.location.origin + window.location.pathname.replace(/[^/]*$/, '') + url.replace(/^\.\//, '');
       const codeEl = document.getElementById('p2pRoomInput');
       if (codeEl) codeEl.value = code;
       if (navigator.clipboard) navigator.clipboard.writeText(fullUrl).catch(() => {});
       renderP2pLobby();
       const isRu = launcherState.lang === 'ru';
-      showToast('⚔️', isRu ? ('Комната ' + code) : ('Room ' + code), isRu ? 'Ссылка скопирована. Открывайте OmniChess!' : 'Invite URL copied to clipboard.');
+      showToast('⚔️', isRu ? ('Комната ' + code) : ('Room ' + code), isRu ? 'Ссылка скопирована — нажмите «Join →», чтобы открыть игру!' : 'Invite URL copied — click Join → to launch host room!');
     }
 
     function p2pJoinOmniChess() {
       SoundFX.playSelect();
+      const sel = document.getElementById('p2pGameSelect');
       const raw = (document.getElementById('p2pRoomInput')?.value || '').trim();
-      const url = window.KniceP2PLobby.join(raw);
+      const url = window.KniceP2PLobby.join(raw, sel ? sel.value : 'omnichess');
       if (!url) {
         const isRu = launcherState.lang === 'ru';
-        showToast('⚠️', isRu ? 'Неверный код' : 'Invalid Code', isRu ? 'Введите код формата OMNI-XXXX.' : 'Enter a room code like OMNI-XXXX.');
+        showToast('⚠️', isRu ? 'Неверный код' : 'Invalid Code', isRu ? 'Введите код формата OMNI-/HEGM-/FRAC-/FL44-XXXX.' : 'Enter a room code (OMNI-, HEGM-, FRAC-, FL44-XXXX).');
         return;
       }
       window.location.href = url;
     }
 
     function p2pCopyInviteUrl() {
+      const sel = document.getElementById('p2pGameSelect');
       const raw = (document.getElementById('p2pRoomInput')?.value || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
       if (!raw || raw.length < 4) return;
-      const fullUrl = window.location.origin + window.location.pathname.replace(/[^/]*$/, '') + 'omnichess/#room=' + raw;
+      const gm = getP2pGameMeta(raw.includes('-') ? raw : (sel ? sel.value : 'omnichess'));
+      const fullUrl = window.location.origin + window.location.pathname.replace(/[^/]*$/, '') + gm.launchBase.replace(/^\.\//, '') + '#room=' + raw;
       if (navigator.clipboard) navigator.clipboard.writeText(fullUrl).catch(() => {});
       showToast('📋', launcherState.lang === 'ru' ? 'Ссылка скопирована' : 'Invite Copied', raw);
     }
@@ -13036,6 +13077,14 @@ color: var(--text-muted);
 
     // 9. Patch Notes / What's New Modal + Unread Indicator
     const PATCH_NOTES_DATA = [
+      {
+        ver: 'v2.8.0',
+        date: '2026-12-30',
+        titleEn: 'PeerJS P2P Multiplayer Across All 4 Tactical Games',
+        titleRu: 'PeerJS P2P мультиплеер во всех 4 тактических играх',
+        bodyEn: 'Implemented zero-backend WebRTC PeerJS multiplayer inside Hegemony: Sands of Fate (v1.3 Turn-Handoff 2–4P), Fracture of Empires (Turn-Handoff 2–4P), and Frontline 1944 (v4.2 Host-Authoritative 1v1 PvP), alongside OmniChess. Updated P2P Lobby with game selector & archived v1.2 / v4.1 builds (107 total builds).',
+        bodyRu: 'Реализован PeerJS WebRTC мультиплеер без бэкенда в Hegemony: Sands of Fate (v1.3, передача хода 2–4P), Fracture of Empires (передача хода 2–4P) и Frontline 1944 (v4.2, реалтайм 1v1 PvP), в дополнение к OmniChess. Обновлено P2P лобби и сохранены архивные сборки v1.2 / v4.1 (107 сборок).'
+      },
       {
         ver: 'v2.7.0',
         date: '2026-12-30',
@@ -13455,14 +13504,20 @@ color: var(--text-muted);
       <div class="passport-header">
         <div class="passport-user-info">
           <span class="passport-username" id="p2pLobbyTitle">WebRTC P2P Multiplayer Lobby</span>
-          <span class="passport-rank" id="p2pLobbySub">Zero-backend PeerJS room launcher • Active for OmniChess + hooks for tactical titles</span>
+          <span class="passport-rank" id="p2pLobbySub">Zero-backend PeerJS rooms • Active across OmniChess, Hegemony, Fracture &amp; Frontline</span>
         </div>
         <button class="win-btn close" onclick="closeP2PLobbyModal()" aria-label="Close P2P Lobby">✕</button>
       </div>
       <div class="passport-body" style="display:flex; flex-direction:column; gap:12px;">
         <div class="ks-p45-card">
-          <span class="passport-section-title" style="margin:0;">OmniChess Direct Room</span>
+          <span class="passport-section-title" style="margin:0;">Direct Room Launcher</span>
           <div class="ks-p45-row">
+            <select class="ks-p45-synth-select" id="p2pGameSelect" onchange="p2pUpdatePlaceholder()" style="padding:7px 10px;font-size:0.78rem;">
+              <option value="omnichess">♟️ OmniChess (OMNI)</option>
+              <option value="hegemony">🏜️ Hegemony (HEGM)</option>
+              <option value="ancient4x">🏛️ Fracture of Empires (FRAC)</option>
+              <option value="frontline">🪖 Frontline 1944 (FL44)</option>
+            </select>
             <input type="text" class="ks-p45-input" id="p2pRoomInput" placeholder="OMNI-XXXX" maxlength="16" />
             <button type="button" class="ks-p45-btn" onclick="p2pHostOmniChess()">+ Host Code</button>
             <button type="button" class="ks-p45-btn" onclick="p2pJoinOmniChess()">Join →</button>
@@ -13523,7 +13578,7 @@ color: var(--text-muted);
       <div class="passport-header">
         <div class="passport-user-info">
           <span class="passport-username" id="patchNotesTitle">What's New — Patch Notes</span>
-          <span class="passport-rank" id="patchNotesSub">Knice Studios GameHub v2.7.0 • 14 Mounted Titles</span>
+          <span class="passport-rank" id="patchNotesSub">Knice Studios GameHub v2.8.0 • 14 Mounted Titles</span>
         </div>
         <button class="win-btn close" onclick="closePatchNotesModal()" aria-label="Close Patch Notes">✕</button>
       </div>

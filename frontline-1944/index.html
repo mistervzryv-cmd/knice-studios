@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
@@ -137,6 +137,17 @@
       #build-pad { bottom: 10px; gap: 5px; }
     }
   </style>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+  <style>
+    .fl-p2p-pill{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2500;display:none;align-items:center;gap:8px;padding:5px 14px;border-radius:999px;background:rgba(15,23,18,0.92);border:1px solid #4cd137;color:#dcfce7;font:700 12px monospace;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,0.5);}
+    .fl-p2p-pill.visible{display:inline-flex;}
+    .fl-p2p-backdrop{position:fixed;inset:0;z-index:3600;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.75);padding:16px;}
+    .fl-p2p-backdrop.open{display:flex;}
+    .fl-p2p-card{width:100%;max-width:440px;background:#161e18;border:1px solid #4cd137;border-radius:10px;padding:18px;color:#e8f5e9;display:flex;flex-direction:column;gap:10px;font-family:system-ui,sans-serif;}
+    .fl-p2p-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+    .fl-p2p-input{flex:1 1 150px;background:#0d130f;border:1px solid #3d4f40;color:#fff;padding:8px 10px;border-radius:6px;font:700 13px monospace;}
+    .fl-p2p-status{font-size:12px;color:#cbd5e1;background:rgba(0,0,0,0.4);padding:8px 10px;border-radius:6px;border:1px solid rgba(255,255,255,0.08);}
+  </style>
 </head>
 <body>
 
@@ -249,6 +260,7 @@
     <button class="btn-action" onclick="startGame()" id="btn-start-game">В БОЙ</button>
     <button class="btn-action btn-secondary" onclick="openModal('armory-modal')" id="btn-open-armory">АРСЕНАЛ</button>
     <button class="btn-action btn-secondary" onclick="openModal('manual-modal')" id="btn-open-manual">УСТАВ</button>
+    <button class="btn-action btn-secondary" onclick="FL_P2P.openModal()" id="btn-open-p2p" style="border-color:#4cd137;color:#86efac;">👥 P2P 1v1</button>
   </div>
 </div>
 
@@ -1170,7 +1182,7 @@ function bindBtn(id, action) {
   el.addEventListener('mousedown', handler);
 }
 
-bindBtn('btn-reload', () => { if(player) player.reload(); });
+bindBtn('btn-reload', () => { if (window.FL_P2P && window.FL_P2P.role === 'guest') window.FL_P2P.guestInput.reload = true; else if(player) player.reload(); });
 bindBtn('btn-orders', () => {
   tacticalMode = !tacticalMode;
   playSound('ui_click');
@@ -1184,7 +1196,7 @@ bindBtn('btn-orders', () => {
     selectedUnits.clear();
   }
 });
-bindBtn('btn-grenade', () => throwGrenade());
+bindBtn('btn-grenade', () => { if (window.FL_P2P && window.FL_P2P.role === 'guest') window.FL_P2P.guestInput.grenade = true; else throwGrenade(); });
 bindBtn('btn-tank', () => toggleMount());
 bindBtn('btn-artillery', () => toggleBinoculars());
 bindBtn('btn-whistle', () => commandWhistle());
@@ -1231,9 +1243,9 @@ window.addEventListener('keydown', e => {
   if (k === 'a' || k === 'ф' || e.key === 'ArrowLeft') keys.a = true;
   if (k === 's' || k === 'ы' || e.key === 'ArrowDown') keys.s = true;
   if (k === 'd' || k === 'в' || e.key === 'ArrowRight') keys.d = true;
-  if (k === 'r' || k === 'к') if(player) player.reload();
+  if (k === 'r' || k === 'к') { if (window.FL_P2P && window.FL_P2P.role === 'guest') window.FL_P2P.guestInput.reload = true; else if(player) player.reload(); }
   if (k === 'f' || k === 'а') commandWhistle();
-  if (k === 'g' || k === 'п') throwGrenade();
+  if (k === 'g' || k === 'п') { if (window.FL_P2P && window.FL_P2P.role === 'guest') window.FL_P2P.guestInput.grenade = true; else throwGrenade(); }
   if (k === 'e' || k === 'у') toggleMount();
   if (k === 'b' || k === 'и') toggleBinoculars();
   if (k === 'z' || k === 'я') buildStructure('sandbag');
@@ -1844,6 +1856,7 @@ class Unit {
     if (this.concussionTimer > 0) { this.concussionTimer--; this.tactic = 'suppressed'; speedMult *= 0.4; }
     if (wires.some(w => Math.hypot(this.x - w.x, this.y - w.y) < 30)) speedMult *= 0.3;
 
+    if (this.isRemoteGuest) { if (window.FL_P2P) window.FL_P2P.stepRemoteGuest(this, now, speedMult); return; }
     if (this.isPlayer) {
       let vx = 0, vy = 0;
       if (leftStick.active) { vx = leftStick.vx; vy = leftStick.vy; }
@@ -2302,6 +2315,7 @@ function triggerRespawn() {
 // 1-секундный тактический таймер (Убыль тикетов при превосходстве, волны, артобстрелы)
 setInterval(() => {
   if (!gameRunning || isPaused) return;
+  if (window.FL_P2P && window.FL_P2P.role === 'guest') return;
 
   const blueB = bases.filter(b => b.owner === 1).length; 
   const redB = bases.filter(b => b.owner === 2).length;
@@ -2367,6 +2381,7 @@ setInterval(() => {
 
 // --- ГЛАВНЫЙ ЦИКЛ РЕНДЕРА И ОБНОВЛЕНИЯ ---
 function loop(now) {
+  if (window.FL_P2P && window.FL_P2P.role === 'guest') { window.FL_P2P.guestFrame(now); requestAnimationFrame(loop); return; }
   if (!gameRunning && !matchEnding) return;
   if (isPaused) return;
   const t = i18n[currentLang];
@@ -2923,6 +2938,7 @@ function loop(now) {
   } else {
     checkEndGame();
   }
+  if (window.FL_P2P && window.FL_P2P.role === 'host') window.FL_P2P.hostTick(now);
 
   requestAnimationFrame(loop);
 }
@@ -2945,5 +2961,374 @@ setLanguage(currentLang);
   <a href="../" title="Back to Knice Studios GameHub">← GameHub</a>
   <button type="button" aria-label="Hide GameHub link" title="Hide" onclick="this.parentElement.remove()">×</button>
 </div>
+
+<div class="fl-p2p-pill" id="fl-p2p-pill" onclick="FL_P2P.openModal()">
+  <span id="fl-p2p-pill-txt">P2P</span>
+</div>
+
+<div class="fl-p2p-backdrop" id="fl-p2p-modal" onclick="if(event.target===this)FL_P2P.closeModal()">
+  <div class="fl-p2p-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 style="margin:0;color:#4cd137;font-size:16px;">👥 Frontline 1944 — P2P 1v1 (v4.2)</h3>
+      <button type="button" class="btn-action btn-secondary" style="padding:4px 10px;min-width:0;font-size:12px;" onclick="FL_P2P.closeModal()">✕</button>
+    </div>
+    <div class="fl-p2p-status" id="fl-p2p-status">Offline — Host (Blue Team 1) or join a friend's FL44-XXXX code (Red Team 2).</div>
+    <div class="fl-p2p-row">
+      <input class="fl-p2p-input" id="fl-p2p-code" placeholder="FL44-XXXX" maxlength="16" />
+      <button type="button" class="btn-action" style="padding:7px 12px;min-width:0;font-size:12px;" onclick="FL_P2P.host()">Host (Blue)</button>
+      <button type="button" class="btn-action btn-secondary" style="padding:7px 12px;min-width:0;font-size:12px;" onclick="FL_P2P.join()">Join (Red)</button>
+    </div>
+    <div class="fl-p2p-row">
+      <button type="button" class="btn-action btn-secondary" id="fl-p2p-copy" style="display:none;padding:6px 10px;min-width:0;font-size:12px;" onclick="FL_P2P.copyInvite()">📋 Copy Invite URL</button>
+      <button type="button" class="btn-action btn-secondary" id="fl-p2p-leave" style="display:none;padding:6px 10px;min-width:0;font-size:12px;color:#f87171;" onclick="FL_P2P.disconnect()">Leave</button>
+    </div>
+    <div style="font-size:11px;color:#94a3b8;line-height:1.45;">
+      Host-authoritative WebRTC snapshot sync (PeerJS). Host runs the 60 FPS battlefield; Guest controls the Red Commander (WASD + Mouse Aim/Fire + G grenade + R reload) in real time.
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const ROLES = ['assault', 'gunner', 'sniper'];
+  function genCode() {
+    const c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let s = 'FL44-';
+    for (let i = 0; i < 4; i++) s += c[Math.floor(Math.random() * c.length)];
+    return s;
+  }
+
+  const FL_P2P = {
+    peer: null,
+    role: null, // null | 'host' | 'guest'
+    roomCode: null,
+    conn: null,
+    guestUnit: null,
+    guestInput: { vx: 0, vy: 0, angle: Math.PI, shoot: false, reload: false, grenade: false },
+    guestRespawnTimer: 0,
+    guestKills: 0,
+    lastSnapTs: 0,
+    lastInputTs: 0,
+    latestSnap: null,
+
+    openModal() { document.getElementById('fl-p2p-modal').classList.add('open'); this.renderUI(); },
+    closeModal() { document.getElementById('fl-p2p-modal').classList.remove('open'); },
+
+    renderUI(custom) {
+      const st = document.getElementById('fl-p2p-status');
+      const pill = document.getElementById('fl-p2p-pill');
+      const ptxt = document.getElementById('fl-p2p-pill-txt');
+      const copyBtn = document.getElementById('fl-p2p-copy');
+      const leaveBtn = document.getElementById('fl-p2p-leave');
+      if (custom && st) st.textContent = custom;
+      if (!this.role) {
+        if (pill) pill.classList.remove('visible');
+        if (copyBtn) copyBtn.style.display = 'none';
+        if (leaveBtn) leaveBtn.style.display = 'none';
+        return;
+      }
+      if (copyBtn) copyBtn.style.display = 'inline-flex';
+      if (leaveBtn) leaveBtn.style.display = 'inline-flex';
+      if (pill && ptxt) {
+        pill.classList.add('visible');
+        ptxt.textContent = (this.role === 'host' ? '🔵 HOST ' : '🔴 GUEST ') + this.roomCode + (this.conn && this.conn.open ? ' • LINKED' : ' • WAIT');
+      }
+      if (st && !custom) {
+        st.textContent = this.role === 'host'
+          ? ('Hosting ' + this.roomCode + (this.conn && this.conn.open ? ' • Red Commander Connected!' : ' • Waiting for Red Commander...'))
+          : ('Joined ' + this.roomCode + ' • Controlling Red Commander (Team 2)');
+      }
+    },
+
+    ensureGuestUnit() {
+      if (this.guestUnit && this.guestUnit.hp > 0 && units.includes(this.guestUnit)) return this.guestUnit;
+      const redBases = bases.filter(b => b.owner === 2);
+      const sb = redBases.length ? redBases[redBases.length - 1] : bases[bases.length - 1];
+      if (!sb) return null;
+      const g = new Unit(sb.x + (Math.random() - 0.5) * 80, sb.y + (Math.random() - 0.5) * 80, 2, false, 'assault');
+      g.isRemoteGuest = true;
+      g.maxHp = 160; g.hp = 160;
+      g.baseSpeed = 3.5;
+      g.maxAmmo = 35; g.ammo = 35;
+      this.guestUnit = g;
+      units.push(g);
+      return g;
+    },
+
+    stepRemoteGuest(u, now, speedMult) {
+      const inp = this.guestInput;
+      if (u.hp <= 0) return;
+      const mag = Math.hypot(inp.vx, inp.vy);
+      if (mag > 0.01) {
+        const nx = inp.vx / Math.max(1, mag), ny = inp.vy / Math.max(1, mag);
+        u.move(nx * u.baseSpeed * speedMult, ny * u.baseSpeed * speedMult);
+        u.stamina = Math.max(0, u.stamina - 0.22);
+      } else {
+        u.stamina = Math.min(100, u.stamina + 0.45);
+      }
+      if (typeof inp.angle === 'number' && Number.isFinite(inp.angle)) u.angle = inp.angle;
+      if (inp.reload) { u.reload(); inp.reload = false; }
+      if (inp.grenade && u.grenades > 0) {
+        u.grenades--;
+        inp.grenade = false;
+        grenades.push({ x: u.x, y: u.y, tx: u.x + Math.cos(u.angle) * 200, ty: u.y + Math.sin(u.angle) * 200, timer: 65, team: 2 });
+      }
+      if (inp.shoot && !u.isReloading && now - u.lastShot > u.fireRate) {
+        if (u.ammo > 0) {
+          shoot(u.x, u.y, u.angle, 2, u.bulletDamage, u.bulletSpeed, false, false);
+          u.lastShot = now;
+          u.ammo--;
+          if (u.ammo <= 0) u.reload();
+        } else {
+          u.reload();
+        }
+      }
+    },
+
+    host() {
+      if (typeof window.Peer !== 'function') { this.renderUI('PeerJS unavailable (check internet/CDN).'); return; }
+      this.disconnect(true);
+      const code = genCode();
+      this.roomCode = code;
+      this.role = 'host';
+      document.getElementById('fl-p2p-code').value = code;
+      this.renderUI('Opening room ' + code + '...');
+      this.peer = new window.Peer('frontline-' + code.toLowerCase());
+      this.peer.on('open', () => {
+        window.history.replaceState(null, '', '#room=' + code);
+        this.renderUI();
+      });
+      this.peer.on('connection', (conn) => {
+        this.conn = conn;
+        conn.on('open', () => {
+          if (!gameRunning) startGame();
+          this.ensureGuestUnit();
+          this.renderUI();
+        });
+        conn.on('data', (msg) => {
+          if (msg && msg.type === 'FL_INPUT') {
+            this.guestInput.vx = Number(msg.vx) || 0;
+            this.guestInput.vy = Number(msg.vy) || 0;
+            if (typeof msg.angle === 'number') this.guestInput.angle = msg.angle;
+            this.guestInput.shoot = !!msg.shoot;
+            if (msg.reload) this.guestInput.reload = true;
+            if (msg.grenade) this.guestInput.grenade = true;
+          }
+        });
+        conn.on('close', () => {
+          this.conn = null;
+          this.renderUI('Red Commander disconnected.');
+        });
+      });
+      this.peer.on('error', () => this.renderUI('Connection error. Try hosting again.'));
+    },
+
+    join(explicit) {
+      if (typeof window.Peer !== 'function') { this.renderUI('PeerJS unavailable (check internet/CDN).'); return; }
+      const raw = (explicit || document.getElementById('fl-p2p-code').value || '').trim().toUpperCase().replace(/^#?ROOM=/i, '');
+      if (!raw || raw.length < 4) { this.renderUI('Enter a valid FL44-XXXX code.'); return; }
+      this.disconnect(true);
+      this.roomCode = raw;
+      this.role = 'guest';
+      document.getElementById('fl-p2p-code').value = raw;
+      this.renderUI('Connecting to ' + raw + '...');
+      this.peer = new window.Peer();
+      this.peer.on('open', () => {
+        const conn = this.peer.connect('frontline-' + raw.toLowerCase(), { reliable: false });
+        this.conn = conn;
+        conn.on('open', () => {
+          window.history.replaceState(null, '', '#room=' + raw);
+          document.getElementById('menu-overlay').style.display = 'none';
+          document.getElementById('hud').style.display = 'block';
+          document.getElementById('controls-hint').style.display = window.matchMedia('(pointer: coarse)').matches ? 'none' : 'block';
+          this.closeModal();
+          gameRunning = true;
+          this.renderUI();
+          requestAnimationFrame(loop);
+        });
+        conn.on('data', (msg) => {
+          if (msg && msg.type === 'FL_SNAP') this.latestSnap = msg;
+        });
+        conn.on('close', () => this.disconnect(false, 'Host closed the room.'));
+      });
+      this.peer.on('error', () => this.renderUI('Could not reach host ' + raw + '.'));
+    },
+
+    hostTick(now) {
+      if (!this.conn || !this.conn.open) return;
+      if (!this.guestUnit || this.guestUnit.hp <= 0) {
+        this.guestRespawnTimer++;
+        if (this.guestRespawnTimer > 240) { this.guestRespawnTimer = 0; this.ensureGuestUnit(); }
+      }
+      if (now - this.lastSnapTs < 65) return; // ~15 Hz
+      this.lastSnapTs = now;
+      const g = this.guestUnit;
+      const snap = {
+        type: 'FL_SNAP',
+        tk: [tickets.blue, tickets.red],
+        b: bases.map(x => [x.x, x.y, x.radius, x.owner, Math.round(x.capProgress * 100) / 100, x.name]),
+        fl: frontlineNodes.map(n => Math.round(n.x)),
+        u: units.filter(u => u.hp > 0).slice(0, 70).map(u => [Math.round(u.x), Math.round(u.y), Math.round(u.angle * 100) / 100, Math.round(u.hp), u.maxHp, u.team, ROLES.indexOf(u.classType), u.isPlayer ? 1 : 0, u.isRemoteGuest ? 1 : 0]),
+        tks: tanks.map(tk => [Math.round(tk.x), Math.round(tk.y), Math.round(tk.hullAngle * 100) / 100, Math.round(tk.turretAngle * 100) / 100, Math.round(tk.hp), tk.team]),
+        turs: turrets.filter(tr => tr.hp > 0).map(tr => [Math.round(tr.x), Math.round(tr.y), Math.round((tr.angle || 0) * 100) / 100, tr.team]),
+        bl: bullets.slice(0, 80).map(b => [Math.round(b.x), Math.round(b.y)]),
+        sh: cannonShells.slice(0, 30).map(s => [Math.round(s.x), Math.round(s.y)]),
+        gr: grenades.slice(0, 20).map(s => [Math.round(s.x), Math.round(s.y)]),
+        g: g ? { x: g.x, y: g.y, hp: Math.max(0, Math.round(g.hp)), maxHp: g.maxHp, ammo: g.ammo, maxAmmo: g.maxAmmo, grenades: g.grenades, st: Math.round(g.stamina), rel: !!g.isReloading } : null,
+        end: matchEnding ? { won: !matchEndWon } : null
+      };
+      try { this.conn.send(snap); } catch (_) {}
+    },
+
+    guestFrame(now) {
+      const snap = this.latestSnap;
+      // Send local input ~25 Hz
+      if (this.conn && this.conn.open && now - this.lastInputTs > 40) {
+        this.lastInputTs = now;
+        let vx = 0, vy = 0;
+        if (leftStick.active) { vx = leftStick.vx; vy = leftStick.vy; }
+        else { if (keys.w) vy -= 1; if (keys.s) vy += 1; if (keys.a) vx -= 1; if (keys.d) vx += 1; }
+        const gx = snap && snap.g ? snap.g.x : WORLD_W - 250;
+        const gy = snap && snap.g ? snap.g.y : WORLD_H / 2;
+        const angle = rightStick.firing
+          ? rightStick.angle
+          : Math.atan2((mouse.y + camera.y) - gy, (mouse.x + camera.x) - gx);
+        const shoot = rightStick.firing || (mouse.isDown && !inBinoculars && !rmbDown);
+        try {
+          this.conn.send({ type: 'FL_INPUT', vx, vy, angle, shoot, reload: !!this.guestInput.reload, grenade: !!this.guestInput.grenade });
+          this.guestInput.reload = false; this.guestInput.grenade = false;
+        } catch (_) {}
+      }
+      if (!snap) {
+        ctx.fillStyle = '#0e1410';
+        ctx.fillRect(0, 0, screenW, screenH);
+        ctx.fillStyle = '#86efac';
+        ctx.font = 'bold 18px monospace';
+        ctx.fillText('AWAITING HOST BATTLEFIELD SNAPSHOT...', 32, screenH / 2);
+        return;
+      }
+      const g = snap.g || { x: WORLD_W - 250, y: WORLD_H / 2, hp: 0, maxHp: 160, ammo: 0, maxAmmo: 35, grenades: 0, st: 100, rel: false };
+      camera.x = Math.max(0, Math.min(WORLD_W - screenW, g.x - screenW / 2));
+      camera.y = Math.max(0, Math.min(WORLD_H - screenH, g.y - screenH / 2));
+
+      ctx.clearRect(0, 0, screenW, screenH);
+      ctx.save(); ctx.translate(-camera.x, -camera.y);
+      ctx.fillStyle = '#141c16'; ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+      // Frontline dashed divider
+      if (snap.fl && snap.fl.length) {
+        ctx.save(); ctx.beginPath();
+        ctx.moveTo(snap.fl[0], 0);
+        for (let i = 1; i < snap.fl.length; i++) ctx.lineTo(snap.fl[i], (i / (snap.fl.length - 1)) * WORLD_H);
+        ctx.strokeStyle = 'rgba(245, 205, 121, 0.45)'; ctx.lineWidth = 4; ctx.setLineDash([12, 10]); ctx.stroke(); ctx.restore();
+      }
+
+      // Bases
+      (snap.b || []).forEach(([bx, by, br, owner, prog, name]) => {
+        ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2);
+        ctx.fillStyle = owner === 1 ? 'rgba(56,128,255,0.06)' : owner === 2 ? 'rgba(235,68,90,0.06)' : 'rgba(255,255,255,0.03)';
+        ctx.fill(); ctx.strokeStyle = owner === 1 ? '#3880ff' : owner === 2 ? '#eb445a' : '#777'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#dcdde1'; ctx.font = 'bold 12px sans-serif'; ctx.fillText(name || '', bx - 40, by + 30);
+      });
+
+      // Tanks
+      (snap.tks || []).forEach(([tx, ty, ha, ta, hp, team]) => {
+        ctx.save(); ctx.translate(tx, ty); ctx.rotate(ha);
+        ctx.fillStyle = hp <= 0 ? '#1a1a1a' : (team === 1 ? '#2957a3' : '#a82c3a');
+        ctx.fillRect(-18, -12, 36, 24);
+        ctx.rotate(ta - ha);
+        ctx.fillStyle = '#111'; ctx.fillRect(0, -2, 22, 4);
+        ctx.restore();
+      });
+
+      // Turrets
+      (snap.turs || []).forEach(([tx, ty, ang, team]) => {
+        ctx.save(); ctx.translate(tx, ty); ctx.rotate(ang);
+        ctx.fillStyle = team === 1 ? '#3880ff' : '#eb445a';
+        ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#111'; ctx.fillRect(0, -2, 16, 4);
+        ctx.restore();
+      });
+
+      // Projectiles
+      ctx.fillStyle = '#f5cd79'; (snap.bl || []).forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 2.5, 0, Math.PI * 2); ctx.fill(); });
+      ctx.fillStyle = '#ff9f43'; (snap.sh || []).forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill(); });
+      ctx.fillStyle = '#4cd137'; (snap.gr || []).forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill(); });
+
+      // Units (fog-free only for Red team + close Blue units <= 450px)
+      const redUnits = (snap.u || []).filter(u => u[5] === 2);
+      (snap.u || []).forEach(([ux, uy, ang, hp, mhp, team, rIdx, isP1, isP2]) => {
+        if (team === 1 && !redUnits.some(r => Math.hypot(r[0] - ux, r[1] - uy) < 480)) return;
+        ctx.save(); ctx.translate(ux, uy); ctx.rotate(ang);
+        ctx.fillStyle = isP2 ? '#2ecc71' : (isP1 ? '#60a5fa' : (team === 1 ? '#3880ff' : '#eb445a'));
+        ctx.beginPath(); ctx.arc(0, 0, isP1 || isP2 ? 12 : 9, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = isP2 ? '#fde047' : '#000'; ctx.lineWidth = isP2 ? 2.5 : 1.5; ctx.stroke();
+        ctx.fillStyle = '#111'; ctx.fillRect(4, -2, 12, 4);
+        ctx.restore();
+      });
+
+      ctx.restore();
+
+      // Minimap
+      mCtx.clearRect(0, 0, mCanvas.width, mCanvas.height);
+      const sx = mCanvas.width / WORLD_W, sy = mCanvas.height / WORLD_H;
+      mCtx.fillStyle = 'rgba(20,28,22,0.85)'; mCtx.fillRect(0, 0, mCanvas.width, mCanvas.height);
+      (snap.b || []).forEach(([bx, by, , owner]) => {
+        mCtx.fillStyle = owner === 1 ? '#3880ff' : owner === 2 ? '#eb445a' : '#f5cd79';
+        mCtx.beginPath(); mCtx.arc(bx * sx, by * sy, 3, 0, Math.PI * 2); mCtx.fill();
+      });
+      if (snap.g) { mCtx.fillStyle = '#2ecc71'; mCtx.fillRect(snap.g.x * sx - 2, snap.g.y * sy - 2, 4, 4); }
+      mCtx.strokeStyle = '#fff'; mCtx.strokeRect(camera.x * sx, camera.y * sy, screenW * sx, screenH * sy);
+
+      // Update Guest HUD (Team 2)
+      document.getElementById('hp-val').innerText = Math.max(0, Math.round((g.hp / Math.max(1, g.maxHp)) * 100));
+      document.getElementById('hp-bar-fill').style.width = Math.max(0, Math.round((g.hp / Math.max(1, g.maxHp)) * 100)) + '%';
+      document.getElementById('ammo-val').innerText = g.rel ? 'RELOAD' : (g.ammo + ' / ' + g.maxAmmo);
+      document.getElementById('ammo-bar-fill').style.width = g.rel ? '0%' : (Math.round((g.ammo / Math.max(1, g.maxAmmo)) * 100) + '%');
+      document.getElementById('stamina-bar-fill').style.width = g.st + '%';
+      document.getElementById('grenades-val').innerText = g.grenades + ' pcs';
+      document.getElementById('blue-bases-count').innerText = (snap.b || []).filter(b => b[3] === 1).length;
+      document.getElementById('red-bases-count').innerText = (snap.b || []).filter(b => b[3] === 2).length;
+      const ub = document.getElementById('ui-tk-blue'), ur = document.getElementById('ui-tk-red');
+      if (ub) ub.innerText = snap.tk[0];
+      if (ur) ur.innerText = snap.tk[1];
+      const tac = document.getElementById('tactical-status');
+      if (tac) { tac.innerText = g.hp <= 0 ? 'RESPAWNING' : 'TEAM 2 RED'; tac.style.color = g.hp <= 0 ? '#f59e0b' : '#eb445a'; }
+
+      if (snap.end) {
+        this.renderUI(snap.end.won ? '🏆 VICTORY (Red Team)!' : '💀 DEFEAT (Blue Team Wins)');
+      }
+    },
+
+    copyInvite() {
+      if (!this.roomCode) return;
+      const url = window.location.href.split('#')[0] + '#room=' + this.roomCode;
+      if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
+      this.renderUI('Copied invite URL: ' + url);
+    },
+
+    disconnect(silent, msg) {
+      if (this.peer) { try { this.peer.destroy(); } catch (_) {} }
+      this.peer = null; this.role = null; this.roomCode = null; this.conn = null; this.guestUnit = null; this.latestSnap = null;
+      if (!silent) this.renderUI(msg || 'Disconnected from P2P room.');
+    }
+  };
+
+  window.FL_P2P = FL_P2P;
+
+  window.addEventListener('load', () => {
+    const m = window.location.hash.match(/room=(FL44-[A-Z0-9]+)/i) || window.location.hash.match(/room=([A-Z0-9-]+)/i);
+    if (m) {
+      const code = m[1].toUpperCase();
+      setTimeout(() => {
+        document.getElementById('fl-p2p-code').value = code;
+        FL_P2P.openModal();
+        if (typeof window.Peer === 'function') FL_P2P.join(code);
+      }, 600);
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
