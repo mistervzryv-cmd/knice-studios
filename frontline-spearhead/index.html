@@ -600,6 +600,14 @@
     /* Extra mobile buttons */
     #m-crouch { right: 20px; bottom: 206px; width: 44px; height: 44px; border-color: #94a3b8; }
     #m-crouch.active { border-color: var(--gold); background: rgba(240,192,90,0.3); }
+    #m-crouch.prone { border-color: #f97316; background: rgba(249,115,22,0.35); }
+    #cinematic-banner {
+      display: none; position: fixed; top: 38%; left: 0; right: 0; z-index: 155;
+      background: rgba(8, 12, 9, 0.86); padding: 18px 0; text-align: center;
+      font: 900 clamp(26px, 5vw, 44px)/1.1 sans-serif; letter-spacing: 5px;
+      text-transform: uppercase; border-top: 2px solid #4ade80; border-bottom: 2px solid #4ade80;
+      pointer-events: none; text-shadow: 0 3px 16px rgba(0,0,0,0.9);
+    }
     #m-wpn { right: 214px; bottom: 88px; width: 44px; height: 44px; border-color: #38bdf8; }
     #m-coax { display: none; right: 98px; bottom: 92px; width: 52px; height: 52px; border-color: var(--gold); background: rgba(240,192,90,0.28); }
     body.in-vehicle #m-coax { display: flex; }
@@ -945,9 +953,12 @@
   </div>
   <div id="bino-bar">
     <button type="button" class="bino-btn" id="bino-fire-arty">[1 / LMB] ARTILLERY</button>
-    <button type="button" class="bino-btn smoke" id="bino-fire-smoke">[2 / RMB] SMOKE</button>
+    <button type="button" class="bino-btn" id="bino-fire-air" style="border-color:#f97316;color:#fed7aa">[2 / RMB] AIRSTRIKE</button>
+    <button type="button" class="bino-btn" id="bino-fire-para" style="border-color:#4ade80;color:#bbf7d0">[3 / SPACE] PARADROP</button>
+    <button type="button" class="bino-btn smoke" id="bino-fire-smoke">[4 / MMB] SMOKE</button>
     <button type="button" class="bino-btn cancel" id="bino-cancel">[B] CANCEL</button>
   </div>
+  <div id="cinematic-banner"></div>
 
   <!-- Contextual Prompt -->
   <div id="interact-prompt"></div>
@@ -972,7 +983,8 @@
   <div id="build-strip">
     <div class="b-chip" data-build="sandbag"><span class="b-k">[Z]</span><span id="lbl-bs">Sandbag</span><span class="b-n" id="cnt-bs">4</span></div>
     <div class="b-chip" data-build="wire"><span class="b-k">[X]</span><span id="lbl-bw">Wire</span><span class="b-n" id="cnt-bw">3</span></div>
-    <div class="b-chip" data-build="mine"><span class="b-k">[C]</span><span id="lbl-bm">Mine</span><span class="b-n" id="cnt-bm">3</span></div>
+    <div class="b-chip" data-build="mine"><span class="b-k">[4]</span><span id="lbl-bm">Mine</span><span class="b-n" id="cnt-bm">3</span></div>
+    <div class="b-chip" data-build="trench"><span class="b-k">[T]</span><span id="lbl-bt">Dig</span><span class="b-n" id="cnt-bt">6</span></div>
   </div>
 
   <!-- Bottom-right Vitals / Weapon -->
@@ -1017,6 +1029,7 @@
       <button type="button" class="bino-btn" data-mbuild="sandbag" id="mb-s">BAG (4)</button>
       <button type="button" class="bino-btn" data-mbuild="wire" id="mb-w">WIRE (3)</button>
       <button type="button" class="bino-btn" data-mbuild="mine" id="mb-m">MINE (3)</button>
+      <button type="button" class="bino-btn" data-mbuild="trench" id="mb-t" style="border-color:#a16207;color:#fde68a">DIG (6)</button>
     </div>
     <div id="mob-vitals-pill"><span id="mv-hp">HP 100</span> • <span id="mv-ammo">32/32</span></div>
   </div>
@@ -1159,13 +1172,13 @@ const I18N = {
     rankUp: '★ PROMOTED TO {r}! ★',
     manTitle: 'FIELD MANUAL & CONTROLS',
     manCH: 'DESKTOP CONTROLS',
-    manCP: '<span class="key-tag">WASD</span> Move • <span class="key-tag">Shift</span> Sprint • <span class="key-tag">Space</span> Jump<br/><span class="key-tag">LMB</span> Fire • <span class="key-tag">RMB</span> Aim Down Sights<br/><span class="key-tag">R</span> Reload • <span class="key-tag">G</span> Grenade • <span class="key-tag">E</span> Mount/Dismount<br/><span class="key-tag">F</span> Whistle / Rally Squad to Crosshair<br/><span class="key-tag">Z</span> Sandbag • <span class="key-tag">X</span> Wire • <span class="key-tag">C</span> AT Mine<br/><span class="key-tag">B</span> Radio Binoculars • <span class="key-tag">Esc</span> Pause',
+    manCP: '<span class="key-tag">WASD</span> Move • <span class="key-tag">Shift</span> Sprint • <span class="key-tag">Space</span> Jump<br/><span class="key-tag">C</span> Crouch • <span class="key-tag">Ctrl</span>/<span class="key-tag">V</span> Crawl/Prone • <span class="key-tag">1</span>/<span class="key-tag">2</span> Sidearm<br/><span class="key-tag">LMB</span> Fire • <span class="key-tag">RMB</span> ADS • <span class="key-tag">R</span> Reload • <span class="key-tag">G</span> Grenade<br/><span class="key-tag">E</span> Mount / Hold to Repair • <span class="key-tag">F</span> Squad Rally • <span class="key-tag">Q</span> Allied Push<br/><span class="key-tag">Z</span> Sandbag • <span class="key-tag">X</span> Wire • <span class="key-tag">4</span> Mine • <span class="key-tag">T</span> Dig Trench<br/><span class="key-tag">B</span> Binoculars (1 Arty / 2 Air / 3 Para / 4 Smoke)',
     manSH: 'SQUAD & TRANSFERS',
-    manSP: 'Lead 4 AI squadmates. Press F to rally them to you or point them toward cover/enemies. If killed, immediately jump into any surviving squadmate—Enlisted style—or respawn at a friendly sector.',
+    manSP: 'Lead 4 AI squadmates. Tap F to rally them to you or aim at cover/enemies; press Q to order nearby allied troops to assault a sector. If killed, switch immediately into any surviving squadmate—or redeploy at a friendly sector.',
     manAH: 'ARMOR WEAK SPOTS',
-    manAP: 'Heavy tank front glacis deflects small arms &amp; light shells (0.1× ricochet). Side hits can blow tracks and immobilize armor. Rear engine deck hits inflict 2.5× critical damage and ignite engine fires. Friendly sectors auto-repair tanks.',
-    manRH: 'CONQUEST & RADIO SUPPORT',
-    manRP: 'Capture and hold the majority of sectors A–E to bleed enemy tickets. Equip radio binoculars (B) to direct an Artillery Barrage (1 / LMB) or Smoke Screen (2 / RMB) onto any terrain point.',
+    manAP: 'Heavy tank front glacis deflects small arms &amp; light shells (0.1× ricochet). Side hits can blow tracks and immobilize armor. Rear engine deck hits inflict 2.5× critical damage and ignite engine fires. Friendly sectors auto-repair tanks; hold E near friendly armor to field-repair.',
+    manRH: 'CONQUEST, SHOVEL & RADIO',
+    manRP: 'Hold sectors A–E to shift the dynamic frontline and bleed enemy tickets. Dig foxhole trenches (T) straight into the terrain (blasts can destroy trenches too!). Use binoculars (B) for Artillery (1), Airstrike (2), Paradrop (3), or Smoke (4).',
     names: ['Sgt. Miller', 'Cpl. Novak', 'Pvt. Carter', 'Pvt. Brooks', 'Pvt. Hale', 'Pvt. Reed'],
     weatherLabel: 'WEATHER:',
     weathers: { overcast: 'OVERCAST', dusk: 'DUSK', rain: 'RAIN', snow: 'SNOW' },
@@ -1177,8 +1190,10 @@ const I18N = {
       reloadSpeed:   { name: 'Faster Reload', desc: '-12% reload time per level' },
       extraGrenade:  { name: 'Extra Grenade', desc: '+1 starting grenade per level' },
       armorPlating:  { name: 'Stronger Armor', desc: '+12% infantry HP & tank durability' },
-      radioCooldown: { name: 'Radio Cooldown', desc: '-15% artillery & smoke cooldown' },
-      biggerMag:     { name: 'Bigger Magazine', desc: '+20% primary & sidearm mag capacity' }
+      radioCooldown: { name: 'Radio Cooldown', desc: '-15% support call-in cooldown' },
+      biggerMag:     { name: 'Bigger Magazine', desc: '+20% primary & sidearm mag capacity' },
+      staminaBoost:  { name: 'Stamina Drill', desc: '+25% stamina recovery rate per level' },
+      sapperPack:    { name: 'Sapper Pack', desc: '+1 starting sandbag, wire, mine & trench charge' }
     },
     setTitle: 'SETTINGS', setSens: 'Mouse Sensitivity', setVol: 'Master Volume', setFov: 'Field of View (FOV)', setGfx: 'Graphics Quality',
     gfx: { low: 'LOW', med: 'MED', high: 'HIGH' },
@@ -1186,7 +1201,10 @@ const I18N = {
     p2pTitle: 'P2P 1v1 SQUAD MATCH', p2pHost: 'HOST', p2pJoin: 'JOIN', p2pCopy: 'COPY INVITE URL', p2pLeave: 'LEAVE',
     p2pNote: 'Host-authoritative 3D WebRTC sync via PeerJS. Host runs full physics, AI squads, tanks, and projectiles; Guest controls the Red Commander in 3D.',
     slot1: '1: PRIMARY', slot2: '2: PISTOL',
-    crouch: 'CROUCH', steady: 'STEADY', repairHold: 'Hold [E] Repair', repairing: 'REPAIRING',
+    stand: 'STAND', crouch: 'CROUCH', prone: 'PRONE', dig: 'Dig', steady: 'STEADY', repairHold: 'Hold [E] Repair', repairing: 'REPAIRING',
+    binoAir: '[2 / RMB] AIRSTRIKE', binoPara: '[3 / SPACE] PARADROP', binoSmoke: '[4 / MMB] SMOKE',
+    airInbound: 'AIRSTRIKE INBOUND!', paraInbound: 'PARATROOPERS DROPPING!', counterWarn: '⚠ ENEMY ARTILLERY INBOUND!',
+    sectorPush: 'Allies ordered → Sector {c}!', dugTrench: 'Foxhole trench dug!',
     grenadeWarn: '⚠ GRENADE!', sectorAttack: '⚠ Sector {c} under attack!',
     coaxHint: '[LMB] Cannon • [F/Space] Coax MG • [RMB] Optic • [E] Exit',
     sbKills: 'Kills', sbHs: 'Headshots', sbDeaths: 'Deaths', sbKd: 'K/D', sbCaps: 'Captures', sbVeh: 'Vehicles', sbCr: 'Credits'
@@ -1272,13 +1290,13 @@ const I18N = {
     rankUp: '★ ПОВЫШЕНИЕ: {r}! ★',
     manTitle: 'ПОЛЕВОЙ УСТАВ И УПРАВЛЕНИЕ',
     manCH: 'УПРАВЛЕНИЕ НА ПК',
-    manCP: '<span class="key-tag">WASD</span> Движение • <span class="key-tag">Shift</span> Бег • <span class="key-tag">Space</span> Прыжок<br/><span class="key-tag">ЛКМ</span> Огонь • <span class="key-tag">ПКМ</span> Прицел<br/><span class="key-tag">R</span> Перезарядка • <span class="key-tag">G</span> Граната • <span class="key-tag">E</span> Техника/ДОТ<br/><span class="key-tag">F</span> Свисток / Сбор отряда у прицела<br/><span class="key-tag">Z</span> Мешки • <span class="key-tag">X</span> Проволока • <span class="key-tag">C</span> ПТ-мина<br/><span class="key-tag">B</span> Бинокль рации • <span class="key-tag">Esc</span> Пауза',
+    manCP: '<span class="key-tag">WASD</span> Движение • <span class="key-tag">Shift</span> Бег • <span class="key-tag">Space</span> Прыжок<br/><span class="key-tag">C</span> Присед • <span class="key-tag">Ctrl</span>/<span class="key-tag">V</span> Лёжа • <span class="key-tag">1</span>/<span class="key-tag">2</span> Пистолет<br/><span class="key-tag">ЛКМ</span> Огонь • <span class="key-tag">ПКМ</span> Прицел • <span class="key-tag">R</span> Зарядка • <span class="key-tag">G</span> Граната<br/><span class="key-tag">E</span> Техника / Зажми ремонт • <span class="key-tag">F</span> Сбор • <span class="key-tag">Q</span> Штурм сектора<br/><span class="key-tag">Z</span> Мешки • <span class="key-tag">X</span> Проволока • <span class="key-tag">4</span> Мина • <span class="key-tag">T</span> Окоп<br/><span class="key-tag">B</span> Бинокль (1 Арта / 2 Авиа / 3 Десант / 4 Дым)',
     manSH: 'ОТРЯД И ПЕРЕКЛЮЧЕНИЕ',
-    manSP: 'Вы ведёте отряд из 4 бойцов. Нажмите F для сбора или отправки их в точку под прицелом. После гибели можно мгновенно перейти в выжившего бойца или возродиться на базе.',
+    manSP: 'Вы ведёте отряд из 4 бойцов. F собирает их или отправляет к цели под прицелом; Q посылает ближайших союзников на штурм сектора. После гибели можно перейти в выжившего бойца или возродиться.',
     manAH: 'УЯЗВИМЫЕ ЗОНЫ БРОНИ',
-    manAP: 'Лоб тяжёлого танка даёт рикошет (0.1×). Борт сбивает гусеницу. Попадание в корму (двигатель) наносит 2.5× урона и поджигает танк. Союзные базы чинят технику.',
-    manRH: 'ЗАХВАТ И РАЦИЯ',
-    manRP: 'Удерживайте большинство секторов A–E, чтобы сжигать резервы врага. Бинокль (B) позволяет вызвать артобстрел (1 / ЛКМ) или дымовую завесу (2 / ПКМ).',
+    manAP: 'Лоб тяжёлого танка даёт рикошет (0.1×). Борт сбивает гусеницу. Корма (двигатель) — 2.5× урона и пожар. Союзные базы чинят технику; зажмите E рядом с танком для полевого ремонта.',
+    manRH: 'ФРОНТ, ЛОПАТА И РАЦИЯ',
+    manRP: 'Удерживайте секторы A–E, чтобы сдвигать линию фронта и сжигать тикеты врага. Копайте окопы лопатой (T) прямо в земле (взрывы разрушают окопы!). Бинокль (B): арта (1), штурмовик (2), десант (3), дым (4).',
     names: ['Серж. Иванов', 'Капр. Соколов', 'Ряд. Волков', 'Ряд. Орлов', 'Ряд. Морозов', 'Ряд. Громов'],
     weatherLabel: 'ПОГОДА:',
     weathers: { overcast: 'ПАСМУРНО', dusk: 'ЗАКАТ', rain: 'ДОЖДЬ', snow: 'СНЕГ' },
@@ -1290,8 +1308,10 @@ const I18N = {
       reloadSpeed:   { name: 'Быстрая перезарядка', desc: '-12% времени перезарядки за уровень' },
       extraGrenade:  { name: 'Доп. граната', desc: '+1 стартовая граната за уровень' },
       armorPlating:  { name: 'Усиленная броня', desc: '+12% HP бойца и прочности техники' },
-      radioCooldown: { name: 'Связь штаба', desc: '-15% перезарядки арты и дыма' },
-      biggerMag:     { name: 'Увеличенный магазин', desc: '+20% ёмкости магазина оружия' }
+      radioCooldown: { name: 'Связь штаба', desc: '-15% перезарядки поддержки' },
+      biggerMag:     { name: 'Увеличенный магазин', desc: '+20% ёмкости магазина оружия' },
+      staminaBoost:  { name: 'Выносливость', desc: '+25% восстановления стамины за уровень' },
+      sapperPack:    { name: 'Сумка сапёра', desc: '+1 к лимиту мешков, проволоки, мин и окопов' }
     },
     setTitle: 'НАСТРОЙКИ', setSens: 'Чувствительность мыши', setVol: 'Общая громкость', setFov: 'Угол обзора (FOV)', setGfx: 'Качество графики',
     gfx: { low: 'НИЗК.', med: 'СРЕДН.', high: 'ВЫСОК.' },
@@ -1299,7 +1319,10 @@ const I18N = {
     p2pTitle: 'P2P 1v1 БОЙ ОТРЯДОВ', p2pHost: 'ХОСТ', p2pJoin: 'ВОЙТИ', p2pCopy: 'КОПИРОВАТЬ ССЫЛКУ', p2pLeave: 'ВЫЙТИ',
     p2pNote: 'WebRTC-синхронизация 3D-боя через PeerJS. Хост считает физику, отряды и технику; Гость управляет красным командиром в 3D.',
     slot1: '1: ОСНОВНОЕ', slot2: '2: ПИСТОЛЕТ',
-    crouch: 'ПРИСЕД', steady: 'ЗАДЕРЖКА', repairHold: 'Зажми [E] Ремонт', repairing: 'РЕМОНТ',
+    stand: 'СТОЯ', crouch: 'ПРИСЕД', prone: 'ЛЁЖА', dig: 'Окоп', steady: 'ЗАДЕРЖКА', repairHold: 'Зажми [E] Ремонт', repairing: 'РЕМОНТ',
+    binoAir: '[2 / ПКМ] ШТУРМОВИК', binoPara: '[3 / ПРОБЕЛ] ДЕСАНТ', binoSmoke: '[4 / СКМ] ДЫМ',
+    airInbound: 'АВИАУДАР В ПУТИ!', paraInbound: 'ВЫСАДКА ДЕСАНТА!', counterWarn: '⚠ ВРАЖЕСКИЙ АРТОБСТРЕЛ!',
+    sectorPush: 'Союзники → Сектор {c}!', dugTrench: 'Окоп выкопан!',
     grenadeWarn: '⚠ ГРАНАТА!', sectorAttack: '⚠ Сектор {c} атакуют!',
     coaxHint: '[ЛКМ] Пушка • [F/Space] Пулемёт • [ПКМ] Прицел • [E] Выход',
     sbKills: 'Фраги', sbHs: 'В голову', sbDeaths: 'Смерти', sbKd: 'K/D', sbCaps: 'Захваты', sbVeh: 'Техника', sbCr: 'Кредиты'
@@ -1312,12 +1335,14 @@ const UPGRADE_CFG = {
   extraGrenade:  { max: 2, costs: [180, 380] },
   armorPlating:  { max: 3, costs: [180, 340, 560] },
   radioCooldown: { max: 3, costs: [160, 300, 480] },
-  biggerMag:     { max: 3, costs: [150, 290, 480] }
+  biggerMag:     { max: 3, costs: [150, 290, 480] },
+  staminaBoost:  { max: 3, costs: [140, 260, 420] },
+  sapperPack:    { max: 2, costs: [160, 340] }
 };
 
 const DEFAULT_PROFILE = () => ({
   rank: 1, exp: 0, credits: 0, kills: 0, headshots: 0, caps: 0, deaths: 0, victories: 0, matches: 0, vehicles: 0,
-  upgrades: { reloadSpeed: 0, extraGrenade: 0, armorPlating: 0, radioCooldown: 0, biggerMag: 0 }
+  upgrades: { reloadSpeed: 0, extraGrenade: 0, armorPlating: 0, radioCooldown: 0, biggerMag: 0, staminaBoost: 0, sapperPack: 0 }
 });
 
 const Profile = {
@@ -1666,6 +1691,7 @@ const HALF_W = WORLD_W / 2;
 const HALF_D = WORLD_D / 2;
 const EYE_H = 1.68;
 const CROUCH_H = 1.04;
+const PRONE_H = 0.52;
 
 const CLASS_CFG = {
   assault: { hp: 100, speed: 7.4, sprint: 10.6, mag: 32, fireRate: 0.095, dmg: 26, reload: 1.55, spread: 0.018, adsSpread: 0.006, recoil: 0.015, adsFov: 52, grenades: 3, capMult: 1.5, sound: 'smg', auto: true },
@@ -2206,7 +2232,7 @@ let playerReloadT = 0, playerFireCd = 0, playerBoltT = 0;
 let playerRecoilPitch = 0, playerRecoilKick = 0;
 let playerADS = false, playerBino = false;
 let playerMounted = null; // Tank or Turret ref
-let playerBuild = { sandbag: 4, wire: 3, mine: 3 };
+let playerBuild = { sandbag: 4, wire: 3, mine: 3, trench: 6 };
 let playerSuppressT = 0, playerEntrenched = false;
 let playerBobT = 0, swayX = 0, swayY = 0;
 let currentFov = 75;
@@ -2217,7 +2243,19 @@ let menuOrbitT = 0;
 
 // v2.0 state additions
 let playerCrouch = false;
+let playerStance = 0; // 0 = stand, 1 = crouch, 2 = prone
 let currentEyeH = EYE_H;
+let dugTrenches = [];
+let destroyedTrenches = [];
+let terrainMesh = null;
+const FRONT_SECTIONS = 7;
+let frontlineNodes = Array.from({ length: FRONT_SECTIONS }, (_, i) => ({ z: -HALF_D + (WORLD_D / (FRONT_SECTIONS - 1)) * i, x: 0, targetX: 0 }));
+let waveClock = 0;
+let counterBatteryT = 18.0;
+let aiMineGlobalCd = 6.0;
+let aiBagGlobalCd = 5.0;
+let paradrops = [];
+let airstrikes = [];
 let playerSlot = 1; // 1 = primary, 2 = pistol sidearm
 let pistolAmmo = PISTOL_CFG.mag, pistolMaxAmmo = PISTOL_CFG.mag;
 let wpnSwapT = 0;
@@ -2318,6 +2356,39 @@ function getTerrainInfo(x, z) {
         const rim = Math.sin(t * Math.PI);
         h += c.d * 0.22 * rim;
       }
+    }
+  }
+
+  // Player-dug foxhole trenches (live carved into terrain!)
+  for (let i = 0; i < dugTrenches.length; i++) {
+    const dt = dugTrenches[i];
+    const d = distToSeg2D(x, z, dt.x1, dt.z1, dt.x2, dt.z2);
+    if (d < dt.w + 1.8) {
+      if (d <= dt.w * 0.72) {
+        trenchFactor = Math.max(trenchFactor, 1.0);
+        h -= dt.d;
+      } else if (d < dt.w * 1.12) {
+        const k = 1 - (d - dt.w * 0.72) / (dt.w * 0.40);
+        trenchFactor = Math.max(trenchFactor, k);
+        h -= dt.d * k * k;
+      } else {
+        const k = Math.sin(((d - dt.w * 1.12) / 1.8) * Math.PI);
+        if (k > 0) { parapetFactor = Math.max(parapetFactor, k); h += 0.26 * k; }
+      }
+    }
+  }
+
+  // Explosions that collapse / fill trench sections with rubble
+  for (let i = 0; i < destroyedTrenches.length; i++) {
+    const br = destroyedTrenches[i];
+    const d = Math.hypot(x - br.x, z - br.z);
+    if (d < br.r) {
+      const k = Math.pow(1 - d / br.r, 1.2) * br.strength;
+      if (trenchFactor > 0) {
+        h += trenchFactor * 0.95 * k;
+        trenchFactor *= Math.max(0.1, 1 - k * 0.9);
+      }
+      craterFactor = Math.max(craterFactor, k * 0.95);
     }
   }
 
@@ -2496,6 +2567,7 @@ function buildTerrainMesh() {
   const mesh = new THREE.Mesh(nonIdx, mat);
   mesh.receiveShadow = true;
   worldGroup.add(mesh);
+  terrainMesh = mesh;
 
   // Subtle shallow brook strip on Sawmill
   if (activeMap.sawmill) {
@@ -3053,12 +3125,70 @@ function spawnTracer(p1, p2, mat = MAT.tracerBlue, thick = 0.055) {
   tracers.push({ mesh, dir, speed: 170, traveled: len * 0.5, maxDist: dist, life: 0.22 });
 }
 
+function deformTerrainPatch(cx, cz, radius) {
+  if (!terrainMesh || !terrainMesh.geometry) return;
+  const geo = terrainMesh.geometry;
+  const pos = geo.attributes.position;
+  const col = geo.attributes.color;
+  const gp = activeMap.groundPalette || {};
+  const cDarkMud = new THREE.Color(gp.darkMud != null ? gp.darkMud : 0x261f18);
+  const cMud = new THREE.Color(gp.mud != null ? gp.mud : 0x3e3327);
+  const tmp = new THREE.Color();
+  const r2 = radius * radius;
+  let dirty = false;
+  for (let i = 0; i < pos.count; i++) {
+    const vx = pos.getX(i), vz = pos.getZ(i);
+    const dx = vx - cx, dz = vz - cz;
+    if (dx * dx + dz * dz > r2) continue;
+    const info = getTerrainInfo(vx, vz);
+    pos.setY(i, info.h);
+    tmp.setRGB(col.getX(i), col.getY(i), col.getZ(i));
+    if (info.trenchFactor > 0.1 || info.craterFactor > 0.2) tmp.lerp(cDarkMud, 0.72);
+    else if (info.parapetFactor > 0.1) tmp.lerp(cMud, 0.55);
+    col.setXYZ(i, tmp.r, tmp.g, tmp.b);
+    dirty = true;
+  }
+  if (dirty) {
+    pos.needsUpdate = true;
+    col.needsUpdate = true;
+    geo.computeVertexNormals();
+  }
+}
+
+function digTrenchAt(x, z, yaw) {
+  const halfLen = 2.6;
+  const px = Math.cos(yaw), pz = -Math.sin(yaw);
+  const seg = {
+    x1: clamp(x - px * halfLen, -HALF_W + 4, HALF_W - 4),
+    z1: clamp(z - pz * halfLen, -HALF_D + 4, HALF_D - 4),
+    x2: clamp(x + px * halfLen, -HALF_W + 4, HALF_W - 4),
+    z2: clamp(z + pz * halfLen, -HALF_D + 4, HALF_D - 4),
+    w: 1.45, d: 1.12
+  };
+  dugTrenches.push(seg);
+  if (dugTrenches.length > 24) dugTrenches.shift();
+  deformTerrainPatch(x, z, 6.2);
+  // Subtle dirt clod spray
+  const y = getTerrainHeight(x, z);
+  for (let i = 0; i < 8; i++) {
+    spawnParticle(x + (Math.random() - 0.5) * 2.8, y + 0.35, z + (Math.random() - 0.5) * 2.8, (Math.random() - 0.5) * 5, 3 + Math.random() * 4, (Math.random() - 0.5) * 5, 0.18, 0.65, MAT.debrisDirt, 'debris');
+  }
+  AudioFX.play('build');
+  showCallout(T().dugTrench);
+}
+
 function triggerExplosion(x, y, z, radius, maxDmg, sourceTeam, byPlayer = false, isHeavy = false) {
   const dPlayer = Math.hypot(x - playerPos.x, z - playerPos.z);
   AudioFX.play('explosion', dPlayer * 0.9);
   if (dPlayer < 45) screenShake = Math.max(screenShake, (1 - dPlayer / 45) * (isHeavy ? 0.65 : 0.42));
 
   spawnCraterDecal(x, z, radius * 0.42, false);
+  // Collapse / deform nearby trench walls & ground vertices
+  if (isHeavy || radius >= 7.0) {
+    destroyedTrenches.push({ x, z, r: radius * 0.62, strength: isHeavy ? 0.88 : 0.48 });
+    if (destroyedTrenches.length > 30) destroyedTrenches.shift();
+    deformTerrainPatch(x, z, radius * 0.72);
+  }
 
   // Expanding fire core & shockwave ring (ring gets unique material so MAT.flash stays opaque!)
   spawnParticle(x, y + 0.6, z, 0, 1.5, 0, radius * 0.28, 0.34, MAT.fireCore, 'fire', radius * 1.45);
@@ -3699,8 +3829,9 @@ function fireHitscanBullet(ox, oy, oz, dx, dy, dz, team, dmg, byPlayer, isHeavyT
       const pperp = Math.hypot(pvx - dx * pproj, pvy - dy * pproj, pvz - dz * pproj);
       if (pperp < 2.6) playerSuppressT = Math.max(playerSuppressT, 1.6);
     }
-    const pHitY = playerPos.y + (playerCrouch ? 0.70 : 1.12);
-    const pt = raySphereHit(ox, oy, oz, dx, dy, dz, playerPos.x, pHitY, playerPos.z, playerCrouch ? 0.44 : 0.54, bestT);
+    const pHitY = playerPos.y + (playerStance === 2 ? 0.36 : (playerStance === 1 ? 0.70 : 1.12));
+    const pHitR = playerStance === 2 ? 0.34 : (playerStance === 1 ? 0.44 : 0.54);
+    const pt = raySphereHit(ox, oy, oz, dx, dy, dz, playerPos.x, pHitY, playerPos.z, pHitR, bestT);
     if (pt > 0) { bestT = pt; hitKind = 'player'; }
   }
 
@@ -3915,8 +4046,8 @@ function tryPlayerFire() {
   }
   AudioFX.play(cfg.sound);
 
-  const crouchMul = playerCrouch ? 0.72 : 1.0;
-  const spread = (playerADS ? cfg.adsSpread : cfg.spread + (playerSuppressT > 0 ? 0.025 : 0)) * crouchMul;
+  const stanceSpdMul = playerStance === 2 ? 0.50 : (playerStance === 1 ? 0.72 : 1.0);
+  const spread = (playerADS ? cfg.adsSpread : cfg.spread + (playerSuppressT > 0 ? 0.025 : 0)) * stanceSpdMul;
   const look = camLookDir();
   const dx = look.x + (Math.random() - 0.5) * spread;
   const dy = look.y + (Math.random() - 0.5) * spread;
@@ -3942,7 +4073,7 @@ function tryPlayerFire() {
   }
 
   // Recoil, muzzle flash & camera punch
-  const recMul = (playerADS ? 0.65 : 1.0) * (playerCrouch ? 0.76 : 1.0);
+  const recMul = (playerADS ? 0.65 : 1.0) * (playerStance === 2 ? 0.52 : (playerStance === 1 ? 0.76 : 1.0));
   playerRecoilPitch += cfg.recoil * recMul;
   playerPitch = clamp(playerPitch + cfg.recoil * 0.42 * recMul, -1.42, 1.42);
   playerYaw += (Math.random() - 0.5) * cfg.recoil * 0.32 * recMul;
@@ -4078,20 +4209,52 @@ function commandSquadRally() {
   }
 }
 
+function commandAlliedSectorPush() {
+  if (gameState !== 'playing' || playerMounted) return;
+  AudioFX.play('whistle');
+  const look = camLookDir();
+  const pt = rayTerrainPoint(camera.position.x, camera.position.y, camera.position.z, look.x, look.y, look.z, 140);
+  // Snap to nearest sector within 28m of aimed terrain point
+  let bestB = null, bestD = 32;
+  bases.forEach(b => {
+    const d = Math.hypot(b.x - pt.x, b.z - pt.z);
+    if (d < bestD) { bestD = d; bestB = b; }
+  });
+  const gx = bestB ? bestB.x : clamp(pt.x, -HALF_W + 6, HALF_W - 6);
+  const gz = bestB ? bestB.z : clamp(pt.z, -HALF_D + 6, HALF_D - 6);
+  squadOrder = { mode: 'move', x: gx, z: gz, target: null };
+  // Also rally up to 6 nearby friendly non-squad AI troops
+  let moved = 0;
+  soldiers.forEach(s => {
+    if (!s.alive || s.team !== 1 || s.isSquad || s.isCmd || moved >= 6) return;
+    if (Math.hypot(s.x - playerPos.x, s.z - playerPos.z) < 42) {
+      s.goalX = gx + (Math.random() - 0.5) * 9;
+      s.goalZ = gz + (Math.random() - 0.5) * 9;
+      s.aiTimer = 10.0;
+      moved++;
+    }
+  });
+  rallyMarker.visible = true;
+  rallyMarker.material.color.setHex(0xf0c05a);
+  rallyMarker.position.set(gx, getTerrainHeight(gx, gz) + 0.35, gz);
+  rallyMarker.scale.set(3.2, 1, 3.2);
+  showCallout(bestB ? T().sectorPush.replace('{c}', bestB.code) : T().squadMove);
+}
+
 function quickBuild(kind) {
   if (gameState !== 'playing' || playerMounted || playerBino) return;
   if (playerBuild[kind] <= 0) { AudioFX.play('dry'); return; }
   const look = camLookDir();
   const hl = Math.hypot(look.x, look.z) || 1;
-  const dist = kind === 'mine' ? 2.2 : 3.0;
-  const bx = clamp(playerPos.x + (look.x / hl) * dist, -HALF_W + 3, HALF_W - 3);
-  const bz = clamp(playerPos.z + (look.z / hl) * dist, -HALF_D + 3, HALF_D - 3);
-  const wallYaw = playerYaw; // faces across player look direction
-  if (kind === 'sandbag') spawnSandbag(bx, bz, wallYaw, false);
-  else if (kind === 'wire') spawnWire(bx, bz, wallYaw);
-  else spawnMine(bx, bz, 1);
+  const dist = kind === 'mine' ? 2.2 : (kind === 'trench' ? 3.4 : 3.0);
+  const bx = clamp(playerPos.x + (look.x / hl) * dist, -HALF_W + 4, HALF_W - 4);
+  const bz = clamp(playerPos.z + (look.z / hl) * dist, -HALF_D + 4, HALF_D - 4);
+  const wallYaw = playerYaw;
+  if (kind === 'sandbag') { spawnSandbag(bx, bz, wallYaw, false); AudioFX.play('build'); }
+  else if (kind === 'wire') { spawnWire(bx, bz, wallYaw); AudioFX.play('build'); }
+  else if (kind === 'mine') { spawnMine(bx, bz, 1); AudioFX.play('build'); }
+  else if (kind === 'trench') digTrenchAt(bx, bz, wallYaw);
   playerBuild[kind]--;
-  AudioFX.play('build');
   updateBuildUI();
 }
 
@@ -4147,6 +4310,35 @@ function callBinocularSupport(kind) {
           projectiles.push({ mesh: m, x: sx, y: m.position.y, z: sz, vx: 0, vy: -38, vz: 0, gravity: 18, fuse: 5, team: 1, kind: 'mortar', byPlayer: true, dmg: 210, bounces: 0 });
         }
       }, delay * 1000);
+    }
+  } else if (kind === 'airstrike') {
+    artilleryCd = 32.0 * cdMul;
+    showCallout(T().airInbound);
+    const ang = Math.atan2(tx - playerPos.x, tz - playerPos.z);
+    spawnArtyWarning(tx, tz, 12.0, 3.8);
+    airstrikes.push({
+      x: tx - Math.sin(ang) * 44, z: tz - Math.cos(ang) * 44,
+      vx: Math.sin(ang) * 28, vz: Math.cos(ang) * 28,
+      delay: 1.8, life: 3.1, dropCd: 0, team: 1
+    });
+  } else if (kind === 'paradrop') {
+    artilleryCd = 38.0 * cdMul;
+    AudioFX.play('whistle');
+    showCallout(T().paraInbound);
+    const clsList = ['assault', 'assault', 'gunner', 'sniper'];
+    for (let i = 0; i < 4; i++) {
+      const px = clamp(tx + (Math.random() - 0.5) * 14, -HALF_W + 6, HALF_W - 6);
+      const pz = clamp(tz + (Math.random() - 0.5) * 14, -HALF_D + 6, HALF_D - 6);
+      const gy = getTerrainHeight(px, pz);
+      const canopy = new THREE.Mesh(GEO.sphereLow, new THREE.MeshBasicMaterial({ color: 0xf1f5f9 }));
+      canopy.scale.set(2.4, 1.1, 2.4);
+      const rig = new THREE.Group();
+      rig.position.set(px, gy + 34 + i * 2.5, pz);
+      rig.add(canopy);
+      const trooper = new THREE.Mesh(GEO.box, MAT.blueBody);
+      trooper.scale.set(0.55, 1.1, 0.35); trooper.position.y = -2.2; rig.add(trooper);
+      worldGroup.add(rig);
+      paradrops.push({ mesh: rig, x: px, z: pz, y: rig.position.y, groundY: gy, team: 1, cls: clsList[i] });
     }
   } else {
     artilleryCd = 14.0 * cdMul;
@@ -4209,6 +4401,8 @@ function steerAroundObstacles(x, z, gdx, gdz, spd, dt) {
 function updateSoldiers(dt) {
   const diff = DIFF_CFG[selectedDiff];
   if (aiGrenadeGlobalCd > 0) aiGrenadeGlobalCd -= dt;
+  if (aiMineGlobalCd > 0) aiMineGlobalCd -= dt;
+  if (aiBagGlobalCd > 0) aiBagGlobalCd -= dt;
   const squadPinned = squad.some(sq => sq.alive && sq.suppressT > 0.6);
   const leapPhase = Math.floor(performance.now() * 0.00028) % 2 === 0;
   for (let i = soldiers.length - 1; i >= 0; i--) {
@@ -4251,7 +4445,8 @@ function updateSoldiers(dt) {
       }
       if (s.team === 2 && gameState === 'playing' && !playerMounted && !pointInSmoke(playerPos.x, playerPos.z)) {
         const dp = Math.hypot(playerPos.x - s.x, playerPos.z - s.z);
-        if (dp < sight && dp < bestScore) { bestScore = dp; target = { x: playerPos.x, y: playerPos.y, z: playerPos.z }; targetIsPlayer = true; }
+        const detMul = (playerStance === 2 ? 0.55 : (playerStance === 1 ? 0.80 : 1.0)) * (playerEntrenched ? 0.78 : 1.0);
+        if (dp < sight * detMul && dp < bestScore) { bestScore = dp; target = { x: playerPos.x, y: playerPos.y, z: playerPos.z }; targetIsPlayer = true; }
       }
     }
 
@@ -4348,6 +4543,16 @@ function updateSoldiers(dt) {
       }
     }
     s.y = getTerrainHeight(s.x, s.z);
+
+    // AI Engineers: suppressed bots deploy cover sandbags; assault bots near contested sectors plant AT mines (capped)
+    if (aiBagGlobalCd <= 0 && s.suppressT > 1.3 && sandbags.length < 44 && Math.random() < dt * 0.45) {
+      aiBagGlobalCd = 11.0;
+      spawnSandbag(clamp(s.x + Math.sin(s.yaw) * 1.9, -HALF_W + 4, HALF_W - 4), clamp(s.z + Math.cos(s.yaw) * 1.9, -HALF_D + 4, HALF_D - 4), s.yaw + Math.PI, false);
+    }
+    if (aiMineGlobalCd <= 0 && s.classType === 'assault' && mines.length < 20 && Math.random() < dt * 0.25) {
+      const nearCont = bases.some(b => (b.contested || b.owner === 0) && Math.hypot(b.x - s.x, b.z - s.z) < 16);
+      if (nearCont) { aiMineGlobalCd = 16.0; spawnMine(s.x + (Math.random() - 0.5) * 1.5, s.z + (Math.random() - 0.5) * 1.5, s.team); }
+    }
 
     // Occasional tactical AI grenade at entrenched enemies / clusters (heavily capped!)
     if (target && s.grenadeCd <= 0 && aiGrenadeGlobalCd <= 0 && s.classType === 'assault') {
@@ -4742,6 +4947,7 @@ function updateProjectilesAndFX(dt) {
       playerBuild.sandbag = Math.min(6, playerBuild.sandbag + 2);
       playerBuild.wire = Math.min(5, playerBuild.wire + 1);
       playerBuild.mine = Math.min(5, playerBuild.mine + 1);
+      playerBuild.trench = Math.min(8, (playerBuild.trench || 0) + 2);
       updateBuildUI();
       showCallout(T().supplyPickup);
       AudioFX.play('hit');
@@ -4831,6 +5037,34 @@ function updateProjectilesAndFX(dt) {
     rumbleTimer = 9 + Math.random() * 14;
     AudioFX.play('distant_rumble');
   }
+
+  // Active airstrike bombing runs
+  for (let i = airstrikes.length - 1; i >= 0; i--) {
+    const a = airstrikes[i];
+    if (a.delay > 0) { a.delay -= dt; continue; }
+    a.life -= dt; a.dropCd -= dt;
+    a.x += a.vx * dt; a.z += a.vz * dt;
+    if (a.dropCd <= 0) {
+      a.dropCd = 0.42;
+      const bx = clamp(a.x + (Math.random() - 0.5) * 6, -HALF_W + 4, HALF_W - 4);
+      const bz = clamp(a.z + (Math.random() - 0.5) * 6, -HALF_D + 4, HALF_D - 4);
+      triggerExplosion(bx, getTerrainHeight(bx, bz) + 0.5, bz, 10.5, 195, a.team, a.team === 1, true);
+    }
+    if (a.life <= 0) airstrikes.splice(i, 1);
+  }
+
+  // Descending paratroopers
+  for (let i = paradrops.length - 1; i >= 0; i--) {
+    const p = paradrops[i];
+    p.y -= 7.8 * dt;
+    p.mesh.position.set(p.x + Math.sin(performance.now() * 0.002 + i) * 0.8, p.y, p.z);
+    p.mesh.rotation.z = Math.sin(performance.now() * 0.0025 + i) * 0.08;
+    if (p.y <= p.groundY + 2.2) {
+      safeRemove(worldGroup, p.mesh);
+      spawnSoldier(p.x, p.z, p.team, p.cls, false);
+      paradrops.splice(i, 1);
+    }
+  }
 }
 
 // =========================================================================
@@ -4907,30 +5141,76 @@ function updateConquest(dt) {
     capBanner.style.display = 'none';
   }
 
-  // 1-second Ticket Bleed & AI reinforcement wave tick
+  // 1-second Ticket Bleed, Dynamic 7-Node Frontline Curve, Wave-Pause Reinforcements & Enemy Counter-Battery
   spawnTickAccum += dt;
   if (spawnTickAccum >= 1.0) {
     spawnTickAccum -= 1.0;
+    waveClock = (waveClock + 1) % 52;
+    const waveActive = waveClock < 40;
     const blueB = bases.filter(b => b.owner === 1).length;
     const redB = bases.filter(b => b.owner === 2).length;
-    // Fair 5-10 min ticket bleed pacing
     const bleed = DIFF_CFG[selectedDiff].ticketBleed;
     if (blueB > redB) tickets.red = Math.max(0, Math.round(tickets.red - Math.max(0.5, (blueB - redB) * 0.68)));
     else if (redB > blueB) tickets.blue = Math.max(0, Math.round(tickets.blue - Math.max(0.5, (redB - blueB) * bleed)));
 
-    // Keep battle lively around ~14 vs 15 AI soldiers
+    // Dynamic 7-node frontline divider shifted by live troop/armor control along Z bands
+    const bandD = WORLD_D / FRONT_SECTIONS;
+    for (let i = 0; i < FRONT_SECTIONS; i++) {
+      const nz = frontlineNodes[i].z;
+      const bXs = [], rXs = [];
+      soldiers.forEach(s => { if (s.alive && Math.abs(s.z - nz) < bandD * 1.35) { (s.team === 1 ? bXs : rXs).push(s.x); } });
+      tanks.forEach(tk => { if (tk.hp > 0 && Math.abs(tk.z - nz) < bandD * 1.35) { for (let k = 0; k < 2; k++) (tk.team === 1 ? bXs : rXs).push(tk.x); } });
+      const bAvg = bXs.length ? bXs.reduce((a, b) => a + b, 0) / bXs.length : -28;
+      const rAvg = rXs.length ? rXs.reduce((a, b) => a + b, 0) / rXs.length : 28;
+      frontlineNodes[i].targetX = clamp((bAvg + rAvg) * 0.5, -HALF_W + 14, HALF_W - 14);
+      frontlineNodes[i].x = lerp(frontlineNodes[i].x, frontlineNodes[i].targetX, 0.25);
+    }
+
+    // Wave-pause reinforcement pacing (40s active wave / 12s lull)
     const liveBlue = soldiers.filter(s => s.alive && s.team === 1).length;
     const liveRed = soldiers.filter(s => s.alive && s.team === 2).length;
     const classes = ['assault', 'assault', 'gunner', 'sniper'];
-    if (liveBlue < 13 && blueB > 0 && tickets.blue > 0) {
-      const own = bases.filter(b => b.owner === 1);
-      const sb = own[Math.floor(Math.random() * own.length)];
-      spawnSoldier(sb.x + (Math.random() - 0.5) * 10, sb.z + (Math.random() - 0.5) * 10, 1, classes[Math.floor(Math.random() * 4)], false);
+    if (waveActive) {
+      if (liveBlue < 13 && blueB > 0 && tickets.blue > 0) {
+        const own = bases.filter(b => b.owner === 1);
+        const sb = own[Math.floor(Math.random() * own.length)];
+        spawnSoldier(sb.x + (Math.random() - 0.5) * 10, sb.z + (Math.random() - 0.5) * 10, 1, classes[Math.floor(Math.random() * 4)], false);
+      }
+      if (liveRed < 15 && redB > 0 && tickets.red > 0) {
+        const own = bases.filter(b => b.owner === 2);
+        const sb = own[Math.floor(Math.random() * own.length)];
+        spawnSoldier(sb.x + (Math.random() - 0.5) * 10, sb.z + (Math.random() - 0.5) * 10, 2, classes[Math.floor(Math.random() * 4)], false);
+      }
     }
-    if (liveRed < 15 && redB > 0 && tickets.red > 0) {
-      const own = bases.filter(b => b.owner === 2);
-      const sb = own[Math.floor(Math.random() * own.length)];
-      spawnSoldier(sb.x + (Math.random() - 0.5) * 10, sb.z + (Math.random() - 0.5) * 10, 2, classes[Math.floor(Math.random() * 4)], false);
+
+    // Enemy Counter-Battery Artillery on spotted non-smoked friendly clusters or tanks
+    counterBatteryT -= 1.0;
+    if (counterBatteryT <= 0 && gameState === 'playing' && redB > 0 && Math.random() < 0.72) {
+      counterBatteryT = 24 + Math.random() * 12;
+      const targets = [];
+      tanks.forEach(tk => { if (tk.hp > 0 && tk.team === 1 && !pointInSmoke(tk.x, tk.z)) targets.push({ x: tk.x, z: tk.z }); });
+      soldiers.forEach(s => {
+        if (!s.alive || s.team !== 1 || pointInSmoke(s.x, s.z)) return;
+        const nearRed = soldiers.some(e => e.alive && e.team === 2 && Math.hypot(e.x - s.x, e.z - s.z) < 62);
+        if (nearRed) targets.push({ x: s.x, z: s.z });
+      });
+      if (targets.length > 0) {
+        const tgt = targets[Math.floor(Math.random() * targets.length)];
+        const ep = matchEpoch;
+        spawnArtyWarning(tgt.x, tgt.z, 10.5, 4.4);
+        if (Math.hypot(tgt.x - playerPos.x, tgt.z - playerPos.z) < 42) showCallout(T().counterWarn);
+        for (let k = 0; k < 4; k++) {
+          const sx = tgt.x + (Math.random() - 0.5) * 14, sz = tgt.z + (Math.random() - 0.5) * 14;
+          setTimeout(() => {
+            if (ep === matchEpoch && gameState === 'playing') {
+              AudioFX.play('mortar_in', Math.hypot(sx - playerPos.x, sz - playerPos.z));
+              const m = new THREE.Mesh(GEO.box, MAT.tracerRed); m.scale.set(0.28, 0.9, 0.28);
+              m.position.set(sx, getTerrainHeight(sx, sz) + 46, sz); worldGroup.add(m);
+              projectiles.push({ mesh: m, x: sx, y: m.position.y, z: sz, vx: 0, vy: -38, vz: 0, gravity: 18, fuse: 5, team: 2, kind: 'mortar', byPlayer: false, dmg: 165, bounces: 0 });
+            }
+          }, (2.2 + k * 0.5) * 1000);
+        }
+      }
     }
 
     // Check match victory / defeat (allow clutch squadmate switching if tickets hit 0)
@@ -5045,15 +5325,18 @@ function updatePlayer(dt) {
   if (mag > 1) { fwdIn /= mag; rightIn /= mag; }
 
   const cfg = getActiveWeaponCfg();
+  const stamRegen = 16 * (1 + Profile.upg('staminaBoost') * 0.25);
   breathSteady = isSniperScoped && keys.shift && playerStamina > 4;
   const wantSprint = (keys.shift || mag > 0.92 && isMobile) && fwdIn > 0.25 && !playerADS && !playerBino && playerStamina > 6;
   const sprinting = wantSprint && mag > 0.1;
-  if (sprinting) { playerCrouch = false; playerStamina = Math.max(0, playerStamina - 22 * dt); }
+  if (sprinting) { playerStance = 0; playerCrouch = false; playerStamina = Math.max(0, playerStamina - 22 * dt); }
   else if (breathSteady) { playerStamina = Math.max(0, playerStamina - 20 * dt); }
-  else playerStamina = Math.min(100, playerStamina + 16 * dt);
+  else playerStamina = Math.min(100, playerStamina + stamRegen * dt);
 
+  playerCrouch = (playerStance >= 1);
   let moveSpeed = sprinting ? cfg.sprint : cfg.speed;
-  if (playerCrouch) moveSpeed *= 0.58;
+  if (playerStance === 2) moveSpeed *= 0.30;
+  else if (playerStance === 1) moveSpeed *= 0.58;
   if (playerADS || playerBino) moveSpeed *= 0.56;
   if (concussionT > 0) moveSpeed *= 0.58;
   // Barbed wire slow
@@ -5113,8 +5396,9 @@ function updatePlayer(dt) {
     if (!cfg.auto) semiFired = true;
   }
 
-  // Smooth crouch eye height + footsteps (dirt/mud vs wood duckboards)
-  currentEyeH = lerp(currentEyeH, playerCrouch ? CROUCH_H : EYE_H, Math.min(1, dt * 12));
+  // Smooth crouch / prone eye height + footsteps (dirt/mud vs wood duckboards)
+  const wantEye = playerStance === 2 ? PRONE_H : (playerStance === 1 ? CROUCH_H : EYE_H);
+  currentEyeH = lerp(currentEyeH, wantEye, Math.min(1, dt * 11));
   if (mag > 0.15 && playerOnGround) {
     stepAccum += dt * (sprinting ? 3.2 : (playerCrouch ? 1.5 : 2.3));
     if (stepAccum >= 1.0) {
@@ -5258,13 +5542,18 @@ window.addEventListener('keydown', e => {
   if (k === 'a' || k === 'ф' || code === 'ArrowLeft') keys.a = true;
   if (k === 'd' || k === 'в' || code === 'ArrowRight') keys.d = true;
   if (k === 'shift' || code === 'ShiftLeft' || code === 'ShiftRight') keys.shift = true;
-  if (code === 'ControlLeft' || code === 'ControlRight') { if (!playerMounted && !e.repeat) playerCrouch = !playerCrouch; }
-  if (code === 'Space') {
-    if (playerMounted && playerMounted.hullYaw !== undefined) coaxHeld = true;
-    else if (playerOnGround && !playerMounted) { playerCrouch = false; playerVel.y = 8.2; playerOnGround = false; }
+  if (code === 'ControlLeft' || code === 'ControlRight' || k === 'v' || k === 'м') {
+    if (!playerMounted && !e.repeat) { playerStance = (playerStance === 2 ? 0 : 2); playerCrouch = playerStance >= 1; }
   }
-  if (k === '1' && !playerBino) switchWeapon(1);
-  if (k === '2' && !playerBino) switchWeapon(2);
+  if (code === 'Space') {
+    if (playerBino) { callBinocularSupport('paradrop'); return; }
+    if (playerMounted && playerMounted.hullYaw !== undefined) coaxHeld = true;
+    else if (playerOnGround && !playerMounted) { playerStance = 0; playerCrouch = false; playerVel.y = 8.2; playerOnGround = false; }
+  }
+  if (k === '1') { if (playerBino) callBinocularSupport('artillery'); else switchWeapon(1); }
+  if (k === '2') { if (playerBino) callBinocularSupport('airstrike'); else switchWeapon(2); }
+  if (k === '3' && playerBino) callBinocularSupport('paradrop');
+  if (k === '4') { if (playerBino) callBinocularSupport('smoke'); else quickBuild('mine'); }
   if (k === 'r' || k === 'к') { if (FL_P2P.role === 'guest') FL_P2P.guestPendingRl = true; else startReload(); }
   if (k === 'g' || k === 'п') { if (FL_P2P.role === 'guest') FL_P2P.guestPendingGr = true; else throwPlayerGrenade(); }
   if (k === 'e' || k === 'у') {
@@ -5278,12 +5567,12 @@ window.addEventListener('keydown', e => {
     if (playerMounted && playerMounted.hullYaw !== undefined) coaxHeld = true;
     else commandSquadRally();
   }
+  if (k === 'q' || k === 'й') commandAlliedSectorPush();
   if (k === 'z' || k === 'я') quickBuild('sandbag');
   if (k === 'x' || k === 'ч') quickBuild('wire');
-  if (k === 'c' || k === 'с') quickBuild('mine');
+  if (k === 'c' || k === 'с') { if (!playerMounted && !e.repeat) { playerStance = (playerStance === 1 ? 0 : 1); playerCrouch = playerStance >= 1; } }
+  if (k === 't' || k === 'е') quickBuild('trench');
   if (k === 'b' || k === 'и') toggleBinoculars();
-  if (playerBino && k === '1') callBinocularSupport('artillery');
-  if (playerBino && k === '2') callBinocularSupport('smoke');
 });
 
 window.addEventListener('keyup', e => {
@@ -5342,7 +5631,8 @@ canvas.addEventListener('mousedown', e => {
   }
   if (playerBino) {
     if (e.button === 0) callBinocularSupport('artillery');
-    else if (e.button === 2) callBinocularSupport('smoke');
+    else if (e.button === 2) callBinocularSupport('airstrike');
+    else if (e.button === 1) callBinocularSupport('smoke');
     return;
   }
   if (e.button === 0) { firingHeld = true; semiFired = false; tryPlayerFire(); }
@@ -5434,7 +5724,14 @@ bindMob('m-fire', () => { firingHeld = true; semiFired = false; tryPlayerFire();
 bindMob('m-ads', () => { playerADS = !playerADS; document.getElementById('m-ads').classList.toggle('active', playerADS); });
 bindMob('m-coax', () => { coaxHeld = true; }, () => { coaxHeld = false; });
 bindMob('m-jump', () => { if (playerOnGround && !playerMounted) { playerCrouch = false; playerVel.y = 8.2; playerOnGround = false; } });
-bindMob('m-crouch', () => { playerCrouch = !playerCrouch; document.getElementById('m-crouch').classList.toggle('active', playerCrouch); });
+bindMob('m-crouch', () => {
+  playerStance = (playerStance + 1) % 3;
+  playerCrouch = playerStance >= 1;
+  const mb = document.getElementById('m-crouch');
+  mb.classList.toggle('active', playerStance === 1);
+  mb.classList.toggle('prone', playerStance === 2);
+  mb.textContent = playerStance === 2 ? 'PRN' : (playerStance === 1 ? 'CRH' : 'STD');
+});
 bindMob('m-wpn', () => switchWeapon(playerSlot === 1 ? 2 : 1));
 bindMob('m-reload', startReload);
 bindMob('m-grenade', throwPlayerGrenade);
@@ -5483,9 +5780,11 @@ function updateBuildUI() {
   document.getElementById('cnt-bs').textContent = playerBuild.sandbag;
   document.getElementById('cnt-bw').textContent = playerBuild.wire;
   document.getElementById('cnt-bm').textContent = playerBuild.mine;
+  document.getElementById('cnt-bt').textContent = playerBuild.trench;
   document.getElementById('mb-s').textContent = `${tr.sandbag} (${playerBuild.sandbag})`;
   document.getElementById('mb-w').textContent = `${tr.wire} (${playerBuild.wire})`;
   document.getElementById('mb-m').textContent = `${tr.mine} (${playerBuild.mine})`;
+  document.getElementById('mb-t').textContent = `${tr.dig} (${playerBuild.trench})`;
 }
 
 function buildSectorPills() {
@@ -5608,9 +5907,10 @@ function updateHUD(dt) {
   const covEl = document.getElementById('hud-cover-state');
   if (concussionT > 0.2) { covEl.textContent = tr.shocked; covEl.style.color = '#facc15'; }
   else if (playerSuppressT > 0.1) { covEl.textContent = tr.suppressed; covEl.style.color = '#f87171'; }
-  else if (playerCrouch) { covEl.textContent = tr.crouch; covEl.style.color = '#f0c05a'; }
+  else if (playerStance === 2) { covEl.textContent = tr.prone; covEl.style.color = '#fb923c'; }
+  else if (playerStance === 1) { covEl.textContent = tr.crouch; covEl.style.color = '#f0c05a'; }
   else if (playerEntrenched) { covEl.textContent = tr.cover; covEl.style.color = '#38bdf8'; }
-  else { covEl.textContent = tr.ready; covEl.style.color = '#4ade80'; }
+  else { covEl.textContent = tr.stand; covEl.style.color = '#4ade80'; }
 
   // Contextual vehicle prompt & telemetry
   const prompt = document.getElementById('interact-prompt');
@@ -5672,10 +5972,36 @@ function drawMinimap() {
   const tx = x => ((x + HALF_W) / WORLD_W) * w;
   const tz = z => ((z + HALF_D) / WORLD_D) * h;
 
-  // Draw trenches
+  // Draw dynamic 7-node Frontline Divider (Blue/Red territory tint + dashed amber curve)
+  mmCtx.save();
+  mmCtx.fillStyle = 'rgba(59,130,246,0.16)';
+  mmCtx.beginPath(); mmCtx.moveTo(0, 0);
+  for (let i = 0; i < FRONT_SECTIONS; i++) mmCtx.lineTo(tx(frontlineNodes[i].x), tz(frontlineNodes[i].z));
+  mmCtx.lineTo(0, h); mmCtx.closePath(); mmCtx.fill();
+  mmCtx.fillStyle = 'rgba(239,68,68,0.16)';
+  mmCtx.beginPath(); mmCtx.moveTo(w, 0);
+  for (let i = 0; i < FRONT_SECTIONS; i++) mmCtx.lineTo(tx(frontlineNodes[i].x), tz(frontlineNodes[i].z));
+  mmCtx.lineTo(w, h); mmCtx.closePath(); mmCtx.fill();
+  mmCtx.strokeStyle = 'rgba(245,205,121,0.78)'; mmCtx.lineWidth = 1.6; mmCtx.setLineDash([4, 3]);
+  mmCtx.beginPath();
+  mmCtx.moveTo(tx(frontlineNodes[0].x), tz(frontlineNodes[0].z));
+  for (let i = 0; i < FRONT_SECTIONS - 1; i++) {
+    const x1 = tx(frontlineNodes[i].x), y1 = tz(frontlineNodes[i].z);
+    const x2 = tx(frontlineNodes[i + 1].x), y2 = tz(frontlineNodes[i + 1].z);
+    mmCtx.quadraticCurveTo(x1, y1, (x1 + x2) / 2, (y1 + y2) / 2);
+  }
+  mmCtx.lineTo(tx(frontlineNodes[FRONT_SECTIONS - 1].x), tz(frontlineNodes[FRONT_SECTIONS - 1].z));
+  mmCtx.stroke(); mmCtx.setLineDash([]);
+  mmCtx.restore();
+
+  // Draw trenches (static + player-dug!)
   mmCtx.strokeStyle = '#3f3629';
   mmCtx.lineWidth = 2;
   activeMap.trenches.forEach(tr => {
+    mmCtx.beginPath(); mmCtx.moveTo(tx(tr.x1), tz(tr.z1)); mmCtx.lineTo(tx(tr.x2), tz(tr.z2)); mmCtx.stroke();
+  });
+  mmCtx.strokeStyle = '#786246';
+  dugTrenches.forEach(tr => {
     mmCtx.beginPath(); mmCtx.moveTo(tx(tr.x1), tz(tr.z1)); mmCtx.lineTo(tx(tr.x2), tz(tr.z2)); mmCtx.stroke();
   });
 
@@ -5741,6 +6067,9 @@ function clearWorld() {
   tanks = []; turrets = []; flyingTurrets = []; projectiles = []; tracers = [];
   particles = []; killfeed = []; dmgIndicators = [];
   casings = []; planes = []; artyMarkers = []; recentExplosions = [];
+  dugTrenches = []; destroyedTrenches = []; airstrikes = []; paradrops = [];
+  frontlineNodes = Array.from({ length: FRONT_SECTIONS }, (_, i) => ({ z: -HALF_D + (WORLD_D / (FRONT_SECTIONS - 1)) * i, x: 0, targetX: 0 }));
+  terrainMesh = null;
   rainSystem = null; snowSystem = null; guestCmd = null;
 }
 
@@ -5773,12 +6102,13 @@ function deployPlayerAndSquad(cls, spawnBase) {
   playerStamina = 100;
   playerMaxAmmo = Math.round(cfg.mag * magMul); playerAmmo = playerMaxAmmo;
   pistolMaxAmmo = Math.round(PISTOL_CFG.mag * magMul); pistolAmmo = pistolMaxAmmo;
-  playerSlot = 1; playerCrouch = false; currentEyeH = EYE_H;
+  playerSlot = 1; playerStance = 0; playerCrouch = false; currentEyeH = EYE_H;
   playerGrenades = cfg.grenades + Profile.upg('extraGrenade');
   playerReloadT = 0; playerFireCd = 0; playerBoltT = 0; wpnSwapT = 0;
   playerADS = false; playerBino = false; playerMounted = null;
   playerSuppressT = 0; concussionT = 0; bloodAlpha = 0;
-  playerBuild = { sandbag: 4, wire: 3, mine: 3 };
+  const sap = Profile.upg('sapperPack');
+  playerBuild = { sandbag: 4 + sap, wire: 3 + sap, mine: 3 + sap, trench: 6 + sap };
   squadOrder = { mode: 'follow', x: sx, z: sz, target: null };
   setViewmodelClass(cls);
   updateBuildUI();
@@ -5806,7 +6136,9 @@ function startMatch() {
   tickets = { blue: 320, red: 320 };
   matchStats = { kills: 0, headshots: 0, caps: 0, deaths: 0, vehicles: 0 };
   artilleryCd = 0; endDelayT = 0; spawnTickAccum = 0; aiGrenadeGlobalCd = 4.0;
+  waveClock = 0; counterBatteryT = 18.0; aiMineGlobalCd = 6.0; aiBagGlobalCd = 5.0;
   sectorWarnCooldowns = [0, 0, 0, 0, 0];
+  document.getElementById('cinematic-banner').style.display = 'none';
   rallyMarker.visible = false;
 
   // Spawn armor (Heavy + Scout per side, offset clear of sector pillboxes)
@@ -5871,6 +6203,7 @@ function returnToMenu() {
   gameState = 'menu';
   document.body.classList.remove('in-match', 'in-vehicle');
   document.getElementById('hud-root').style.display = 'none';
+  document.getElementById('cinematic-banner').style.display = 'none';
   document.getElementById('pause-screen').style.display = 'none';
   document.getElementById('death-screen').style.display = 'none';
   document.getElementById('gameover-screen').style.display = 'none';
@@ -5919,7 +6252,7 @@ function switchToSquadmate(s) {
   playerMaxAmmo = Math.round(cfg.mag * (1 + Profile.upg('biggerMag') * 0.2));
   playerAmmo = Math.min(playerMaxAmmo, s.ammo);
   playerReloadT = 0; playerFireCd = 0; playerBoltT = 0;
-  playerMounted = null; playerADS = false; playerBino = false; playerSlot = 1; playerCrouch = false;
+  playerMounted = null; playerADS = false; playerBino = false; playerSlot = 1; playerStance = 0; playerCrouch = false;
   concussionT = 0; playerSuppressT = 0; bloodAlpha = 0;
   squadOrder = { mode: 'follow', x: s.x, z: s.z, target: null };
   rallyMarker.visible = false;
@@ -5960,10 +6293,16 @@ function beginMatchEnd(won) {
   matchWon = won;
   endDelayT = 1.6;
   AudioFX.play(won ? 'fanfare_win' : 'fanfare_lost');
+  const bn = document.getElementById('cinematic-banner');
+  bn.textContent = won ? T().victory : T().defeat;
+  bn.style.color = won ? '#4ade80' : '#f87171';
+  bn.style.borderColor = won ? '#4ade80' : '#f87171';
+  bn.style.display = 'block';
   showCallout(won ? T().victory : T().defeat);
 }
 
 function finalizeMatchEnd() {
+  document.getElementById('cinematic-banner').style.display = 'none';
   if (document.pointerLockElement === canvas && document.exitPointerLock) document.exitPointerLock();
   resetInput();
   gameState = 'gameover';
@@ -6058,8 +6397,11 @@ function applyLanguage(l) {
   document.getElementById('lbl-bs').textContent = tr.sandbag;
   document.getElementById('lbl-bw').textContent = tr.wire;
   document.getElementById('lbl-bm').textContent = tr.mine;
+  document.getElementById('lbl-bt').textContent = tr.dig;
   document.getElementById('bino-mode-txt').textContent = tr.binoMode;
   document.getElementById('bino-fire-arty').textContent = tr.binoArty;
+  document.getElementById('bino-fire-air').textContent = tr.binoAir;
+  document.getElementById('bino-fire-para').textContent = tr.binoPara;
   document.getElementById('bino-fire-smoke').textContent = tr.binoSmoke;
   document.getElementById('bino-cancel').textContent = tr.binoCancel;
   document.getElementById('txt-pause-title').textContent = tr.pauseTitle;
@@ -6184,6 +6526,8 @@ document.getElementById('btn-end-restart').addEventListener('click', startMatch)
 document.getElementById('btn-end-menu').addEventListener('click', returnToMenu);
 document.getElementById('btn-respawn-now').addEventListener('click', () => { if (respawnCountdown <= 0) respawnFreshSquad(); });
 document.getElementById('bino-fire-arty').addEventListener('click', () => callBinocularSupport('artillery'));
+document.getElementById('bino-fire-air').addEventListener('click', () => callBinocularSupport('airstrike'));
+document.getElementById('bino-fire-para').addEventListener('click', () => callBinocularSupport('paradrop'));
 document.getElementById('bino-fire-smoke').addEventListener('click', () => callBinocularSupport('smoke'));
 document.getElementById('bino-cancel').addEventListener('click', toggleBinoculars);
 
