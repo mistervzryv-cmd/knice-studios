@@ -686,6 +686,9 @@
       <button type="button" class="opt-btn active-blue" data-map="0" id="btn-map-0">SAWMILL</button>
       <button type="button" class="opt-btn" data-map="1" id="btn-map-1">TRENCH LINE</button>
       <button type="button" class="opt-btn" data-map="2" id="btn-map-2">HILL 104</button>
+      <button type="button" class="opt-btn" data-map="3" id="btn-map-3">DEEP FOREST</button>
+      <button type="button" class="opt-btn" data-map="4" id="btn-map-4">DESERT</button>
+      <button type="button" class="opt-btn" data-map="5" id="btn-map-5">MOUNTAINS</button>
     </div>
 
     <div class="option-row">
@@ -1086,7 +1089,7 @@ const I18N = {
     langLabel: 'LANGUAGE:',
     deploy: 'DEPLOY',
     manual: 'FIELD MANUAL',
-    maps: ['SAWMILL', 'TRENCH LINE', 'HILL 104'],
+    maps: ['SAWMILL', 'TRENCH LINE', 'HILL 104', 'DEEP FOREST', 'DESERT', 'MOUNTAINS'],
     diffs: { easy: 'RECRUIT', normal: 'SOLDIER', hard: 'VETERAN' },
     classes: {
       assault: { name: 'ASSAULT', wpn: 'MP-40 SMG', desc: 'Fast movement, 3 grenades, rapid close-quarters fire, +50% capture speed.', stats: 'HP 100 • MAG 32 • 3 GREN' },
@@ -1096,7 +1099,10 @@ const I18N = {
     sectorNames: [
       ['Sawmill Depot', 'Brook Ford', 'Main Sawmill', 'Timber Yard', 'East Redoubt'],
       ['West Reserve', 'Allied Trench', "No Man's Land", 'Axis Trench', 'East Reserve'],
-      ['Approach Base', 'North Slope', 'Hill 104 Bunker', 'South Ridge', 'East Staging']
+      ['Approach Base', 'North Slope', 'Hill 104 Bunker', 'South Ridge', 'East Staging'],
+      ['West Clearing', 'Pine Crossing', 'Heartwood', 'Timber Trail', 'East Glade'],
+      ['West Oasis', 'Supply Outpost', 'Sunken Ruins', 'Dune Pass', 'East Fortress'],
+      ['West Base Camp', 'North Pass', 'Peak 210', 'Ridge Post', 'East Outpost']
     ],
     ranks: ['Recruit', 'Private', 'Corporal', 'Sergeant', 'Lieutenant', 'Captain', 'Major', 'Colonel', 'General'],
     rankWord: 'Rank',
@@ -1196,7 +1202,7 @@ const I18N = {
     langLabel: 'ЯЗЫК:',
     deploy: 'В БОЙ',
     manual: 'УСТАВ',
-    maps: ['ЛЕСОПИЛКА', 'ЛИНИЯ ОКОПОВ', 'ВЫСОТА 104'],
+    maps: ['ЛЕСОПИЛКА', 'ЛИНИЯ ОКОПОВ', 'ВЫСОТА 104', 'ГУСТОЙ ЛЕС', 'ПУСТЫНЯ', 'ГОРЫ'],
     diffs: { easy: 'НОВОБРАНЕЦ', normal: 'РЯДОВОЙ', hard: 'ВЕТЕРАН' },
     classes: {
       assault: { name: 'ШТУРМОВИК', wpn: 'ПП MP-40', desc: 'Быстрый бег, 3 гранаты, высокий темп огня, захват точек +50%.', stats: 'HP 100 • МАГ 32 • 3 ГРАН' },
@@ -1206,7 +1212,10 @@ const I18N = {
     sectorNames: [
       ['Склад', 'Брод у ручья', 'Лесопилка', 'Лесной двор', 'Вост. редут'],
       ['Зап. резерв', 'Окопы Альянса', 'Нейтральная полоса', 'Окопы Врага', 'Вост. резерв'],
-      ['Плацдарм', 'Сев. склон', 'ДОТ Высота 104', 'Юж. гребень', 'Вост. рубеж']
+      ['Плацдарм', 'Сев. склон', 'ДОТ Высота 104', 'Юж. гребень', 'Вост. рубеж'],
+      ['Западная поляна', 'Сосновый брод', 'Сердце леса', 'Лесная тропа', 'Восточная поляна'],
+      ['Западный оазис', 'Склад снабжения', 'Занесённые руины', 'Дюнный перевал', 'Вост. крепость'],
+      ['Западный лагерь', 'Северный перевал', 'Пик 210', 'Пост на хребте', 'Восточный форпост']
     ],
     ranks: ['Новобранец', 'Рядовой', 'Капрал', 'Сержант', 'Лейтенант', 'Капитан', 'Майор', 'Полковник', 'Генерал'],
     rankWord: 'Ранг',
@@ -1848,6 +1857,139 @@ const MAP_PRESETS = [
       const roll = Math.sin(x * 0.036) * 1.4 + Math.cos(z * 0.044) * 1.3;
       return shelf + roll * (1 - Math.min(0.75, hill / 12));
     }
+  },
+  {
+    // 3: DEEP FOREST
+    fogColor: 0x5c6e63, fogDensity: 0.0112,
+    skyTop: 0x2e3f3a, skyMid: 0x556b62, skyBot: 0x849689,
+    sunColor: 0xdce8c8, sunInt: 0.96, hemiSky: 0x88a293, hemiGnd: 0x2f2b1f,
+    treeCount: 230, treeSpacing: 3.55, treeTries: 3400, baseClear: 13.8, roadWidth: 3.4,
+    groundPalette: {
+      grass: 0x364d2b, ochre: 0x4c4a2d, mud: 0x31261c, darkMud: 0x1d1711,
+      rock: 0x494b44, road: 0x584a36, pine1: 0x1e3b20, pine2: 0x2d502b, ochreMix: 0.42
+    },
+    bases: [
+      { code: 'A', x: -82, z:  22, owner: 1 },
+      { code: 'B', x: -42, z: -26, owner: 1 },
+      { code: 'C', x:   0, z:   4, owner: 0 },
+      { code: 'D', x:  44, z:  26, owner: 2 },
+      { code: 'E', x:  84, z: -22, owner: 2 }
+    ],
+    trenches: [
+      { x1: -62, z1:  4, x2: -54, z2: 18, w: 1.65, d: 1.1 },
+      { x1: -24, z1: -16, x2: -14, z2: -6, w: 1.65, d: 1.1 },
+      { x1: -10, z1:  24, x2:   8, z2: 24, w: 1.65, d: 1.1 },
+      { x1:  16, z1: -18, x2:  28, z2: -8, w: 1.65, d: 1.1 },
+      { x1:  54, z1:   2, x2:  66, z2: 16, w: 1.65, d: 1.1 }
+    ],
+    craters: [
+      { x: -20, z: 14, r: 3.8, d: 0.85 }, { x: 22, z: -12, r: 4.0, d: 0.9 },
+      { x: -4, z: -26, r: 3.6, d: 0.8 },  { x: 6, z: 32, r: 3.8, d: 0.85 }
+    ],
+    turrets: [
+      { x: -16, z:   2, yaw: 1.45,  team: 0, type: 'mg' },
+      { x:  16, z:   6, yaw: -1.65, team: 0, type: 'mg' },
+      { x: -34, z: -20, yaw: 1.35,  team: 1, type: 'at' },
+      { x:  36, z:  20, yaw: -1.75, team: 2, type: 'at' }
+    ],
+    sawmill: false, biome: 'forest',
+    heightFn(x, z) {
+      return Math.sin(x * 0.038) * 1.9 + Math.cos(z * 0.045) * 1.7 + Math.sin((x - z) * 0.028) * 1.2 + Math.cos((x + z) * 0.055) * 0.55;
+    }
+  },
+  {
+    // 4: DESERT
+    fogColor: 0xd9be93, fogDensity: 0.0060,
+    skyTop: 0x4b7fa8, skyMid: 0xaec2c8, skyBot: 0xe8c996,
+    sunColor: 0xffe4b3, sunInt: 1.38, hemiSky: 0xead4ab, hemiGnd: 0x8b673c,
+    treeCount: 10, treeSpacing: 5.0, treeTries: 700, baseClear: 12.5, roadWidth: 4.6,
+    groundPalette: {
+      grass: 0xc9a870, ochre: 0xb68a4d, mud: 0x8d693e, darkMud: 0x6b4e2d,
+      rock: 0x9b8264, road: 0xd8be8d, snow: 0xe4d5b6, pine1: 0x4d6b34, pine2: 0x668444,
+      ochreMix: 0.58, rockHeight: 7.5
+    },
+    bases: [
+      { code: 'A', x: -84, z: -18, owner: 1 },
+      { code: 'B', x: -42, z:  28, owner: 1 },
+      { code: 'C', x:   0, z:  -4, owner: 0 },
+      { code: 'D', x:  44, z:  26, owner: 2 },
+      { code: 'E', x:  84, z: -16, owner: 2 }
+    ],
+    trenches: [
+      { x1: -18, z1: -14, x2: -10, z2: 10, w: 1.75, d: 0.95 },
+      { x1:  10, z1: -12, x2:  18, z2: 12, w: 1.75, d: 0.95 },
+      { x1: -56, z1:  14, x2: -56, z2: 34, w: 1.65, d: 0.9 }
+    ],
+    craters: [
+      { x: -24, z: 6, r: 4.4, d: 0.85 }, { x: 24, z: -10, r: 4.6, d: 0.9 },
+      { x:   2, z: 24, r: 4.2, d: 0.85 }
+    ],
+    turrets: [
+      { x: -12, z:  -8, yaw: 1.55,  team: 0, type: 'at' },
+      { x:  12, z:   2, yaw: -1.55, team: 0, type: 'at' },
+      { x: -46, z:  20, yaw: 1.25,  team: 1, type: 'mg' },
+      { x:  46, z:  18, yaw: -1.85, team: 2, type: 'mg' }
+    ],
+    sawmill: false, biome: 'desert',
+    heightFn(x, z) {
+      // Sweeping wind-carved sand dunes
+      const dune1 = Math.sin(x * 0.042 + z * 0.025) * 2.7;
+      const dune2 = Math.cos(z * 0.055 - x * 0.018) * 1.45;
+      const dc = Math.hypot(x, z + 4);
+      const ruinDip = dc < 18 ? -(1 - dc / 18) * 1.4 : 0;
+      // Oasis depression near West sector A
+      const doa = Math.hypot(x + 84, z + 18);
+      const oasisDip = doa < 14 ? -(1 - doa / 14) * 1.15 : 0;
+      return dune1 + dune2 + ruinDip + oasisDip + 0.6;
+    }
+  },
+  {
+    // 5: MOUNTAINS
+    fogColor: 0x8ea0b3, fogDensity: 0.0072,
+    skyTop: 0x31465e, skyMid: 0x6f869e, skyBot: 0xbbc7d2,
+    sunColor: 0xf4f6ff, sunInt: 1.24, hemiSky: 0xafc2d6, hemiGnd: 0x4e5259,
+    treeCount: 45, treeSpacing: 4.8, treeTries: 1200, baseClear: 14.5, maxTreeH: 5.8, roadWidth: 3.6,
+    groundPalette: {
+      grass: 0x4b5c49, ochre: 0x5c5b4b, mud: 0x3c3730, darkMud: 0x262421,
+      rock: 0x6b6f75, road: 0x68655d, snow: 0xdce4ea, pine1: 0x2d4838, pine2: 0x3c5b46,
+      ochreMix: 0.35, rockHeight: 3.8, snowHeight: 8.2
+    },
+    bases: [
+      { code: 'A', x: -86, z:  16, owner: 1 },
+      { code: 'B', x: -40, z: -28, owner: 1 },
+      { code: 'C', x:   0, z:   0, owner: 0 },
+      { code: 'D', x:  42, z:  28, owner: 2 },
+      { code: 'E', x:  86, z: -16, owner: 2 }
+    ],
+    trenches: [
+      { x1: -26, z1: -12, x2: -14, z2: 14, w: 1.65, d: 1.08 },
+      { x1:  14, z1: -14, x2:  26, z2: 12, w: 1.65, d: 1.08 },
+      { x1: -14, z1: -18, x2:  14, z2: -18, w: 1.65, d: 1.05 },
+      { x1: -14, z1:  18, x2:  14, z2:  18, w: 1.65, d: 1.05 },
+      { x1: -58, z1:  -6, x2: -52, z2:  22, w: 1.65, d: 1.05 },
+      { x1:  52, z1: -22, x2:  58, z2:   6, w: 1.65, d: 1.05 }
+    ],
+    craters: [
+      { x: -28, z: 22, r: 4.0, d: 0.9 }, { x: 28, z: -22, r: 4.0, d: 0.9 }
+    ],
+    turrets: [
+      { x: -11, z:   6, yaw: -1.5, team: 0, type: 'at' },
+      { x:  11, z:  -6, yaw:  1.6, team: 0, type: 'mg' },
+      { x: -32, z: -22, yaw:  1.15, team: 1, type: 'mg' },
+      { x:  34, z:  22, yaw: -1.95, team: 2, type: 'mg' }
+    ],
+    sawmill: false, biome: 'mountains',
+    heightFn(x, z) {
+      // Peak 210 central alpine massif + steep north/south flanking crags + narrow valley passes
+      const rc = Math.hypot(x * 0.95, z * 1.12);
+      const peak = Math.exp(-(rc * rc) / (2 * 28 * 28)) * 12.2;
+      const flatTop = peak > 9.4 ? 9.4 + (peak - 9.4) * 0.3 : peak;
+      const northWall = Math.exp(-Math.pow((z + 58) / 20, 2)) * (6.5 + Math.sin(x * 0.08) * 3.0);
+      const southWall = Math.exp(-Math.pow((z - 58) / 20, 2)) * (6.5 + Math.cos(x * 0.075) * 3.0);
+      const ridge = Math.sin(x * 0.048) * 1.8 + Math.cos(z * 0.052) * 1.4;
+      const passDip = Math.exp(-Math.pow(z / 16, 2)) * (Math.abs(x) > 36 ? -1.4 : 0);
+      return flatTop + northWall + southWall + ridge * 0.7 + passDip;
+    }
   }
 ];
 
@@ -2117,8 +2259,9 @@ function applyFactionMaterials() {
   MAT.redTank.color.setHex(rf.tank);
   MAT.redTankDk.color.setHex(rf.tankDk);
   const w = WEATHER_PRESETS[selectedWeather] || WEATHER_PRESETS.overcast;
-  MAT.pine1.color.setHex(w.frost > 0.3 ? 0x627775 : 0x2d4a2d);
-  MAT.pine2.color.setHex(w.frost > 0.3 ? 0x8ea3a2 : 0x3b5c34);
+  const gp = activeMap && activeMap.groundPalette;
+  MAT.pine1.color.setHex(w.frost > 0.3 ? 0x627775 : (gp && gp.pine1 != null ? gp.pine1 : 0x2d4a2d));
+  MAT.pine2.color.setHex(w.frost > 0.3 ? 0x8ea3a2 : (gp && gp.pine2 != null ? gp.pine2 : 0x3b5c34));
 }
 
 // Analytical terrain height combining base map function, trenches, craters & outer ridges
@@ -2296,13 +2439,18 @@ function buildTerrainMesh() {
 
   const pos = geo.attributes.position;
   const cols = new Float32Array(pos.count * 3);
-  const cGrass = new THREE.Color(0x52613b);
-  const cOchre = new THREE.Color(0x6e6540);
-  const cMud = new THREE.Color(0x3e3327);
-  const cDarkMud = new THREE.Color(0x28211a);
-  const cRock = new THREE.Color(0x5e5a51);
-  const cRoad = new THREE.Color(0x6c5d48);
-  const cSnow = new THREE.Color(0xd2dade);
+  const gp = activeMap.groundPalette || {};
+  const cGrass = new THREE.Color(gp.grass != null ? gp.grass : 0x52613b);
+  const cOchre = new THREE.Color(gp.ochre != null ? gp.ochre : 0x6e6540);
+  const cMud = new THREE.Color(gp.mud != null ? gp.mud : 0x3e3327);
+  const cDarkMud = new THREE.Color(gp.darkMud != null ? gp.darkMud : 0x28211a);
+  const cRock = new THREE.Color(gp.rock != null ? gp.rock : 0x5e5a51);
+  const cRoad = new THREE.Color(gp.road != null ? gp.road : 0x6c5d48);
+  const cSnow = new THREE.Color(gp.snow != null ? gp.snow : 0xd2dade);
+  const roadW = activeMap.roadWidth || 4.5;
+  const rockH = gp.rockHeight != null ? gp.rockHeight : 6.5;
+  const snowH = gp.snowHeight != null ? gp.snowHeight : 999;
+  const ochreMix = gp.ochreMix != null ? gp.ochreMix : (selectedMapIdx === 1 ? 0.55 : 0.0);
   const frost = (WEATHER_PRESETS[selectedWeather] || WEATHER_PRESETS.overcast).frost;
   const tmp = new THREE.Color();
 
@@ -2313,13 +2461,13 @@ function buildTerrainMesh() {
     pos.setY(i, info.h);
 
     const n = (Math.sin(x * 0.08) * Math.cos(z * 0.09) + Math.sin((x - z) * 0.17) * 0.5) * 0.5 + 0.5;
-    tmp.copy(cGrass).lerp(cOchre, selectedMapIdx === 1 ? 0.55 + n * 0.25 : n * 0.48);
+    tmp.copy(cGrass).lerp(cOchre, ochreMix > 0 ? clamp(ochreMix + n * 0.25, 0, 1) : n * 0.48);
 
     // Subtle dirt road winding West-East
     const roadZ = Math.sin(x * 0.03) * 8;
     const dRoad = Math.abs(z - roadZ);
-    if (dRoad < 4.5 && Math.abs(x) < HALF_W) {
-      tmp.lerp(cRoad, (1 - dRoad / 4.5) * 0.65);
+    if (dRoad < roadW && Math.abs(x) < HALF_W) {
+      tmp.lerp(cRoad, (1 - dRoad / roadW) * 0.65);
     }
 
     // Trench floor & parapet soil
@@ -2329,8 +2477,9 @@ function buildTerrainMesh() {
     // Shell craters
     if (info.craterFactor > 0.05) tmp.lerp(cDarkMud, Math.min(1, info.craterFactor * 0.92));
 
-    // Higher rocky ridges / outer slopes
-    if (info.h > 6.5) tmp.lerp(cRock, clamp((info.h - 6.5) / 8, 0, 0.7));
+    // Higher rocky ridges / outer slopes & alpine snow caps
+    if (info.h > rockH) tmp.lerp(cRock, clamp((info.h - rockH) / 6.5, 0, 0.78));
+    if (info.h > snowH) tmp.lerp(cSnow, clamp((info.h - snowH) / 3.2, 0, 0.88));
     if (Math.abs(x) > HALF_W - 2 || Math.abs(z) > HALF_D - 2) tmp.lerp(cRock, 0.45);
     if (frost > 0) tmp.lerp(cSnow, frost * (info.trenchFactor > 0.4 ? 0.25 : (info.craterFactor > 0.3 ? 0.3 : 0.85)));
 
@@ -2585,39 +2734,100 @@ function buildBasesAndProps() {
 
   if (activeMap.sawmill) buildSawmillLandmark();
 
-  // Scattered low-poly pine trees (destructible by explosions!)
+  // Biome-specific landmarks (log piles in Deep Forest, rocky outcrops & oasis water in Desert, alpine boulders in Mountains)
+  if (activeMap.biome === 'forest') {
+    [[-26, 18, 0.4], [28, -20, -0.5], [-60, -14, 0.8], [62, 14, -0.3]].forEach(([lx, lz, yaw]) => {
+      const ly = getTerrainHeight(lx, lz);
+      const pg = new THREE.Group(); pg.position.set(lx, ly, lz); pg.rotation.y = yaw;
+      for (let r = 0; r < 2; r++) for (let c = 0; c < 3 - r; c++) {
+        const log = new THREE.Mesh(GEO.cyl, MAT.bark);
+        log.scale.set(0.55, 3.8, 0.55); log.rotation.z = Math.PI / 2;
+        log.position.set(0, 0.28 + r * 0.48, (c - (2 - r) * 0.5) * 0.58);
+        log.castShadow = !isMobile; log.receiveShadow = true; pg.add(log);
+      }
+      worldGroup.add(pg); addColliderBox(lx, lz, 3.1, 1.9, 1.05, ly);
+    });
+  } else if (activeMap.biome === 'desert') {
+    const oasisMat = new THREE.MeshStandardMaterial({ color: 0x2c7a88, transparent: true, opacity: 0.78, roughness: 0.2, metalness: 0.35 });
+    const oasis = new THREE.Mesh(GEO.crater, oasisMat);
+    oasis.scale.set(9.5, 9.5, 9.5); oasis.position.set(-84, getTerrainHeight(-84, -18) + 0.14, -18);
+    worldGroup.add(oasis);
+    const rockMat = new THREE.MeshStandardMaterial({ color: 0xa0815b, flatShading: true, roughness: 0.94 });
+    [[-30, -28, 3.2], [28, 22, 3.6], [4, -34, 4.0], [-6, 36, 3.0], [60, -28, 3.4]].forEach(([rx, rz, sc]) => {
+      const ry = getTerrainHeight(rx, rz);
+      const rk = new THREE.Mesh(GEO.sphereLow, rockMat);
+      rk.scale.set(sc * 1.4, sc * 0.85, sc * 1.1); rk.position.set(rx, ry + sc * 0.25, rz); rk.castShadow = !isMobile; rk.receiveShadow = true;
+      worldGroup.add(rk); addColliderBox(rx, rz, sc * 1.25, sc * 0.95, sc * 0.85, ry);
+    });
+  } else if (activeMap.biome === 'mountains') {
+    const alpMat = new THREE.MeshStandardMaterial({ color: 0x676d75, flatShading: true, roughness: 0.94 });
+    [[-56, -24, 3.2], [56, 24, 3.2], [-22, 36, 3.6], [22, -36, 3.6], [0, -34, 3.0], [0, 34, 3.0]].forEach(([rx, rz, sc]) => {
+      const ry = getTerrainHeight(rx, rz);
+      const rk = new THREE.Mesh(GEO.sphereLow, alpMat);
+      rk.scale.set(sc * 1.35, sc * 1.05, sc * 1.15); rk.position.set(rx, ry + sc * 0.3, rz); rk.castShadow = !isMobile; rk.receiveShadow = true;
+      worldGroup.add(rk); addColliderBox(rx, rz, sc * 1.2, sc * 1.0, sc, ry);
+    });
+  }
+
+  // Scattered low-poly pine / palm trees (destructible by explosions!)
+  const minSpacing = activeMap.treeSpacing || 5.2;
+  const maxTries = activeMap.treeTries || 900;
+  const baseClear = activeMap.baseClear || 15.5;
+  const maxTreeH = activeMap.maxTreeH != null ? activeMap.maxTreeH : 999;
+  const roadKeep = (activeMap.roadWidth || 4.5) + 1.0;
+  const tankSpawns = [
+    { x: bases[0].x + 12, z: bases[0].z + 14 },
+    { x: bases[1].x + 10, z: bases[1].z - 11 },
+    { x: bases[4].x - 12, z: bases[4].z - 14 },
+    { x: bases[3].x - 10, z: bases[3].z + 11 }
+  ];
   let placed = 0, tries = 0;
-  while (placed < activeMap.treeCount && tries < 900) {
+  while (placed < activeMap.treeCount && tries < maxTries) {
     tries++;
-    const x = (Math.random() - 0.5) * (WORLD_W - 14);
-    const z = (Math.random() - 0.5) * (WORLD_D - 14);
-    if (bases.some(b => Math.hypot(b.x - x, b.z - z) < 15.5)) continue;
-    if (activeMap.trenches.some(tr => distToSeg2D(x, z, tr.x1, tr.z1, tr.x2, tr.z2) < tr.w + 3.2)) continue;
+    const x = activeMap.biome === 'desert' ? (-84 + (Math.random() - 0.5) * 42) : ((Math.random() - 0.5) * (WORLD_W - 14));
+    const z = activeMap.biome === 'desert' ? (-18 + (Math.random() - 0.5) * 34) : ((Math.random() - 0.5) * (WORLD_D - 14));
+    if (bases.some(b => Math.hypot(b.x - x, b.z - z) < baseClear)) continue;
+    if (tankSpawns.some(ts => Math.hypot(ts.x - x, ts.z - z) < 6.5)) continue;
+    if (activeMap.trenches.some(tr => distToSeg2D(x, z, tr.x1, tr.z1, tr.x2, tr.z2) < tr.w + 2.8)) continue;
     if (activeMap.sawmill && Math.abs(x) < 16 && Math.abs(z + 12) < 12) continue;
-    if (Math.abs(z - Math.sin(x * 0.03) * 8) < 5.5) continue; // keep dirt road clear
-    if (trees.some(t => Math.hypot(t.x - x, t.z - z) < 5.2)) continue;
+    if (Math.abs(z - Math.sin(x * 0.03) * 8) < roadKeep) continue; // keep dirt road clear
+    if (trees.some(t => Math.hypot(t.x - x, t.z - z) < minSpacing)) continue;
 
     const y = getTerrainHeight(x, z);
+    if (y > maxTreeH) continue;
     const scale = 0.85 + Math.random() * 0.65;
     const tg = new THREE.Group();
     tg.position.set(x, y, z);
 
     const trunk = new THREE.Mesh(GEO.cyl, MAT.bark);
-    trunk.scale.set(0.45 * scale, 2.8 * scale, 0.45 * scale);
-    trunk.position.y = 1.4 * scale;
+    trunk.scale.set(0.45 * scale, (activeMap.biome === 'desert' ? 4.4 : 2.8) * scale, 0.45 * scale);
+    trunk.position.y = (activeMap.biome === 'desert' ? 2.2 : 1.4) * scale;
     trunk.castShadow = !isMobile;
     tg.add(trunk);
 
     const fMat = Math.random() < 0.5 ? MAT.pine1 : MAT.pine2;
-    const c1 = new THREE.Mesh(GEO.cone, fMat);
-    c1.scale.set(3.4 * scale, 3.6 * scale, 3.4 * scale);
-    c1.position.y = 3.2 * scale; c1.castShadow = !isMobile; tg.add(c1);
-    const c2 = new THREE.Mesh(GEO.cone, fMat);
-    c2.scale.set(2.5 * scale, 3.0 * scale, 2.5 * scale);
-    c2.position.y = 5.0 * scale; tg.add(c2);
-    const c3 = new THREE.Mesh(GEO.cone, fMat);
-    c3.scale.set(1.5 * scale, 2.2 * scale, 1.5 * scale);
-    c3.position.y = 6.5 * scale; tg.add(c3);
+    if (activeMap.biome === 'desert') {
+      // Stylized desert palm fronds
+      for (let f = 0; f < 5; f++) {
+        const frond = new THREE.Mesh(GEO.box, fMat);
+        frond.scale.set(0.55 * scale, 0.16 * scale, 2.5 * scale);
+        frond.position.set(0, 4.3 * scale, 0);
+        frond.rotation.y = (f / 5) * Math.PI * 2;
+        frond.rotation.x = 0.42;
+        frond.translateZ(1.0 * scale);
+        tg.add(frond);
+      }
+    } else {
+      const c1 = new THREE.Mesh(GEO.cone, fMat);
+      c1.scale.set(3.4 * scale, 3.6 * scale, 3.4 * scale);
+      c1.position.y = 3.2 * scale; c1.castShadow = !isMobile; tg.add(c1);
+      const c2 = new THREE.Mesh(GEO.cone, fMat);
+      c2.scale.set(2.5 * scale, 3.0 * scale, 2.5 * scale);
+      c2.position.y = 5.0 * scale; tg.add(c2);
+      const c3 = new THREE.Mesh(GEO.cone, fMat);
+      c3.scale.set(1.5 * scale, 2.2 * scale, 1.5 * scale);
+      c3.position.y = 6.5 * scale; tg.add(c3);
+    }
 
     worldGroup.add(tg);
     trees.push({ x, y, z, r: 0.46 * scale, alive: true, mesh: tg, fallT: 0, fallYaw: Math.random() * Math.PI * 2 });
@@ -5054,8 +5264,8 @@ window.addEventListener('keydown', e => {
   }
   if (k === '1' && !playerBino) switchWeapon(1);
   if (k === '2' && !playerBino) switchWeapon(2);
-  if (k === 'r' || k === 'к') startReload();
-  if (k === 'g' || k === 'п') throwPlayerGrenade();
+  if (k === 'r' || k === 'к') { if (FL_P2P.role === 'guest') FL_P2P.guestPendingRl = true; else startReload(); }
+  if (k === 'g' || k === 'п') { if (FL_P2P.role === 'guest') FL_P2P.guestPendingGr = true; else throwPlayerGrenade(); }
   if (k === 'e' || k === 'у') {
     if (!e.repeat) {
       eKeyHeld = true; eHoldTime = 0; eMountTriggered = false;
@@ -5598,11 +5808,11 @@ function startMatch() {
   sectorWarnCooldowns = [0, 0, 0, 0, 0];
   rallyMarker.visible = false;
 
-  // Spawn armor (Heavy + Scout per side)
-  spawnTank(bases[0].x + 8, bases[0].z + 8, 1, 'heavy');
-  spawnTank(bases[1].x + 7, bases[1].z - 8, 1, 'scout');
-  spawnTank(bases[4].x - 8, bases[4].z - 8, 2, 'heavy');
-  spawnTank(bases[3].x - 7, bases[3].z + 8, 2, 'scout');
+  // Spawn armor (Heavy + Scout per side, offset clear of sector pillboxes)
+  spawnTank(bases[0].x + 12, bases[0].z + 14, 1, 'heavy');
+  spawnTank(bases[1].x + 10, bases[1].z - 11, 1, 'scout');
+  spawnTank(bases[4].x - 12, bases[4].z - 14, 2, 'heavy');
+  spawnTank(bases[3].x - 10, bases[3].z + 11, 2, 'scout');
 
   deployPlayerAndSquad(selectedClass, bases[0]);
 
@@ -5705,7 +5915,8 @@ function switchToSquadmate(s) {
   playerYaw = s.yaw + Math.PI;
   playerPitch = 0;
   playerHp = s.hp; playerMaxHp = s.maxHp;
-  playerAmmo = s.ammo; playerMaxAmmo = cfg.mag;
+  playerMaxAmmo = Math.round(cfg.mag * (1 + Profile.upg('biggerMag') * 0.2));
+  playerAmmo = Math.min(playerMaxAmmo, s.ammo);
   playerReloadT = 0; playerFireCd = 0; playerBoltT = 0;
   playerMounted = null; playerADS = false; playerBino = false; playerSlot = 1; playerCrouch = false;
   concussionT = 0; playerSuppressT = 0; bloodAlpha = 0;
@@ -5793,11 +6004,42 @@ function applyLanguage(l) {
   document.getElementById('btn-manual').textContent = tr.manual;
   ['assault', 'gunner', 'sniper'].forEach(c => {
     document.getElementById(`cls-${c}-name`).textContent = tr.classes[c].name;
-    document.getElementById(`cls-${c}-wpn`).textContent = tr.classes[c].wpn;
+    document.getElementById(`cls-${c}-wpn`).textContent = getWpnName(c, 1);
     document.getElementById(`cls-${c}-desc`).textContent = tr.classes[c].desc;
     document.getElementById(`cls-${c}-stats`).textContent = tr.classes[c].stats;
   });
-  [0, 1, 2].forEach(i => document.getElementById('btn-map-' + i).textContent = tr.maps[i]);
+  document.getElementById('lbl-weather-sel').textContent = tr.weatherLabel;
+  ['overcast', 'dusk', 'rain', 'snow'].forEach(w => document.getElementById('btn-w-' + w).textContent = tr.weathers[w]);
+  document.getElementById('lbl-faction-sel').textContent = tr.factionLabel;
+  document.getElementById('btn-f-allies').textContent = tr.factions.allies_axis;
+  document.getElementById('btn-f-ussr').textContent = tr.factions.ussr_ger;
+  document.getElementById('btn-open-armory').textContent = tr.armoryBtn;
+  document.getElementById('btn-open-settings').textContent = tr.settingsBtn;
+  document.getElementById('btn-open-p2p').textContent = tr.p2pBtn;
+  document.getElementById('btn-manual').textContent = tr.manualBtn;
+  document.getElementById('txt-arm-title').textContent = tr.armTitle;
+  document.getElementById('lbl-arm-bal').textContent = tr.armBalance;
+  document.getElementById('txt-set-title').textContent = tr.setTitle;
+  document.getElementById('lbl-set-sens').textContent = tr.setSens;
+  document.getElementById('lbl-set-vol').textContent = tr.setVol;
+  document.getElementById('lbl-set-fov').textContent = tr.setFov;
+  document.getElementById('lbl-set-gfx').textContent = tr.setGfx;
+  ['low', 'med', 'high'].forEach(g => document.getElementById('btn-gfx-' + g).textContent = tr.gfx[g]);
+  document.getElementById('lbl-set-reset').textContent = tr.setReset;
+  document.getElementById('btn-reset-prog').textContent = tr.resetBtn;
+  document.getElementById('txt-p2p-title').textContent = tr.p2pTitle;
+  document.getElementById('btn-p2p-host').textContent = tr.p2pHost;
+  document.getElementById('btn-p2p-join').textContent = tr.p2pJoin;
+  document.getElementById('btn-p2p-copy').textContent = tr.p2pCopy;
+  document.getElementById('btn-p2p-leave').textContent = tr.p2pLeave;
+  document.getElementById('txt-p2p-note').textContent = tr.p2pNote;
+  document.getElementById('btn-pause-settings').textContent = tr.settingsBtn;
+  document.getElementById('slot-1').textContent = tr.slot1;
+  document.getElementById('slot-2').textContent = tr.slot2;
+  document.getElementById('steady-indicator').textContent = tr.steady;
+  document.getElementById('grenade-alert').textContent = tr.grenadeWarn;
+  renderArmory();
+  [0, 1, 2, 3, 4, 5].forEach(i => document.getElementById('btn-map-' + i).textContent = tr.maps[i]);
   ['easy', 'normal', 'hard'].forEach(d => document.getElementById('btn-diff-' + d).textContent = tr.diffs[d]);
   document.getElementById('btn-lang-en').classList.toggle('active', lang === 'en');
   document.getElementById('btn-lang-ru').classList.toggle('active', lang === 'ru');
@@ -5841,7 +6083,7 @@ document.querySelectorAll('.class-card').forEach(card => {
     card.classList.add('active');
   });
 });
-[0, 1, 2].forEach(i => {
+[0, 1, 2, 3, 4, 5].forEach(i => {
   document.getElementById('btn-map-' + i).addEventListener('click', e => {
     AudioFX.init(); AudioFX.play('ui');
     document.querySelectorAll('[data-map]').forEach(b => b.classList.remove('active-blue'));
@@ -5869,6 +6111,69 @@ document.getElementById('btn-fs').addEventListener('click', () => {
   else document.exitFullscreen().catch(() => {});
 });
 document.getElementById('btn-deploy').addEventListener('click', startMatch);
+document.getElementById('btn-open-armory').addEventListener('click', () => { AudioFX.init(); AudioFX.play('ui'); renderArmory(); document.getElementById('armory-modal').style.display = 'flex'; });
+document.getElementById('btn-close-armory').addEventListener('click', () => { document.getElementById('armory-modal').style.display = 'none'; });
+document.getElementById('btn-open-settings').addEventListener('click', () => { AudioFX.init(); AudioFX.play('ui'); Settings.syncUI(); document.getElementById('settings-modal').style.display = 'flex'; });
+document.getElementById('btn-pause-settings').addEventListener('click', () => { AudioFX.init(); AudioFX.play('ui'); Settings.syncUI(); document.getElementById('settings-modal').style.display = 'flex'; });
+document.getElementById('btn-close-settings').addEventListener('click', () => { document.getElementById('settings-modal').style.display = 'none'; });
+document.getElementById('btn-open-p2p').addEventListener('click', () => { AudioFX.init(); AudioFX.play('ui'); FL_P2P.openModal(); });
+document.getElementById('btn-close-p2p').addEventListener('click', () => FL_P2P.closeModal());
+document.getElementById('fl-p2p-pill').addEventListener('click', () => FL_P2P.openModal());
+document.getElementById('btn-p2p-host').addEventListener('click', () => FL_P2P.host());
+document.getElementById('btn-p2p-join').addEventListener('click', () => FL_P2P.join());
+document.getElementById('btn-p2p-copy').addEventListener('click', () => FL_P2P.copyInvite());
+document.getElementById('btn-p2p-leave').addEventListener('click', () => FL_P2P.disconnect());
+
+// Weather & Faction selectors
+['overcast', 'dusk', 'rain', 'snow'].forEach(w => {
+  document.getElementById('btn-w-' + w).addEventListener('click', e => {
+    AudioFX.init(); AudioFX.play('ui');
+    selectedWeather = w;
+    document.querySelectorAll('[data-weather]').forEach(b => b.classList.remove('active-blue'));
+    e.currentTarget.classList.add('active-blue');
+    buildMapWorld(selectedMapIdx);
+  });
+});
+document.querySelectorAll('[data-faction]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    AudioFX.init(); AudioFX.play('ui');
+    selectedFaction = btn.dataset.faction;
+    document.querySelectorAll('[data-faction]').forEach(b => b.classList.remove('active-green'));
+    btn.classList.add('active-green');
+    applyFactionMaterials();
+    applyLanguage(lang);
+  });
+});
+
+// Settings controls
+document.getElementById('set-sens').addEventListener('input', e => { Settings.data.sens = Number(e.target.value); Settings.save(); });
+document.getElementById('set-vol').addEventListener('input', e => { Settings.data.vol = Number(e.target.value); Settings.save(); });
+document.getElementById('set-fov').addEventListener('input', e => { Settings.data.fov = Number(e.target.value); Settings.save(); });
+['low', 'med', 'high'].forEach(g => {
+  document.getElementById('btn-gfx-' + g).addEventListener('click', () => { Settings.data.gfx = g; Settings.save(); AudioFX.play('ui'); });
+});
+let resetArmed = false, resetArmT = null;
+document.getElementById('btn-reset-prog').addEventListener('click', e => {
+  if (!resetArmed) {
+    resetArmed = true; e.currentTarget.textContent = T().resetConfirm;
+    resetArmT = setTimeout(() => { resetArmed = false; e.currentTarget.textContent = T().resetBtn; }, 3500);
+  } else {
+    clearTimeout(resetArmT); resetArmed = false;
+    Profile.reset(); e.currentTarget.textContent = T().resetBtn;
+    showCallout(T().resetDone);
+  }
+});
+
+// Also allow clicking the close button on modals by clicking backdrop
+['armory-modal', 'settings-modal', 'manual-modal', 'fl-p2p-modal'].forEach(id => {
+  document.getElementById(id).addEventListener('click', e => { if (e.target.id === id) e.target.style.display = 'none'; });
+});
+
+// Override mute button to respect Master Volume
+document.getElementById('btn-mute').addEventListener('click', () => {
+  if (AudioFX.masterGain && AudioFX.ctx) AudioFX.masterGain.gain.setValueAtTime(AudioFX.muted ? 0 : Settings.data.vol, AudioFX.ctx.currentTime);
+});
+
 document.getElementById('btn-manual').addEventListener('click', () => { AudioFX.init(); AudioFX.play('ui'); document.getElementById('manual-modal').style.display = 'flex'; });
 document.getElementById('btn-close-manual').addEventListener('click', () => { document.getElementById('manual-modal').style.display = 'none'; });
 document.getElementById('btn-resume').addEventListener('click', resumeGame);
@@ -5931,16 +6236,23 @@ function animate(now) {
     camera.fov = 62; camera.updateProjectionMatrix();
     updateConquest(dt); // gently ripple flags on live backdrop
   } else if (gameState === 'playing') {
-    const simDt = endDelayT > 0 ? dt * 0.32 : dt;
-    updatePlayer(simDt);
-    updateSoldiers(simDt);
-    updateTanksAndTurrets(simDt);
-    updateProjectilesAndFX(simDt);
-    updateConquest(simDt);
-    updateHUD(dt);
-    if (endDelayT > 0) {
-      endDelayT -= dt;
-      if (endDelayT <= 0) finalizeMatchEnd();
+    if (FL_P2P.role === 'guest') {
+      FL_P2P.guestTick(dt, now);
+      updateHUD(dt);
+    } else {
+      const simDt = endDelayT > 0 ? dt * 0.32 : dt;
+      updatePlayer(simDt);
+      if (FL_P2P.role === 'host') FL_P2P.stepGuestOnHost(simDt);
+      updateSoldiers(simDt);
+      updateTanksAndTurrets(simDt);
+      updateProjectilesAndFX(simDt);
+      updateConquest(simDt);
+      updateHUD(dt);
+      if (FL_P2P.role === 'host') FL_P2P.hostTick(now);
+      if (endDelayT > 0) {
+        endDelayT -= dt;
+        if (endDelayT <= 0) finalizeMatchEnd();
+      }
     }
   } else if (gameState === 'dead') {
     // Slow-drift camera over fallen spot while player selects surviving squadmate
@@ -5999,13 +6311,317 @@ window.getKniceAIGameContext = function () {
   }
 };
 
+// =========================================================================
+// 19. 3D HOST-AUTHORITATIVE P2P 1v1 MULTIPLAYER (PeerJS WebRTC)
+// =========================================================================
+const P2P_CLASSES = ['assault', 'gunner', 'sniper'];
+const FL_P2P = {
+  peer: null, role: null, roomCode: null, conn: null,
+  guestInput: { fwd: 0, right: 0, yaw: Math.PI / 2, pitch: 0, crouch: false, sprint: false, fire: false, ads: false, reload: false, grenade: false, slot: 1, jump: false },
+  guestPendingGr: false, guestPendingRl: false,
+  guestRespawnT: 0, lastSnapTs: 0, lastInpTs: 0, latestSnap: null,
+  guestMirrors: { soldiers: [], tanks: [], turrets: [], projs: [] },
+  guestEyeH: EYE_H, guestJumpVy: 0, guestLastExpLen: 0, guestAmmo: 32, guestMaxAmmo: 32, guestHp: 140, guestMaxHp: 140, guestReloadT: 0, guestFireCd: 0,
+
+  genCode() {
+    const ch = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let s = 'FL44-';
+    for (let i = 0; i < 4; i++) s += ch[Math.floor(Math.random() * ch.length)];
+    return s;
+  },
+  openModal() { document.getElementById('fl-p2p-modal').style.display = 'flex'; this.renderUI(); },
+  closeModal() { document.getElementById('fl-p2p-modal').style.display = 'none'; },
+  renderUI(msg) {
+    const st = document.getElementById('fl-p2p-status');
+    const pill = document.getElementById('fl-p2p-pill');
+    const pt = document.getElementById('fl-p2p-pill-txt');
+    const copy = document.getElementById('btn-p2p-copy');
+    const leave = document.getElementById('btn-p2p-leave');
+    if (msg && st) st.textContent = msg;
+    if (!this.role) {
+      pill.classList.remove('visible');
+      copy.style.display = 'none'; leave.style.display = 'none';
+      return;
+    }
+    pill.classList.add('visible');
+    copy.style.display = 'inline-block'; leave.style.display = 'inline-block';
+    pt.textContent = (this.role === 'host' ? '🔵 HOST ' : '🔴 GUEST ') + this.roomCode + (this.conn && this.conn.open ? ' • LINKED' : ' • WAIT');
+    if (st && !msg) {
+      st.textContent = this.role === 'host'
+        ? (`Hosting ${this.roomCode}` + (this.conn && this.conn.open ? ' • Red Commander linked!' : ' • Waiting for Red Commander...'))
+        : (`Joined ${this.roomCode} • Controlling Red Commander (Team 2)`);
+    }
+  },
+  ensureGuestCmd() {
+    if (guestCmd && guestCmd.alive && soldiers.includes(guestCmd)) return guestCmd;
+    const redB = bases.filter(b => b.owner === 2);
+    const sb = redB.length ? redB[redB.length - 1] : bases[4];
+    const s = spawnSoldier(sb.x - 4, sb.z - 4, 2, 'assault', false, 'Red Commander');
+    s.isCmd = true; s.maxHp = 140; s.hp = 140; s.speed = 7.2; s.yaw = -Math.PI / 2;
+    guestCmd = s;
+    return s;
+  },
+  stepGuestOnHost(dt) {
+    const s = guestCmd;
+    if (!s || !s.alive) {
+      this.guestRespawnT += dt;
+      if (this.guestRespawnT > 4.0) { this.guestRespawnT = 0; this.ensureGuestCmd(); }
+      return;
+    }
+    const inp = this.guestInput;
+    const mag = Math.hypot(inp.fwd, inp.right);
+    const fi = mag > 1 ? inp.fwd / mag : inp.fwd;
+    const ri = mag > 1 ? inp.right / mag : inp.right;
+    const spd = (inp.sprint ? 9.8 : 7.0) * (inp.crouch ? 0.58 : 1.0);
+    const fx = -Math.sin(inp.yaw), fz = -Math.cos(inp.yaw);
+    const rx = Math.cos(inp.yaw), rz = -Math.sin(inp.yaw);
+    const nx = clamp(s.x + (fx * fi + rx * ri) * spd * dt, -HALF_W + 2, HALF_W - 2);
+    const nz = clamp(s.z + (fz * fi + rz * ri) * spd * dt, -HALF_D + 2, HALF_D - 2);
+    if (!isPointBlockedByWall(nx, s.z, 0.5, s.y)) s.x = nx;
+    if (!isPointBlockedByWall(s.x, nz, 0.5, s.y)) s.z = nz;
+    s.y = getTerrainHeight(s.x, s.z);
+    s.yaw = inp.yaw + Math.PI;
+    s.group.position.set(s.x, s.y, s.z);
+    s.group.rotation.y = s.yaw;
+    s.group.scale.y = inp.crouch ? 0.72 : 1.0;
+
+    if (this.guestFireCd > 0) this.guestFireCd -= dt;
+    if (this.guestReloadT > 0) { this.guestReloadT -= dt; if (this.guestReloadT <= 0) { s.ammo = s.maxAmmo; } }
+    if (inp.reload && this.guestReloadT <= 0 && s.ammo < s.maxAmmo) { this.guestReloadT = 1.4; inp.reload = false; }
+    if (inp.grenade && this.conn) {
+      inp.grenade = false;
+      const cp = Math.cos(inp.pitch);
+      firePhysicalShell(s.x, s.y + 1.45, s.z, -Math.sin(inp.yaw) * cp, Math.sin(inp.pitch) + 0.3, -Math.cos(inp.yaw) * cp, 18, 2, 'grenade', false, 165);
+    }
+    if (inp.fire && this.guestReloadT <= 0 && this.guestFireCd <= 0 && s.ammo > 0) {
+      s.ammo--; this.guestFireCd = inp.slot === 2 ? 0.22 : 0.11;
+      const cp = Math.cos(inp.pitch);
+      const dx = -Math.sin(inp.yaw) * cp, dy = Math.sin(inp.pitch), dz = -Math.cos(inp.yaw) * cp;
+      fireHitscanBullet(s.x, s.y + (inp.crouch ? 1.0 : 1.5), s.z, dx, dy, dz, 2, inp.slot === 2 ? 28 : 22, false, false);
+      s.flash.visible = true; s.flashT = 0.05;
+    }
+    if (s.flashT > 0) { s.flashT -= dt; if (s.flashT <= 0) s.flash.visible = false; }
+  },
+  host() {
+    if (typeof window.Peer !== 'function') { this.renderUI('PeerJS unavailable (offline/CDN blocked).'); return; }
+    this.disconnect(true);
+    this.role = 'host'; this.roomCode = this.genCode();
+    document.getElementById('fl-p2p-code').value = this.roomCode;
+    this.renderUI(`Opening room ${this.roomCode}...`);
+    this.peer = new window.Peer('spearhead-' + this.roomCode.toLowerCase());
+    this.peer.on('open', () => {
+      try { window.history.replaceState(null, '', '#room=' + this.roomCode); } catch (_) {}
+      this.renderUI();
+    });
+    this.peer.on('connection', conn => {
+      this.conn = conn;
+      conn.on('open', () => {
+        if (gameState !== 'playing') startMatch();
+        this.ensureGuestCmd();
+        this.renderUI();
+        // Push initial match setup so guest builds matching 3D map/weather/factions
+        try { conn.send({ type: 'SP_INIT', map: selectedMapIdx, weather: selectedWeather, faction: selectedFaction }); } catch (_) {}
+      });
+      conn.on('data', msg => {
+        if (msg && msg.type === 'SP_INP') {
+          Object.assign(this.guestInput, {
+            fwd: Number(msg.f) || 0, right: Number(msg.r) || 0,
+            yaw: Number(msg.y) || 0, pitch: Number(msg.p) || 0,
+            crouch: !!msg.c, sprint: !!msg.sp, fire: !!msg.fr, ads: !!msg.ad,
+            slot: msg.sl === 2 ? 2 : 1,
+            reload: this.guestInput.reload || !!msg.rl,
+            grenade: this.guestInput.grenade || !!msg.gr
+          });
+        }
+      });
+      conn.on('close', () => { this.conn = null; this.renderUI('Red Commander disconnected.'); });
+    });
+    this.peer.on('error', () => this.renderUI('PeerJS error. Try hosting again.'));
+  },
+  join(explicit) {
+    if (typeof window.Peer !== 'function') { this.renderUI('PeerJS unavailable (offline/CDN blocked).'); return; }
+    const raw = (explicit || document.getElementById('fl-p2p-code').value || '').trim().toUpperCase().replace(/^#?ROOM=/i, '');
+    if (raw.length < 4) { this.renderUI('Enter a valid FL44-XXXX code.'); return; }
+    this.disconnect(true);
+    this.role = 'guest'; this.roomCode = raw;
+    document.getElementById('fl-p2p-code').value = raw;
+    this.renderUI(`Connecting to ${raw}...`);
+    this.peer = new window.Peer();
+    this.peer.on('open', () => {
+      const conn = this.peer.connect('spearhead-' + raw.toLowerCase(), { reliable: false });
+      this.conn = conn;
+      conn.on('open', () => {
+        try { window.history.replaceState(null, '', '#room=' + raw); } catch (_) {}
+        this.closeModal();
+        document.getElementById('menu-overlay').style.display = 'none';
+        document.getElementById('hud-root').style.display = 'block';
+        document.body.classList.add('in-match');
+        buildMapWorld(selectedMapIdx); buildViewmodels(); buildSectorPills();
+        playerClass = 'assault'; playerSlot = 1; setViewmodelClass('assault');
+        playerYaw = Math.PI / 2; playerPitch = 0;
+        gameState = 'playing';
+        if (!isMobile) safeRequestPointerLock();
+        this.renderUI();
+      });
+      conn.on('data', msg => {
+        if (!msg) return;
+        if (msg.type === 'SP_INIT') {
+          selectedWeather = msg.weather || 'overcast';
+          selectedFaction = msg.faction || 'allies_axis';
+          buildMapWorld(Number(msg.map) || 0); buildViewmodels(); buildSectorPills();
+        } else if (msg.type === 'SP_SNAP') {
+          this.latestSnap = msg;
+          if (msg.ex && msg.ex.length) {
+            msg.ex.forEach(([ex, ey, ez, er, eh]) => {
+              const key = `${ex},${ey},${ez}`;
+              if (!this._seenEx) this._seenEx = new Set();
+              if (!this._seenEx.has(key)) {
+                this._seenEx.add(key);
+                if (this._seenEx.size > 24) this._seenEx.clear();
+                AudioFX.play('explosion', Math.hypot(ex - playerPos.x, ez - playerPos.z));
+                spawnParticle(ex, ey + 0.5, ez, 0, 2, 0, er * 0.25, 0.35, MAT.fireCore, 'fire', er);
+                spawnParticle(ex, ey + 1, ez, 0, 4, 0, 1.4, 2.0, MAT.darkSmoke, 'smoke', 2.4);
+              }
+            });
+          }
+        }
+      });
+      conn.on('close', () => this.disconnect(false, 'Host closed room.'));
+    });
+    this.peer.on('error', () => this.renderUI(`Could not reach ${raw}.`));
+  },
+  hostTick(now) {
+    if (!this.conn || !this.conn.open || now - this.lastSnapTs < 66) return;
+    this.lastSnapTs = now;
+    const g = guestCmd;
+    const snap = {
+      type: 'SP_SNAP',
+      tk: [tickets.blue, tickets.red],
+      b: bases.map(b => [b.owner, Math.round(b.progress * 100) / 100, b.underAttack ? 1 : 0]),
+      p1: [Math.round(playerPos.x * 10) / 10, Math.round(playerPos.y * 10) / 10, Math.round(playerPos.z * 10) / 10, Math.round((playerYaw + Math.PI) * 100) / 100, playerHp > 0 ? 1 : 0],
+      g: g ? [Math.round(g.x * 10) / 10, Math.round(g.y * 10) / 10, Math.round(g.z * 10) / 10, Math.round(g.hp), g.maxHp, g.ammo, g.maxAmmo, g.alive ? 1 : 0] : null,
+      u: soldiers.filter(s => s.alive && !s.isCmd).slice(0, 32).map(s => [Math.round(s.x * 10) / 10, Math.round(s.y * 10) / 10, Math.round(s.z * 10) / 10, Math.round(s.yaw * 100) / 100, s.team, P2P_CLASSES.indexOf(s.classType)]),
+      tks: tanks.map(tk => [Math.round(tk.x * 10) / 10, Math.round(tk.y * 10) / 10, Math.round(tk.z * 10) / 10, Math.round(tk.hullYaw * 100) / 100, Math.round(tk.turYaw * 100) / 100, Math.round(tk.hp), tk.team, tk.type === 'heavy' ? 1 : 0]),
+      turs: turrets.map(tr => [Math.round(tr.yaw * 100) / 100, Math.round(tr.hp), tr.team]),
+      pr: projectiles.slice(0, 14).map(p => [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10, Math.round(p.z * 10) / 10, p.kind === 'grenade' ? 1 : 0]),
+      ex: recentExplosions.slice(-4),
+      end: gameState === 'gameover' ? (matchWon ? 1 : 2) : 0
+    };
+    try { this.conn.send(snap); } catch (_) {}
+  },
+  guestTick(dt, now) {
+    // Stream input ~25 Hz
+    if (this.conn && this.conn.open && now - this.lastInpTs > 40) {
+      this.lastInpTs = now;
+      const fwd = (keys.w ? 1 : 0) - (keys.s ? 1 : 0) - joyY;
+      const right = (keys.d ? 1 : 0) - (keys.a ? 1 : 0) + joyX;
+      try {
+        this.conn.send({ type: 'SP_INP', f: fwd, r: right, y: playerYaw, p: playerPitch, c: playerCrouch, sp: keys.shift, fr: firingHeld, ad: playerADS, sl: playerSlot, rl: this.guestPendingRl, gr: this.guestPendingGr });
+        this.guestPendingRl = false; this.guestPendingGr = false;
+      } catch (_) {}
+    }
+    const snap = this.latestSnap;
+    if (!snap) return;
+    tickets.blue = snap.tk[0]; tickets.red = snap.tk[1];
+    snap.b.forEach((bd, i) => {
+      if (!bases[i]) return;
+      bases[i].owner = bd[0]; bases[i].progress = bd[1]; bases[i].underAttack = !!bd[2];
+      bases[i].flagMat.color.setHex(bd[0] === 1 ? 0x3b82f6 : (bd[0] === 2 ? 0xef4444 : 0xe5e7eb));
+      bases[i].flagMesh.position.y = bases[i].y + 4.4 + Math.abs(bd[1]) * 4.0;
+    });
+    if (snap.g) {
+      playerPos.set(lerp(playerPos.x, snap.g[0], 0.35), lerp(playerPos.y, snap.g[1], 0.35), lerp(playerPos.z, snap.g[2], 0.35));
+      playerHp = snap.g[3]; playerMaxHp = snap.g[4]; playerAmmo = snap.g[5]; playerMaxAmmo = snap.g[6];
+    }
+    this.guestEyeH = lerp(this.guestEyeH, playerCrouch ? CROUCH_H : EYE_H, Math.min(1, dt * 12));
+    camera.position.set(playerPos.x, playerPos.y + this.guestEyeH, playerPos.z);
+    camera.rotation.set(playerPitch, playerYaw, 0, 'YXZ');
+    camera.fov = playerADS ? 54 : Settings.data.fov; camera.updateProjectionMatrix();
+    vmRoot.visible = true;
+    // Sync mirror soldier meshes per team (allies + enemies + host commander)
+    const desired = [...snap.u];
+    if (snap.p1 && snap.p1[4]) desired.push([snap.p1[0], snap.p1[1], snap.p1[2], snap.p1[3], 1, 0]);
+    for (let i = 0; i < desired.length; i++) {
+      const d = desired[i];
+      if (!this.guestMirrors.soldiers[i] || this.guestMirrors.soldiers[i].team !== d[4]) {
+        if (this.guestMirrors.soldiers[i]) safeRemove(worldGroup, this.guestMirrors.soldiers[i].group);
+        const m = createSoldierMesh(d[4], P2P_CLASSES[d[5]] || 'assault', false);
+        m.team = d[4]; worldGroup.add(m.group); this.guestMirrors.soldiers[i] = m;
+      }
+      const m = this.guestMirrors.soldiers[i];
+      m.group.visible = true;
+      m.group.position.set(d[0], d[1], d[2]); m.group.rotation.y = d[3];
+    }
+    for (let i = desired.length; i < this.guestMirrors.soldiers.length; i++) {
+      if (this.guestMirrors.soldiers[i]) this.guestMirrors.soldiers[i].group.visible = false;
+    }
+    // Sync mirror tanks
+    while (this.guestMirrors.tanks.length < snap.tks.length) {
+      const td = snap.tks[this.guestMirrors.tanks.length];
+      const m = createTankMesh(td[6], td[7] ? 'heavy' : 'scout');
+      worldGroup.add(m.group); this.guestMirrors.tanks.push(m);
+    }
+    snap.tks.forEach((td, i) => {
+      const m = this.guestMirrors.tanks[i];
+      m.group.position.set(td[0], getTerrainHeight(td[0], td[2]), td[2]);
+      m.group.rotation.y = td[3]; m.tur.rotation.y = td[4]; m.tur.visible = td[5] > 0;
+    });
+    // Sync turrets & active shells/grenades
+    if (snap.turs) snap.turs.forEach((trd, i) => {
+      const tur = turrets[i]; if (!tur) return;
+      tur.yaw = trd[0]; tur.hp = trd[1]; tur.team = trd[2];
+      tur.tur.rotation.y = trd[0]; tur.group.visible = trd[1] > 0;
+    });
+    const prArr = snap.pr || [];
+    while (this.guestMirrors.projs.length < prArr.length) {
+      const pm = new THREE.Mesh(GEO.sphereLow, MAT.tracerHvy);
+      pm.scale.setScalar(0.28); worldGroup.add(pm); this.guestMirrors.projs.push(pm);
+    }
+    for (let i = 0; i < this.guestMirrors.projs.length; i++) {
+      const pm = this.guestMirrors.projs[i];
+      if (i >= prArr.length) { pm.visible = false; continue; }
+      const pd = prArr[i]; pm.visible = true;
+      pm.position.set(pd[0], pd[1], pd[2]);
+      pm.material = pd[3] ? MAT.mine : MAT.tracerHvy;
+    }
+    updateProjectilesAndFX(dt);
+    if (snap.end) {
+      matchWon = (snap.end === 2);
+      finalizeMatchEnd();
+    }
+  },
+  copyInvite() {
+    if (!this.roomCode) return;
+    const url = window.location.href.split('#')[0] + '#room=' + this.roomCode;
+    if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
+    this.renderUI('Copied invite URL: ' + url);
+  },
+  disconnect(silent, msg) {
+    if (this.peer) { try { this.peer.destroy(); } catch (_) {} }
+    this.peer = null; this.role = null; this.roomCode = null; this.conn = null; this.latestSnap = null;
+    this.guestMirrors = { soldiers: [], tanks: [], turrets: [], projs: [] };
+    if (!silent) this.renderUI(msg || 'Disconnected from P2P room.');
+  }
+};
+window.FL_P2P = FL_P2P;
+
 // Boot
+Settings.load();
 Profile.load();
+applyGraphicsQuality();
 buildMapWorld(0);
 buildViewmodels();
 applyLanguage(lang);
 if (isTouchDevice()) enableTouchUI();
 requestAnimationFrame(animate);
+
+window.addEventListener('load', () => {
+  const m = window.location.hash.match(/room=(FL44-[A-Z0-9]+)/i);
+  if (m) {
+    document.getElementById('fl-p2p-code').value = m[1].toUpperCase();
+    FL_P2P.openModal();
+  }
+});
 
 })();
 </script>
