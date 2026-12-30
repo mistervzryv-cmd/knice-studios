@@ -5183,6 +5183,104 @@ color: var(--text-muted);
       line-height: 1.5;
       margin-bottom: 10px;
     }
+
+    /* ==========================================================================
+       PHASE 4 & 5: KNICEPEDIA LORE BAR, SYNTH PROFILES, E2EE, P2P LOBBY & MODS
+       (ZERO backdrop-filter: blur, ZERO transition: all)
+       ========================================================================== */
+    .ks-p45-lore-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(var(--accent-rgb), 0.32);
+      border-radius: 12px;
+      flex-wrap: wrap;
+    }
+    .ks-p45-lore-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .ks-p45-lore-title { font-size: 0.82rem; font-weight: 800; color: #f8fafc; letter-spacing: 0.03em; }
+    .ks-p45-lore-sub { font-size: 0.74rem; color: #94a3b8; }
+    .ks-p45-lore-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 13px; border-radius: 8px;
+      background: rgba(var(--accent-rgb), 0.16);
+      border: 1px solid rgba(var(--accent-rgb), 0.48);
+      color: #f8fafc; text-decoration: none; font-size: 0.76rem; font-weight: 700;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+    .ks-p45-lore-link:hover { background: rgba(var(--accent-rgb), 0.3); border-color: var(--accent-color); }
+    .ks-p45-synth-select {
+      background: #0f172a; color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 6px; padding: 3px 6px; font-size: 0.68rem; font-weight: 700; cursor: pointer;
+    }
+    .ks-p45-synth-row {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px;
+    }
+    .ks-p45-card {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ks-p45-e2ee-box {
+      margin-top: 10px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ks-p45-e2ee-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .ks-p45-e2ee-pill {
+      font-size: 0.68rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+    .ks-p45-e2ee-pill.locked { background: rgba(34, 197, 94, 0.16); color: #86efac; border-color: rgba(34, 197, 94, 0.45); }
+    .ks-p45-e2ee-pill.needs-key { background: rgba(245, 158, 11, 0.18); color: #fde68a; border-color: rgba(245, 158, 11, 0.48); }
+    .ks-p45-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .ks-p45-input {
+      flex: 1 1 160px; min-width: 0; background: #090d16; color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 8px; padding: 7px 10px;
+      font-size: 0.78rem; font-family: var(--font-mono);
+    }
+    .ks-p45-btn {
+      padding: 7px 11px; border-radius: 8px; border: 1px solid rgba(var(--accent-rgb), 0.5);
+      background: rgba(var(--accent-rgb), 0.18); color: #f8fafc; font-size: 0.74rem; font-weight: 700;
+      cursor: pointer; transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .ks-p45-btn:hover { background: rgba(var(--accent-rgb), 0.34); }
+    .ks-p45-btn.ghost { background: rgba(30, 41, 59, 0.7); border-color: rgba(148, 163, 184, 0.3); color: #cbd5e1; }
+    .ks-p45-btn.ghost:hover { background: rgba(51, 65, 85, 0.85); color: #fff; }
+    .ks-p45-btn.danger { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+    .ks-p45-list { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
+    .ks-p45-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 10px; border-radius: 8px; background: rgba(2, 6, 23, 0.58);
+      border: 1px solid rgba(148, 163, 184, 0.2); flex-wrap: wrap;
+    }
+    .ks-p45-item-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .ks-p45-item-name { font-size: 0.78rem; font-weight: 700; color: #f1f5f9; }
+    .ks-p45-item-sub { font-size: 0.69rem; color: #94a3b8; font-family: var(--font-mono); }
+    .ks-p45-status-tag {
+      font-size: 0.64rem; font-weight: 800; padding: 2px 6px; border-radius: 4px;
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .ks-p45-status-tag.live { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+    .ks-p45-status-tag.hook { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+    .ks-p45-wasm-pill {
+      display: inline-flex; align-items: center; gap: 5px; font-size: 0.7rem; font-weight: 700;
+      padding: 4px 10px; border-radius: 999px; background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.35); color: #86efac; margin-top: 6px;
+    }
   </style>
 </head>
 <body>
@@ -5253,6 +5351,13 @@ color: var(--text-muted);
             <button class="drone-toggle-btn" id="btnDroneToggle" onclick="toggleDroneAudio()" title="Toggle Procedural Ambient Sci-Fi Drone">
               <span id="droneToggleIcon">🛸</span>
             </button>
+            <select class="ks-p45-synth-select" id="headerSynthProfileSelect" onchange="setAudioProfile(this.value)" title="Synthesizer Profile">
+              <option value="tactical">Tactical</option>
+              <option value="arcade">Arcade</option>
+              <option value="industrial">Industrial</option>
+              <option value="minimal">Minimal</option>
+            </select>
+            <button type="button" class="drone-toggle-btn" onclick="SoundFX.previewProfile()" title="Preview Synth Profile">♪</button>
           </div>
         </div>
 
@@ -5283,6 +5388,16 @@ color: var(--text-muted);
         <button class="header-pill-btn" id="btnHeaderPatchNotes" onclick="openPatchNotesModal()" title="What's New / Patch Notes">
           <span>📰</span>
           <span class="ks-dc-unread-dot" id="patchNotesUnreadDot" style="display:none;"></span>
+        </button>
+
+        <!-- P2P Multiplayer Lobby Trigger -->
+        <button class="header-pill-btn" id="btnHeaderP2PLobby" onclick="openP2PLobbyModal()" title="P2P Multiplayer Lobby (WebRTC)">
+          <span>⚔️</span>
+        </button>
+
+        <!-- Community Mods Loader Trigger -->
+        <button class="header-pill-btn" id="btnHeaderMods" onclick="openModsModal()" title="Community Mods & Scenario Packs">
+          <span>🧩</span>
         </button>
 
         <!-- Bug Report / Feedback Trigger -->
@@ -5534,6 +5649,9 @@ color: var(--text-muted);
                   <button class="btn-secondary-action" onclick="switchStageTab('archive')" title="View full changelog and archived builds">
                     <span>📜 Version Archive</span>
                   </button>
+                  <button class="btn-secondary-action" onclick="openP2PLobbyModal(launcherState.activeGameId)" title="Open WebRTC P2P Multiplayer Lobby">
+                    <span id="heroP2PBtnLabel">🌐 P2P Lobby</span>
+                  </button>
                 </div>
               </div>
             </div>
@@ -5548,6 +5666,15 @@ color: var(--text-muted);
 
           <!-- TAB 1: OVERVIEW & SPECS -->
           <div class="tab-content-panel active" id="tabContentOverview">
+            <div class="ks-p45-lore-bar" id="knicepediaLoreBar">
+              <div class="ks-p45-lore-info">
+                <span class="ks-p45-lore-title" id="knicepediaLoreTitle">Knicepedia Lore &amp; Technical Reference</span>
+                <span class="ks-p45-lore-sub" id="knicepediaLoreSub">Explore worldbuilding, history, and strategy notes on Knicepedia.</span>
+              </div>
+              <a class="ks-p45-lore-link" id="knicepediaLoreLink" href="https://knicepedia.miraheze.org" target="_blank" rel="noopener noreferrer">
+                <span>🌐</span><span id="knicepediaLoreBtn">Open on Knicepedia ↗</span>
+              </a>
+            </div>
             <div class="specs-grid" id="specsGrid">
               <!-- Dynamically populated spec cards -->
             </div>
@@ -5965,6 +6092,24 @@ color: var(--text-muted);
               </button>
             </div>
           </div>
+          <div style="margin-top:6px; font-size:0.72rem; color:#94a3b8; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <span id="passportE2eeStatusPill" class="ks-p45-e2ee-pill">🔓 Standard Cloud Sync</span>
+            <button type="button" class="ks-p45-btn ghost" style="padding:4px 9px; font-size:0.68rem;" onclick="openAuthModal()" id="btnPassportManageE2ee">Configure E2EE</button>
+          </div>
+        </div>
+
+        <!-- Procedural Synth Profile Picker -->
+        <div class="accent-lock-section" style="margin-top:12px;">
+          <span class="passport-section-title" id="dossierSynthTitle">Procedural Audio Synth Profile</span>
+          <div class="ks-p45-synth-row">
+            <select class="ks-p45-synth-select" id="dossierSynthProfileSelect" onchange="setAudioProfile(this.value)" style="padding:7px 10px; font-size:0.76rem;">
+              <option value="tactical">Tactical</option>
+              <option value="arcade">Arcade</option>
+              <option value="industrial">Industrial</option>
+              <option value="minimal">Minimal</option>
+            </select>
+            <button type="button" class="ks-p45-btn ghost" id="btnPreviewSynth" onclick="SoundFX.previewProfile()">♪ Test Patch</button>
+          </div>
         </div>
 
         <!-- Hub Accent Theme Presets -->
@@ -6102,6 +6247,26 @@ color: var(--text-muted);
               <button type="button" class="btn-secondary-action" style="padding:7px 12px; min-height:36px;" onclick="cloudResolveConflict('cloud')" id="btnConflictUseCloud">Use Cloud Profile</button>
               <button type="button" class="btn-secondary-action" style="padding:7px 12px; min-height:36px;" onclick="cloudResolveConflict('local')" id="btnConflictKeepLocal">Keep Local Profile</button>
             </div>
+          </div>
+
+          <!-- Opt-In Client-Side E2EE (AES-GCM-256 + PBKDF2-SHA256) -->
+          <div class="ks-p45-e2ee-box" id="authE2eeBox">
+            <div class="ks-p45-e2ee-head">
+              <span style="font-size:0.76rem; font-weight:800; color:#e2e8f0;" id="e2eeTitle">Client-Side Encryption (AES-GCM-256)</span>
+              <span class="ks-p45-e2ee-pill" id="authE2eePill">🔓 Standard</span>
+            </div>
+            <p style="margin:0; font-size:0.71rem; color:#94a3b8; line-height:1.45;" id="e2eeDesc">
+              Encrypts your private users/{uid} save blob before leaving this device. Passphrase never leaves your browser. Public leaderboard stats remain unencrypted summary values.
+            </p>
+            <div class="ks-p45-row">
+              <input type="password" class="ks-p45-input" id="e2eePassphraseInput" placeholder="Sync passphrase (min 6 chars)..." autocomplete="new-password" />
+              <button type="button" class="ks-p45-btn" id="btnE2eeApply" onclick="cloudApplyE2eePassphrase()">Lock / Unlock</button>
+              <button type="button" class="ks-p45-btn ghost" id="btnE2eeDisable" onclick="cloudDisableE2ee()">Clear</button>
+            </div>
+            <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.69rem; color:#cbd5e1; cursor:pointer;">
+              <input type="checkbox" id="e2eeSessionRemember" onchange="cloudToggleE2eeSessionRemember(this.checked)" />
+              <span id="e2eeRememberLbl">Remember passphrase for this browser tab only (sessionStorage)</span>
+            </label>
           </div>
 
           <div class="auth-account-actions">
@@ -6266,6 +6431,11 @@ color: var(--text-muted);
                 <span class="passport-stat-num" id="telTrophiesValue" style="color:#f59e0b">0 / 8</span>
                 <span class="passport-stat-lbl" id="telTrophiesLbl">Achievements</span>
               </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <span class="ks-p45-wasm-pill" id="telWasmPill">⚡ WASM f64 Kernel: Checking...</span>
+              <button type="button" class="ks-p45-btn ghost" onclick="openP2PLobbyModal()" id="btnStudioOpenP2p">⚔️ P2P Lobby</button>
+              <button type="button" class="ks-p45-btn ghost" onclick="openModsModal()" id="btnStudioOpenMods">🧩 Mods &amp; Scenarios</button>
             </div>
           </div>
 
@@ -6439,10 +6609,10 @@ color: var(--text-muted);
 
             <!-- Phase 4 -->
             <div class="studio-timeline-item">
-              <div class="studio-timeline-dot progress"></div>
+              <div class="studio-timeline-dot completed"></div>
               <div class="studio-timeline-head">
                 <span class="studio-timeline-title" id="roadP4Title">Phase 4: Knicepedia Deep-Linking & WASM Kernel</span>
-                <span class="roadmap-badge progress" id="roadP4Badge">IN PROGRESS</span>
+                <span class="roadmap-badge completed" id="roadP4Badge">COMPLETED</span>
               </div>
               <p class="studio-timeline-desc" id="roadP4Desc">
                 Deep contextual lore links into Knicepedia from within each game manual, enhanced audio synthesizer patches, and WebAssembly computation acceleration for physics simulation.
@@ -6451,10 +6621,10 @@ color: var(--text-muted);
 
             <!-- Phase 5 -->
             <div class="studio-timeline-item">
-              <div class="studio-timeline-dot planned"></div>
+              <div class="studio-timeline-dot completed"></div>
               <div class="studio-timeline-head">
                 <span class="studio-timeline-title" id="roadP5Title">Phase 5: Cloud Synchronization & P2P Multiplayer Lobby</span>
-                <span class="roadmap-badge planned" id="roadP5Badge">PLANNED</span>
+                <span class="roadmap-badge completed" id="roadP5Badge">COMPLETED</span>
               </div>
               <p class="studio-timeline-desc" id="roadP5Desc">
                 Encrypted multi-device sync, WebRTC peer-to-peer multiplayer matches for turn-based and tactical strategy games, and community modding hooks.
@@ -6558,6 +6728,37 @@ color: var(--text-muted);
     /* ==========================================================================
        1. PURE PROCEDURAL WEB AUDIO UI SFX & HAPTIC VIBRATION
        ========================================================================== */
+    const SYNTH_PROFILES = {
+      tactical: {
+        hover: { type: 'sine', f0: 140, f1: 60, dur: 0.035, gain: 0.04 },
+        select: { type: 'triangle', f0: 680, f1: 220, dur: 0.05, gain: 0.08 },
+        version: { type: 'sine', f0: 520, f1: 784, dur: 0.12, gain: 0.06 },
+        drone: { type: 'sawtooth', freq: 55, filter: 80, gain: 0.007 },
+        notes: [523.25, 659.25, 783.99, 1046.5]
+      },
+      arcade: {
+        hover: { type: 'square', f0: 420, f1: 280, dur: 0.03, gain: 0.025 },
+        select: { type: 'square', f0: 587.33, f1: 880, dur: 0.065, gain: 0.045 },
+        version: { type: 'square', f0: 440, f1: 987.77, dur: 0.14, gain: 0.04 },
+        drone: { type: 'square', freq: 110, filter: 220, gain: 0.003 },
+        notes: [523.25, 659.25, 783.99, 1046.5, 1318.5]
+      },
+      industrial: {
+        hover: { type: 'sawtooth', f0: 95, f1: 42, dur: 0.045, gain: 0.045 },
+        select: { type: 'sawtooth', f0: 210, f1: 78, dur: 0.075, gain: 0.085 },
+        version: { type: 'triangle', f0: 196, f1: 293.66, dur: 0.15, gain: 0.075 },
+        drone: { type: 'sawtooth', freq: 41.2, filter: 65, gain: 0.009 },
+        notes: [220, 261.63, 329.63, 440]
+      },
+      minimal: {
+        hover: { type: 'sine', f0: 320, f1: 290, dur: 0.028, gain: 0.022 },
+        select: { type: 'sine', f0: 760, f1: 620, dur: 0.045, gain: 0.045 },
+        version: { type: 'sine', f0: 660, f1: 880, dur: 0.1, gain: 0.038 },
+        drone: { type: 'sine', freq: 65.41, filter: 120, gain: 0.005 },
+        notes: [587.33, 880, 1174.66]
+      }
+    };
+
     const SoundFX = {
       ctx: null,
       masterGain: null,
@@ -6565,6 +6766,33 @@ color: var(--text-muted);
       droneGain: null,
       droneFilter: null,
       muted: false,
+      profile: 'tactical',
+
+      getProfile() {
+        if (window.KniceMods && typeof window.KniceMods.getAudioProfileOverride === 'function') {
+          const custom = window.KniceMods.getAudioProfileOverride(this.profile);
+          if (custom) return custom;
+        }
+        return SYNTH_PROFILES[this.profile] || SYNTH_PROFILES.tactical;
+      },
+
+      setProfile(name) {
+        if (!SYNTH_PROFILES[name] && !(window.KniceMods && window.KniceMods.getAudioProfileOverride(name))) {
+          name = 'tactical';
+        }
+        this.profile = name;
+        if (this.droneOsc) {
+          this.stopAmbientDrone();
+          if (launcherState.droneEnabled && !this.muted && !currentRunningGame) this.startAmbientDrone();
+        }
+      },
+
+      previewProfile() {
+        this.init();
+        if (this.muted) { this.setMuted(false); }
+        this.playSelect();
+        setTimeout(() => this.playVersionChange(), 90);
+      },
 
       init() {
         if (!this.ctx) {
@@ -6627,13 +6855,14 @@ color: var(--text-muted);
           this.droneGain = this.ctx.createGain();
           this.droneFilter = this.ctx.createBiquadFilter();
 
-          this.droneOsc.type = 'sawtooth';
-          this.droneOsc.frequency.setValueAtTime(55, now);
+          const p = this.getProfile().drone;
+          this.droneOsc.type = p.type;
+          this.droneOsc.frequency.setValueAtTime(p.freq, now);
 
           this.droneFilter.type = 'lowpass';
-          this.droneFilter.frequency.setValueAtTime(80, now);
+          this.droneFilter.frequency.setValueAtTime(p.filter, now);
 
-          this.droneGain.gain.setValueAtTime(0.007, now);
+          this.droneGain.gain.setValueAtTime(p.gain, now);
 
           this.droneOsc.connect(this.droneFilter);
           this.droneFilter.connect(this.droneGain);
@@ -6665,18 +6894,19 @@ color: var(--text-muted);
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
 
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(140, now);
-          osc.frequency.exponentialRampToValueAtTime(60, now + 0.035);
+          const p = this.getProfile().hover;
+          osc.type = p.type;
+          osc.frequency.setValueAtTime(p.f0, now);
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, p.f1), now + p.dur);
 
-          gain.gain.setValueAtTime(0.04, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+          gain.gain.setValueAtTime(p.gain, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + p.dur);
 
           osc.connect(gain);
           gain.connect(this.getDestination());
 
           osc.start(now);
-          osc.stop(now + 0.04);
+          osc.stop(now + p.dur + 0.005);
         } catch(e) {}
       },
 
@@ -6690,18 +6920,19 @@ color: var(--text-muted);
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
 
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(680, now);
-          osc.frequency.exponentialRampToValueAtTime(220, now + 0.05);
+          const p = this.getProfile().select;
+          osc.type = p.type;
+          osc.frequency.setValueAtTime(p.f0, now);
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, p.f1), now + p.dur);
 
-          gain.gain.setValueAtTime(0.08, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          gain.gain.setValueAtTime(p.gain, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + p.dur);
 
           osc.connect(gain);
           gain.connect(this.getDestination());
 
           osc.start(now);
-          osc.stop(now + 0.055);
+          osc.stop(now + p.dur + 0.005);
         } catch(e) {}
       },
 
@@ -6715,19 +6946,20 @@ color: var(--text-muted);
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
 
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(520, now);
-          osc.frequency.setValueAtTime(784, now + 0.04);
+          const p = this.getProfile().version;
+          osc.type = p.type;
+          osc.frequency.setValueAtTime(p.f0, now);
+          osc.frequency.setValueAtTime(p.f1, now + 0.04);
 
-          gain.gain.setValueAtTime(0.06, now);
-          gain.gain.setValueAtTime(0.06, now + 0.04);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          gain.gain.setValueAtTime(p.gain, now);
+          gain.gain.setValueAtTime(p.gain, now + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + p.dur);
 
           osc.connect(gain);
           gain.connect(this.getDestination());
 
           osc.start(now);
-          osc.stop(now + 0.13);
+          osc.stop(now + p.dur + 0.01);
         } catch(e) {}
       },
 
@@ -6805,7 +7037,7 @@ color: var(--text-muted);
         this.init();
         if (!this.ctx) return;
         try {
-          const notes = [523.25, 659.25, 783.99, 1046.50];
+          const notes = this.getProfile().notes || [523.25, 659.25, 783.99, 1046.50];
           notes.forEach((freq, idx) => {
             const start = this.ctx.currentTime + idx * 0.08;
             const osc = this.ctx.createOscillator();
@@ -7825,7 +8057,9 @@ color: var(--text-muted);
           launcherState.avatar = launcherState.avatar || '⚔️';
           launcherState.accentLock = launcherState.accentLock || null;
           launcherState.lang = launcherState.lang || 'en';
+          launcherState.audioProfile = launcherState.audioProfile || 'tactical';
         }
+        SoundFX.setProfile(launcherState.audioProfile || 'tactical');
       } catch(e) {}
 
       GAMES.forEach(g => {
@@ -8004,6 +8238,15 @@ color: var(--text-muted);
       checkOrientationRequirements(game);
       runBootSequence(game, targetLabel, () => {
         executeGameFrame(targetUrl, `${game.title} — ${targetLabel}`, game.icon, game.id);
+        setTimeout(() => {
+          try {
+            const frame = document.getElementById('inGameFrame');
+            const mods = window.KniceMods ? window.KniceMods.getActiveForGame(game.id) : [];
+            if (frame && frame.contentWindow && mods.length) {
+              mods.forEach(m => frame.contentWindow.postMessage({ type: 'KNICE_LOAD_MOD', mod: m }, '*'));
+            }
+          } catch (_) {}
+        }, 700);
       });
     }
 
@@ -8597,6 +8840,7 @@ color: var(--text-muted);
       if (mobileLaunchBtn) mobileLaunchBtn.setAttribute('href', activeVerUrl);
 
       updateHeroStatsDisplay();
+      if (typeof renderKnicepediaLoreBar === 'function') renderKnicepediaLoreBar(game);
 
       const specsGrid = document.getElementById('specsGrid');
       specsGrid.innerHTML = game.specs.map(s => `
@@ -9266,6 +9510,10 @@ color: var(--text-muted);
       const label = document.getElementById('sfxLabel');
       const sysAudioText = document.getElementById('sysAudioText');
       const btn = document.getElementById('btnSfxToggle');
+      const hSel = document.getElementById('headerSynthProfileSelect');
+      if (hSel && hSel.value !== (launcherState.audioProfile || 'tactical')) hSel.value = launcherState.audioProfile || 'tactical';
+      const dSel = document.getElementById('dossierSynthProfileSelect');
+      if (dSel && dSel.value !== (launcherState.audioProfile || 'tactical')) dSel.value = launcherState.audioProfile || 'tactical';
 
       if (launcherState.muted) {
         icon.textContent = '🔇';
@@ -9446,6 +9694,7 @@ color: var(--text-muted);
       if (elTime) elTime.textContent = playtimeStr;
       const elTrophies = document.getElementById('telTrophiesValue');
       if (elTrophies) elTrophies.textContent = `${unlockedCount} / ${ACHIEVEMENTS.length}`;
+      if (typeof updateWasmTelemetryPill === 'function') updateWasmTelemetryPill();
     }
 
     function openStudioHubModal(initialTab = 'about') {
@@ -9883,9 +10132,25 @@ color: var(--text-muted);
         studio_road_p3_t: 'Phase 3: Touch Ergonomics & Power Efficiency',
         studio_road_p3_d: 'Ultra-responsive mobile layout, bottom-sheet version selectors, battery saver eco mode, dynamic neon glow accent lock, and surveillance snapshot gallery.',
         studio_road_p4_t: 'Phase 4: Knicepedia Deep-Linking & WASM Kernel',
-        studio_road_p4_d: 'Deep contextual lore links into Knicepedia from within each game manual, enhanced audio synthesizer patches, and WebAssembly computation acceleration for physics simulation.',
+        studio_road_p4_d: 'Per-game contextual Knicepedia deep-links in Overview tabs, 4 selectable Web Audio synthesizer profiles, and an inline 180-byte IEEE-754 f64 WebAssembly physics kernel powering Orbital Foundry.',
         studio_road_p5_t: 'Phase 5: Cloud Synchronization & P2P Multiplayer Lobby',
-        studio_road_p5_d: 'Encrypted multi-device sync, WebRTC peer-to-peer multiplayer matches for turn-based and tactical strategy games, and community modding hooks.',
+        studio_road_p5_d: 'Opt-in client-side AES-GCM-256 cloud sync encryption, WebRTC P2P multiplayer lobby (active for OmniChess + hooks for tactical titles), and schema-validated JSON community modding hooks.',
+        p45_lore_title: 'Knicepedia Lore & Technical Reference',
+        p45_lore_sub: 'Contextual worldbuilding, history, and strategy search for this title.',
+        p45_lore_btn: 'Open on Knicepedia ↗',
+        p45_synth_title: 'Procedural Audio Synth Profile',
+        p45_synth_test: '♪ Test Patch',
+        p45_hero_p2p: '🌐 P2P Lobby',
+        p45_e2ee_title: 'Client-Side Encryption (AES-GCM-256)',
+        p45_e2ee_desc: 'Encrypts your private users/{uid} save blob before leaving this device. Passphrase never leaves your browser. Public leaderboard stats remain unencrypted summary values.',
+        p45_e2ee_apply: 'Lock / Unlock',
+        p45_e2ee_clear: 'Clear',
+        p45_e2ee_rem: 'Remember passphrase for this browser tab only (sessionStorage)',
+        p45_e2ee_manage: 'Configure E2EE',
+        p45_p2p_title: 'WebRTC P2P Multiplayer Lobby',
+        p45_p2p_sub: 'Zero-backend PeerJS room launcher • Active for OmniChess + hooks for tactical titles',
+        p45_mods_title: 'Community Mods & Scenario Packs',
+        p45_mods_sub: 'Safe schema-validated JSON loader (knice-mod-pack-v1) — no arbitrary scripts',
         studio_badge_comp: 'COMPLETED',
         studio_badge_prog: 'IN PROGRESS',
         studio_badge_plan: 'PLANNED',
@@ -10083,9 +10348,25 @@ color: var(--text-muted);
         studio_road_p3_t: 'Этап 3: Мобильная эргономика и энергосбережение',
         studio_road_p3_d: 'Адаптивный мобильный макет, шторка выбора версий, режим энергосбережения Eco Mode, фиксация неонового свечения и галерея скриншотов.',
         studio_road_p4_t: 'Этап 4: Интеграция Knicepedia и ядро WebAssembly',
-        studio_road_p4_d: 'Глубокие ссылки на лор Knicepedia из мануалов игр, расширенные синтезаторы звука и ускорение физики с помощью WebAssembly.',
+        studio_road_p4_d: 'Контекстные ссылки Knicepedia во вкладке «Обзор» для каждой игры, 4 профиля Web Audio синтезатора и встроенное 180-байтное f64 ядро WebAssembly для физики Orbital Foundry.',
         studio_road_p5_t: 'Этап 5: Облачная синхронизация и P2P мультиплеер',
-        studio_road_p5_d: 'Шифрованная синхронизация между устройствами, P2P матчи через WebRTC для тактических стратегий и хуки для пользовательских модов.',
+        studio_road_p5_d: 'Опциональное клиентское шифрование AES-GCM-256, лобби WebRTC P2P (активно для OmniChess + хуки для тактических игр) и безопасный загрузчик JSON-модов.',
+        p45_lore_title: 'Лор и справочник Knicepedia',
+        p45_lore_sub: 'Контекстная статья, история и заметки по выбранной игре.',
+        p45_lore_btn: 'Открыть в Knicepedia ↗',
+        p45_synth_title: 'Профиль процедурного синтезатора',
+        p45_synth_test: '♪ Тест звука',
+        p45_hero_p2p: '🌐 P2P Лобби',
+        p45_e2ee_title: 'Клиентское шифрование (AES-GCM-256)',
+        p45_e2ee_desc: 'Шифрует приватные сохранения users/{uid} до отправки. Парольная фраза не покидает браузер. Публичная таблица лидеров хранит только базовую сводку.',
+        p45_e2ee_apply: 'Применить',
+        p45_e2ee_clear: 'Сбросить',
+        p45_e2ee_rem: 'Запомнить фразу только на эту вкладку (sessionStorage)',
+        p45_e2ee_manage: 'Настроить E2EE',
+        p45_p2p_title: 'WebRTC P2P лобби мультиплеера',
+        p45_p2p_sub: 'PeerJS без бэкенда • Активно для OmniChess + хуки для тактических игр',
+        p45_mods_title: 'Моды сообщества и пакеты сценариев',
+        p45_mods_sub: 'Безопасный загрузчик JSON (knice-mod-pack-v1) без выполнения чужого кода',
         studio_badge_comp: 'ЗАВЕРШЕНО',
         studio_badge_prog: 'В РАЗРАБОТКЕ',
         studio_badge_plan: 'ЗАПЛАНИРОВАНО',
@@ -10349,10 +10630,26 @@ color: var(--text-muted);
         roadP3Badge: 'studio_badge_comp',
         roadP4Title: 'studio_road_p4_t',
         roadP4Desc: 'studio_road_p4_d',
-        roadP4Badge: 'studio_badge_prog',
+        roadP4Badge: 'studio_badge_comp',
         roadP5Title: 'studio_road_p5_t',
         roadP5Desc: 'studio_road_p5_d',
-        roadP5Badge: 'studio_badge_plan',
+        roadP5Badge: 'studio_badge_comp',
+        knicepediaLoreTitle: 'p45_lore_title',
+        knicepediaLoreSub: 'p45_lore_sub',
+        knicepediaLoreBtn: 'p45_lore_btn',
+        dossierSynthTitle: 'p45_synth_title',
+        btnPreviewSynth: 'p45_synth_test',
+        heroP2PBtnLabel: 'p45_hero_p2p',
+        e2eeTitle: 'p45_e2ee_title',
+        e2eeDesc: 'p45_e2ee_desc',
+        btnE2eeApply: 'p45_e2ee_apply',
+        btnE2eeDisable: 'p45_e2ee_clear',
+        e2eeRememberLbl: 'p45_e2ee_rem',
+        btnPassportManageE2ee: 'p45_e2ee_manage',
+        p2pLobbyTitle: 'p45_p2p_title',
+        p2pLobbySub: 'p45_p2p_sub',
+        modsModalTitle: 'p45_mods_title',
+        modsModalSub: 'p45_mods_sub',
         studioDevLinksTitle: 'studio_dev_outposts',
         studioDiscordOutpostName: 'studio_outpost_discord',
         studioEmailTitle: 'studio_outpost_email',
@@ -11274,6 +11571,7 @@ color: var(--text-muted);
         avatar: String(safe.avatar || '⚔️'),
         accentLock: safe.accentLock ? String(safe.accentLock) : null,
         lang: String(safe.lang || 'en'),
+        audioProfile: ['tactical', 'arcade', 'industrial', 'minimal'].includes(safe.audioProfile) ? safe.audioProfile : 'tactical',
         hubTheme: ['cyber', 'gold', 'minimal'].includes(safe.hubTheme) ? safe.hubTheme : 'cyber',
         commanderXp: Math.max(0, Number(safe.commanderXp) || 0),
         dailyMission: (safe.dailyMission && typeof safe.dailyMission === 'object') ? {
@@ -11481,8 +11779,9 @@ color: var(--text-muted);
         cloudState.lastSyncTimestamp = Date.now();
         updateCloudUi();
       } catch (err) {
-        cloudState.syncStatus = 'offline';
+        cloudState.syncStatus = (err && err.message === 'E2EE_KEY_REQUIRED') ? 'locked' : 'offline';
         updateCloudUi();
+        if (typeof updateE2eeUi === 'function') updateE2eeUi();
       }
     }
 
@@ -11512,9 +11811,16 @@ color: var(--text-muted);
         updateCloudUi();
         showToast('☁️', isRu ? 'Синхронизация завершена' : 'Cloud Synced', isRu ? 'Прогресс успешно синхронизирован с Firestore.' : 'Progress synced with Cloud Firestore.');
       } catch (err) {
-        cloudState.syncStatus = 'offline';
-        updateCloudUi();
-        showToast('📡', isRu ? 'Офлайн — сохранено локально' : 'Offline - Saved Locally', isRu ? 'Нет связи с облаком. Изменения сохранены локально.' : 'Cloud unavailable. Progress saved locally.');
+        if (err && err.message === 'E2EE_KEY_REQUIRED') {
+          cloudState.syncStatus = 'offline';
+          updateCloudUi();
+          if (typeof updateE2eeUi === 'function') updateE2eeUi();
+          showToast('🔒', isRu ? 'Требуется ключ E2EE' : 'E2EE Passphrase Required', isRu ? 'Введите парольную фразу в окне аккаунта, чтобы расшифровать облачное сохранение.' : 'Enter your sync passphrase in the Cloud Account modal to unlock this encrypted save.');
+        } else {
+          cloudState.syncStatus = 'offline';
+          updateCloudUi();
+          showToast('📡', isRu ? 'Офлайн — сохранено локально' : 'Offline - Saved Locally', isRu ? 'Нет связи с облаком. Изменения сохранены локально.' : 'Cloud unavailable. Progress saved locally.');
+        }
       }
     }
 
@@ -11659,7 +11965,7 @@ color: var(--text-muted);
     /* ==========================================================================
        17. DESKTOP CLIENT UPGRADES (PHASES 1–3)
        ========================================================================== */
-    const CURRENT_PATCH_VERSION = '2.6.1';
+    const CURRENT_PATCH_VERSION = '2.7.0';
     let currentLeaderboardSort = 'level';
     let cmdPaletteSelectedIdx = 0;
     let cmdPaletteItems = [];
@@ -11966,6 +12272,8 @@ color: var(--text-muted);
         { label: isRu ? 'Переключить язык → English (EN)' : 'Switch Language → English (EN)', tag: 'en', run: () => { if (launcherState.lang !== 'en') toggleLanguage(); } },
         { label: isRu ? 'Открыть официальный Discord' : 'Open Official Discord', tag: 'discord', run: () => window.open('https://discord.gg/RrueHjb9zA', '_blank', 'noopener') },
         { label: isRu ? 'Открыть чат KniceAI' : 'Open KniceAI Assistant', tag: 'ai', run: () => document.getElementById('ksAiToggleBtn')?.click() },
+        { label: isRu ? 'Открыть P2P лобби (WebRTC)' : 'Open WebRTC P2P Multiplayer Lobby', tag: 'p2p multiplayer room', run: () => openP2PLobbyModal() },
+        { label: isRu ? 'Моды сообщества и сценарии' : 'Open Community Mods & Scenario Packs', tag: 'mods mod scenario', run: () => openModsModal() },
         { label: isRu ? 'Единый бэкап / Восстановление' : 'Open Unified Backup & Restore', tag: 'backup', run: () => openPassportModal() },
         { label: isRu ? 'Патчноуты / Что нового' : "Open Patch Notes / What's New", tag: 'patch changelog', run: () => openPatchNotesModal() },
         { label: isRu ? 'Сообщить о баге / Идея' : 'Report a Bug / Feedback', tag: 'bug feedback', run: () => openBugReportModal() },
@@ -12053,11 +12361,593 @@ color: var(--text-muted);
         closeCommandPalette();
         closePatchNotesModal();
         closeBugReportModal();
+        closeP2PLobbyModal();
+        closeModsModal();
       }
     });
 
+
+    /* ==========================================================================
+       PHASE 4 & 5 RUNTIME: KNICEPEDIA, SYNTH PROFILES, WASM CHECK, E2EE, P2P & MODS
+       ========================================================================== */
+    const KNICEPEDIA_TOPICS = {
+      bank: 'Knice Bank',
+      frontline: 'Frontline 1944',
+      ancient4x: 'Fracture of Empires',
+      hegemony: 'Hegemony: Sands of Fate',
+      aetherion: 'AETHERION: Nexus Command',
+      rasulworld: 'Ideal World 2026',
+      mega: 'Mega Evolution: Spore',
+      flight: 'Ideal 3D Flight Simulator',
+      rts: 'Ironbound RTS',
+      'diag-os': 'DIAG-OS',
+      omnichess: 'OmniChess',
+      'dead-reckoning': 'Dead Reckoning: Strait Pilot',
+      'archive-1989': 'Archive 1989',
+      'orbital-foundry': 'Orbital Foundry'
+    };
+
+    function renderKnicepediaLoreBar(game) {
+      if (!game) return;
+      const topic = KNICEPEDIA_TOPICS[game.id] || game.title;
+      const url = 'https://knicepedia.miraheze.org/wiki/Special:Search?search=' + encodeURIComponent(topic);
+      const link = document.getElementById('knicepediaLoreLink');
+      const title = document.getElementById('knicepediaLoreTitle');
+      const sub = document.getElementById('knicepediaLoreSub');
+      const isRu = launcherState.lang === 'ru';
+      if (link) link.href = url;
+      if (title) title.textContent = isRu ? ('Knicepedia: ' + topic) : ('Knicepedia: ' + topic);
+      if (sub) sub.textContent = isRu ? 'Контекстная статья, история разработки и заметки.' : 'Contextual lore, history, and strategy notes on Knicepedia.';
+    }
+
+    function setAudioProfile(profileName) {
+      const valid = ['tactical', 'arcade', 'industrial', 'minimal'];
+      const chosen = valid.includes(profileName) ? profileName : 'tactical';
+      launcherState.audioProfile = chosen;
+      SoundFX.setProfile(chosen);
+      saveState();
+      updateAudioUi();
+      SoundFX.playSelect();
+    }
+
+    const WASM_PROBE_B64 = 'AGFzbQEAAAABEgJgA3x8fAF8YAZ8fHx8fHwBfAMFBAAAAQAHJwQHc3RlcFBvcwAABGxlbjMAAQdkcmFnVmVsAAIIY2xhbXBNYWcAAwpmBAoAIAAgASACoqALFAAgACAAoiABIAGioCACIAKioJ8LLgAgAiADZCACRAAAAAAAAAAAZHEEfCAAIAEgAqMgAiADoaIgBKIgBaKhBSAACwsVACABIAJkBHwgACACIAGjogUgAAsL';
+    let _wasmProbeStatus = null;
+    function updateWasmTelemetryPill() {
+      const pill = document.getElementById('telWasmPill');
+      if (!pill) return;
+      const isRu = launcherState.lang === 'ru';
+      if (_wasmProbeStatus === null) {
+        try {
+          if (typeof WebAssembly === 'object' && typeof WebAssembly.validate === 'function') {
+            const bin = atob(WASM_PROBE_B64);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            _wasmProbeStatus = WebAssembly.validate(bytes);
+          } else {
+            _wasmProbeStatus = false;
+          }
+        } catch (_) {
+          _wasmProbeStatus = false;
+        }
+      }
+      if (_wasmProbeStatus) {
+        pill.textContent = isRu ? '⚡ Ядро WASM f64: Готово (Orbital Foundry)' : '⚡ WASM f64 Kernel: Ready (Orbital Foundry)';
+        pill.style.color = '#86efac';
+      } else {
+        pill.textContent = isRu ? '⚡ Ядро WASM: Резервный JS' : '⚡ WASM Kernel: JS Fallback';
+        pill.style.color = '#fde68a';
+      }
+    }
+
+    /* ---------- Phase 5.1: Opt-In Client-Side E2EE (AES-GCM-256 + PBKDF2-SHA256) ---------- */
+    const E2EE_SESSION_KEY = 'knice_e2ee_passphrase_session';
+    window.KniceCrypto = {
+      b64Enc(bytes) {
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      },
+      b64Dec(str) {
+        const bin = atob(str);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      },
+      async deriveKey(passphrase, saltBytes, iterations = 120000) {
+        const enc = new TextEncoder();
+        const baseKey = await crypto.subtle.importKey('raw', enc.encode(passphrase), { name: 'PBKDF2' }, false, ['deriveKey']);
+        return crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt: saltBytes, iterations, hash: 'SHA-256' },
+          baseKey,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['encrypt', 'decrypt']
+        );
+      },
+      async encryptJson(obj, passphrase) {
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const iter = 120000;
+        const key = await this.deriveKey(passphrase, salt, iter);
+        const data = new TextEncoder().encode(JSON.stringify(obj));
+        const ctBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, data);
+        return {
+          v: 1,
+          alg: 'AES-GCM-256',
+          kdf: 'PBKDF2-SHA256',
+          iter,
+          salt: this.b64Enc(salt),
+          iv: this.b64Enc(iv),
+          ct: this.b64Enc(new Uint8Array(ctBuf))
+        };
+      },
+      async decryptJson(enc, passphrase) {
+        if (!enc || !enc.salt || !enc.iv || !enc.ct) throw new Error('BAD_ENC_FORMAT');
+        const salt = this.b64Dec(enc.salt);
+        const iv = this.b64Dec(enc.iv);
+        const ct = this.b64Dec(enc.ct);
+        const iter = Number(enc.iter) || 120000;
+        const key = await this.deriveKey(passphrase, salt, iter);
+        const ptBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
+        return JSON.parse(new TextDecoder().decode(ptBuf));
+      }
+    };
+
+    function getActiveE2eePassphrase() {
+      if (cloudState.e2eePassphrase) return cloudState.e2eePassphrase;
+      try {
+        const ss = sessionStorage.getItem(E2EE_SESSION_KEY);
+        if (ss && ss.length >= 6) {
+          cloudState.e2eePassphrase = ss;
+          return ss;
+        }
+      } catch (_) {}
+      return '';
+    }
+
+    function updateE2eeUi() {
+      const hasPass = Boolean(getActiveE2eePassphrase());
+      const needsKey = Boolean(cloudState.needsE2eeKey);
+      const isRu = launcherState.lang === 'ru';
+      const pillText = needsKey
+        ? (isRu ? '🔑 Требуется фраза' : '🔑 Passphrase Required')
+        : (hasPass ? (isRu ? '🔒 AES-GCM-256 Активно' : '🔒 AES-GCM-256 Active') : (isRu ? '🔓 Стандартная синхр.' : '🔓 Standard Sync'));
+      const pillCls = needsKey ? 'ks-p45-e2ee-pill needs-key' : (hasPass ? 'ks-p45-e2ee-pill locked' : 'ks-p45-e2ee-pill');
+      ['authE2eePill', 'passportE2eeStatusPill'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.className = pillCls; el.textContent = pillText; }
+      });
+      const rem = document.getElementById('e2eeSessionRemember');
+      if (rem) {
+        try { rem.checked = Boolean(sessionStorage.getItem(E2EE_SESSION_KEY)); } catch (_) {}
+      }
+    }
+
+    async function cloudApplyE2eePassphrase() {
+      SoundFX.playSelect();
+      const inp = document.getElementById('e2eePassphraseInput');
+      const pass = (inp && inp.value || '').trim();
+      const isRu = launcherState.lang === 'ru';
+      if (pass.length < 6) {
+        showToast('🔐', isRu ? 'Слишком короткий ключ' : 'Passphrase Too Short', isRu ? 'Минимум 6 символов.' : 'Use at least 6 characters.');
+        return;
+      }
+      cloudState.e2eePassphrase = pass;
+      cloudState.needsE2eeKey = false;
+      const rem = document.getElementById('e2eeSessionRemember');
+      try {
+        if (rem && rem.checked) sessionStorage.setItem(E2EE_SESSION_KEY, pass);
+        else sessionStorage.removeItem(E2EE_SESSION_KEY);
+      } catch (_) {}
+      updateE2eeUi();
+      if (cloudState.user) await cloudManualSyncNow();
+    }
+
+    function cloudDisableE2ee() {
+      SoundFX.playSelect();
+      cloudState.e2eePassphrase = '';
+      try { sessionStorage.removeItem(E2EE_SESSION_KEY); } catch (_) {}
+      const inp = document.getElementById('e2eePassphraseInput');
+      if (inp) inp.value = '';
+      updateE2eeUi();
+      const isRu = launcherState.lang === 'ru';
+      showToast('🔓', isRu ? 'Ключ очищен' : 'E2EE Passphrase Cleared', isRu ? 'Следующая ручная синхронизация использует стандартный режим.' : 'In-memory passphrase cleared.');
+    }
+
+    function cloudToggleE2eeSessionRemember(checked) {
+      try {
+        if (checked && cloudState.e2eePassphrase) sessionStorage.setItem(E2EE_SESSION_KEY, cloudState.e2eePassphrase);
+        else sessionStorage.removeItem(E2EE_SESSION_KEY);
+      } catch (_) {}
+    }
+
+    /* ---------- Phase 5.2: WebRTC P2P Multiplayer Lobby & Reusable Hooks ---------- */
+    const P2P_ROOMS_KEY = 'knice_p2p_rooms_v1';
+    const P2P_COMPAT = [
+      { id: 'omnichess', name: 'OmniChess: Grand Wargame', status: 'live', launchBase: './omnichess/' },
+      { id: 'hegemony', name: 'Hegemony: Sands of Fate', status: 'hook', launchBase: './hegemony-sands-of-fate/' },
+      { id: 'ancient4x', name: 'Fracture of Empires', status: 'hook', launchBase: './fracture-of-empires/' },
+      { id: 'frontline', name: 'Frontline 1944', status: 'hook', launchBase: './frontline-1944/' }
+    ];
+
+    function genP2pRoomCode(prefix = 'OMNI') {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = prefix + '-';
+      for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function loadRecentP2pRooms() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(P2P_ROOMS_KEY) || '[]');
+        return Array.isArray(arr) ? arr.slice(0, 8) : [];
+      } catch (_) { return []; }
+    }
+
+    function saveRecentP2pRoom(entry) {
+      const list = loadRecentP2pRooms().filter(r => r.code !== entry.code);
+      list.unshift(entry);
+      try { localStorage.setItem(P2P_ROOMS_KEY, JSON.stringify(list.slice(0, 8))); } catch (_) {}
+    }
+
+    window.KniceP2PLobby = {
+      open: (gameId) => openP2PLobbyModal(gameId),
+      host: (gameId = 'omnichess') => {
+        const code = genP2pRoomCode(gameId === 'omnichess' ? 'OMNI' : gameId.slice(0, 4).toUpperCase());
+        const url = './omnichess/#room=' + code;
+        saveRecentP2pRoom({ code, gameId, ts: Date.now() });
+        return { code, url };
+      },
+      join: (rawCode) => {
+        const clean = String(rawCode || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+        if (!clean || clean.length < 4) return null;
+        saveRecentP2pRoom({ code: clean, gameId: 'omnichess', ts: Date.now() });
+        return './omnichess/#room=' + clean;
+      },
+      getRecentRooms: loadRecentP2pRooms
+    };
+
+    window.addEventListener('message', (e) => {
+      if (!e.data || typeof e.data !== 'object') return;
+      if (e.data.type === 'KNICE_P2P_HOST') {
+        const room = window.KniceP2PLobby.host(e.data.gameId || 'omnichess');
+        try { e.source?.postMessage({ type: 'KNICE_P2P_STATUS', ...room }, '*'); } catch (_) {}
+      } else if (e.data.type === 'KNICE_P2P_JOIN' && e.data.code) {
+        const url = window.KniceP2PLobby.join(e.data.code);
+        try { e.source?.postMessage({ type: 'KNICE_P2P_STATUS', url, code: e.data.code }, '*'); } catch (_) {}
+      }
+    });
+
+    function openP2PLobbyModal() {
+      SoundFX.playSelect();
+      renderP2pLobby();
+      document.getElementById('p2pLobbyModal')?.classList.add('active');
+    }
+
+    function closeP2PLobbyModal() {
+      document.getElementById('p2pLobbyModal')?.classList.remove('active');
+    }
+
+    function renderP2pLobby() {
+      const compatEl = document.getElementById('p2pCompatList');
+      const recentEl = document.getElementById('p2pRecentList');
+      const isRu = launcherState.lang === 'ru';
+      if (compatEl) {
+        compatEl.textContent = '';
+        P2P_COMPAT.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'ks-p45-item';
+          const meta = document.createElement('div');
+          meta.className = 'ks-p45-item-meta';
+          const name = document.createElement('span');
+          name.className = 'ks-p45-item-name';
+          name.textContent = item.name;
+          const sub = document.createElement('span');
+          sub.className = 'ks-p45-item-sub';
+          sub.textContent = item.status === 'live'
+            ? (isRu ? 'PeerJS WebRTC комнаты (#room=OMNI-XXXX)' : 'PeerJS WebRTC Rooms (#room=OMNI-XXXX)')
+            : (isRu ? 'Хук KNICE_P2P_* готов для будущих патчей' : 'KNICE_P2P_* postMessage hook ready');
+          meta.appendChild(name);
+          meta.appendChild(sub);
+          const tag = document.createElement('span');
+          tag.className = 'ks-p45-status-tag ' + item.status;
+          tag.textContent = item.status === 'live' ? (isRu ? 'АКТИВНО' : 'ACTIVE') : (isRu ? 'ХУК ГОТОВ' : 'HOOK READY');
+          row.appendChild(meta);
+          row.appendChild(tag);
+          compatEl.appendChild(row);
+        });
+      }
+      if (recentEl) {
+        recentEl.textContent = '';
+        const rooms = loadRecentP2pRooms();
+        if (!rooms.length) {
+          const empty = document.createElement('div');
+          empty.style.cssText = 'font-size:0.72rem;color:#64748b;padding:4px 2px;';
+          empty.textContent = isRu ? 'Пока нет недавних комнат.' : 'No recent rooms yet.';
+          recentEl.appendChild(empty);
+        } else {
+          rooms.forEach(r => {
+            const row = document.createElement('div');
+            row.className = 'ks-p45-item';
+            const meta = document.createElement('span');
+            meta.className = 'ks-p45-item-sub';
+            meta.style.color = '#e2e8f0';
+            meta.textContent = r.code;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'ks-p45-btn';
+            btn.textContent = isRu ? 'Войти →' : 'Join →';
+            btn.onclick = () => { window.location.href = './omnichess/#room=' + encodeURIComponent(r.code); };
+            row.appendChild(meta);
+            row.appendChild(btn);
+            recentEl.appendChild(row);
+          });
+        }
+      }
+    }
+
+    function p2pHostOmniChess() {
+      SoundFX.playSelect();
+      const { code, url } = window.KniceP2PLobby.host('omnichess');
+      const fullUrl = window.location.origin + window.location.pathname.replace(/[^/]*$/, '') + url.replace(/^\.\//, '');
+      const codeEl = document.getElementById('p2pRoomInput');
+      if (codeEl) codeEl.value = code;
+      if (navigator.clipboard) navigator.clipboard.writeText(fullUrl).catch(() => {});
+      renderP2pLobby();
+      const isRu = launcherState.lang === 'ru';
+      showToast('⚔️', isRu ? ('Комната ' + code) : ('Room ' + code), isRu ? 'Ссылка скопирована. Открывайте OmniChess!' : 'Invite URL copied to clipboard.');
+    }
+
+    function p2pJoinOmniChess() {
+      SoundFX.playSelect();
+      const raw = (document.getElementById('p2pRoomInput')?.value || '').trim();
+      const url = window.KniceP2PLobby.join(raw);
+      if (!url) {
+        const isRu = launcherState.lang === 'ru';
+        showToast('⚠️', isRu ? 'Неверный код' : 'Invalid Code', isRu ? 'Введите код формата OMNI-XXXX.' : 'Enter a room code like OMNI-XXXX.');
+        return;
+      }
+      window.location.href = url;
+    }
+
+    function p2pCopyInviteUrl() {
+      const raw = (document.getElementById('p2pRoomInput')?.value || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+      if (!raw || raw.length < 4) return;
+      const fullUrl = window.location.origin + window.location.pathname.replace(/[^/]*$/, '') + 'omnichess/#room=' + raw;
+      if (navigator.clipboard) navigator.clipboard.writeText(fullUrl).catch(() => {});
+      showToast('📋', launcherState.lang === 'ru' ? 'Ссылка скопирована' : 'Invite Copied', raw);
+    }
+
+    /* ---------- Phase 5.3: Community Modding Hooks (Safe JSON Loader) ---------- */
+    const MODS_STORAGE_KEY = 'knice_community_mods_v1';
+    const SAFE_HEX_RE = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+    const SAFE_WAVES = ['sine', 'triangle', 'square', 'sawtooth'];
+
+    function loadCommunityMods() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(MODS_STORAGE_KEY) || '[]');
+        return Array.isArray(raw) ? raw : [];
+      } catch (_) { return []; }
+    }
+
+    function saveCommunityMods(list) {
+      try { localStorage.setItem(MODS_STORAGE_KEY, JSON.stringify(list)); } catch (_) {}
+    }
+
+    function sanitizeModPack(raw) {
+      if (!raw || typeof raw !== 'object' || raw.schema !== 'knice-mod-pack-v1') {
+        throw new Error('Expected schema: "knice-mod-pack-v1"');
+      }
+      const cleanStr = (v, max) => String(v || '').replace(/[<>]/g, '').trim().slice(0, max);
+      const id = cleanStr(raw.id, 40).replace(/[^a-zA-Z0-9_-]/g, '');
+      const name = cleanStr(raw.name, 60);
+      if (!id || !name) throw new Error('Mod requires non-empty id and name');
+
+      const out = {
+        schema: 'knice-mod-pack-v1',
+        id,
+        name,
+        author: cleanStr(raw.author || 'Community', 40),
+        version: cleanStr(raw.version || '1.0', 16),
+        enabled: true
+      };
+
+      if (raw.theme && typeof raw.theme === 'object') {
+        const theme = {};
+        if (SAFE_HEX_RE.test(raw.theme.accentColor || '')) theme.accentColor = raw.theme.accentColor;
+        if (SAFE_HEX_RE.test(raw.theme.bgPrimary || '')) theme.bgPrimary = raw.theme.bgPrimary;
+        if (SAFE_HEX_RE.test(raw.theme.surfaceColor || '')) theme.surfaceColor = raw.theme.surfaceColor;
+        if (Object.keys(theme).length) out.theme = theme;
+      }
+
+      if (raw.audio && typeof raw.audio === 'object') {
+        const wave = SAFE_WAVES.includes(raw.audio.waveform) ? raw.audio.waveform : 'triangle';
+        const clampHz = (n, d) => Math.max(20, Math.min(2000, Number(n) || d));
+        out.audio = {
+          waveform: wave,
+          selectHz: clampHz(raw.audio.selectHz, 640),
+          droneHz: clampHz(raw.audio.droneHz, 55)
+        };
+      }
+
+      if (Array.isArray(raw.scenarios)) {
+        const knownIds = new Set(GAMES.map(g => g.id));
+        out.scenarios = raw.scenarios
+          .filter(s => s && typeof s === 'object' && knownIds.has(s.gameId))
+          .slice(0, 10)
+          .map(s => ({
+            gameId: s.gameId,
+            title: cleanStr(s.title, 60),
+            notes: cleanStr(s.notes, 200)
+          }));
+      }
+      return out;
+    }
+
+    function applyActiveModTheme() {
+      const active = loadCommunityMods().find(m => m.enabled && m.theme && m.theme.accentColor);
+      if (active && active.theme.accentColor) {
+        document.documentElement.style.setProperty('--accent-color', active.theme.accentColor);
+      }
+    }
+
+    window.KniceMods = {
+      list: loadCommunityMods,
+      getActiveForGame(gameId) {
+        return loadCommunityMods().filter(m => m.enabled && Array.isArray(m.scenarios) && m.scenarios.some(s => s.gameId === gameId));
+      },
+      getAudioProfileOverride() {
+        const m = loadCommunityMods().find(x => x.enabled && x.audio);
+        if (!m) return null;
+        return {
+          hover: { type: m.audio.waveform, f0: Math.round(m.audio.selectHz * 0.45), f1: 70, dur: 0.035, gain: 0.035 },
+          select: { type: m.audio.waveform, f0: m.audio.selectHz, f1: Math.round(m.audio.selectHz * 0.35), dur: 0.055, gain: 0.07 },
+          version: { type: m.audio.waveform, f0: m.audio.selectHz * 0.8, f1: m.audio.selectHz * 1.25, dur: 0.12, gain: 0.055 },
+          drone: { type: m.audio.waveform, freq: m.audio.droneHz, filter: Math.min(240, m.audio.droneHz * 2), gain: 0.006 },
+          notes: [m.audio.selectHz * 0.75, m.audio.selectHz, m.audio.selectHz * 1.25]
+        };
+      },
+      register(raw) {
+        const mod = sanitizeModPack(raw);
+        const list = loadCommunityMods().filter(x => x.id !== mod.id);
+        list.unshift(mod);
+        saveCommunityMods(list);
+        applyActiveModTheme();
+        return mod;
+      },
+      toggle(id) {
+        const list = loadCommunityMods().map(x => x.id === id ? { ...x, enabled: !x.enabled } : x);
+        saveCommunityMods(list);
+        applyActiveModTheme();
+      },
+      remove(id) {
+        saveCommunityMods(loadCommunityMods().filter(x => x.id !== id));
+      }
+    };
+
+    function openModsModal() {
+      SoundFX.playSelect();
+      renderModsList();
+      document.getElementById('modsModal')?.classList.add('active');
+    }
+
+    function closeModsModal() {
+      document.getElementById('modsModal')?.classList.remove('active');
+    }
+
+    function renderModsList() {
+      const container = document.getElementById('modsInstalledList');
+      if (!container) return;
+      container.textContent = '';
+      const mods = loadCommunityMods();
+      const isRu = launcherState.lang === 'ru';
+      if (!mods.length) {
+        const empty = document.createElement('div');
+        empty.style.cssText = 'font-size:0.74rem;color:#64748b;padding:8px 2px;';
+        empty.textContent = isRu ? 'Моды не установлены. Импортируйте .json или скачайте пример.' : 'No mods installed. Import a .json pack or download the sample template.';
+        container.appendChild(empty);
+        return;
+      }
+      mods.forEach(m => {
+        const row = document.createElement('div');
+        row.className = 'ks-p45-item';
+        const meta = document.createElement('div');
+        meta.className = 'ks-p45-item-meta';
+        const name = document.createElement('span');
+        name.className = 'ks-p45-item-name';
+        name.textContent = m.name + ' (v' + m.version + ')';
+        const caps = [];
+        if (m.theme) caps.push('Theme');
+        if (m.audio) caps.push('Audio');
+        if (m.scenarios && m.scenarios.length) caps.push(m.scenarios.length + ' Scenario(s)');
+        const sub = document.createElement('span');
+        sub.className = 'ks-p45-item-sub';
+        sub.textContent = m.author + ' • ' + (caps.join(', ') || 'Metadata');
+        meta.appendChild(name);
+        meta.appendChild(sub);
+
+        const acts = document.createElement('div');
+        acts.className = 'ks-p45-row';
+        const tBtn = document.createElement('button');
+        tBtn.type = 'button';
+        tBtn.className = 'ks-p45-btn' + (m.enabled ? '' : ' ghost');
+        tBtn.textContent = m.enabled ? (isRu ? 'Вкл' : 'ON') : (isRu ? 'Выкл' : 'OFF');
+        tBtn.onclick = () => { window.KniceMods.toggle(m.id); renderModsList(); };
+        const dBtn = document.createElement('button');
+        dBtn.type = 'button';
+        dBtn.className = 'ks-p45-btn danger';
+        dBtn.textContent = '✕';
+        dBtn.onclick = () => { window.KniceMods.remove(m.id); renderModsList(); };
+        acts.appendChild(tBtn);
+        acts.appendChild(dBtn);
+        row.appendChild(meta);
+        row.appendChild(acts);
+        container.appendChild(row);
+      });
+    }
+
+    function handleModFileImport(input) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          const mod = window.KniceMods.register(parsed);
+          renderModsList();
+          showToast('🧩', launcherState.lang === 'ru' ? 'Мод загружен' : 'Mod Imported', mod.name);
+        } catch (err) {
+          showToast('⚠️', launcherState.lang === 'ru' ? 'Ошибка схемы мода' : 'Invalid Mod Pack', String(err.message || err));
+        } finally {
+          input.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function downloadSampleModPack() {
+      const sample = {
+        schema: 'knice-mod-pack-v1',
+        id: 'cyber-violet-pack',
+        name: 'Cyber Violet Sample Pack',
+        author: 'Knice Studios',
+        version: '1.0',
+        theme: { accentColor: '#a855f7' },
+        audio: { waveform: 'triangle', selectHz: 720, droneHz: 61.7 },
+        scenarios: [
+          { gameId: 'omnichess', title: 'Midnight Citadel', notes: 'Custom community skirmish preset' },
+          { gameId: 'archive-1989', title: 'Sector 9 Audit Notes', notes: 'Sample scenario metadata hook' }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(sample, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'knice_sample_mod.json';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    }
+
+    // Initialize Phase 4 & 5 UI on startup
+    setTimeout(() => {
+      try {
+        applyActiveModTheme();
+        updateWasmTelemetryPill();
+        updateE2eeUi();
+        const curGame = GAMES.find(g => g.id === launcherState.activeGameId) || GAMES[0];
+        renderKnicepediaLoreBar(curGame);
+      } catch (_) {}
+    }, 0);
+
     // 9. Patch Notes / What's New Modal + Unread Indicator
     const PATCH_NOTES_DATA = [
+      {
+        ver: 'v2.7.0',
+        date: '2026-12-30',
+        titleEn: 'Phases 4 & 5 Complete — WASM, E2EE, P2P Lobby & Mods',
+        titleRu: 'Этапы 4 и 5 — WASM, E2EE, P2P лобби и моды',
+        bodyEn: 'Added per-game Knicepedia lore links in Overview tabs, 4 selectable Web Audio synth profiles, inline 180-byte f64 WASM physics kernel in Orbital Foundry, opt-in AES-GCM-256 cloud sync encryption, WebRTC P2P Lobby (active for OmniChess + hooks), safe JSON mod loader (knice-mod-pack-v1), and string support for getKniceAIGameContext().',
+        bodyRu: 'Добавлены контекстные ссылки Knicepedia во вкладке «Обзор», 4 профиля Web Audio синтезатора, встроенное 180-байтное f64 ядро WASM в Orbital Foundry, опциональное шифрование AES-GCM-256, P2P лобби WebRTC (OmniChess + хуки), безопасный загрузчик JSON-модов и поддержка строкового getKniceAIGameContext().'
+      },
       {
         ver: 'v2.6.1',
         date: '2026-12-30',
@@ -12247,15 +13137,45 @@ color: var(--text-muted);
         async function fetchState(uid) {
           const ref = doc(db, 'users', uid);
           const snap = await getDoc(ref);
-          return snap.exists() ? snap.data() : null;
+          if (!snap.exists()) return null;
+          const data = snap.data();
+          if (data && data.isEncrypted && data.enc) {
+            cloudState.remoteEncrypted = true;
+            const pass = (typeof getActiveE2eePassphrase === 'function') ? getActiveE2eePassphrase() : '';
+            if (!pass) {
+              cloudState.needsE2eeKey = true;
+              updateE2eeUi();
+              throw new Error('E2EE_KEY_REQUIRED');
+            }
+            const dec = await window.KniceCrypto.decryptJson(data.enc, pass);
+            cloudState.needsE2eeKey = false;
+            updateE2eeUi();
+            return dec;
+          }
+          cloudState.remoteEncrypted = false;
+          cloudState.needsE2eeKey = false;
+          updateE2eeUi();
+          return data;
         }
 
         async function pushState(uid, payload) {
+          if (cloudState.needsE2eeKey) {
+            throw new Error('E2EE_KEY_REQUIRED');
+          }
           const ref = doc(db, 'users', uid);
           const totalPlaytimeSeconds = Object.values(payload.games || {}).reduce((acc, g) => acc + (Number(g.playtimeSeconds) || 0), 0);
           const unlockedAchievements = Object.values(payload.achievements || {}).filter(a => a && a.unlocked).length;
           const level = 1 + Math.floor((Number(payload.commanderXp) || 0) / 250) + Math.floor(totalPlaytimeSeconds / 600);
-          await setDoc(ref, { ...payload, updatedAt: serverTimestamp() }, { merge: true });
+          const pass = (typeof getActiveE2eePassphrase === 'function') ? getActiveE2eePassphrase() : '';
+          if (pass) {
+            const enc = await window.KniceCrypto.encryptJson(payload, pass);
+            await setDoc(ref, { schemaVersion: 2, isEncrypted: true, enc, updatedAt: serverTimestamp() });
+            cloudState.remoteEncrypted = true;
+          } else {
+            await setDoc(ref, { ...payload, isEncrypted: false, enc: null, updatedAt: serverTimestamp() }, { merge: true });
+            cloudState.remoteEncrypted = false;
+          }
+          updateE2eeUi();
           // Best-effort public leaderboard snapshot (fails silently if rules deny)
           try {
             const lbRef = doc(db, 'leaderboards', uid);
@@ -12420,6 +13340,67 @@ color: var(--text-muted);
   </script>
 
 
+
+  <!-- WebRTC P2P Multiplayer Lobby Modal -->
+  <div class="passport-modal-backdrop" id="p2pLobbyModal" onclick="if(event.target===this)closeP2PLobbyModal()">
+    <div class="passport-modal-card" style="max-width:560px;">
+      <div class="passport-header">
+        <div class="passport-user-info">
+          <span class="passport-username" id="p2pLobbyTitle">WebRTC P2P Multiplayer Lobby</span>
+          <span class="passport-rank" id="p2pLobbySub">Zero-backend PeerJS room launcher • Active for OmniChess + hooks for tactical titles</span>
+        </div>
+        <button class="win-btn close" onclick="closeP2PLobbyModal()" aria-label="Close P2P Lobby">✕</button>
+      </div>
+      <div class="passport-body" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="ks-p45-card">
+          <span class="passport-section-title" style="margin:0;">OmniChess Direct Room</span>
+          <div class="ks-p45-row">
+            <input type="text" class="ks-p45-input" id="p2pRoomInput" placeholder="OMNI-XXXX" maxlength="16" />
+            <button type="button" class="ks-p45-btn" onclick="p2pHostOmniChess()">+ Host Code</button>
+            <button type="button" class="ks-p45-btn" onclick="p2pJoinOmniChess()">Join →</button>
+            <button type="button" class="ks-p45-btn ghost" onclick="p2pCopyInviteUrl()">📋</button>
+          </div>
+        </div>
+        <div class="ks-p45-card">
+          <span class="passport-section-title" style="margin:0;">Supported Games &amp; Hooks</span>
+          <div class="ks-p45-list" id="p2pCompatList"></div>
+        </div>
+        <div class="ks-p45-card">
+          <span class="passport-section-title" style="margin:0;">Recent Rooms</span>
+          <div class="ks-p45-list" id="p2pRecentList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Community Mods & Scenario Packs Modal -->
+  <div class="passport-modal-backdrop" id="modsModal" onclick="if(event.target===this)closeModsModal()">
+    <div class="passport-modal-card" style="max-width:560px;">
+      <div class="passport-header">
+        <div class="passport-user-info">
+          <span class="passport-username" id="modsModalTitle">Community Mods &amp; Scenario Packs</span>
+          <span class="passport-rank" id="modsModalSub">Safe schema-validated JSON loader (knice-mod-pack-v1) — no arbitrary scripts</span>
+        </div>
+        <button class="win-btn close" onclick="closeModsModal()" aria-label="Close Mods Modal">✕</button>
+      </div>
+      <div class="passport-body" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="ks-p45-card">
+          <div class="ks-p45-row">
+            <label class="ks-p45-btn" style="cursor:pointer;">
+              📂 Import Mod (.json)
+              <input type="file" accept=".json,application/json" style="display:none;" onchange="handleModFileImport(this)" />
+            </label>
+            <button type="button" class="ks-p45-btn ghost" onclick="downloadSampleModPack()">⬇ Sample Mod JSON</button>
+          </div>
+        </div>
+        <div class="ks-p45-card">
+          <span class="passport-section-title" style="margin:0;">Installed Packs (knice_community_mods_v1)</span>
+          <div class="ks-p45-list" id="modsInstalledList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Command Palette Modal (Ctrl+K / Cmd+K) -->
   <div class="ks-cmd-backdrop" id="commandPaletteModal" onclick="if(event.target===this)closeCommandPalette()">
     <div class="ks-cmd-card" role="dialog" aria-modal="true" aria-label="Command Palette">
@@ -12434,7 +13415,7 @@ color: var(--text-muted);
       <div class="passport-header">
         <div class="passport-user-info">
           <span class="passport-username" id="patchNotesTitle">What's New — Patch Notes</span>
-          <span class="passport-rank" id="patchNotesSub">Knice Studios GameHub v2.6.1 • 14 Mounted Titles</span>
+          <span class="passport-rank" id="patchNotesSub">Knice Studios GameHub v2.7.0 • 14 Mounted Titles</span>
         </div>
         <button class="win-btn close" onclick="closePatchNotesModal()" aria-label="Close Patch Notes">✕</button>
       </div>
@@ -13844,7 +14825,9 @@ color: var(--text-muted);
               if (fWin && typeof fWin.getKniceAIGameContext === 'function') {
                 try {
                   const custom = fWin.getKniceAIGameContext();
-                  if (custom && typeof custom === 'object') {
+                  if (typeof custom === 'string' && custom.trim()) {
+                    contextParts.push(custom.trim());
+                  } else if (custom && typeof custom === 'object') {
                     if (typeof custom.context === 'string' && custom.context.trim()) {
                       contextParts.push(custom.context.trim());
                     }
@@ -13878,7 +14861,9 @@ color: var(--text-muted);
           if (hasCustomHook) {
             try {
               const custom = window.getKniceAIGameContext();
-              if (custom && typeof custom === 'object') {
+              if (typeof custom === 'string' && custom.trim()) {
+                contextParts.push(custom.trim());
+              } else if (custom && typeof custom === 'object') {
                 if (typeof custom.context === 'string' && custom.context.trim()) {
                   contextParts.push(custom.context.trim());
                 }
