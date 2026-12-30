@@ -267,6 +267,7 @@
 <div id="hud">
   <div class="hud-header">
     <div class="hud-title" id="txt-hud-title">КАРТА ТВД</div>
+    <a class="hud-lang-btn" href="../frontline-spearhead/" title="Switch to 3D Frontline 1944: Spearhead" style="text-decoration:none;display:inline-flex;align-items:center;margin-right:4px;">3D</a>
     <button class="hud-lang-btn" id="btn-hud-lang" onclick="toggleLanguage()">EN</button>
   </div>
   <canvas id="minimap" width="180" height="100"></canvas>
@@ -331,6 +332,7 @@
   <div style="display:flex; flex-direction:column; gap:10px; width:min(280px, 90vw);">
     <button class="btn-action" onclick="togglePause()" id="btn-pause-resume">ПРОДОЛЖИТЬ</button>
     <button class="btn-action" style="background:#2c3e50;" onclick="restartGame()" id="btn-pause-restart">НАЧАТЬ ЗАНОВО</button>
+    <a class="btn-action btn-secondary" href="../frontline-spearhead/" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;">3D SPEARHEAD</a>
     <button class="btn-action" style="background:#c0392b;" onclick="returnToMenu()" id="btn-pause-quit">ОТСТУПЛЕНИЕ В ШТАБ</button>
   </div>
 </div>
@@ -792,7 +794,25 @@ function triggerHaptic(type) {
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 function resumeAudio() { if (audioCtx.state === 'suspended') audioCtx.resume(); }
 
+let ksExternalMuted = false;
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'KNICE_SET_MUTED') {
+    ksExternalMuted = !!e.data.muted;
+    try {
+      if (typeof audioCtx !== 'undefined' && audioCtx) {
+        if (ksExternalMuted && audioCtx.state === 'running' && audioCtx.suspend) audioCtx.suspend().catch(() => {});
+        else if (!ksExternalMuted && audioCtx.state === 'suspended' && audioCtx.resume) audioCtx.resume().catch(() => {});
+      }
+    } catch (_) {}
+  }
+});
+window.addEventListener('storage', (e) => {
+  if (e.key === 'frontline_lang' && (e.newValue === 'en' || e.newValue === 'ru') && e.newValue !== currentLang) {
+    setLanguage(e.newValue);
+  }
+});
 function playSound(type) {
+  if (ksExternalMuted) return;
   resumeAudio();
   const now = audioCtx.currentTime;
 
@@ -2241,6 +2261,11 @@ function finalizeEndGame(won, title) {
     <span style="color:#f5cd79; font-weight:bold; margin-top:4px; display:inline-block;">${Profile.getRankTitle()}</span>
   `;
   endScreen.style.display = 'flex';
+  try {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'KNICE_MATCH_END', gameId: 'frontline', won: !!won, kills: Number(playerStats.kills) || 0, caps: Number(playerStats.caps) || 0, deaths: Number(playerStats.deaths) || 0 }, '*');
+    }
+  } catch (_) {}
 }
 
 function triggerRespawn() {
@@ -2959,6 +2984,7 @@ setLanguage(currentLang);
 </style>
 <div class="ks-hub-return" role="navigation" aria-label="GameHub navigation">
   <a href="../" title="Back to Knice Studios GameHub">← GameHub</a>
+  <a href="../frontline-spearhead/" title="Switch to 3D Frontline 1944: Spearhead" style="color:#86efac;border-left:1px solid rgba(255,255,255,0.18);padding-left:6px;margin-left:2px;">3D Spearhead</a>
   <button type="button" aria-label="Hide GameHub link" title="Hide" onclick="this.parentElement.remove()">×</button>
 </div>
 
@@ -2983,7 +3009,8 @@ setLanguage(currentLang);
       <button type="button" class="btn-action btn-secondary" id="fl-p2p-leave" style="display:none;padding:6px 10px;min-width:0;font-size:12px;color:#f87171;" onclick="FL_P2P.disconnect()">Leave</button>
     </div>
     <div style="font-size:11px;color:#94a3b8;line-height:1.45;">
-      Host-authoritative WebRTC snapshot sync (PeerJS). Host runs the 60 FPS battlefield; Guest controls the Red Commander (WASD + Mouse Aim/Fire + G grenade + R reload) in real time.
+      Host-authoritative WebRTC snapshot sync (PeerJS namespace: <code>frontline-</code>, separate from 3D Spearhead's <code>spearhead-</code>). Host runs the 60 FPS battlefield; Guest controls the Red Commander in real time.
+      <div style="margin-top:8px;"><a class="btn-action btn-secondary" href="../frontline-spearhead/" style="text-decoration:none;display:block;text-align:center;padding:6px 10px;min-width:0;font-size:11px;box-sizing:border-box;">↗ Switch to 3D Spearhead P2P Lobby</a></div>
     </div>
   </div>
 </div>

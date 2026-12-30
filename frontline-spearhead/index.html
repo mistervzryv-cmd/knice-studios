@@ -629,6 +629,7 @@
 
 <!-- Top-right utility controls -->
 <div class="top-utility">
+  <a class="util-btn" href="../frontline-1944/" title="Switch to 2D Frontline 1944: Total War" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;width:auto;padding:0 8px;">2D Total War</a>
   <button type="button" class="util-btn" id="btn-mute" title="Audio Mute">🔊</button>
   <button type="button" class="util-btn" id="btn-lang-top">RU</button>
   <button type="button" class="util-btn" id="btn-fs" title="Fullscreen">⛶</button>
@@ -837,7 +838,8 @@
       <button type="button" class="btn-secondary" id="btn-p2p-copy" style="display:none;padding:6px 12px">COPY INVITE URL</button>
       <button type="button" class="btn-secondary" id="btn-p2p-leave" style="display:none;padding:6px 12px;color:#fca5a5;border-color:#ef4444">LEAVE</button>
     </div>
-    <p id="txt-p2p-note" style="font-size:11px;color:var(--muted);line-height:1.45">Host-authoritative 3D WebRTC sync via PeerJS. Host runs full physics, AI squads, tanks, and projectiles; Guest controls the Red Commander in 3D with live snapshot mirroring.</p>
+    <p id="txt-p2p-note" style="font-size:11px;color:var(--muted);line-height:1.45">Host-authoritative 3D WebRTC sync via PeerJS (namespace: <code>spearhead-</code>, separate from 2D Total War's <code>frontline-</code>). Host runs full physics, AI squads, tanks, and projectiles; Guest controls the Red Commander in 3D.</p>
+    <div class="fl-p2p-row" style="margin-top:8px;margin-bottom:0;"><a class="btn-secondary" href="../frontline-1944/" style="text-decoration:none;padding:6px 12px;font-size:11px;width:100%;text-align:center;">↗ Switch to 2D Total War P2P Lobby</a></div>
   </div>
 </div>
 
@@ -1043,6 +1045,7 @@
     <button type="button" class="btn-primary" id="btn-resume">RESUME</button>
     <button type="button" class="btn-secondary" id="btn-pause-settings">SETTINGS</button>
     <button type="button" class="btn-secondary" id="btn-pause-restart">RESTART</button>
+    <a class="btn-secondary" href="../frontline-1944/" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">2D TOTAL WAR</a>
     <button type="button" class="btn-secondary" id="btn-pause-menu">MAIN MENU</button>
   </div>
 </div>
@@ -1070,6 +1073,7 @@
 <!-- Knice Studios GameHub Return Link -->
 <div class="ks-hub-return" role="navigation" aria-label="GameHub navigation">
   <a href="../" title="Back to Knice Studios GameHub">← GameHub</a>
+  <a href="../frontline-1944/" title="Switch to 2D Frontline 1944: Total War" style="color:#86efac;border-left:1px solid rgba(255,255,255,0.18);padding-left:6px;margin-left:2px;">2D Total War</a>
   <button type="button" aria-label="Hide GameHub link" title="Hide" onclick="this.parentElement.remove()">×</button>
 </div>
 
@@ -6326,6 +6330,11 @@ function finalizeMatchEnd() {
     `<div style="font-size:11px;color:var(--gold);margin-top:6px;font-weight:800">${Profile.rankTitle()}</div>`;
   document.getElementById('death-screen').style.display = 'none';
   document.getElementById('gameover-screen').style.display = 'flex';
+  try {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'KNICE_MATCH_END', gameId: 'spearhead', won: !!matchWon, kills: Number(matchStats.kills) || 0, caps: Number(matchStats.caps) || 0, deaths: Number(matchStats.deaths) || 0 }, '*');
+    }
+  } catch (_) {}
 }
 
 function applyLanguage(l) {
@@ -6637,6 +6646,12 @@ window.addEventListener('message', (e) => {
     }
     const muteBtn = document.getElementById('btn-mute');
     if (muteBtn) muteBtn.textContent = AudioFX.muted ? '🔇' : '🔊';
+  }
+});
+
+window.addEventListener('storage', (e) => {
+  if (e.key === 'frontline_lang' && (e.newValue === 'en' || e.newValue === 'ru') && e.newValue !== lang) {
+    applyLanguage(e.newValue);
   }
 });
 

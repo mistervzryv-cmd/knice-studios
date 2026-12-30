@@ -12152,6 +12152,30 @@ color: var(--text-muted);
       const msgType = (typeof d === 'string') ? d : (d && d.type);
       if (msgType === 'KNICE_CLOSE_GAME' || msgType === 'closeGame') {
         if (currentRunningGame) closeGame();
+      } else if (msgType === 'KNICE_MATCH_END' && d && typeof d === 'object') {
+        try {
+          const gid = String(d.gameId || '');
+          const g = GAMES.find(x => x.id === gid);
+          if (!g) return;
+          const kills = Math.max(0, Math.min(9999, Math.floor(Number(d.kills) || 0)));
+          const caps = Math.max(0, Math.min(999, Math.floor(Number(d.caps) || 0)));
+          const deaths = Math.max(0, Math.min(9999, Math.floor(Number(d.deaths) || 0)));
+          const won = !!d.won;
+          if (!launcherState.games[gid]) {
+            launcherState.games[gid] = { playtimeSeconds: 0, lastPlayedTimestamp: Date.now(), launchCount: 1, selectedVersionUrl: g.defaultUrl, selectedVersionLabel: g.defaultTitle };
+          }
+          launcherState.games[gid].lastPlayedTimestamp = Date.now();
+          const xpGain = (won ? 50 : 20) + Math.min(100, kills * 2 + caps * 5);
+          launcherState.commanderXp = (Number(launcherState.commanderXp) || 0) + xpGain;
+          saveState();
+          if (typeof updateHeaderTrophyCount === 'function') updateHeaderTrophyCount();
+          const isRu = launcherState.lang === 'ru';
+          showToast(
+            won ? '🏆' : '⚔️',
+            (won ? (isRu ? 'Победа! ' : 'Victory! ') : (isRu ? 'Бой завершён: ' : 'Match Ended: ')) + g.shortName,
+            `K:${kills} • D:${deaths} • Caps:${caps} • +${xpGain} XP`
+          );
+        } catch (_) {}
       }
     });
 
