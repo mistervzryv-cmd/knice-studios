@@ -4495,6 +4495,37 @@
       syncAudioButtons();
       refreshTitleMeta();
       bindEvents();
+
+      window.addEventListener('message', e => {
+        if (e.data && e.data.type === 'KNICE_SET_MUTED') {
+          STORAGE.setMuted(!!e.data.muted);
+          syncAudioButtons();
+        }
+      });
+
+      window.getKniceAIGameContext = function () {
+        try {
+          const sh = getShift();
+          const pay = STORAGE.get().totalSalary + state.shiftSalary;
+          if (state.screen !== 'game') {
+            return `Archive1989(${state.screen}) S${state.shiftNum} ${sh ? sh.dateLabel : ''} Pay:$${pay}`.slice(0, 349);
+          }
+          const c = getActiveCase();
+          const m = (c && c.map) || {};
+          const seal = c && c.seal ? `${c.seal.serial || ''}/${c.seal.shape || ''}/${c.seal.emblem || ''}` : 'none';
+          const parts = [
+            `Archive1989 S${state.shiftNum}(${sh ? sh.dateLabel : ''}) T:${state.timeLeft}s`,
+            `Str:${state.strikes}/${CONFIG.MAX_STRIKES} Pay:$${pay} Insp:${state.inspectMode ? 'ON' : 'OFF'}`
+          ];
+          if (c) {
+            parts.push(`Case:${c.id} R:${c.region} D:${c.date} City:${c.city} CP:${c.cp} Rail:${c.rail} Auth:${c.auth} Seal:${seal}`);
+            parts.push(`Map:tarkov=${m.tarkovOwner || '?'},phantom=${m.phantomRail ? 1 : 0},G9=${m.showGridG9 ? 1 : 0}`);
+          }
+          return parts.join(' | ').slice(0, 349);
+        } catch (_) {
+          return '';
+        }
+      };
     }
 
     return { init };

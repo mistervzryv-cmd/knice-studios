@@ -4159,6 +4159,33 @@
     requestAnimationFrame(loop);
   }
 
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'KNICE_SET_MUTED') {
+      SaveManager.data.muted = !!e.data.muted;
+      SaveManager.save();
+      AudioEngine.setMuted(SaveManager.data.muted);
+      refreshTitleMeta();
+    }
+  });
+
+  window.getKniceAIGameContext = function () {
+    try {
+      if (!player || !stage) {
+        return `DeadReckoning(${gameMode}) Stage:${activeStageId} Vessel:${SaveManager.data.selectedVessel || 'kestrel'}`.slice(0, 349);
+      }
+      const hdg = String(headingDeg(player.heading)).padStart(3, '0');
+      const spdKt = (player.vx * Math.cos(player.heading) + player.vy * Math.sin(player.heading)) / KTS_TO_U;
+      const distNm = Math.hypot(player.x - stage.extraction.x, player.y - stage.extraction.y) / NM;
+      const cur = getLocalCurrent(player.x, player.y);
+      const curKt = Math.hypot(cur.vx, cur.vy) / KTS_TO_U;
+      const sonar = radar && radar.sonarCooldown > 0 ? `${radar.sonarCooldown.toFixed(1)}s` : 'ready';
+      const wx = radar && radar.inSquall ? 'SQUALL!' : (stage.visibility < 0.78 ? 'LOW_FOG' : 'nominal');
+      return `DeadReckoning(${gameMode}) ${stage.shortName} | ${player.vessel.name} | Hull:${Math.round(player.hull)}% Hdg:${hdg}° Spd:${spdKt.toFixed(1)}kt Dist:${distNm.toFixed(2)}nm | Drift:${curKt.toFixed(1)}kt ${cardinalLabel(cur.vx, cur.vy)} | Sonar:${sonar} DC:${player.dcPatches} | Wx:${wx}`.slice(0, 349);
+    } catch (_) {
+      return '';
+    }
+  };
+
   // Boot
   SaveManager.load();
   AudioEngine.setMuted(SaveManager.data.muted);
