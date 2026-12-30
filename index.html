@@ -5343,7 +5343,7 @@ color: var(--text-muted);
         <div class="audio-control-cluster" id="audioControlCluster">
           <button class="header-pill-btn active" id="btnSfxToggle" onclick="toggleAudioMute()" title="Click to Mute/Unmute. Hover for Volume Slider.">
             <span id="sfxIcon">🔊</span>
-            <span id="sfxLabel">70%</span>
+            <span id="sfxLabel">SFX: ON</span>
           </button>
           <div class="volume-slider-popover" id="volumeSliderPopover">
             <span style="font-size:0.7rem; color:#94a3b8; font-weight:700">VOL</span>
@@ -5370,7 +5370,7 @@ color: var(--text-muted);
         <!-- Achievements Cabinet Trigger -->
         <button class="header-pill-btn" onclick="openPassportModal()" title="Achievements">
           <span>🏆</span>
-          <span id="trophyHeaderCount">0 / 8</span>
+          <span id="trophyHeaderCount">0 / 18</span>
         </button>
 
         <!-- Official Discord Community Button -->
@@ -6046,7 +6046,7 @@ color: var(--text-muted);
             <span class="passport-stat-lbl">Game Launches</span>
           </div>
           <div class="passport-stat-box">
-            <span class="passport-stat-num" id="passportTrophiesUnlocked">0 / 8</span>
+            <span class="passport-stat-num" id="passportTrophiesUnlocked">0 / 18</span>
             <span class="passport-stat-lbl">Achievements</span>
           </div>
         </div>
@@ -6428,7 +6428,7 @@ color: var(--text-muted);
                 <span class="passport-stat-lbl" id="telPlaytimeLbl">Logged Playtime</span>
               </div>
               <div class="passport-stat-box">
-                <span class="passport-stat-num" id="telTrophiesValue" style="color:#f59e0b">0 / 8</span>
+                <span class="passport-stat-num" id="telTrophiesValue" style="color:#f59e0b">0 / 18</span>
                 <span class="passport-stat-lbl" id="telTrophiesLbl">Achievements</span>
               </div>
             </div>
@@ -8047,20 +8047,20 @@ color: var(--text-muted);
         if (raw) {
           const parsed = JSON.parse(raw);
           launcherState = Object.assign(launcherState, parsed);
-        launcherState.favorites = launcherState.favorites || [];
-          launcherState.compactLibrary = !!launcherState.compactLibrary;
-          launcherState.ecoMode = !!launcherState.ecoMode;
-          launcherState.masterVolume = (typeof launcherState.masterVolume === 'number') ? launcherState.masterVolume : 0.7;
-          launcherState.droneEnabled = !!launcherState.droneEnabled;
-          launcherState.librarySort = launcherState.librarySort || 'default';
-          launcherState.callsign = launcherState.callsign || 'Commander';
-          launcherState.avatar = launcherState.avatar || '⚔️';
-          launcherState.accentLock = launcherState.accentLock || null;
-          launcherState.lang = launcherState.lang || 'en';
-          launcherState.audioProfile = launcherState.audioProfile || 'tactical';
         }
-        SoundFX.setProfile(launcherState.audioProfile || 'tactical');
       } catch(e) {}
+      launcherState.favorites = Array.isArray(launcherState.favorites) ? launcherState.favorites : [];
+      launcherState.compactLibrary = !!launcherState.compactLibrary;
+      launcherState.ecoMode = !!launcherState.ecoMode;
+      launcherState.masterVolume = (typeof launcherState.masterVolume === 'number' && !Number.isNaN(launcherState.masterVolume)) ? Math.max(0, Math.min(1, launcherState.masterVolume)) : 0.7;
+      launcherState.droneEnabled = !!launcherState.droneEnabled;
+      launcherState.librarySort = launcherState.librarySort || 'default';
+      launcherState.callsign = launcherState.callsign || 'Commander';
+      launcherState.avatar = launcherState.avatar || '⚔️';
+      launcherState.accentLock = launcherState.accentLock || null;
+      launcherState.lang = launcherState.lang || 'en';
+      launcherState.audioProfile = launcherState.audioProfile || 'tactical';
+      SoundFX.setProfile(launcherState.audioProfile);
 
       GAMES.forEach(g => {
         if (!launcherState.games[g.id]) {
@@ -8485,15 +8485,6 @@ color: var(--text-muted);
       if (targetUrl) {
         window.open(targetUrl, '_blank');
       }
-    }
-
-    function takeGameScreenshot() {
-      SoundFX.playShutter();
-      const flash = document.getElementById('cameraFlashOverlay');
-      flash.classList.add('flash');
-      setTimeout(() => flash.classList.remove('flash'), 50);
-      showToast('📸', 'Snapshot Captured', 'Resolution: 1920x1080 • Saved to Local Dossier');
-      document.getElementById('mobileInGameSheet').classList.remove('active');
     }
 
     window.addEventListener('keydown', (e) => {
@@ -9569,6 +9560,9 @@ color: var(--text-muted);
       if (hSel && hSel.value !== (launcherState.audioProfile || 'tactical')) hSel.value = launcherState.audioProfile || 'tactical';
       const dSel = document.getElementById('dossierSynthProfileSelect');
       if (dSel && dSel.value !== (launcherState.audioProfile || 'tactical')) dSel.value = launcherState.audioProfile || 'tactical';
+      const vSlider = document.getElementById('volumeRangeSlider');
+      const vPct = String(Math.round(((typeof launcherState.masterVolume === 'number' && !Number.isNaN(launcherState.masterVolume)) ? launcherState.masterVolume : 0.7) * 100));
+      if (vSlider && vSlider.value !== vPct) vSlider.value = vPct;
 
       if (launcherState.muted) {
         icon.textContent = '🔇';
@@ -10805,7 +10799,8 @@ color: var(--text-muted);
 
     /* Volume Slider & Drone Handler */
     function handleVolumeSliderChange(val) {
-      const num = parseInt(val, 10) / 100;
+      const parsed = parseInt(val, 10);
+      const num = Number.isNaN(parsed) ? 0.7 : Math.max(0, Math.min(1, parsed / 100));
       if (launcherState.muted) {
         SoundFX.setMuted(false);
       }
@@ -11168,18 +11163,38 @@ color: var(--text-muted);
           sessionScreenshots.forEach((item, idx) => {
             const card = document.createElement('div');
             card.className = 'gallery-card';
-            card.innerHTML = `
-              <div class="gallery-thumb-wrap">
-                <img src="${item.dataUrl}" class="gallery-thumb-img" alt="${item.title}" />
-              </div>
-              <div class="gallery-meta">
-                <span class="gallery-title">${item.title} #${idx + 1}</span>
-                <span class="gallery-time">${item.timestamp}</span>
-              </div>
-              <div class="gallery-actions">
-                <a href="${item.dataUrl}" download="knice_snapshot_${item.id}.png" class="btn-gallery-dl">💾 Download PNG</a>
-              </div>
-            `;
+
+            const wrap = document.createElement('div');
+            wrap.className = 'gallery-thumb-wrap';
+            const img = document.createElement('img');
+            img.className = 'gallery-thumb-img';
+            img.src = item.dataUrl;
+            img.alt = String(item.title || 'Snapshot');
+            wrap.appendChild(img);
+
+            const meta = document.createElement('div');
+            meta.className = 'gallery-meta';
+            const gTitle = document.createElement('span');
+            gTitle.className = 'gallery-title';
+            gTitle.textContent = `${item.title} #${idx + 1}`;
+            const gTime = document.createElement('span');
+            gTime.className = 'gallery-time';
+            gTime.textContent = String(item.timestamp || '');
+            meta.appendChild(gTitle);
+            meta.appendChild(gTime);
+
+            const acts = document.createElement('div');
+            acts.className = 'gallery-actions';
+            const dl = document.createElement('a');
+            dl.href = item.dataUrl;
+            dl.download = `knice_snapshot_${item.id}.png`;
+            dl.className = 'btn-gallery-dl';
+            dl.textContent = '💾 Download PNG';
+            acts.appendChild(dl);
+
+            card.appendChild(wrap);
+            card.appendChild(meta);
+            card.appendChild(acts);
             grid.appendChild(card);
           });
         }
@@ -11232,11 +11247,28 @@ color: var(--text-muted);
         pill.classList.add('now-playing');
         pill.title = `Now Playing: ${currentRunningGame.title}. Click to resume session.`;
         const timeDisplay = elapsedTimeString || '00:00';
-        pill.innerHTML = `<span>🎮</span> <span>NOW PLAYING: <strong>${currentRunningGame.title}</strong> • ${timeDisplay}</span>`;
+        pill.replaceChildren();
+        const iconSpan = document.createElement('span');
+        iconSpan.textContent = '🎮';
+        const txtSpan = document.createElement('span');
+        txtSpan.appendChild(document.createTextNode('NOW PLAYING: '));
+        const strong = document.createElement('strong');
+        strong.textContent = currentRunningGame.title;
+        txtSpan.appendChild(strong);
+        txtSpan.appendChild(document.createTextNode(` • ${timeDisplay}`));
+        pill.appendChild(iconSpan);
+        pill.appendChild(txtSpan);
       } else {
         pill.classList.remove('now-playing');
         pill.title = 'System Engine Status: Online';
-        pill.innerHTML = '<div class="status-dot"></div><span id="topSystemStatusText">SYSTEM ONLINE</span>';
+        pill.replaceChildren();
+        const dot = document.createElement('div');
+        dot.className = 'status-dot';
+        const statusSpan = document.createElement('span');
+        statusSpan.id = 'topSystemStatusText';
+        statusSpan.textContent = (typeof t === 'function') ? t('system_online') : 'SYSTEM ONLINE';
+        pill.appendChild(dot);
+        pill.appendChild(statusSpan);
       }
     }
 
@@ -11435,10 +11467,11 @@ color: var(--text-muted);
     function updateCloudUi() {
       const user = cloudState.user;
       const isSignedIn = Boolean(user);
+      const isLocked = cloudState.syncStatus === 'locked' || Boolean(cloudState.needsE2eeKey);
       const isOffline = (typeof navigator !== 'undefined' && navigator.onLine === false) || cloudState.syncStatus === 'offline';
       const effectiveStatus = !isSignedIn
         ? 'signed_out'
-        : (isOffline ? 'offline' : (cloudState.syncStatus === 'syncing' ? 'syncing' : (cloudState.syncStatus === 'error' ? 'offline' : 'synced')));
+        : (isLocked ? 'locked' : (isOffline ? 'offline' : (cloudState.syncStatus === 'syncing' ? 'syncing' : (cloudState.syncStatus === 'error' ? 'offline' : 'synced'))));
 
       // Header button
       const hBtn = document.getElementById('btnHeaderCloudAuth');
@@ -11450,10 +11483,13 @@ color: var(--text-muted);
           hBtn.classList.add('logged-in');
           const displayLabel = user.displayName || user.email || launcherState.callsign || 'Cloud User';
           hLbl.textContent = displayLabel;
-          hBtn.title = `${displayLabel} — ${effectiveStatus === 'syncing' ? t('cloud_syncing_status') : (effectiveStatus === 'offline' ? t('cloud_offline_status') : t('cloud_synced_status'))}`;
+          const hStatusTxt = effectiveStatus === 'locked'
+            ? (launcherState.lang === 'ru' ? 'Требуется ключ E2EE' : 'E2EE Passphrase Required')
+            : (effectiveStatus === 'syncing' ? t('cloud_syncing_status') : (effectiveStatus === 'offline' ? t('cloud_offline_status') : t('cloud_synced_status')));
+          hBtn.title = `${displayLabel} — ${hStatusTxt}`;
           renderAvatarSlot(hAv, user.photoURL || launcherState.avatar || '👤', '👤');
           hDot.style.display = 'inline-block';
-          hDot.className = `cloud-sync-dot ${effectiveStatus}`;
+          hDot.className = `cloud-sync-dot ${effectiveStatus === 'locked' ? 'offline' : effectiveStatus}`;
         } else {
           hBtn.classList.remove('logged-in');
           hLbl.textContent = t('cloud_signin_btn');
@@ -11473,11 +11509,13 @@ color: var(--text-muted);
           sDot.className = 'cloud-sync-dot';
           sTxt.textContent = t('cloud_footer_local');
         } else {
-          sPill.classList.add(effectiveStatus);
-          sDot.className = `cloud-sync-dot ${effectiveStatus}`;
-          sTxt.textContent = effectiveStatus === 'syncing'
-            ? t('cloud_footer_syncing')
-            : (effectiveStatus === 'offline' ? t('cloud_footer_offline') : t('cloud_footer_synced'));
+          sPill.classList.add(effectiveStatus === 'locked' ? 'offline' : effectiveStatus);
+          sDot.className = `cloud-sync-dot ${effectiveStatus === 'locked' ? 'offline' : effectiveStatus}`;
+          sTxt.textContent = effectiveStatus === 'locked'
+            ? (launcherState.lang === 'ru' ? 'E2EE заблокировано' : 'E2EE Locked')
+            : (effectiveStatus === 'syncing'
+              ? t('cloud_footer_syncing')
+              : (effectiveStatus === 'offline' ? t('cloud_footer_offline') : t('cloud_footer_synced')));
         }
       }
 
@@ -11491,9 +11529,11 @@ color: var(--text-muted);
         if (isSignedIn) {
           renderAvatarSlot(pAv, user.photoURL || launcherState.avatar || '👤', '👤');
           pTitle.textContent = user.email || user.displayName || 'Connected Account';
-          const statusLabel = effectiveStatus === 'syncing'
-            ? t('cloud_syncing_status')
-            : (effectiveStatus === 'offline' ? t('cloud_offline_status') : t('cloud_synced_status'));
+          const statusLabel = effectiveStatus === 'locked'
+            ? (launcherState.lang === 'ru' ? 'Требуется ключ E2EE' : 'E2EE Passphrase Required')
+            : (effectiveStatus === 'syncing'
+              ? t('cloud_syncing_status')
+              : (effectiveStatus === 'offline' ? t('cloud_offline_status') : t('cloud_synced_status')));
           const timeSuffix = cloudState.lastSyncTimestamp ? ` • ${formatCloudTimestamp(cloudState.lastSyncTimestamp)}` : '';
           pSub.textContent = `${statusLabel}${timeSuffix}`;
           pAuthLbl.textContent = t('cloud_manage_btn');
@@ -13376,14 +13416,26 @@ color: var(--text-muted);
               );
             }
           } catch (err) {
-            cloudState.dirty = true;
-            cloudState.syncStatus = 'offline';
-            updateCloudUi();
-            showToast(
-              '📡',
-              isRu ? 'Офлайн — сохранено локально' : 'Offline - Saved Locally',
-              isRu ? 'Облако недоступно. Локальный прогресс сохранён.' : 'Could not reach Cloud Firestore right now. Local progress is safe.'
-            );
+            if (err && err.message === 'E2EE_KEY_REQUIRED') {
+              cloudState.dirty = false;
+              cloudState.syncStatus = 'locked';
+              updateCloudUi();
+              if (typeof updateE2eeUi === 'function') updateE2eeUi();
+              showToast(
+                '🔒',
+                isRu ? 'Требуется ключ E2EE' : 'E2EE Passphrase Required',
+                isRu ? 'Откройте аккаунт и введите парольную фразу для расшифровки облачных сохранений.' : 'Open Cloud Account and enter your sync passphrase to unlock your encrypted save.'
+              );
+            } else {
+              cloudState.dirty = true;
+              cloudState.syncStatus = 'offline';
+              updateCloudUi();
+              showToast(
+                '📡',
+                isRu ? 'Офлайн — сохранено локально' : 'Offline - Saved Locally',
+                isRu ? 'Облако недоступно. Локальный прогресс сохранён.' : 'Could not reach Cloud Firestore right now. Local progress is safe.'
+              );
+            }
           }
         });
       } catch (sdkErr) {
