@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Раскол Древних Империй — 4X Прототип</title>
+  <script type="module" crossorigin src="./assets/index-DIjx-CCD.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-D8vxuxQ2.css">
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Top HUD -->
+  <div id="top-hud">
+    <div class="hud-section">
+      <div class="hud-title">
+        ⚔️ <span id="hud-faction-name">Шумерское Царство</span>
+        <button id="btn-rename-faction" class="btn-icon" title="Переименовать государство" data-i18n-title="renameFactionTitle">✏️</button>
+      </div>
+      <div class="hud-stat" id="hud-age-box">
+        🏛️ <span id="hud-age-name" class="val" style="color:#f1c40f">Эпоха Орудий</span>
+        <span id="hud-crisis-badge" class="badge-danger hidden">⚡ КРИЗИС</span>
+      </div>
+      <div class="hud-stat">📅 <span id="hud-year" class="val">2400 до н.э.</span></div>
+      <div class="hud-stat" id="hud-ruler-box">
+        👑 <span id="hud-ruler-title" style="color:#d4af37">Лугаль</span> 
+        <span id="hud-ruler-name" class="val" style="color:#f1c40f">Имя</span> 
+        <span id="hud-ruler-trait" class="val" style="color:#3498db; font-size:0.75rem; background:rgba(52,152,219,0.15); padding:1px 5px; border-radius:4px;">[Завоеватель]</span>
+        <span style="font-size:0.78rem; color:#8b949e">(<span id="hud-ruler-age">32</span> г.)</span>
+      </div>
+      <div class="hud-stat" id="hud-tier-box" title="Культурный Тир вашей державы: Дикое Племя (1) -> Вождество (2) -> Цивилизация (3) -> Великая Империя (4)" data-i18n-title="hudTierBoxTooltip">
+        <span data-i18n="hudTierLabel">🏛️ Тир:</span> <span id="hud-faction-tier" class="val" style="color:#2ecc71; font-weight:700; background:rgba(46,204,113,0.18); padding:2px 8px; border-radius:4px;">[Дикое Племя]</span>
+      </div>
+      <div class="hud-stat" id="hud-tier-progress-box" title="Условия эволюции: накопление Очков Культуры и удержание стабильных провинций (Cohesion >= 70%)" data-i18n-title="hudTierProgressTooltip">
+        <span data-i18n="hudEvolutionLabel">📈 Эволюция:</span> <span id="hud-tier-progress-text" class="val" style="color:#f1c40f;">40/100 📜 (1/2 стаб.)</span>
+        <div class="meter-bar" style="width:55px; display:inline-block; vertical-align:middle; margin-left:4px; height:6px;">
+          <div id="hud-tier-progress-fill" class="fill" style="width:40%; background:#2ecc71;"></div>
+        </div>
+      </div>
+      <div class="hud-stat">
+        <span data-i18n="hudLegitimacyLabel">⚖️ Легитимность:</span> <span id="hud-legitimacy" class="val good">88%</span>
+        <span id="hud-interregnum-badge" class="badge-danger hidden">⚠️ СМУТА</span>
+        <span id="hud-golden-age-badge" class="badge-danger hidden" style="background:#f1c40f; color:#0b0e14; font-weight:800;">🌟 ЗОЛОТОЙ ВЕК</span>
+      </div>
+      <div class="hud-stat">💰 <span id="hud-gold" class="val">180</span></div>
+      <div class="hud-stat">🌾 <span id="hud-grain" class="val">240</span></div>
+      <div class="hud-stat"><span data-i18n="hudCultureLabel">📜 Очки Культуры:</span> <span id="hud-culture-points" class="val" style="color:#d7bde2">40</span></div>
+      <div class="hud-stat" id="hud-science-box" title="Очки Исследований (Наука)" data-i18n-title="hudScienceTooltip"><span data-i18n="hudScienceLabel">🔬 Наука:</span> <span id="hud-science" class="val" style="color:#58a6ff">0</span></div>
+      <div class="hud-stat" id="hud-focus-box" title="Национальный культурный фокус (50 📜)" data-i18n-title="hudFocusTooltip">
+        <span data-i18n="hudFocusLabel">🎯 Фокус:</span> <span id="hud-focus-val" class="val" style="color:#e67e22; font-weight:600;">[Нет]</span>
+      </div>
+      <div class="hud-stat" id="hud-resources-box" title="Стратегические ресурсы: Медь, Олово, Скот, Благовония" data-i18n-title="hudStrategicResTooltip">
+        🪨 <span id="hud-res-copper" class="val" style="color:#e67e22; margin-right:4px;">2</span>
+        ⛏️ <span id="hud-res-tin" class="val" style="color:#bdc3c7; margin-right:4px;">1</span>
+        🐂 <span id="hud-res-cattle" class="val" style="color:#f39c12; margin-right:4px;">3</span>
+        🏺 <span id="hud-res-incense" class="val" style="color:#9b59b6">2</span>
+      </div>
+      <div class="hud-stat" id="hud-luxury-box" title="Столичные блага: редкие ресурсы (Ладан, Скот), соединенные снабжением со столицей, дают +15% Cohesion" data-i18n-title="hudLuxuryTooltip">
+        <span data-i18n="hudLuxuryTitle">👑 Блага:</span> <span id="hud-luxury-val" class="val good" style="color:#2ecc71;">Доставлены (+15% ⚖️)</span>
+      </div>
+      <div class="hud-stat"><span data-i18n="hudOverextensionLabel">⚠️ Бремя:</span> <span id="hud-overextension" class="val good">10%</span></div>
+    </div>
+
+    <div class="hud-section">
+      <div class="overlay-controls">
+        <button class="overlay-btn active" data-mode="POLITICAL" data-i18n="btnBorders">🏛️ Границы</button>
+        <button class="overlay-btn" data-mode="CULTURE" data-i18n="btnCultures">📜 Культуры</button>
+        <button class="overlay-btn" data-mode="AUTHORITY" data-i18n="btnUnrest">⚖️ Власть / Бунты</button>
+      </div>
+
+      <button id="btn-research-lab" class="hud-action-btn" data-i18n="btnResearchLab" title="Научно-исследовательская лаборатория" data-i18n-title="btnResearchLabTooltip">🔬 Лаборатория</button>
+      <button id="btn-politics" class="hud-action-btn" data-i18n="btnPolitics" title="Политические режимы и реформы" data-i18n-title="btnPoliticsTooltip">⚖️ Политика</button>
+      <button id="btn-tax-rate" class="hud-action-btn" title="Переключить налоги: Низкие / Норма / Высокие" data-i18n-title="btnTaxRateTooltip">💰 Налоги: Норм</button>
+      <button id="btn-traditions" data-i18n="btnTraditions">📜 Традиции / Язык</button>
+      <button id="btn-migration" data-i18n="btnMigration">🚶 Миграция</button>
+      <button id="btn-diplomacy" data-i18n="btnDiplomacy">🤝 Дипломатия</button>
+      <button id="btn-culture-tree" data-i18n="btnCultureTree">🌳 Древо</button>
+      <button id="btn-cultural-focus" data-i18n="btnCulturalFocus">🎯 Фокус</button>
+      <button id="btn-vassals" class="hud-action-btn" data-i18n="btnVassals" title="Управление вассалами и сателлитами" data-i18n-title="btnVassalsTooltip">👑 Вассалы</button>
+      <button id="btn-dynasty" class="hud-action-btn" data-i18n="btnDynasty" title="Монаршая Династия и Престолонаследие" data-i18n-title="btnDynastyTooltip">👑 Династия</button>
+      <button id="btn-lang-toggle" class="btn-icon" title="Сменить язык / Switch Language">🌐 RU</button>
+    </div>
+  </div>
+
+  <!-- Top-Left Hex Coordinate Display (Fixed below Top HUD at top: 76px; left: 16px) -->
+  <div id="coord-display" title="Координаты текущего гекса [q, r]" data-i18n-title="coordDisplayTooltip">
+    📍 <span id="coord-display-val">[0, 0]</span>
+  </div>
+
+  <!-- Floating End Turn Button (Fixed Bottom-Right, never overlapped) -->
+  <button id="btn-end-turn" class="next-turn-btn" title="Завершить ход (Space)" data-i18n-title="btnEndTurnTooltip">
+    <span class="btn-turn-icon">⌛</span>
+    <span class="btn-text" data-i18n="btnEndTurn">Завершить ход</span>
+    <span class="btn-shortcut">[Space]</span>
+    <span class="btn-mobile-icon hidden">➔</span>
+  </button>
+
+  <!-- Left Inspector Panel -->
+  <div id="inspector-panel">
+    <div id="inspector-content">
+      <p class="placeholder">Кликните на гекс, город или армию для осмотра</p>
+    </div>
+  </div>
+
+  <!-- Right Event Chronicles -->
+  <div id="chronicles-panel">
+    <h4 data-i18n="chroniclesTitle">Хроники событий</h4>
+    <div id="chronicles-list"></div>
+  </div>
+
+  <!-- Screen 1: Start Menu Overlay (Launcher & Culture Choice) -->
+  <div id="start-menu-overlay">
+    <!-- View A: Paradox AAA-Style Launcher Dashboard -->
+    <div id="launcher-home-view" class="launcher-dashboard">
+      <!-- Pinned Header: strictly fixed, never scrolls, moves, or shrinks -->
+      <div class="launcher-pinned-header">
+        <div style="display:flex; justify-content:center; align-items:center; position:relative; width:100%;">
+          <div class="launcher-badge" data-i18n="launcherBadge">ГЛОБАЛЬНАЯ СИМУЛЯЦИЯ ДРЕВНЕГО МИРА</div>
+          <button id="btn-launcher-lang" class="modal-btn secondary" style="position:absolute; right:0; top:0; font-size:0.82rem; padding:3px 10px; border-radius:4px; display:inline-flex; align-items:center; gap:5px; cursor:pointer;" title="Сменить язык / Switch Language">🌐 RU</button>
+        </div>
+        <h1 class="start-title" data-i18n="gameTitle">РАСКОЛ ДРЕВНИХ ИМПЕРИЙ</h1>
+        <p class="start-subtitle" data-i18n="gameSubtitle">Глобальная 4X-стратегия на гексагональной карте Земли • Эпоха Бронзового Века</p>
+      </div>
+
+      <!-- Menu Controls Container: independent center/bottom wrapper scaling responsively -->
+      <div class="launcher-controls-wrapper">
+        <div class="launcher-menu-buttons">
+          <button id="btn-launcher-continue" class="launcher-menu-btn continue-btn hidden">
+            <span class="btn-icon">▶️</span>
+            <div class="btn-content">
+              <span class="btn-primary-text" data-i18n="continueGameBtn">Продолжить игру</span>
+              <span class="btn-desc"><span data-i18n="menuContinueDesc">Загрузить сохраненную сессию</span> (<span data-i18n="continueTurn">Ход</span> <span id="save-turn-num">1</span>)</span>
+            </div>
+          </button>
+          <button id="btn-launcher-play" class="launcher-menu-btn primary-action">
+            <span class="btn-icon">👑</span>
+            <div class="btn-content">
+              <span class="btn-primary-text" data-i18n="menuPlayGame">Основать Державу</span>
+              <span class="btn-desc" data-i18n="menuPlayGameDesc">Выбрать одну из 10 исторических культур бронзового века</span>
+            </div>
+          <button id="btn-launcher-tutorial" class="launcher-menu-btn">
+            <span class="btn-icon">📚</span>
+            <div class="btn-content">
+              <span class="btn-primary-text" data-i18n="menuTutorial">Руководство Державца</span>
+              <span class="btn-desc" data-i18n="menuTutorialDesc">Энциклопедия механик: сословия, вассалы, плацдармы и снабжение</span>
+            </div>
+          </button>
+          <button id="btn-launcher-chronicles" class="launcher-menu-btn">
+            <span class="btn-icon">📜</span>
+            <div class="btn-content">
+              <span class="btn-primary-text" data-i18n="tabChroniclesOfAges">Летопись Веков</span>
+              <span class="btn-desc" data-i18n="menuChroniclesDesc">Летопись исторических эпох, кризисов и свершений</span>
+            </div>
+          </button>
+          <button id="btn-launcher-settings" class="launcher-menu-btn">
+            <span class="btn-icon">⚙️</span>
+            <div class="btn-content">
+              <span class="btn-primary-text" data-i18n="menuSettings">Настройки графики</span>
+              <span class="btn-desc" data-i18n="menuSettingsDesc">Качество графики, визуальные эффекты и язык</span>
+            </div>
+          </button>
+          <button id="btn-launcher-credits" class="launcher-menu-btn">
+            <span class="btn-icon">🏛️</span>
+            <div class="btn-content">
+              <span class="btn-primary-text" data-i18n="menuCredits">Создатели / Knice Studios</span>
+              <span class="btn-desc" data-i18n="menuCreditsDesc">Авторы проекта, архитектура игрового движка и благодарности</span>
+            </div>
+          </button>
+          <button id="btn-launcher-exit" class="launcher-menu-btn danger-action">
+            <span class="btn-icon">🚪</span>
+            <div class="btn-content">
+              <span class="btn-primary-text" data-i18n="menuExit">Сбросить и выйти</span>
+              <span class="btn-desc" data-i18n="menuExitDesc">Сбросить текущую сессию и перезагрузить игру</span>
+            </div>
+          </button>
+        </div>
+        <div class="launcher-footer">
+          <span>Knice Studios © 2026 • Fall of Ancient Empires v2.4</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- View B: Culture Selection Grid -->
+    <div id="culture-selection-view" class="culture-selection-container hidden">
+      <div class="selection-nav-row" style="display:flex; justify-content:space-between; align-items:center; width:100%; margin-bottom:12px;">
+        <button id="btn-back-to-launcher" class="modal-btn secondary" style="display:flex; align-items:center; gap:8px;">
+          <span>◀️</span> <span data-i18n="btnBackToLauncher">В главное меню</span>
+        </button>
+        <div class="selection-title" style="margin-bottom:0;" data-i18n="chooseCultureTitle">Выберите стартовую культуру вашего народа:</div>
+        <div style="width:120px;"></div>
+      </div>
+      <div class="culture-cards-grid">
+        <!-- Culture 1: River Farmers -->
+        <div class="culture-card selected" data-choice="RIVER_FARMERS">
+          <div class="card-icon">🌾🌊</div>
+          <div class="card-title">Речные Земледельцы</div>
+          <div class="card-region">Междуречье Тигра и Евфрата (Шумер)</div>
+          <div class="card-perk-badge">✨ Бонус: Ирригационная экспансия</div>
+          <div class="card-desc">
+            Мастера искусственного орошения и строительства каналов. Получают +15% к плодородию и ускоренный демографический рост во всех речных провинциях.
+          </div>
+          <ul class="card-traits">
+            <li>📜 Храмовые амбары и учет запасов</li>
+            <li>🌾 Пассивная экспансия по долинам рек</li>
+            <li>🏛️ Основатели древнейшей клинописи</li>
+          </ul>
+        </div>
+
+        <!-- Culture 2: Steppe Nomads -->
+        <div class="culture-card" data-choice="STEPPE_NOMADS">
+          <div class="card-icon">🐎🏹</div>
+          <div class="card-title">Степные Кочевники</div>
+          <div class="card-region">Великая Евразийская Степь (Скифия)</div>
+          <div class="card-perk-badge">✨ Бонус: Всадники без границ</div>
+          <div class="card-desc">
+            Неукротимые скотоводы и конные стрелки. Полностью игнорируют штрафы передвижения по засушливым степям и пустыням, даруя армиям +1 к скорости.
+          </div>
+          <ul class="card-traits">
+            <li>🐎 Игнорирование штрафов степей и пустынь</li>
+            <li>🏹 Стремительные конные разъезды</li>
+            <li>⛺ Высокая лояльность пограничных кочевий</li>
+          </ul>
+        </div>
+
+        <!-- Culture 3: Mountain Totemists -->
+        <div class="culture-card" data-choice="MOUNTAIN_TOTEMISTS">
+          <div class="card-icon">⛰️🦅</div>
+          <div class="card-title">Горные Тотемисты</div>
+          <div class="card-region">Нагорья Загроса и Элама</div>
+          <div class="card-perk-badge">✨ Бонус: Монолитное Единство</div>
+          <div class="card-desc">
+            Хранители священных горных вершин и древней металлургии. Обладают повышенной сплоченностью (+25% Cohesion) в холмах и горах, замедляя раскол империи.
+          </div>
+          <ul class="card-traits">
+            <li>⛰️ Высокая сплоченность и защита в горах</li>
+            <li>🛡️ Неприступные цитадели ущелий</li>
+            <li>🔥 Древние тайны выплавки бронзы</li>
+          </ul>
+        </div>
+
+        <!-- Culture 4: Nile Kingdom -->
+        <div class="culture-card" data-choice="NILE_KINGDOM">
+          <div class="card-icon">🏺🌊</div>
+          <div class="card-title">Нильское Царство</div>
+          <div class="card-region">Дельта и Долина Нила (Египет)</div>
+          <div class="card-perk-badge">✨ Бонус: Благодать Нила</div>
+          <div class="card-desc">
+            Строители вечных каменных монументов и хранители священной реки. Получают +20% золота от столичной торговли и высокую стабильность династии.
+          </div>
+          <ul class="card-traits">
+            <li>🌾 Благодать великого Нила</li>
+            <li>🏛️ Каменные пирамиды и гробницы</li>
+            <li>👑 Божественная власть фараона</li>
+          </ul>
+        </div>
+
+        <!-- Culture 5: Indus Valley -->
+        <div class="culture-card" data-choice="INDUS_VALLEY">
+          <div class="card-icon">🧱🌊</div>
+          <div class="card-title">Хараппская Держава</div>
+          <div class="card-region">Долина Инда (Мелухха)</div>
+          <div class="card-perk-badge">✨ Бонус: Городское Планирование</div>
+          <div class="card-desc">
+            Создатели первых в мире городов с канализацией, зернохранилищами и развитой морской торговлей с Двуречьем.
+          </div>
+          <ul class="card-traits">
+            <li>🧱 Кирпичные цитадели и бассейны</li>
+            <li>🌊 Морская торговля и фактории</li>
+            <li>⚖️ Равномерное распределение зерна</li>
+          </ul>
+        </div>
+
+        <!-- Culture 6: China Dynasty -->
+        <div class="culture-card" data-choice="CHINA_DYNASTY">
+          <div class="card-icon">🐉🔔</div>
+          <div class="card-title">Поднебесная Империя</div>
+          <div class="card-region">Бассейн Хуанхэ (Шань)</div>
+          <div class="card-perk-badge">✨ Бонус: Мандат Неба</div>
+          <div class="card-desc">
+            Мастера бронзового литья, ритуальных гаданий и централизованной обороны. Стены поселений дают удвоенную защиту.
+          </div>
+          <ul class="card-traits">
+            <li>🐉 Мандат Неба и легитимность</li>
+            <li>🛡️ Мощные крепостные валы</li>
+            <li>🔔 Великое ритуальное литье бронзы</li>
+          </ul>
+        </div>
+
+        <!-- Culture 7: Celtic Chiefdom -->
+        <div class="culture-card" data-choice="CELTIC_CHIEFDOM">
+          <div class="card-icon">🌲⚔️</div>
+          <div class="card-title">Кельтское Вождество</div>
+          <div class="card-region">Леса и Равнины Галлии</div>
+          <div class="card-perk-badge">✨ Бонус: Хранители Дубовых Рощ</div>
+          <div class="card-desc">
+            Неустрашимые воины и друиды. Получают бонус к скорости в лесистой местности и +25% сплоченности в лесных провинциях.
+          </div>
+          <ul class="card-traits">
+            <li>🌲 Лесные тайные тропы</li>
+            <li>⚔️ Свирепые кельтские кузнецы</li>
+            <li>🌿 Друидические святилища</li>
+          </ul>
+        </div>
+
+        <!-- Culture 8: Nubian Kingdom -->
+        <div class="culture-card" data-choice="NUBIAN_KINGDOM">
+          <div class="card-icon">🏹🪙</div>
+          <div class="card-title">Нубийское Царство</div>
+          <div class="card-region">Верховья Нила и Куш (Та-Сети)</div>
+          <div class="card-perk-badge">✨ Бонус: Золото Та-Сети</div>
+          <div class="card-desc">
+            Легендарные лучники и богатейшие торговцы золотом. Получают дополнительное золото от речных пойм и пустынных караванов.
+          </div>
+          <ul class="card-traits">
+            <li>🏹 Лучники Страны Лука (Та-Сети)</li>
+            <li>🪙 Золотые рудники Нубии</li>
+            <li>🐪 Пустынные торговые караваны</li>
+          </ul>
+        </div>
+
+        <!-- Culture 9: Mayan Kingdom -->
+        <div class="culture-card" data-choice="MAYAN_KINGDOM">
+          <div class="card-icon">⭐🌴</div>
+          <div class="card-title">Священный Ахав Майя</div>
+          <div class="card-region">Джунгли Юкатана (Мезоамерика)</div>
+          <div class="card-perk-badge">✨ Бонус: Астрономия и Сеноты</div>
+          <div class="card-desc">
+            Жрецы-астрономы и мастера террасного земледелия в тропиках. Игнорируют штрафы джунглей и получают бонус к науке.
+          </div>
+          <ul class="card-traits">
+            <li>⭐ Звездный календарь и наука</li>
+            <li>🌴 Непроходимые тропические чащи</li>
+            <li>💧 Священные карстовые сеноты</li>
+          </ul>
+        </div>
+
+        <!-- Culture 10: Yamato Clans -->
+        <div class="culture-card" data-choice="YAMATO_CLANS">
+          <div class="card-icon">⛩️🌊</div>
+          <div class="card-title">Кланы Ямато</div>
+          <div class="card-region">Японский Архипелаг</div>
+          <div class="card-perk-badge">✨ Бонус: Гармония Ками</div>
+          <div class="card-desc">
+            Островные мореходы и земледельцы. Получают повышенную стабильность от прибрежных владений и защиту от внешних вторжений.
+          </div>
+          <ul class="card-traits">
+            <li>🌊 Прибрежный морской промысел</li>
+            <li>⛩️ Святилища духов ками</li>
+            <li>🛡️ Неприступная островная оборона</li>
+          </ul>
+        </div>
+      </div>
+      <div class="start-actions-row" style="margin-top:14px; text-align:center;">
+        <button id="btn-start-game" class="btn-start-game" data-i18n="startGameBtn">👑 Основать Цивилизацию</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Credits / Knice Studios -->
+  <div id="credits-modal" class="modal-overlay hidden">
+    <div class="modal-card" style="width: 580px; max-width: 95vw; border-color: #d4af37; box-shadow: 0 0 45px rgba(212, 175, 55, 0.35);">
+      <div style="font-size: 2.8rem; margin-bottom: 6px;">🏛️</div>
+      <h2 id="credits-title" style="color: #f1c40f; font-size: 1.45rem; margin-bottom: 4px;" data-i18n="creditsTitle">Knice Studios — Авторы Проекта</h2>
+      <h3 style="color: #c9d1d9; margin-bottom: 14px; font-weight: 500; font-size: 0.95rem;" data-i18n="creditsSubtitle">Глобальная историческая 4X-стратегия «Раскол Древних Империй»</h3>
+      <div class="modal-desc" style="text-align: left; font-size: 0.88rem; line-height: 1.6; background: rgba(0,0,0,0.35); padding: 14px; border-radius: 8px; border: 1px solid #30363d; margin-bottom: 16px;">
+        <p><strong>🎯 Концепция и Геймдизайн:</strong> Knice Studios</p>
+        <p><strong>⚙️ Архитектура Движка:</strong> Гексагональная сетка Земли, логистика снабжения, симуляция 3 классов ПОПов (Крестьяне, Ремесленники, Знать), Ассамблея Сословий и динамический раскол культур.</p>
+        <p><strong>🎨 Визуальный Стиль:</strong> Процедурный Canvas 2D рендерер, картографический шейдинг биомов бронзового века и адаптивный интерфейс.</p>
+        <p><strong>🌍 Историческая База:</strong> Междуречье Шумера, Древний Египет, Долина Инда, Скифия, Шань и культуры ранней античности.</p>
+      </div>
+      <div class="modal-actions" style="justify-content: center;">
+        <button id="btn-credits-close" class="modal-btn primary" style="min-width: 140px;" data-i18n="creditsCloseBtn">Понятно</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen 2: Traditions & Faith Modal -->
+  <div id="traditions-modal" class="modal-overlay hidden">
+    <div class="modal-card" style="width: 720px; max-width: 95vw;">
+      <h2 data-i18n="traditionsTitle">📜 Религия, Традиции и Язык Народа</h2>
+      <p class="small-text" data-i18n="traditionsSubtitle">Утверждайте священные догматы и языковые нормы за накопленные Очки Культуры</p>
+      
+      <div style="margin: 10px 0; font-size: 0.92rem; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <span data-i18n="culturePointsBalance">Баланс Очков Культуры:</span> <strong id="traditions-points-val" style="color:#d7bde2; font-size:1.15rem;">40</strong> 📜
+        </div>
+        <div id="language-drift-hud" style="font-size:0.82rem; color:#8b949e;">
+          <!-- Sub-culture drift info rendered dynamically -->
+        </div>
+      </div>
+
+      <div class="modal-tabs" style="display:flex; gap:10px; margin-bottom:12px; border-bottom:1px solid #30363d; padding-bottom:8px;">
+        <button id="tab-btn-dogmas" class="tab-btn active" data-i18n="tabDogmas">📜 Священные Догматы</button>
+        <button id="tab-btn-language" class="tab-btn" data-i18n="tabLanguage">🗣️ Язык и Письменность</button>
+      </div>
+
+      <!-- Tab 1: Dogmas -->
+      <div id="tab-panel-dogmas">
+        <div class="traditions-grid">
+          <!-- Dogma 1: Ancestor Cult -->
+          <div class="dogma-card" id="dogma-ancestor">
+            <div class="dogma-icon">🗿</div>
+            <div class="dogma-title">Культ Предков</div>
+            <div class="dogma-desc">
+              Почитание духов древних вождей связывает окраинные земли с центром. 
+              <br><br>
+              <strong style="color:#2ecc71;">+20% к Cohesion (сплоченности)</strong> на дальних рубежах.
+              <br>
+              <span style="color:#e74c3c;">-15% к сбору налогов</span> из-за богатых погребальных приношений.
+            </div>
+            <button class="dogma-btn" data-dogma="ANCESTOR_CULT">Принять догмат (75 📜)</button>
+          </div>
+
+          <!-- Dogma 2: River Priesthood -->
+          <div class="dogma-card" id="dogma-river">
+            <div class="dogma-icon">🌊</div>
+            <div class="dogma-title">Речное Священничество</div>
+            <div class="dogma-desc">
+              Жрецы ведут храмовый учет разливов великих рек, прославляя водные божества.
+              <br><br>
+              <strong style="color:#2ecc71;">Удваивает Очки Культуры</strong> от всех речных провинций (+6 вместо +3).
+              <br>
+              <strong style="color:#2ecc71;">+1 еда</strong> во всех речных поймах.
+            </div>
+            <button class="dogma-btn" data-dogma="RIVER_PRIESTHOOD">Принять догмат (75 📜)</button>
+          </div>
+
+          <!-- Dogma 3: Nomadic Lifestyle -->
+          <div class="dogma-card" id="dogma-nomadic">
+            <div class="dogma-icon">⛺</div>
+            <div class="dogma-title">Кочевой Быт</div>
+            <div class="dogma-desc">
+              Культура легка на подъем и с готовностью покидает оскудевшие земли в поисках новых пастбищ.
+              <br><br>
+              <strong style="color:#2ecc71;">+2 к дальности миграции</strong> (Орда ходит на 7 гексов).
+              <br>
+              <strong style="color:#2ecc71;">Бесплатная экспансия</strong> в пустынях и степях.
+            </div>
+            <button class="dogma-btn" data-dogma="NOMADIC_LIFESTYLE">Принять догмат (75 📜)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Language -->
+      <div id="tab-panel-language" class="hidden">
+        <div id="language-techs-grid" class="traditions-grid">
+          <!-- Rendered dynamically by UIManager based on LANGUAGE_TECHS -->
+        </div>
+      </div>
+
+      <div class="modal-actions" style="margin-top:14px;">
+        <button id="btn-traditions-close" class="modal-btn secondary" data-i18n="btnTraditionsClose">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen 3: Migration Modal -->
+  <div id="migration-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h2 style="color:#e67e22;">🚶 Великая Миграция Племени</h2>
+      <p class="small-text">Снимите население с истощенной или охваченной войной провинции и отправьтесь в путь:</p>
+      
+      <div id="migration-province-list" class="migration-province-list">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <div class="modal-desc" style="text-align: left; font-size: 0.84rem;">
+        ⚠️ <strong>Последствия:</strong> Текущий город будет покинут, а провинция станет ничейной дикой землей. Ваше население сформирует <strong>Орду (5-7 шагов/ход)</strong>, которая сможет свободно пересечь мир и мгновенно колонизировать новые плодородные земли или штурмом взять чужой город!
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-migration-cancel" class="modal-btn secondary">Отмена</button>
+        <button id="btn-migration-confirm" class="modal-btn primary" disabled>🚀 Начать Миграцию</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen 4: Diplomacy Screen Modal -->
+  <div id="diplomacy-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="diplomacy-header">
+        <h2>🤝 Дипломатия и Торговля Древнего Мира</h2>
+        <p class="small-text">Отношения, пакты и обмен редкими ресурсами (Медь, Олово, Скот, Благовония)</p>
+      </div>
+
+      <div id="diplomacy-list" class="diplomacy-list">
+        <!-- Rendered dynamically by UIManager -->
+      </div>
+
+      <div class="modal-actions" style="margin-top: 16px;">
+        <button id="btn-diplomacy-close" class="modal-btn secondary">Закрыть окно дипломатии</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 1: Historic Secession Choice Modal -->
+  <div id="secession-modal" class="modal-overlay hidden">
+    <div class="modal-card" style="width: 520px; border-color: #e74c3c;">
+      <h2 id="modal-title" style="color:#e74c3c">⚡ ВЕЛИКИЙ РАСКОЛ ИМПЕРИИ!</h2>
+      <div id="modal-desc" class="modal-desc"></div>
+      <div class="modal-actions">
+        <button id="modal-btn-stay" class="modal-btn secondary">🛡️ Остаться у руля Метрополии</button>
+        <button id="modal-btn-switch" class="modal-btn danger">👑 Возглавить Свободное Царство!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: City Founding Naming Ratification -->
+  <div id="found-city-modal" class="modal-overlay hidden">
+    <div class="modal-card" style="width: 420px;">
+      <h2>🏛️ Основание Нового Города</h2>
+      <p class="small-text" style="color: #c9d1d9; margin-bottom: 12px;">Утвердите имя поселения или придумайте собственное:</p>
+      <div class="input-row">
+        <input type="text" id="input-city-name" class="modal-input" placeholder="Название города" />
+        <button id="btn-city-reroll" class="btn-icon" style="padding: 0 12px; font-size:1.2rem;" title="Сгенерировать другое имя">🎲</button>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-city-cancel" class="modal-btn secondary">Отмена</button>
+        <button id="btn-city-confirm" class="modal-btn primary">✅ Утвердить и основать</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Rename Faction / Empire -->
+  <div id="rename-modal" class="modal-overlay hidden">
+    <div class="modal-card" style="width: 440px;">
+      <h2>✏️ Переименование Державы</h2>
+      <p class="small-text" style="color: #c9d1d9; margin-bottom: 12px;">Утвердите название вашего государства:</p>
+      <div class="input-row">
+        <input type="text" id="input-faction-name" class="modal-input" placeholder="Название державы" />
+        <button id="btn-faction-reroll" class="btn-icon" style="padding: 0 12px; font-size:1.2rem;" title="Сгенерировать другое имя">🎲</button>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-rename-cancel" class="modal-btn secondary">Отмена</button>
+        <button id="btn-rename-confirm" class="modal-btn primary">✅ Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Cultural Family Tree Visualizer & Chronicles of Ages -->
+  <div id="culture-tree-modal" class="modal-overlay hidden">
+    <div class="modal-card" style="width: 660px; max-width: 95vw;">
+      <h2>🌳 Генеалогическое Древо и Летопись Веков</h2>
+      <p class="small-text" style="color: #8b949e; margin-bottom: 12px;">Эволюция, расколы народов и хроника великих свершений:</p>
+      
+      <div class="modal-tabs" style="display:flex; gap:10px; margin-bottom:12px; border-bottom:1px solid #30363d; padding-bottom:8px;">
+        <button id="tab-btn-tree" class="tab-btn active" data-i18n="tabCultureTree">🌳 Древо Культур</button>
+        <button id="tab-btn-ages" class="tab-btn" data-i18n="tabChroniclesOfAges">📜 Летопись Веков</button>
+      </div>
+
+      <div id="tab-panel-tree">
+        <div id="tree-container"></div>
+      </div>
+
+      <div id="tab-panel-ages" class="hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:1px solid #30363d; padding-bottom:6px;">
+          <h3 style="color:#f1c40f; margin:0; font-size:1.15rem; display:flex; align-items:center; gap:8px;">
+            <span>📜</span> <span data-i18n="tabChroniclesOfAges">Летопись Веков</span>
+          </h3>
+          <span id="chronicles-count-badge" style="font-size:0.78rem; background:rgba(241,196,15,0.15); color:#f1c40f; padding:3px 10px; border-radius:12px; border:1px solid rgba(241,196,15,0.3); font-weight:600;">Хроника событий</span>
+        </div>
+        <p class="small-text" style="color: #8b949e; margin-bottom: 10px; text-align:left;">
+          Всемирный исторический летописец эпох: запись кризисов престолонаследия, смены монархов, культурных трансформаций, голосований ассамблеи сословий, расколов традиций и великих миграций.
+        </p>
+        <div id="chronicles-of-ages-list" class="chronicles-of-ages-list" style="max-height:360px; overflow-y:auto; text-align:left; background:rgba(0,0,0,0.35); border-radius:8px; padding:12px; border:1px solid #30363d;">
+          <!-- Rendered dynamically by UIManager -->
+        </div>
+      </div>
+
+      <div class="modal-actions" style="margin-top:14px;">
+        <button id="btn-tree-close" class="modal-btn secondary">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dedicated Cultural Focus Modal -->
+  <div id="cultural-focus-modal" class="modal-overlay hidden">
+    <div class="modal-card" style="width: 660px; max-width: 95vw;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:1px solid #30363d; padding-bottom:6px;">
+        <h3 style="color:#f1c40f; margin:0; font-size:1.25rem; display:flex; align-items:center; gap:8px;">
+          <span>🎯</span> <span data-i18n="culturalFocusModalTitle">Культурный Фокус и Национальные Идеи</span>
+        </h3>
+        <span style="font-size:0.8rem; background:rgba(215,189,226,0.18); color:#d7bde2; padding:4px 12px; border-radius:12px; border:1px solid rgba(215,189,226,0.35); font-weight:700;"><span data-i18n="costLabel">Стоимость:</span> 50 📜</span>
+      </div>
+      <p class="small-text" style="color: #8b949e; margin-bottom: 12px; text-align:left;" data-i18n="culturalFocusModalDesc">
+        Накопленные Очки Культуры позволяют принять общенациональный вектор развития державы:
+      </p>
+      <div id="cultural-focus-list" class="focus-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:12px; max-height:380px; overflow-y:auto; text-align:left;">
+        <!-- Dynamically rendered by UIManager -->
+      </div>
+      <div class="modal-actions" style="margin-top:16px;">
+        <button id="btn-focus-modal-close" class="modal-btn secondary">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dedicated Vassals Management Modal -->
+  <div id="vassals-management-modal" class="modal-overlay hidden">
+    <div class="modal-card" style="width: 720px; max-width: 95vw;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:1px solid #30363d; padding-bottom:6px;">
+        <h3 style="color:#f1c40f; margin:0; font-size:1.25rem; display:flex; align-items:center; gap:8px;">
+          <span>👑</span> <span data-i18n="vassalsModalTitle">Управление Вассалами и Сателлитами</span>
+        </h3>
+        <span style="font-size:0.8rem; background:rgba(142,68,173,0.25); color:#d7bde2; padding:4px 12px; border-radius:12px; border:1px solid #9b59b6; font-weight:700;" data-i18n="vassalOverextensionPerk">-15% Сверхрасширения</span>
+      </div>
+      <p class="small-text" style="color: #8b949e; margin-bottom: 12px; text-align:left;" data-i18n="vassalsModalDesc">
+        Передайте провинции под управление вассальных государств для снижения имперского бремени (-15% за вассала):
+      </p>
+      <div id="vassals-provinces-list" style="display:flex; flex-direction:column; gap:12px; max-height:420px; overflow-y:auto; text-align:left; padding-right:6px;">
+        <!-- Dynamically rendered by UIManager -->
+      </div>
+      <div class="modal-actions" style="margin-top:16px;">
+        <button id="btn-vassals-modal-close" class="modal-btn secondary" data-i18n="btnClose">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Dynasty & Royal Succession Modal -->
+  <div id="dynasty-modal" class="modal-overlay hidden">
+    <div class="modal-card" style="width: 760px; max-width: 95vw;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:1px solid #30363d; padding-bottom:8px; flex-wrap:wrap; gap:8px;">
+        <h3 style="color:#f1c40f; margin:0; font-size:1.3rem; display:flex; align-items:center; gap:8px;">
+          <span>👑</span> <span data-i18n="dynastyModalTitle">Династия и Престолонаследие</span>
+        </h3>
+        <button id="btn-dynasty-adopt" class="modal-btn primary" style="padding:6px 14px; font-size:0.85rem;" data-i18n="dynastyAdoptHeirBtn">
+          👶 Усыновить наследника (50 💰, 30 📜)
+        </button>
+      </div>
+
+      <div id="dynasty-modal-content" style="display:flex; flex-direction:column; gap:16px; max-height:480px; overflow-y:auto; padding-right:6px; text-align:left;">
+        <!-- Dynamically rendered by UIManager: Sovereign, Heirs, Legacy -->
+      </div>
+
+      <div class="modal-actions" style="margin-top:16px;">
+        <button id="btn-dynasty-modal-close" class="modal-btn secondary" data-i18n="btnClose">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 5: Cultural Tier Evolution Celebration Modal -->
+  <div id="tier-evolution-modal" class="modal-overlay hidden">
+    <div class="modal-card" style="width: 540px; border-color: #2ecc71; box-shadow: 0 0 45px rgba(46, 204, 113, 0.4);">
+      <div style="font-size: 2.8rem; margin-bottom: 6px;">🌟</div>
+      <h2 id="evolution-title" style="color: #2ecc71; font-size: 1.45rem; margin-bottom: 4px;">КУЛЬТУРНАЯ ТРАНСФОРМАЦИЯ!</h2>
+      <h3 id="evolution-subtitle" style="color: #f1c40f; margin-bottom: 14px; font-weight: 700; font-size: 1.05rem;">Ваша культура эволюционировала в Вождество!</h3>
+      <div id="evolution-desc" class="modal-desc" style="text-align: left; font-size: 0.88rem; line-height: 1.55;">
+        <!-- Dynamically rendered perks -->
+      </div>
+      <div class="modal-actions" style="margin-top: 18px;">
+        <button id="btn-evolution-continue" class="modal-btn primary" style="padding: 12px; font-size: 1rem;">👑 Во славу нашего народа!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 6: Research Lab & Technology Tree Modal -->
+  <div id="research-modal" class="modal-overlay hidden">
+    <div class="modal-card" style="width: 740px; max-width: 95vw;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:8px;">
+        <h2 style="color:#58a6ff; margin:0;">🔬 Научно-Исследовательская Лаборатория</h2>
+        <div style="font-size:0.95rem; background:rgba(88,166,255,0.15); border:1px solid #58a6ff; border-radius:6px; padding:4px 12px;">
+          Баланс науки: <strong id="research-science-val" style="color:#58a6ff; font-size:1.15rem;">0</strong> 🔬
+        </div>
+      </div>
+      <p class="small-text">Исследуйте ключевые открытия эпох: открывайте новые типы войск, постройки и финальную победу</p>
+
+      <div id="research-tech-tree" class="research-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:12px; max-height:420px; overflow-y:auto; margin:14px 0;">
+        <!-- Rendered dynamically by UIManager -->
+      </div>
+
+      <div class="modal-actions" style="margin-top:12px;">
+        <button id="btn-research-close" class="modal-btn secondary">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 7: Politics, Regimes & Reforms Modal -->
+  <div id="politics-modal" class="modal-overlay hidden">
+    <div class="modal-card" style="width: 680px; max-width: 95vw;">
+      <h2 style="color:#f1c40f;">⚖️ Государственный Строй и Политика</h2>
+      <p class="small-text">Управляйте формой правления и налоговым бременем вашей империи</p>
+
+      <div class="modal-body-scroll">
+        <div style="margin: 14px 0;">
+          <h4 style="color:#c9d1d9; text-align:left; margin-bottom:8px;">🏛️ Политический строй:</h4>
+          <div class="regimes-grid" id="regimes-list" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:10px; text-align:left;">
+            <!-- Dynamically populated or rendered -->
+          </div>
+        </div>
+
+        <div style="margin: 16px 0;">
+          <h4 style="color:#c9d1d9; text-align:left; margin-bottom:8px;">💰 Налоговая политика державы:</h4>
+          <div class="taxes-row" style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button id="btn-tax-low" class="modal-btn secondary tax-option-btn" data-rate="LOW" style="flex:1;">
+              Низкие (20% 💰, +10% Cohesion)
+            </button>
+            <button id="btn-tax-normal" class="modal-btn primary tax-option-btn" data-rate="NORMAL" style="flex:1;">
+              Обычные (100% 💰, баланс)
+            </button>
+            <button id="btn-tax-high" class="modal-btn secondary tax-option-btn" data-rate="HIGH" style="flex:1;">
+              Высокие (+40% 💰, -20% Cohesion)
+            </button>
+          </div>
+        </div>
+
+        <div style="margin: 16px 0;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <h4 style="color:#c9d1d9; margin:0;">📜 Государственные Указы и Эдикты:</h4>
+            <span style="font-size:0.85rem; color:#d7bde2;">Очки Культуры: <strong id="politics-culture-val">0</strong> 📜</span>
+          </div>
+          <div class="edicts-grid" id="edicts-list" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:10px; text-align:left;">
+            <!-- Dynamically populated by UIManager -->
+          </div>
+        </div>
+
+        <!-- EU5: State Laws & Estates Assembly -->
+        <div style="margin: 18px 0; border-top: 1px solid #30363d; padding-top: 14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <h4 style="color:#f1c40f; margin:0;">🏛️ Государственная Ассамблея и Законы (EU5):</h4>
+            <span id="assembly-estates-summary" style="font-size:0.78rem; color:#8b949e;">Сословия: 🌾 Крестьяне | 🔬 Ремесленники | 💰 Купцы</span>
+          </div>
+          <div id="assembly-estates-bar" style="background:rgba(0,0,0,0.3); padding:8px 12px; border-radius:6px; margin-bottom:10px; font-size:0.82rem; display:flex; justify-content:space-around; flex-wrap:wrap; gap:8px; border:1px solid #30363d;">
+            <!-- Dynamically populated Estates Influence & Loyalty -->
+          </div>
+          <div class="laws-grid" id="laws-list" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:10px; text-align:left;">
+            <!-- Dynamically populated EU5 State Laws -->
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions" style="margin-top:16px;">
+        <button id="btn-politics-close" class="modal-btn secondary">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 8: Victory & Game Over Modal -->
+  <div id="victory-modal" class="modal-overlay hidden">
+    <div id="victory-card" class="modal-card" style="width: 580px; max-width: 95vw; border-color:#f1c40f; box-shadow:0 0 50px rgba(241,196,15,0.45);">
+      <div id="victory-icon" style="font-size:3.5rem; margin-bottom:8px;">🏆</div>
+      <h1 id="victory-title" style="color:#f1c40f; font-size:1.8rem; margin:0 0 10px;">ВЕЛИКАЯ ПОБЕДА!</h1>
+      <div id="victory-desc" class="modal-desc" style="font-size:1rem; line-height:1.6; margin-bottom:20px; text-align:center;"></div>
+      <div class="modal-actions" style="justify-content:center; gap:14px; flex-wrap:wrap;">
+        <button id="btn-victory-continue" class="modal-btn primary" data-i18n="btnVictoryContinue">Еще один ход</button>
+        <button id="btn-victory-menu" class="modal-btn secondary" data-i18n="btnVictoryMenu">В главное меню</button>
+        <button id="btn-victory-restart" class="modal-btn secondary" data-i18n="btnVictoryRestart">Новая игра</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 9: Historical Quests & Dilemmas Modal -->
+  <div id="quest-modal" class="modal-overlay hidden">
+    <div class="modal-card quest-card" style="width: 580px; max-width: 95vw; border-color: #f1c40f; box-shadow: 0 0 50px rgba(241, 196, 15, 0.4);">
+      <div id="quest-icon" style="font-size: 3.2rem; text-align: center; margin-bottom: 6px;">📜</div>
+      <h2 id="quest-title" style="color: #f1c40f; text-align: center; margin: 0 0 10px; font-size: 1.55rem; letter-spacing: 0.5px;">Историческая Дилемма</h2>
+      <p id="quest-desc" class="modal-desc" style="font-size: 0.96rem; line-height: 1.6; margin-bottom: 20px; text-align: justify; color: #e6edf3; background: rgba(0,0,0,0.35); padding: 14px; border-radius: 6px; border-left: 3px solid #f1c40f;"></p>
+      <div id="quest-choices" style="display: flex; flex-direction: column; gap: 12px;"></div>
+    </div>
+  </div>
+
+  <!-- Modal 10: Battle Statistics Modal -->
+  <div id="battle-modal" class="modal-overlay hidden">
+    <div class="modal-card" style="width: 540px; max-width: 95vw; border-color: #e74c3c; box-shadow: 0 0 40px rgba(231, 76, 60, 0.4);">
+      <div id="battle-modal-icon" style="font-size: 3rem; text-align: center; margin-bottom: 4px;">⚔️</div>
+      <h2 id="battle-modal-title" style="color: #f1c40f; text-align: center; margin: 0 0 8px; font-size: 1.5rem;">ИТОГИ СРАЖЕНИЯ</h2>
+      <div id="battle-modal-summary" style="font-size: 0.95rem; text-align: center; margin-bottom: 12px; color: #ecf0f1; font-weight: 600;"></div>
+      <div id="battle-modal-stats" style="background: rgba(0,0,0,0.4); padding: 12px; border-radius: 8px; border: 1px solid #30363d; font-size: 0.85rem; line-height: 1.6; margin-bottom: 16px;">
+        <!-- Battle factors injected dynamically -->
+      </div>
+      <div class="modal-actions" style="justify-content: center;">
+        <button id="btn-battle-modal-close" class="modal-btn primary" style="min-width: 140px;">Принять</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 11: Esc Pause Menu Modal -->
+  <div id="pause-menu-overlay" class="modal-overlay hidden">
+    <div id="pause-menu-modal" class="modal-card pause-card" style="width: 440px; max-width: 92vw; text-align: center; border-color: #f1c40f; box-shadow: 0 0 35px rgba(241, 196, 15, 0.35);">
+      <div style="font-size: 2.8rem; margin-bottom: 6px;">⏸️</div>
+      <h2 id="pause-title" style="color: #f1c40f; margin: 0 0 8px; font-size: 1.6rem;" data-i18n="pauseMenuTitle">Пауза</h2>
+      <p id="pause-desc" style="color: #e6edf3; font-size: 1rem; margin-bottom: 18px; line-height: 1.5;" data-i18n="pauseMenuPrompt">Меню паузы</p>
+      <div style="margin-bottom: 18px;">
+        <button id="btn-pause-lang" class="modal-btn secondary" style="display: inline-flex; align-items: center; gap: 8px; font-size: 0.88rem; padding: 6px 14px; cursor:pointer;" title="Сменить язык / Switch Language">🌐 RU</button>
+      </div>
+      <div class="modal-actions" style="display: flex; flex-direction: column; gap: 10px; width: 100%;">
+        <button id="btn-pause-resume" class="modal-btn primary" style="width: 100%; min-height: 44px;" data-i18n="pauseMenuResume">Продолжить игру</button>
+        <button id="btn-pause-settings" class="modal-btn secondary" style="width: 100%; min-height: 44px;" data-i18n="pauseMenuSettings">Настройки графики</button>
+        <button id="btn-pause-exit" class="modal-btn danger" style="width: 100%; min-height: 44px;" data-i18n="pauseMenuExit">В главное меню</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 12: Settings & Graphics Quality -->
+  <div id="settings-modal" class="modal-overlay hidden">
+    <div class="modal-card settings-card" style="width: 520px; max-width: 92vw; text-align: center; border-color: #58a6ff; box-shadow: 0 0 40px rgba(88, 166, 255, 0.35);">
+      <div style="font-size: 2.8rem; margin-bottom: 6px;">⚙️</div>
+      <h2 id="settings-title" style="color: #58a6ff; margin: 0 0 8px; font-size: 1.6rem;" data-i18n="settingsTitle">Настройки графики и игры</h2>
+      <p id="settings-desc" style="color: #8b949e; font-size: 0.92rem; margin-bottom: 20px; line-height: 1.5;" data-i18n="settingsDesc">Настройте визуальные эффекты под производительность вашего устройства</p>
+
+      <div class="settings-section" style="margin-bottom: 20px; text-align: left; background: rgba(0,0,0,0.35); padding: 16px; border-radius: 8px; border: 1px solid #30363d;">
+        <h4 style="color: #f1c40f; margin: 0 0 10px; font-size: 1rem;" data-i18n="graphicsQualityLabel">Качество графики:</h4>
+        <div class="graphics-quality-options" style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button id="btn-quality-low" class="modal-btn secondary quality-btn" data-quality="LOW" style="flex: 1; min-width: 120px; text-align: center;">
+            <div style="font-weight: 700;" data-i18n="qualityLowTitle">⚡ LOW</div>
+            <div style="font-size: 0.75rem; color: #8b949e;" data-i18n="qualityLowDesc">60 FPS • Без теней и рек</div>
+          </button>
+          <button id="btn-quality-med" class="modal-btn secondary quality-btn" data-quality="MEDIUM" style="flex: 1; min-width: 120px; text-align: center;">
+            <div style="font-weight: 700;" data-i18n="qualityMedTitle">⚖️ MEDIUM</div>
+            <div style="font-size: 0.75rem; color: #8b949e;" data-i18n="qualityMedDesc">Баланс • Биомы и караваны</div>
+          </button>
+          <button id="btn-quality-high" class="modal-btn primary quality-btn active" data-quality="HIGH" style="flex: 1; min-width: 120px; text-align: center;">
+            <div style="font-weight: 700;" data-i18n="qualityHighTitle">🌟 HIGH (AAA)</div>
+            <div style="font-size: 0.75rem; color: #8b949e;" data-i18n="qualityHighDesc">Полные шейдеры тумана и рек</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="settings-section" style="margin-bottom: 20px; text-align: left; background: rgba(0,0,0,0.35); padding: 16px; border-radius: 8px; border: 1px solid #30363d;">
+        <h4 style="color: #f1c40f; margin: 0 0 10px; font-size: 1rem;" data-i18n="languageSettingsLabel">Язык интерфейса:</h4>
+        <div style="display: flex; gap: 12px; align-items: center;">
+          <button id="btn-settings-lang-ru" class="modal-btn secondary lang-choice-btn" data-lang="ru">🇷🇺 Русский</button>
+          <button id="btn-settings-lang-en" class="modal-btn secondary lang-choice-btn" data-lang="en">🇬🇧 English</button>
+        </div>
+      </div>
+
+      <div class="settings-section" style="margin-bottom: 20px; text-align: left; background: rgba(0,0,0,0.35); padding: 16px; border-radius: 8px; border: 1px solid #30363d;">
+        <h4 style="color: #f1c40f; margin: 0 0 10px; font-size: 1rem;" data-i18n="audioSettingsLabel">Звук и Аудиоэффекты:</h4>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <label for="audio-volume-slider" style="color: #c9d1d9; font-size: 0.9rem;" data-i18n="audioVolumeLabel">Громкость звука:</label>
+            <span id="audio-volume-val" style="color: #58a6ff; font-weight: bold; font-size: 0.9rem;">70%</span>
+          </div>
+          <input type="range" id="audio-volume-slider" min="0" max="100" value="70" style="width: 100%; accent-color: #58a6ff; cursor: pointer;">
+          <div style="display: flex; gap: 10px; margin-top: 4px;">
+            <button id="btn-audio-mute" class="modal-btn secondary" style="flex: 1;" data-i18n="btnAudioMute">🔊 Звук: Вкл</button>
+            <button id="btn-audio-test" class="modal-btn secondary" style="flex: 1;" data-i18n="btnAudioTest">🎵 Проверить звук</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions" style="justify-content: center; gap: 14px;">
+        <button id="btn-settings-close" class="modal-btn primary" style="min-width: 140px;" data-i18n="btnSettingsClose">Сохранить и закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 13: Main Menu Launcher Tutorial Encyclopedia Modal -->
+  <div id="tutorial-modal" class="modal-overlay hidden">
+    <div class="modal-card" style="width: 760px; max-width: 95vw;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:1px solid #30363d; padding-bottom:8px;">
+        <h2 style="color:#f1c40f; margin:0; font-size:1.35rem; display:flex; align-items:center; gap:8px;">
+          <span>📚</span> <span data-i18n="tutorialModalTitle">Руководство и Энциклопедия Механик</span>
+        </h2>
+        <button id="btn-tutorial-header-close" class="annex-close" style="font-size:1.2rem;" title="Закрыть">✕</button>
+      </div>
+      <p class="small-text" style="color:#8b949e; margin-bottom:14px; text-align:left;" data-i18n="tutorialModalSubtitle">
+        Полный свод правил древней стратегии: от сословий и снабжения до плацдармов и вассалов
+      </p>
+
+      <div class="tutorial-tabs" style="display:flex; gap:8px; margin-bottom:12px; border-bottom:1px solid #30363d; padding-bottom:8px; overflow-x:auto;">
+        <button class="tutorial-tab-btn active" data-tab="estates">👥 Сословия и POPs</button>
+        <button class="tutorial-tab-btn" data-tab="logistics">📦 Снабжение</button>
+        <button class="tutorial-tab-btn" data-tab="beachheads">⛵ Десант и Плацдармы</button>
+        <button class="tutorial-tab-btn" data-tab="vassals">👑 Вассалы</button>
+        <button class="tutorial-tab-btn" data-tab="assembly">⚖️ Ассамблея и Законы</button>
+      </div>
+
+      <div id="tutorial-content-area" class="tutorial-scroll-body" style="max-height:440px; overflow-y:auto; text-align:left; background:rgba(0,0,0,0.35); border-radius:8px; padding:16px; border:1px solid #30363d; line-height:1.6;">
+        <!-- Dynamically rendered by UIManager -->
+      </div>
+
+      <div class="modal-actions" style="margin-top:16px; justify-content:center;">
+        <button id="btn-tutorial-close" class="modal-btn primary" style="min-width:160px;" data-i18n="tutorialCloseBtn">Закрыть Руководство</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 14: Interactive Royal Advisor Pop-up (Turn 1 Onboarding) -->
+  <div id="advisor-modal" class="modal-overlay hidden">
+    <div class="modal-card advisor-card" style="width: 660px; max-width: 95vw; border-color: #f1c40f; box-shadow: 0 0 50px rgba(241, 196, 15, 0.4);">
+      <div class="advisor-header" style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #30363d; padding-bottom:10px; margin-bottom:12px;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="advisor-avatar" style="font-size:2.6rem; background:rgba(241,196,15,0.15); width:56px; height:56px; display:flex; align-items:center; justify-content:center; border-radius:50%; border:2px solid #f1c40f;">🧙‍♂️</div>
+          <div style="text-align:left;">
+            <h2 id="advisor-title" style="color:#f1c40f; margin:0; font-size:1.35rem;" data-i18n="advisorModalTitle">Советник Царя</h2>
+            <div id="advisor-subtitle" style="font-size:0.8rem; color:#8b949e;" data-i18n="advisorModalSubtitle">Наставление верховного визиря в первый год вашего правления</div>
+          </div>
+        </div>
+        <button id="btn-advisor-skip" class="modal-btn secondary" style="font-size:0.78rem; padding:4px 10px;" data-i18n="advisorSkipBtn">Пропустить</button>
+      </div>
+
+      <!-- Slide Indicator Dots -->
+      <div class="advisor-dots-row" style="display:flex; justify-content:center; gap:8px; margin-bottom:12px;">
+        <span class="advisor-dot active" data-slide="0"></span>
+        <span class="advisor-dot" data-slide="1"></span>
+        <span class="advisor-dot" data-slide="2"></span>
+      </div>
+
+      <!-- Advisor Speech / Slide Content Box -->
+      <div id="advisor-slide-content" class="advisor-speech-bubble" style="background:rgba(0,0,0,0.4); border:1px solid rgba(241,196,15,0.4); border-radius:8px; padding:16px; text-align:left; min-height:220px; line-height:1.6; margin-bottom:16px;">
+        <!-- Dynamically rendered based on active slide -->
+      </div>
+
+      <!-- Actions / Navigation Buttons -->
+      <div class="modal-actions" style="display:flex; justify-content:space-between; align-items:center;">
+        <button id="btn-advisor-prev" class="modal-btn secondary" style="min-width:110px;" data-i18n="advisorPrevBtn">◀ Назад</button>
+        <span id="advisor-step-text" style="color:#8b949e; font-size:0.85rem; font-weight:600;">1 / 3</span>
+        <button id="btn-advisor-next" class="modal-btn primary" style="min-width:130px;" data-i18n="advisorNextBtn">Далее ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating UI: Click-to-Annex Context Menu (at cursor position) -->
+  <div id="floating-annex-menu" class="floating-annex-menu hidden">
+    <div class="annex-header">
+      <span class="annex-icon">🏛️</span>
+      <span id="annex-province-name" class="annex-title">Провинция</span>
+      <button id="btn-annex-close" class="annex-close" title="Закрыть">✕</button>
+    </div>
+    <div id="annex-info-text" class="annex-info">Плодородие: 4 🌾 | Степь</div>
+    <div class="annex-actions">
+      <button id="btn-annex-instant" class="annex-btn primary">
+        ✅ Присоединить регион <span id="annex-cost-badge" class="cost-badge">(🌾 35 | 📜 25)</span>
+      </button>
+      <button id="btn-annex-outpost" class="annex-btn secondary hidden">
+        ⛺ Построить аванпост <span class="cost-badge">(💰 25)</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Floating UI: Canvas Hover Tooltip -->
+  <div id="province-tooltip" class="province-tooltip hidden"></div>
+
+  <!-- Floating UI: Contextual Info Badge Tooltip (non-blocking) -->
+  <div id="floating-tooltip" class="floating-tooltip hidden"></div>
+
+
+<!-- Knice Studios GameHub Return Link -->
+<style>
+  .ks-hub-return{position:fixed;bottom:10px;left:10px;z-index:2147483000;display:inline-flex;align-items:center;gap:4px;padding:4px 6px 4px 10px;border-radius:999px;background:rgba(11,15,25,0.78);border:1px solid rgba(255,255,255,0.16);color:#e2e8f0;font:600 11px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;opacity:0.55;transition:opacity .15s ease,border-color .15s ease;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(0,0,0,0.35);}
+  .ks-hub-return:hover,.ks-hub-return:focus-within{opacity:1;border-color:rgba(56,189,248,0.55);}
+  .ks-hub-return a{color:#e2e8f0;text-decoration:none;white-space:nowrap;}
+  .ks-hub-return a:hover,.ks-hub-return a:focus-visible{color:#38bdf8;outline:none;}
+  .ks-hub-return button{background:none;border:none;color:#94a3b8;font:700 12px/1 sans-serif;cursor:pointer;padding:0 3px;margin-left:2px;}
+  .ks-hub-return button:hover{color:#ffffff;}
+</style>
+<div class="ks-hub-return" role="navigation" aria-label="GameHub navigation">
+  <a href="../" title="Back to Knice Studios GameHub">← GameHub</a>
+  <button type="button" aria-label="Hide GameHub link" title="Hide" onclick="this.parentElement.remove()">×</button>
+</div>
+</body>
+</html>

@@ -6421,7 +6421,7 @@ color: var(--text-muted);
                 <span class="passport-stat-lbl" id="telEnginesLbl">Mounted Games</span>
               </div>
               <div class="passport-stat-box">
-                <span class="passport-stat-num" id="telBuildsCount" style="color:#38bdf8">110</span>
+                <span class="passport-stat-num" id="telBuildsCount" style="color:#38bdf8">116</span>
                 <span class="passport-stat-lbl" id="telBuildsLbl">Playable Builds</span>
               </div>
               <div class="passport-stat-box">
@@ -7192,7 +7192,7 @@ color: var(--text-muted);
         badge: 'v4.1 FINAL MASTER',
         desc: 'Military 2D action: battles for 5 heights, tank combat, artillery support, class selection, and tactical RTS controls.',
         synopsis: 'Lead infantry detachments and heavy armored tank columns through intense frontline skirmishes. Conquer 5 entrenched tactical hilltops, coordinate off-map artillery barrages, deploy specialized weapon classes, and issue direct micro-orders in an authentic side-scrolling theater of war.',
-        tags: ['Shooter', 'Tanks', 'Artillery', '2D Battlefield', '24 Versions'],
+        tags: ['Shooter', 'Tanks', 'Artillery', '2D Battlefield', '29 Versions'],
         requiresLandscape: true,
         techInfo: {
           engine: 'Canvas 2D Physics Vector Pipeline',
@@ -7248,7 +7248,9 @@ color: var(--text-muted);
           { url: './frontline-1944/warfront_1_1.html', label: '1.1.0', category: 'archive' },
           { url: './frontline-1944/warfront_1_0.html', label: '1.0.0 (World Map & Woods)', category: 'archive' },
           { url: './frontline-1944/warfront_0_1.html', label: '0.1.0 (Basic Infantry Action)', category: 'archive' },
-          { url: './frontline-1944/warfront_prototype.html', label: 'Prototype (Auto-battler)', category: 'archive' }
+          { url: './frontline-1944/warfront_prototype.html', label: 'Prototype (Auto-battler)', category: 'archive' },
+          { url: './frontline-1944/warfront_mobile_v2.html', label: 'Mobile Edition v2 (Tactical RTS Update)', category: 'archive', badge: 'Mobile' },
+          { url: './frontline-1944/warfront_mobile_v1.html', label: 'Mobile Edition v1 (Early Touch Port)', category: 'archive', badge: 'Mobile' }
         ]
       },
       {
@@ -7262,15 +7264,15 @@ color: var(--text-muted);
         accentColor: '#4ade80',
         accentRgb: '74, 222, 128',
         bgGradient: 'radial-gradient(ellipse at 74% 28%, rgba(74, 222, 128, 0.24) 0%, rgba(161, 130, 56, 0.16) 46%, #060b07 86%)',
-        badge: 'v2.2 6 MAPS • SHOVEL • 3D',
-        desc: 'Three.js r128 3D WW2 FPS with 6 biome maps, live trench digging, crouch/prone, Enlisted-style 4-soldier AI squad switching, tanks, turrets, 4 radio call-ins, weather & factions, and PeerJS P2P 1v1.',
+        badge: 'v2.3 PBR • DECALS • 3D',
+        desc: 'Three.js r128 3D WW2 FPS with procedural PBR textures, bloom, bullet decals & live craters, 6 biome maps, trench digging, Enlisted-style 4-soldier AI squad switching, tanks, turrets, radio call-ins, weather/factions & PeerJS P2P 1v1.',
         synopsis: 'Drop onto six low-poly WW2 battlefields—Sawmill, Trench Line, Hill 104, Deep Forest, Desert, and Mountains—in full 3D first-person combat powered by Three.js r128. Lead a 4-soldier AI squad with instant Enlisted-style switching, crew heavy/scout tanks and emplaced turrets, call artillery and smoke via radio binoculars, upgrade your Armory, and battle online in PeerJS P2P 1v1.',
         synopsisRu: 'Сражайтесь на шести трёхмерных полях боя Второй мировой — Лесопилка, Линия окопов, Высота 104, Густой лес, Пустыня и Горы — на движке Three.js r128. Управляйте отрядом из 4 бойцов с мгновенным переключением в стиле Enlisted, садитесь в танки и турели, вызывайте арту и дым через бинокль, прокачивайте арсенал и играйте 1 на 1 по P2P (PeerJS).',
         tags: ['Three.js 3D', '6 Maps', 'FPS + Squads', 'Tanks', 'P2P 1v1', 'EN / RU'],
         requiresLandscape: true,
         techInfo: {
           engine: 'Three.js r128 WebGL 3D FPS',
-          releaseState: 'Release v2.2',
+          releaseState: 'Release v2.3',
           developer: 'Knice Tactical Labs',
           input: 'Keyboard, Mouse & Touch'
         },
@@ -7305,12 +7307,13 @@ color: var(--text-muted);
           <line x1="242" y1="46" x2="242" y2="102" stroke="rgba(245,205,121,0.55)" stroke-width="0.9"/>
           <circle cx="242" cy="74" r="3" fill="#f5cd79"/>
           <rect x="178" y="11" width="130" height="18" rx="4" fill="rgba(74,222,128,0.18)" stroke="rgba(74,222,128,0.5)" stroke-width="0.8"/>
-          <text x="187" y="23" fill="#dcfce7" font-family="monospace" font-size="8.6" font-weight="bold">SPEARHEAD 3D v2.2</text>
+          <text x="187" y="23" fill="#dcfce7" font-family="monospace" font-size="8.6" font-weight="bold">SPEARHEAD 3D v2.3</text>
         </svg>`,
         defaultUrl: './frontline-spearhead/',
-        defaultTitle: 'Frontline 1944: Spearhead (3D FPS)',
+        defaultTitle: 'Frontline 1944: Spearhead (v2.3 3D FPS)',
         versions: [
-          { url: './frontline-spearhead/', label: '2.2.0 (6 Maps, Shovel Digging, Prone, Airstrike/Paradrop & PeerJS P2P)', category: 'latest', badge: 'Active Master' },
+          { url: './frontline-spearhead/', label: '2.3.0 (Procedural PBR, Bloom, Bullet Decals, Craters, Ammo Reserves & Friendly Fire)', category: 'latest', badge: 'Active Master' },
+          { url: './frontline-spearhead/spearhead_2_2.html', label: '2.2.0 (6 Maps, Shovel Digging, Prone, Airstrike/Paradrop & PeerJS P2P)', category: 'archive', badge: 'Stable' },
           { url: './frontline-spearhead/spearhead_2_1.html', label: '2.1.0 (Deep Forest, Desert & Mountains Biomes + PeerJS P2P)', category: 'archive', badge: 'Stable' },
           { url: './frontline-spearhead/spearhead_2_0.html', label: '2.0.0 (Initial Complete 3D FPS, 4-Soldier Squads & PeerJS P2P)', category: 'archive', badge: 'Stable' }
         ]
@@ -7376,7 +7379,8 @@ color: var(--text-muted);
         defaultUrl: './fracture-of-empires/',
         defaultTitle: 'Fracture of Empires (Final Master)',
         versions: [
-          { url: './fracture-of-empires/', label: 'Final Master (The Great Finish — Complete 6-Tier Build)', category: 'latest', badge: 'Active Master' }
+          { url: './fracture-of-empires/', label: 'Final Master (The Great Finish — Complete 6-Tier Build)', category: 'latest', badge: 'Active Master' },
+          { url: './fracture-of-empires/fracture_pre_p2p.html', label: 'Pre-P2P Final Master (Single-Player 6-Tier Build)', category: 'archive', badge: 'Stable' }
         ]
       },
       {
@@ -7578,7 +7582,7 @@ color: var(--text-muted);
         badge: 'v3.0 DEFINITIVE',
         desc: 'Microcosm evolutionary simulator: procedural skeleton, organic skin, mutations, and titan ascension phases.',
         synopsis: 'Cultivate and evolve primordial cellular organisms through a hazardous microbial ecosystem. Engineer procedural skeletal anatomy, synthesize bioluminescent skins, devour competing microorganisms, and guide mutations to ascend into a dominant titan apex predator.',
-        tags: ['Evolution', 'Cellular Sandbox', 'Procedural Mesh', 'Genetic Mutation', '6 Builds'],
+        tags: ['Evolution', 'Cellular Sandbox', 'Procedural Mesh', 'Genetic Mutation', '8 Builds'],
         requiresLandscape: false,
         techInfo: {
           engine: 'Verlet Physics & Procedural Skin Mesh',
@@ -7615,7 +7619,8 @@ color: var(--text-muted);
           { url: './mega-evolution-spore/customevolution_1_1.html', label: '1.1.0 (Organic Skin Mesh)', category: 'archive' },
           { url: './mega-evolution-spore/customevolution_1_0.html', label: '1.0.0 (Procedural Skeleton)', category: 'archive' },
           { url: './mega-evolution-spore/customevolution_0_2.html', label: '0.2.0 (Mutation Matrix)', category: 'archive' },
-          { url: './mega-evolution-spore/customevolution_0_1.html', label: '0.1.0 (Primordial Soup Base)', category: 'archive' }
+          { url: './mega-evolution-spore/customevolution_0_1.html', label: '0.1.0 (Primordial Soup Base)', category: 'archive' },
+          { url: './mega-evolution-spore/kletka_mobile.html', label: 'Mobile Edition (Kletka Touch Port)', category: 'archive', badge: 'Mobile' }
         ]
       },
       {
@@ -7675,7 +7680,8 @@ color: var(--text-muted);
           { url: './ideal-flight-simulator-3d/flightsim_1_3.html', label: '1.3.0 (Stall Physics)', category: 'archive' },
           { url: './ideal-flight-simulator-3d/flightsim_1_2.html', label: '1.2.0 (Dual Cam)', category: 'archive' },
           { url: './ideal-flight-simulator-3d/flightsim_1_1.html', label: '1.1.0 (Flight Surfaces)', category: 'archive' },
-          { url: './ideal-flight-simulator-3d/flightsim_1_0.html', label: '1.0.0 (First Release)', category: 'archive' }
+          { url: './ideal-flight-simulator-3d/flightsim_1_0.html', label: '1.0.0 (First Release)', category: 'archive' },
+          { url: './ideal-flight-simulator-3d/flightsim_mobile.html', label: 'Mobile Edition (Touch Flight Controls)', category: 'archive', badge: 'Mobile' }
         ]
       },
       {
