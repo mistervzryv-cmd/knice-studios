@@ -4504,6 +4504,16 @@
         }
       });
 
+      window.addEventListener('storage', e => {
+        if (!e || e.key !== 'frontline_lang') return;
+        try {
+          const lang = e.newValue === 'ru' ? 'ru' : (e.newValue === 'en' ? 'en' : null);
+          if (lang) {
+            document.documentElement.dataset.hubLang = lang;
+          }
+        } catch (_) {}
+      });
+
       window.getKniceAIGameContext = function () {
         try {
           const sh = getShift();

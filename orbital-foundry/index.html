@@ -5287,6 +5287,30 @@ window.addEventListener('resize', () => {
 /* ============================================================================
    17. BOOT & MAIN ANIMATION LOOP
    ============================================================================ */
+window.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'KNICE_SET_MUTED') {
+    const nextMuted = !!e.data.muted;
+    audio.setMuted(nextMuted);
+    saveMgr.data.muted = nextMuted;
+    saveMgr.save();
+    updateAudioLabels();
+  }
+});
+
+window.getKniceAIGameContext = function () {
+  try {
+    const missionLabel = state.mission ? `M${state.mission.code}:${state.mission.name}` : 'none';
+    const cargo = state.carried && state.carried.spec ? state.carried.spec.label : 'none';
+    const fuelPct = Math.round((state.fuel / (state.fuelMax || 100)) * 100);
+    const hullPct = Math.round(state.hull);
+    const spd = state.tugVel ? state.tugVel.length().toFixed(2) : '0.00';
+    const wasmActive = !!(wasmKernel && wasmKernel.active);
+    return `OrbitalFoundry(${state.mode}) ${missionLabel} | Cargo:${cargo} | Fuel:${fuelPct}% Hull:${hullPct}% Spd:${spd}m/s | SAS:${state.sas ? 'ON' : 'OFF'} Cam:${state.camMode} WASM:${wasmActive}`.slice(0, 349);
+  } catch (_) {
+    return '';
+  }
+};
+
 updateAudioLabels();
 renderMissionSelect();
 buildTitleDiorama();

@@ -4048,9 +4048,23 @@
     Input.keys.add(k);
   });
   window.addEventListener('keyup', (e) => Input.keys.delete(e.code));
-  window.addEventListener('blur', () => { Input.keys.clear(); resetTouchInput(); });
+  function handleFocusLoss() {
+    Input.keys.clear();
+    Input.throtRepeat = 0;
+    resetTouchInput();
+    AudioEngine.updateAmbient(false, 0, false);
+    AudioEngine.setMuted(true);
+  }
+  window.addEventListener('blur', handleFocusLoss);
+  window.addEventListener('focus', () => {
+    if (!document.hidden) AudioEngine.setMuted(SaveManager.data.muted);
+  });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { Input.keys.clear(); resetTouchInput(); }
+    if (document.hidden) {
+      handleFocusLoss();
+    } else {
+      AudioEngine.setMuted(SaveManager.data.muted);
+    }
   });
 
   // Menu buttons
