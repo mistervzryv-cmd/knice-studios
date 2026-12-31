@@ -1,7 +1,6 @@
-const CACHE_NAME = 'knice-gamehub-shell-v1';
+const CACHE_NAME = 'knice-gamehub-shell-v2';
 const SHELL_ASSETS = [
   './manifest.json',
-  './icon-192.png',
   './icon-512.png'
 ];
 
