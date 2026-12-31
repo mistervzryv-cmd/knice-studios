@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Frontline 1944: Spearhead</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23121a14'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23f0c05a' stroke-width='2.5'/%3E%3Cpath d='M16 4v6M16 22v6M4 16h6M22 16h6' stroke='%23f0c05a' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%23ef4444'/%3E%3C/svg%3E" />
   <style>
     :root {
       --bg-dark: #0b100c;
@@ -9113,14 +9114,45 @@ window.getKniceAIGameContext = function () {
 // 19. 3D HOST-AUTHORITATIVE P2P 1v1 MULTIPLAYER (PeerJS WebRTC)
 // =========================================================================
 const P2P_CLASSES = ['assault', 'gunner', 'sniper'];
+const P2P_ICE_CONFIG = {
+  config: {
+    iceCandidatePoolSize: 2,
+    iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' },
+      { urls: 'stun:stun.cloudflare.com:3478' },
+      { urls: 'stun:openrelay.metered.ca:80' },
+      { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
+      { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
+      { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }
+    ]
+  }
+};
 const FL_P2P = {
   peer: null, role: null, roomCode: null, conn: null, guestTeam: 2,
+  peerOpen: false, closing: false, joinTimer: null, reconnT: null,
   guestInput: { fwd: 0, right: 0, yaw: Math.PI / 2, pitch: 0, crouch: false, sprint: false, fire: false, ads: false, reload: false, grenade: false, slot: 1, jump: false },
   guestPendingGr: false, guestPendingRl: false,
   guestRespawnT: 0, lastSnapTs: 0, lastInpTs: 0, latestSnap: null,
   guestMirrors: { soldiers: [], tanks: [], turrets: [], projs: [] },
   guestEyeH: EYE_H, guestJumpVy: 0, guestLastExpLen: 0, guestAmmo: 32, guestMaxAmmo: 32, guestHp: 140, guestMaxHp: 140, guestReloadT: 0, guestFireCd: 0,
 
+  errDesc(err, raw) {
+    const t = (err && err.type) || '';
+    const m = (err && err.message) ? ` (${err.message})` : '';
+    if (t === 'peer-unavailable') return `Room ${raw || ''} not found — host tab may be closed, dropped, or code mistyped.`;
+    if (t === 'network') return `Signaling server (0.peerjs.com) unreachable — check firewall, VPN, or ad-blocker.`;
+    if (t === 'server-error') return `PeerJS signaling server error — retry in a moment.${m}`;
+    if (t === 'socket-error' || t === 'socket-closed') return `Signaling WebSocket dropped — reconnecting...`;
+    if (t === 'webrtc') return `WebRTC failed — strict NAT/firewall blocked direct UDP and TURN relay.`;
+    if (t === 'unavailable-id') return `Room code already active — click HOST again for a fresh code.`;
+    if (t === 'browser-incompatible') return `This browser does not support WebRTC P2P.`;
+    return `P2P error [${t || 'unknown'}]${m}`;
+  },
+  clearTimers() {
+    if (this.joinTimer) { clearTimeout(this.joinTimer); this.joinTimer = null; }
+    if (this.reconnT) { clearTimeout(this.reconnT); this.reconnT = null; }
+  },
   genCode() {
     const ch = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     let s = 'FL44-';
@@ -9142,15 +9174,19 @@ const FL_P2P = {
       return;
     }
     pill.classList.add('visible');
-    copy.style.display = 'inline-block'; leave.style.display = 'inline-block';
+    copy.style.display = ((this.role === 'host' && this.peerOpen) || (this.conn && this.conn.open)) ? 'inline-block' : 'none';
+    leave.style.display = 'inline-block';
     const isCoopAlly = (this.role === 'guest' && P2PExt.coop);
     const badge = this.role === 'host' ? (P2PExt.coop ? '🔵 HOST CO-OP ' : '🔵 HOST ') : (isCoopAlly ? '🔵 ALLY CO-OP ' : '🔴 GUEST ');
-    pt.textContent = badge + this.roomCode + (this.conn && this.conn.open ? ' • LINKED' : ' • WAIT');
+    const stateTag = (this.conn && this.conn.open) ? ' • LINKED' : (this.role === 'host' && !this.peerOpen ? ' • OPENING' : ' • WAIT');
+    pt.textContent = badge + this.roomCode + stateTag;
     if (st && !msg) {
       st.textContent = this.role === 'host'
-        ? (`Hosting ${this.roomCode}` + (P2PExt.coop
-          ? (this.conn && this.conn.open ? ' • Co-op Ally (Blue Team 1) linked!' : ' • Waiting for Co-op Ally...')
-          : (this.conn && this.conn.open ? ' • Red Commander linked!' : ' • Waiting for Red Commander...')))
+        ? (!this.peerOpen
+          ? `Registering ${this.roomCode} on signaling server...`
+          : (`Hosting ${this.roomCode}` + (P2PExt.coop
+            ? (this.conn && this.conn.open ? ' • Co-op Ally (Blue Team 1) linked!' : ' • Ready! Share link & keep this tab open.')
+            : (this.conn && this.conn.open ? ' • Red Commander linked!' : ' • Ready! Share link & keep this tab open.'))))
         : (isCoopAlly
           ? (`Joined ${this.roomCode} • Co-op Ally (Blue Team 1)`)
           : (`Joined ${this.roomCode} • Controlling Red Commander (Team 2)`));
@@ -9193,16 +9229,17 @@ const FL_P2P = {
     if (this.guestFireCd > 0) this.guestFireCd -= dt;
     if (this.guestReloadT > 0) { this.guestReloadT -= dt; if (this.guestReloadT <= 0) { s.ammo = s.maxAmmo; } }
     if (inp.reload && this.guestReloadT <= 0 && s.ammo < s.maxAmmo) { this.guestReloadT = 1.4; inp.reload = false; }
+    const gTeam = s.team || (P2PExt.coop ? 1 : 2);
     if (inp.grenade && this.conn) {
       inp.grenade = false;
       const cp = Math.cos(inp.pitch);
-      firePhysicalShell(s.x, s.y + 1.45, s.z, -Math.sin(inp.yaw) * cp, Math.sin(inp.pitch) + 0.3, -Math.cos(inp.yaw) * cp, 18, 2, 'grenade', false, 165);
+      firePhysicalShell(s.x, s.y + 1.45, s.z, -Math.sin(inp.yaw) * cp, Math.sin(inp.pitch) + 0.3, -Math.cos(inp.yaw) * cp, 18, gTeam, 'grenade', false, 165);
     }
     if (inp.fire && this.guestReloadT <= 0 && this.guestFireCd <= 0 && s.ammo > 0) {
       s.ammo--; this.guestFireCd = inp.slot === 2 ? 0.22 : 0.11;
       const cp = Math.cos(inp.pitch);
       const dx = -Math.sin(inp.yaw) * cp, dy = Math.sin(inp.pitch), dz = -Math.cos(inp.yaw) * cp;
-      fireHitscanBullet(s.x, s.y + (inp.crouch ? 1.0 : 1.5), s.z, dx, dy, dz, 2, inp.slot === 2 ? 28 : 22, false, false);
+      fireHitscanBullet(s.x, s.y + (inp.crouch ? 1.0 : 1.5), s.z, dx, dy, dz, gTeam, inp.slot === 2 ? 28 : 22, false, false);
       s.flash.visible = true; s.flashT = 0.05;
     }
     if (s.flashT > 0) { s.flashT -= dt; if (s.flashT <= 0) s.flash.visible = false; }
@@ -9210,15 +9247,30 @@ const FL_P2P = {
   host() {
     if (typeof window.Peer !== 'function') { this.renderUI('PeerJS unavailable (offline/CDN blocked).'); return; }
     this.disconnect(true);
-    this.role = 'host'; this.roomCode = this.genCode();
+    this.closing = false;
+    this.role = 'host'; this.roomCode = this.genCode(); this.peerOpen = false;
+    this.guestTeam = P2PExt.coop ? 1 : 2;
     document.getElementById('fl-p2p-code').value = this.roomCode;
     this.renderUI(`Opening room ${this.roomCode}...`);
-    this.peer = new window.Peer('spearhead-' + this.roomCode.toLowerCase());
-    this.peer.on('open', () => {
+    const peer = new window.Peer('spearhead-' + this.roomCode.toLowerCase(), P2P_ICE_CONFIG);
+    this.peer = peer;
+    peer.on('open', () => {
+      if (this.peer !== peer) return;
+      this.peerOpen = true;
       try { window.history.replaceState(null, '', '#room=' + this.roomCode); } catch (_) {}
       this.renderUI();
     });
-    this.peer.on('connection', conn => {
+    peer.on('disconnected', () => {
+      if (this.closing || this.peer !== peer || peer.destroyed) return;
+      this.peerOpen = false;
+      this.renderUI('Signaling server dropped — reconnecting...');
+      this.reconnT = setTimeout(() => {
+        if (!this.closing && this.peer === peer && !peer.destroyed && peer.disconnected) {
+          try { peer.reconnect(); } catch (_) {}
+        }
+      }, 1500);
+    });
+    peer.on('connection', conn => {
       this.conn = conn;
       conn.on('open', () => {
         if (gameState !== 'playing') startMatch();
@@ -9252,23 +9304,54 @@ const FL_P2P = {
           });
         }
       });
-      conn.on('close', () => { this.conn = null; this.renderUI('Red Commander disconnected.'); });
+      conn.on('error', err => { this.renderUI('Connection error: ' + this.errDesc(err, this.roomCode)); });
+      conn.on('close', () => { this.conn = null; this.renderUI(P2PExt.coop ? 'Co-op Ally disconnected.' : 'Red Commander disconnected.'); });
     });
-    this.peer.on('error', () => this.renderUI('PeerJS error. Try hosting again.'));
+    peer.on('error', err => {
+      if (this.peer !== peer) return;
+      if (err && err.type === 'unavailable-id') this.peerOpen = false;
+      this.renderUI(this.errDesc(err, this.roomCode));
+    });
   },
   join(explicit) {
     if (typeof window.Peer !== 'function') { this.renderUI('PeerJS unavailable (offline/CDN blocked).'); return; }
     const raw = (explicit || document.getElementById('fl-p2p-code').value || '').trim().toUpperCase().replace(/^#?ROOM=/i, '');
     if (raw.length < 4) { this.renderUI('Enter a valid FL44-XXXX code.'); return; }
     this.disconnect(true);
-    this.role = 'guest'; this.roomCode = raw;
+    this.closing = false;
+    this.role = 'guest'; this.roomCode = raw; this.peerOpen = false;
     document.getElementById('fl-p2p-code').value = raw;
-    this.renderUI(`Connecting to ${raw}...`);
-    this.peer = new window.Peer();
-    this.peer.on('open', () => {
-      const conn = this.peer.connect('spearhead-' + raw.toLowerCase(), { reliable: false });
+    this.renderUI(`Connecting to signaling server for ${raw}...`);
+    const peer = new window.Peer(undefined, P2P_ICE_CONFIG);
+    this.peer = peer;
+    this.joinTimer = setTimeout(() => {
+      if (this.peer === peer && (!this.conn || !this.conn.open)) {
+        this.renderUI(`Timed out reaching ${raw} (14s). Host may be offline/suspended, or NAT/firewall blocked both direct UDP and TURN relay.`);
+      }
+    }, 14000);
+    peer.on('open', () => {
+      if (this.peer !== peer) return;
+      this.peerOpen = true;
+      this.renderUI(`Reaching ${raw} via WebRTC (STUN/TURN)...`);
+      const conn = peer.connect('spearhead-' + raw.toLowerCase(), { reliable: true });
       this.conn = conn;
+      try {
+        const pc = conn.peerConnection;
+        if (pc && pc.addEventListener) {
+          pc.addEventListener('iceconnectionstatechange', () => {
+            if (this.conn !== conn || conn.open) return;
+            const st = pc.iceConnectionState;
+            if (st === 'checking') this.renderUI(`Negotiating WebRTC route to ${raw}...`);
+            else if (st === 'failed') {
+              this.clearTimers();
+              this.renderUI(`WebRTC ICE failed reaching ${raw} — direct UDP and TURN relay blocked by firewall/NAT.`);
+            }
+          });
+        }
+      } catch (_) {}
       conn.on('open', () => {
+        if (this.conn !== conn) return;
+        this.clearTimers();
         try { window.history.replaceState(null, '', '#room=' + raw); } catch (_) {}
         this.closeModal();
         document.getElementById('menu-overlay').style.display = 'none';
@@ -9313,9 +9396,30 @@ const FL_P2P = {
           }
         }
       });
-      conn.on('close', () => this.disconnect(false, 'Host closed room.'));
+      conn.on('error', err => {
+        if (this.conn !== conn) return;
+        this.clearTimers();
+        this.renderUI('DataChannel error: ' + this.errDesc(err, raw));
+      });
+      conn.on('close', () => {
+        this.clearTimers();
+        this.disconnect(false, 'Host closed room.');
+      });
     });
-    this.peer.on('error', () => this.renderUI(`Could not reach ${raw}.`));
+    peer.on('disconnected', () => {
+      if (this.closing || this.peer !== peer || peer.destroyed || (this.conn && this.conn.open)) return;
+      this.renderUI('Signaling server dropped — reconnecting...');
+      this.reconnT = setTimeout(() => {
+        if (!this.closing && this.peer === peer && !peer.destroyed && peer.disconnected) {
+          try { peer.reconnect(); } catch (_) {}
+        }
+      }, 1500);
+    });
+    peer.on('error', err => {
+      if (this.peer !== peer) return;
+      this.clearTimers();
+      this.renderUI(this.errDesc(err, raw));
+    });
   },
   hostTick(now) {
     if (!this.conn || !this.conn.open || now - this.lastSnapTs < 66) return;
@@ -9429,8 +9533,10 @@ const FL_P2P = {
     this.renderUI('Copied invite URL: ' + url);
   },
   disconnect(silent, msg) {
+    this.closing = true;
+    this.clearTimers();
     if (this.peer) { try { this.peer.destroy(); } catch (_) {} }
-    this.peer = null; this.role = null; this.roomCode = null; this.conn = null; this.latestSnap = null; this.guestTeam = 2;
+    this.peer = null; this.role = null; this.roomCode = null; this.conn = null; this.latestSnap = null; this.guestTeam = 2; this.peerOpen = false;
     this.guestMirrors = { soldiers: [], tanks: [], turrets: [], projs: [] };
     if (!silent) this.renderUI(msg || 'Disconnected from P2P room.');
   }
