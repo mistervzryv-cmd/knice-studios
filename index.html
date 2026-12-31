@@ -5337,6 +5337,9 @@ color: var(--text-muted);
       display: flex;
       flex-direction: column;
       gap: 6px;
+      max-height: 310px;
+      overflow-y: auto;
+      padding-right: 4px;
     }
     .gh-archive-row {
       display: flex;
@@ -5386,6 +5389,11 @@ color: var(--text-muted);
       color: #4ade80;
       border-color: rgba(74, 222, 128, 0.45);
       background: rgba(34, 197, 94, 0.12);
+    }
+    .gh-archive-badge.open {
+      color: #38bdf8;
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(14, 165, 233, 0.12);
     }
     .gh-archive-badge.legacy {
       color: #fbbf24;
@@ -6372,7 +6380,7 @@ color: var(--text-muted);
           </div>
         </div>
 
-        <!-- GameHub Version Archive (Verified GitHub Milestones) -->
+        <!-- GameHub Version Archive (Live Playable Museum Snapshots) -->
         <div class="accent-lock-section" id="gamehubArchiveSection" style="margin-top:12px;">
           <span class="passport-section-title" id="gamehubArchiveTitle">GameHub Version Archive</span>
           <div class="gh-archive-list">
@@ -6383,45 +6391,80 @@ color: var(--text-muted);
               </div>
               <span class="gh-archive-badge current" id="ghArchCurrentBadge">Current</span>
             </a>
-            <a class="gh-archive-row" href="https://github.com/mistervzryv-cmd/knice-studios/commit/23ec5f82f45d9647d3b76e148b22d19f31a8c41a" target="_blank" rel="noopener noreferrer">
+            <a class="gh-archive-row" href="./archive/v2-8-p2p-suite.html" target="_blank" rel="noopener noreferrer">
               <div class="gh-archive-meta">
                 <span class="gh-archive-title">v2.8.0 — PeerJS P2P Suite</span>
-                <span class="gh-archive-sub">2026-12-30 • GitHub commit 23ec5f82</span>
+                <span class="gh-archive-sub">2026-12-30 • 14 games • Sandbox snapshot (games launch live)</span>
               </div>
-              <span class="gh-archive-badge">GitHub ↗</span>
+              <span class="gh-archive-badge open" data-arch-open="1">Open ↗</span>
             </a>
-            <a class="gh-archive-row" href="https://github.com/mistervzryv-cmd/knice-studios/commit/c440a46f2b4c053905ba9d58f62d4e2ba8f17b02" target="_blank" rel="noopener noreferrer">
+            <a class="gh-archive-row" href="./archive/v2-7-phases-4-5.html" target="_blank" rel="noopener noreferrer">
               <div class="gh-archive-meta">
-                <span class="gh-archive-title">v2.7.0 — Phases 4 &amp; 5 (E2EE, P2P Lobby &amp; Mods)</span>
-                <span class="gh-archive-sub">2026-12-30 • GitHub commit c440a46f</span>
+                <span class="gh-archive-title">v2.7.0 — Phases 4 &amp; 5 (E2EE, Synth, WASM &amp; Mods)</span>
+                <span class="gh-archive-sub">2026-12-30 • 14 games • Sandbox snapshot</span>
               </div>
-              <span class="gh-archive-badge">GitHub ↗</span>
+              <span class="gh-archive-badge open" data-arch-open="1">Open ↗</span>
             </a>
-            <a class="gh-archive-row" href="https://github.com/mistervzryv-cmd/knice-studios/commit/5e7ecf4bbd29a6f9c67086aabae688835625221d" target="_blank" rel="noopener noreferrer">
+            <a class="gh-archive-row" href="./archive/v2-6-desktop-client.html" target="_blank" rel="noopener noreferrer">
               <div class="gh-archive-meta">
-                <span class="gh-archive-title">v2.6.0 — Desktop Client, PWA &amp; Leaderboards</span>
-                <span class="gh-archive-sub">2026-12-29 • GitHub commit 5e7ecf4b</span>
+                <span class="gh-archive-title">v2.6.0 — Desktop Client, KniceAI, PWA &amp; Leaderboards</span>
+                <span class="gh-archive-sub">2026-12-29 • 14 games • Sandbox snapshot</span>
               </div>
-              <span class="gh-archive-badge">GitHub ↗</span>
+              <span class="gh-archive-badge open" data-arch-open="1">Open ↗</span>
             </a>
-            <a class="gh-archive-row" href="https://github.com/mistervzryv-cmd/knice-studios/commit/00dfac2a939ac537d3c3fd5472edb966482a0f53" target="_blank" rel="noopener noreferrer">
+            <a class="gh-archive-row" href="./archive/v2-5-gold-master.html" target="_blank" rel="noopener noreferrer">
               <div class="gh-archive-meta">
-                <span class="gh-archive-title">v2.0 — Subfolder URLs Reorganization</span>
-                <span class="gh-archive-sub">2026-12-27 • GitHub commit 00dfac2a</span>
+                <span class="gh-archive-title">v2.5 — Hybrid Launcher Gold Master</span>
+                <span class="gh-archive-sub">2026-10-30 • 9 games • Now Playing, Eco Mode &amp; EN/RU (UI archive)</span>
               </div>
-              <span class="gh-archive-badge">GitHub ↗</span>
+              <span class="gh-archive-badge legacy" data-arch-legacy="1">Legacy ↗</span>
             </a>
-            <a class="gh-archive-row" href="https://github.com/mistervzryv-cmd/knice-studios/commit/996e73b3b085275e6d4e9b5ac28910f71412f6d6" target="_blank" rel="noopener noreferrer">
+            <a class="gh-archive-row" href="./archive/v2-4-hybrid-first.html" target="_blank" rel="noopener noreferrer">
               <div class="gh-archive-meta">
-                <span class="gh-archive-title">v1.0 — Legacy gamehub.html Upload</span>
-                <span class="gh-archive-sub" id="ghArchLegacySub">2026-09-12 • Older localStorage schema (read-only GitHub snapshot)</span>
+                <span class="gh-archive-title">v2.4 — First Hybrid Game Launcher</span>
+                <span class="gh-archive-sub">2026-10-30 • 9 games • First launcher redesign (UI archive)</span>
+              </div>
+              <span class="gh-archive-badge legacy" data-arch-legacy="1">Legacy ↗</span>
+            </a>
+            <a class="gh-archive-row" href="./archive/v1-4-classic-9.html" target="_blank" rel="noopener noreferrer">
+              <div class="gh-archive-meta">
+                <span class="gh-archive-title">v1.4 — Classic 9-Card Grid</span>
+                <span class="gh-archive-sub">2026-10-16 • Hegemony, AETHERION &amp; RTS (UI archive)</span>
+              </div>
+              <span class="gh-archive-badge legacy" data-arch-legacy="1">Legacy ↗</span>
+            </a>
+            <a class="gh-archive-row" href="./archive/v1-3-ancient4x.html" target="_blank" rel="noopener noreferrer">
+              <div class="gh-archive-meta">
+                <span class="gh-archive-title">v1.3 — Classic Grid + Fracture of Empires</span>
+                <span class="gh-archive-sub">2026-10-03 • Ancient 4X added (UI archive)</span>
+              </div>
+              <span class="gh-archive-badge legacy" data-arch-legacy="1">Legacy ↗</span>
+            </a>
+            <a class="gh-archive-row" href="./archive/v1-2-mega-flight.html" target="_blank" rel="noopener noreferrer">
+              <div class="gh-archive-meta">
+                <span class="gh-archive-title">v1.2 — Classic 5-Card + Mega &amp; Flight Archives</span>
+                <span class="gh-archive-sub">2026-09-15 • 4 archive modals (UI archive)</span>
+              </div>
+              <span class="gh-archive-badge legacy" data-arch-legacy="1">Legacy ↗</span>
+            </a>
+            <a class="gh-archive-row" href="./archive/v1-1-classic-5.html" target="_blank" rel="noopener noreferrer">
+              <div class="gh-archive-meta">
+                <span class="gh-archive-title">v1.1 — Classic 5-Card Grid</span>
+                <span class="gh-archive-sub">2026-09-15 • Bank v8.7.1 &amp; Frontline v3.2 (UI archive)</span>
+              </div>
+              <span class="gh-archive-badge legacy" data-arch-legacy="1">Legacy ↗</span>
+            </a>
+            <a class="gh-archive-row" href="./archive/v1-0-initial.html" target="_blank" rel="noopener noreferrer">
+              <div class="gh-archive-meta">
+                <span class="gh-archive-title" id="ghArchLegacyTitle">v1.0 — Earliest Classic gamehub.html</span>
+                <span class="gh-archive-sub" id="ghArchLegacySub">2026-09-12 • First upload (4 archive modals, UI archive)</span>
               </div>
               <span class="gh-archive-badge legacy" id="ghArchLegacyBadge">Legacy ↗</span>
             </a>
           </div>
           <div style="margin-top:8px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:0.7rem; color:#94a3b8;">
-            <span id="gamehubArchiveNote">External GitHub snapshots open in a new tab and never overwrite knice_launcher_data_v2.</span>
-            <a href="https://github.com/mistervzryv-cmd/knice-studios/commits/main/index.html" target="_blank" rel="noopener noreferrer" style="color:var(--accent-color); text-decoration:none; font-weight:700;" id="gamehubArchiveAllLink">Full History ↗</a>
+            <span id="gamehubArchiveNote">Archived versions open live in a read-only sandbox and never overwrite knice_launcher_data_v2 or cloud saves.</span>
+            <a href="https://github.com/mistervzryv-cmd/knice-studios/commits/main/index.html" target="_blank" rel="noopener noreferrer" style="color:var(--accent-color); text-decoration:none; font-weight:700;" id="gamehubArchiveAllLink">Full History (86 commits) ↗</a>
           </div>
         </div>
         </div><!-- /passportOverviewPanel -->
@@ -10846,9 +10889,9 @@ color: var(--text-muted);
         gh_arch_title: 'GameHub Version Archive',
         gh_arch_current_t: 'v2.9.0+ — Current Live Hub',
         gh_arch_current_b: 'Current',
-        gh_arch_legacy_sub: '2026-09-12 • Older localStorage schema (read-only GitHub snapshot)',
+        gh_arch_legacy_sub: '2026-09-12 • First upload (4 archive modals, UI archive)',
         gh_arch_legacy_b: 'Legacy ↗',
-        gh_arch_note: 'External GitHub snapshots open in a new tab and never overwrite knice_launcher_data_v2.',
+        gh_arch_note: 'Archived versions open live in a read-only sandbox and never overwrite knice_launcher_data_v2 or cloud saves.',
         gh_arch_all: 'Full History ↗'
       },
       ru: {
@@ -11069,9 +11112,9 @@ color: var(--text-muted);
         gh_arch_title: 'Архив версий GameHub',
         gh_arch_current_t: 'v2.9.0+ — Текущая версия',
         gh_arch_current_b: 'Текущая',
-        gh_arch_legacy_sub: '2026-09-12 • Старая схема localStorage (снимок на GitHub)',
+        gh_arch_legacy_sub: '2026-09-12 • Первая загрузка (4 архивных окна, UI)',
         gh_arch_legacy_b: 'Архив ↗',
-        gh_arch_note: 'Снимки на GitHub открываются в новой вкладке и не перезаписывают knice_launcher_data_v2.',
+        gh_arch_note: 'Архивные версии открываются вживую в песочнице и не перезаписывают knice_launcher_data_v2 или облако.',
         gh_arch_all: 'Вся история ↗'
       }
     };
@@ -11305,6 +11348,8 @@ color: var(--text-muted);
         gamehubArchiveAllLink: 'gh_arch_all'
       };
       Object.entries(ghMap).forEach(([id, key]) => { const el = document.getElementById(id); if (el) el.textContent = t(key); });
+      document.querySelectorAll('[data-arch-open]').forEach(el => { el.textContent = isRu ? 'Открыть ↗' : 'Open ↗'; });
+      document.querySelectorAll('[data-arch-legacy]').forEach(el => { el.textContent = isRu ? 'Архив ↗' : 'Legacy ↗'; });
       const mobMap = {
         mobMoreTrophies: isRu ? 'Достижения и досье' : 'Achievements & Dossier',
         mobMoreCmd: isRu ? 'Палитра команд' : 'Command Palette',
