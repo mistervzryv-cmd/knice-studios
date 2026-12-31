@@ -629,7 +629,12 @@
     .setting-row input[type=range] { width: 150px; accent-color: #4ade80; }
     .setting-val { font: 800 11px monospace; color: var(--gold); min-width: 44px; text-align: right; }
     .scoreboard-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; text-align: center;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0; text-align: center;
+    }
+    .mvp-badge {
+      display: inline-block; margin: 4px auto 6px; padding: 5px 14px; border-radius: 999px;
+      background: rgba(240,192,90,0.16); border: 1.5px solid var(--gold); color: var(--gold);
+      font-size: 11px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase;
     }
     .sb-cell { background: rgba(255,255,255,0.045); border: 1px solid #2f4032; border-radius: 6px; padding: 7px 5px; }
     .sb-cell small { display: block; font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.7px; }
@@ -704,10 +709,9 @@
 
 <!-- Top-right utility controls -->
 <div class="top-utility">
-  <a class="util-btn" href="../frontline-1944/" title="Switch to 2D Frontline 1944: Total War" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;width:auto;padding:0 8px;">2D Total War</a>
   <button type="button" class="util-btn" id="btn-mute" title="Audio Mute">🔊</button>
   <button type="button" class="util-btn" id="btn-lang-top">RU</button>
-  <button type="button" class="util-btn" id="btn-fs" title="Fullscreen (locks Ctrl+W &amp; game hotkeys in Chrome/Edge)">⛶</button>
+  <button type="button" class="util-btn" id="btn-fs" title="Fullscreen">⛶</button>
 </div>
 
 <!-- Main Menu Overlay -->
@@ -958,6 +962,10 @@
       <label id="lbl-set-persist">Keep Corpses, Fragments, Casings &amp; Marks</label>
       <button type="button" class="opt-btn" id="btn-set-persist" style="min-width:74px">OFF</button>
     </div>
+    <div class="setting-row">
+      <label id="lbl-set-hitsound">Hit / Kill Confirm Chime</label>
+      <button type="button" class="opt-btn active-green" id="btn-set-hitsound" style="min-width:74px">ON</button>
+    </div>
     <div class="setting-row" style="justify-content:space-between;border-color:#5a2626">
       <label id="lbl-set-reset" style="color:#fca5a5">Reset Saved Progress</label>
       <button type="button" class="btn-secondary" id="btn-reset-prog" style="padding:6px 12px;border-color:#ef4444;color:#fca5a5">RESET</button>
@@ -985,11 +993,11 @@
       <button type="button" class="btn-secondary" id="btn-p2p-join" style="padding:8px 13px">JOIN</button>
     </div>
     <div class="fl-p2p-row">
+      <button type="button" class="btn-secondary" id="btn-p2p-rejoin" style="display:none;padding:6px 12px;border-color:#38bdf8;color:#7dd3fc">REJOIN</button>
       <button type="button" class="btn-secondary" id="btn-p2p-copy" style="display:none;padding:6px 12px">COPY INVITE URL</button>
       <button type="button" class="btn-secondary" id="btn-p2p-leave" style="display:none;padding:6px 12px;color:#fca5a5;border-color:#ef4444">LEAVE</button>
     </div>
-    <p id="txt-p2p-note" style="font-size:11px;color:var(--muted);line-height:1.45">Host-authoritative 3D WebRTC sync via PeerJS (namespace: <code>spearhead-</code>, separate from 2D Total War's <code>frontline-</code>). Host runs full physics, AI squads, tanks, and projectiles; Guest controls the Red Commander in 3D.</p>
-    <div class="fl-p2p-row" style="margin-top:8px;margin-bottom:0;"><a class="btn-secondary" href="../frontline-1944/" style="text-decoration:none;padding:6px 12px;font-size:11px;width:100%;text-align:center;">↗ Switch to 2D Total War P2P Lobby</a></div>
+    <p id="txt-p2p-note" style="font-size:11px;color:var(--muted);line-height:1.45">Host-authoritative 3D WebRTC sync via PeerJS. Host runs full physics, AI squads, tanks, and projectiles; Guest controls the Red Commander in 3D with live snapshot mirroring.</p>
   </div>
 </div>
 
@@ -1219,7 +1227,6 @@
     <button type="button" class="btn-primary" id="btn-resume">RESUME</button>
     <button type="button" class="btn-secondary" id="btn-pause-settings">SETTINGS</button>
     <button type="button" class="btn-secondary" id="btn-pause-restart">RESTART</button>
-    <a class="btn-secondary" href="../frontline-1944/" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">2D TOTAL WAR</a>
     <button type="button" class="btn-secondary" id="btn-pause-menu">MAIN MENU</button>
   </div>
 </div>
@@ -1259,7 +1266,6 @@
 </div>
 <div class="ks-hub-return" role="navigation" aria-label="GameHub navigation">
   <a href="../" title="Back to Knice Studios GameHub">← GameHub</a>
-  <a href="../frontline-1944/" title="Switch to 2D Frontline 1944: Total War" style="color:#86efac;border-left:1px solid rgba(255,255,255,0.18);padding-left:6px;margin-left:2px;">2D Total War</a>
   <button type="button" aria-label="Hide GameHub link" title="Hide" onclick="this.parentElement.remove()">×</button>
 </div>
 
@@ -1387,6 +1393,8 @@ const I18N = {
     armTabs: { upgrades: 'UPGRADES', weapons: 'WEAPONS', camos: 'CAMOS', medals: 'MEDALS' },
     setDmgNums: 'Floating Damage Numbers', setKillcam: 'Killcam Slow-Mo Pan',
     setPersist: 'Keep Corpses, Fragments, Casings & Marks',
+    setHitSound: 'Hit / Kill Confirm Chime',
+    p2pRejoin: 'REJOIN {r}',
     hardcoreOff: 'HARDCORE: OFF', hardcoreOn: 'HARDCORE: ON',
     hcTitle: 'ELIMINATED — HARDCORE', hcSpecSub: 'Spectating: {n} ({c}) • {hp}% HP • Blue alive: {a}',
     hcAllDown: 'No surviving allies remain...', hcPrev: '← PREV ALLY', hcNext: 'NEXT ALLY →', hcNoRespawn: 'NO RESPAWN',
@@ -1442,7 +1450,9 @@ const I18N = {
     sectorPush: 'Allies ordered → Sector {c}!', dugTrench: 'Foxhole trench dug!',
     grenadeWarn: '⚠ GRENADE!', sectorAttack: '⚠ Sector {c} under attack!',
     coaxHint: '[LMB] Cannon • [F/Space] Coax MG • [RMB] Optic • [E] Exit',
-    sbKills: 'Kills', sbHs: 'Headshots', sbDeaths: 'Deaths', sbKd: 'K/D', sbCaps: 'Captures', sbVeh: 'Vehicles', sbCr: 'Credits'
+    sbKills: 'Kills', sbHs: 'Headshots', sbDeaths: 'Deaths', sbKd: 'K/D', sbCaps: 'Captures', sbVeh: 'Vehicles', sbCr: 'Credits',
+    sbLongest: 'Longest Shot', sbRevives: 'Revives',
+    mvpMedic: 'Combat Medic', mvpTank: 'Tank Hunter', mvpSniper: 'Sharpshooter', mvpFrontline: 'Frontline MVP'
   },
   ru: {
     pageTitle: 'Frontline 1944: Остриё атаки',
@@ -1542,6 +1552,8 @@ const I18N = {
     armTabs: { upgrades: 'УЛУЧШЕНИЯ', weapons: 'ОРУЖИЕ', camos: 'КАМУФЛЯЖ', medals: 'МЕДАЛИ' },
     setDmgNums: 'Цифры урона', setKillcam: 'Киллкам (слоу-мо)',
     setPersist: 'Оставлять тела, осколки, гильзы и следы',
+    setHitSound: 'Звук попадания и фрага',
+    p2pRejoin: 'ВЕРНУТЬСЯ {r}',
     hardcoreOff: 'ХАРДКОР: ВЫКЛ', hardcoreOn: 'ХАРДКОР: ВКЛ',
     hcTitle: 'ВЫБЫЛИ — ХАРДКОР', hcSpecSub: 'Наблюдение: {n} ({c}) • {hp}% HP • В строю: {a}',
     hcAllDown: 'Выживших союзников не осталось...', hcPrev: '← ПРЕД. БОЕЦ', hcNext: 'СЛЕД. БОЕЦ →', hcNoRespawn: 'БЕЗ ВОЗРОЖДЕНИЯ',
@@ -1597,7 +1609,9 @@ const I18N = {
     sectorPush: 'Союзники → Сектор {c}!', dugTrench: 'Окоп выкопан!',
     grenadeWarn: '⚠ ГРАНАТА!', sectorAttack: '⚠ Сектор {c} атакуют!',
     coaxHint: '[ЛКМ] Пушка • [F/Space] Пулемёт • [ПКМ] Прицел • [E] Выход',
-    sbKills: 'Фраги', sbHs: 'В голову', sbDeaths: 'Смерти', sbKd: 'K/D', sbCaps: 'Захваты', sbVeh: 'Техника', sbCr: 'Кредиты'
+    sbKills: 'Фраги', sbHs: 'В голову', sbDeaths: 'Смерти', sbKd: 'K/D', sbCaps: 'Захваты', sbVeh: 'Техника', sbCr: 'Кредиты',
+    sbLongest: 'Дальний фраг', sbRevives: 'Поднятия',
+    mvpMedic: 'Полевой медик', mvpTank: 'Охотник на танки', mvpSniper: 'Меткий стрелок', mvpFrontline: 'MVP фронта'
   }
 };
 const T = () => I18N[lang];
@@ -1858,7 +1872,7 @@ const ModeSys = {
 
 const Settings = {
   key: 'frontline_spearhead_settings',
-  data: { sens: 1.0, vol: 0.85, fov: 75, gfx: 'med', ff: false, ammoEnd: false, dmgNums: true, killcam: true, persistDebris: false },
+  data: { sens: 1.0, vol: 0.85, fov: 75, gfx: 'med', ff: false, ammoEnd: false, dmgNums: true, killcam: true, persistDebris: false, hitSound: true },
   load() {
     try {
       const raw = localStorage.getItem(this.key);
@@ -1901,6 +1915,8 @@ const Settings = {
     if (kcBtn) { kcBtn.textContent = this.data.killcam ? tr.optOn : tr.optOff; kcBtn.classList.toggle('active-green', !!this.data.killcam); }
     const pdBtn = document.getElementById('btn-set-persist');
     if (pdBtn) { pdBtn.textContent = this.data.persistDebris ? tr.optOn : tr.optOff; pdBtn.classList.toggle('active-green', !!this.data.persistDebris); }
+    const hsBtn = document.getElementById('btn-set-hitsound');
+    if (hsBtn) { hsBtn.textContent = this.data.hitSound !== false ? tr.optOn : tr.optOff; hsBtn.classList.toggle('active-green', this.data.hitSound !== false); }
   }
 };
 const GFX_CAPS = {
@@ -2968,7 +2984,7 @@ let particles = [];      // debris, smoke puffs, sparks, shockwaves
 let killfeed = [];
 let dmgIndicators = [];
 let tickets = { blue: 250, red: 250 };
-let matchStats = { kills: 0, headshots: 0, caps: 0, deaths: 0, vehicles: 0 };
+let matchStats = { kills: 0, headshots: 0, caps: 0, deaths: 0, vehicles: 0, longestShot: 0, revives: 0 };
 let artilleryCd = 0;
 let hitmarkerT = 0, hitmarkerKind = 'hit';
 let calloutT = 0;
@@ -3089,7 +3105,7 @@ const MedicSys = {
     const m2 = new THREE.Mesh(GEO.box, MAT.redStripe); m2.scale.set(0.14, 0.45, 0.14); cross.add(m2);
     cross.position.set(s.x, s.y + 1.85, s.z);
     worldGroup.add(cross);
-    this.downed.push({ soldier: s, timer: 16.0, marker: cross, rescuer: null, aiReviveT: 0 });
+    this.downed.push({ soldier: s, timer: 16.0, marker: cross, rescuer: null, aiReviveT: 0, smoked: false });
     if (gameState === 'playing') {
       showCallout(T().downedWarn.replace('{n}', s.name));
       AmbienceSys.radioSay('down');
@@ -3118,6 +3134,7 @@ const MedicSys = {
       AudioFX.play('cap_win');
       showCallout(T().revivedMsg);
       Profile.data.revives = (Profile.data.revives || 0) + 1;
+      matchStats.revives = (matchStats.revives || 0) + 1;
       Profile.data.exp += 60;
       Profile.save();
       MetaSys.checkMedals();
@@ -3169,6 +3186,13 @@ const MedicSys = {
         d.rescuer.goalZ = d.soldier.z;
         d.rescuer.state = 'revive';
         const rd = Math.hypot(d.rescuer.x - d.soldier.x, d.rescuer.z - d.soldier.z);
+        if (d.rescuer.classType === 'medic' && !d.smoked && rd < 14 && rd > 2.2) {
+          d.smoked = true;
+          if (!pointInSmoke(d.soldier.x, d.soldier.z)) {
+            spawnSmokeCloud(d.soldier.x, d.soldier.z);
+            AudioFX.play('grenade_bounce', Math.hypot(d.soldier.x - playerPos.x, d.soldier.z - playerPos.z));
+          }
+        }
         if (rd < 2.8) {
           d.aiReviveT += dt;
           const needT = d.rescuer.classType === 'medic' ? 0.9 : 1.9;
@@ -5701,7 +5725,11 @@ function updateBullets(dt) {
         const info = getTerrainInfo(hitTarget.x, hitTarget.z);
         if (info.trenchFactor > 0.5 && !hitHead) finalDmg *= 0.65;
         if (hitTarget.hp - finalDmg > 0) hitTarget.staggerT = 0.22;
-        if (hitHead && bl.byPlayer) AudioFX.play('helmet_ping');
+        if (hitHead && bl.byPlayer && Settings.data.hitSound !== false) AudioFX.play('helmet_ping');
+        if (bl.byPlayer && hitTarget.team === 2 && hitTarget.hp - finalDmg <= 0) {
+          const shotM = Math.round(bl.dist + bestT);
+          if (shotM > (matchStats.longestShot || 0)) matchStats.longestShot = shotM;
+        }
         damageSoldier(hitTarget, finalDmg, bl.team, bl.byPlayer, hitHead);
         if (bl.byPlayer) {
           lastEngagedEnemy = hitTarget; lastEngagedT = 7.0;
@@ -5785,7 +5813,7 @@ function damageSoldier(s, dmg, sourceTeam, byPlayer, isHeadshot) {
       matchStats.kills++;
       if (isHeadshot) matchStats.headshots++;
       addKillfeed('YOU', s.name + (isHeadshot ? ' [' + T().headshot + ']' : ''), isHeadshot ? '#facc15' : '#4ade80');
-      AudioFX.play('kill');
+      if (Settings.data.hitSound !== false) AudioFX.play('kill');
     } else if (byPlayer && s.team === 1 && Settings.data.ff) {
       addKillfeed('YOU', s.name + ' [' + T().teamkill + ']', '#f97316');
     } else if (s.isSquad) {
@@ -6671,13 +6699,38 @@ function updateTanksAndTurrets(dt) {
       }
 
       if (tk.trackT <= 0 && Math.hypot(gx - tk.x, gz - tk.z) > 6) {
+        if (tk.stuckT === undefined) { tk.stuckT = 0; tk.lastCheckX = tk.x; tk.lastCheckZ = tk.z; tk.unstuckT = 0; tk.unstuckDir = 1; tk.unstuckRev = false; }
         const want = Math.atan2(gx - tk.x, gz - tk.z);
-        tk.hullYaw += normAngle(want - tk.hullYaw) * Math.min(1, dt * 1.1);
-        const fwd = fwdFromYaw(tk.hullYaw);
-        const nx = clamp(tk.x + fwd.x * tk.speed * 0.45 * dt, -HALF_W + 6, HALF_W - 6);
-        const nz = clamp(tk.z + fwd.z * tk.speed * 0.45 * dt, -HALF_D + 6, HALF_D - 6);
-        if (!isPointBlockedByWall(nx, nz, tk.radius * 0.7, getTerrainHeight(nx, nz))) {
-          tk.x = nx; tk.z = nz;
+        if (tk.unstuckT > 0) {
+          tk.unstuckT -= dt;
+          tk.hullYaw += tk.unstuckDir * (tk.unstuckRev ? 1.45 : 1.25) * dt;
+          const uf = fwdFromYaw(tk.hullYaw);
+          const sp = tk.unstuckRev ? -tk.speed * 0.42 : tk.speed * 0.42;
+          const ux = clamp(tk.x + uf.x * sp * dt, -HALF_W + 6, HALF_W - 6);
+          const uz = clamp(tk.z + uf.z * sp * dt, -HALF_D + 6, HALF_D - 6);
+          if (!isPointBlockedByWall(ux, uz, tk.radius * 0.68, getTerrainHeight(ux, uz))) { tk.x = ux; tk.z = uz; }
+          if (tk.unstuckT < 0.7 && tk.unstuckRev) tk.unstuckRev = false;
+        } else {
+          tk.hullYaw += normAngle(want - tk.hullYaw) * Math.min(1, dt * 1.1);
+          const fwd = fwdFromYaw(tk.hullYaw);
+          const nx = clamp(tk.x + fwd.x * tk.speed * 0.45 * dt, -HALF_W + 6, HALF_W - 6);
+          const nz = clamp(tk.z + fwd.z * tk.speed * 0.45 * dt, -HALF_D + 6, HALF_D - 6);
+          const blocked = isPointBlockedByWall(nx, nz, tk.radius * 0.7, getTerrainHeight(nx, nz));
+          if (!blocked) { tk.x = nx; tk.z = nz; }
+          if (Math.hypot(tk.x - tk.lastCheckX, tk.z - tk.lastCheckZ) > 0.75) {
+            tk.stuckT = 0; tk.lastCheckX = tk.x; tk.lastCheckZ = tk.z;
+          } else {
+            tk.stuckT += dt;
+            if (blocked || tk.stuckT >= 1.5) {
+              const lFwd = fwdFromYaw(tk.hullYaw + 1.05), rFwd = fwdFromYaw(tk.hullYaw - 1.05);
+              const lBlk = isPointBlockedByWall(tk.x + lFwd.x * 4.4, tk.z + lFwd.z * 4.4, tk.radius * 0.65, getTerrainHeight(tk.x + lFwd.x * 4.4, tk.z + lFwd.z * 4.4));
+              const rBlk = isPointBlockedByWall(tk.x + rFwd.x * 4.4, tk.z + rFwd.z * 4.4, tk.radius * 0.65, getTerrainHeight(tk.x + rFwd.x * 4.4, tk.z + rFwd.z * 4.4));
+              tk.unstuckDir = (!lBlk && rBlk) ? 1 : ((lBlk && !rBlk) ? -1 : (Math.random() < 0.5 ? 1 : -1));
+              tk.unstuckRev = blocked;
+              tk.unstuckT = 1.4;
+              tk.stuckT = 0; tk.lastCheckX = tk.x; tk.lastCheckZ = tk.z;
+            }
+          }
         }
       }
 
@@ -7622,13 +7675,7 @@ window.addEventListener('blur', resetInput);
 window.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   const code = e.code;
-  if (gameState === 'playing') {
-    if (code === 'Space' || code === 'Tab' || code === 'ArrowUp' || code === 'ArrowDown' || code === 'ControlLeft' || code === 'ControlRight') e.preventDefault();
-    const isHardReload = ((k === 'r' || code === 'KeyR') && e.shiftKey);
-    if ((e.ctrlKey || e.metaKey) && !e.altKey && !isHardReload && (['KeyW','KeyS','KeyD','KeyG','KeyR','KeyP','KeyF','KeyH','KeyT','KeyB','KeyQ','KeyE'].includes(code) || ['w','s','d','g','r','p','f','h','t','b','q','e','ц','ы','в','п','к','з','а','р','е','и','й','у','1','2','3','4','5','6','7','8','9'].includes(k))) {
-      e.preventDefault();
-    }
-  }
+  if (gameState === 'playing' && (code === 'Space' || code === 'Tab' || code === 'ArrowUp' || code === 'ArrowDown' || code === 'ControlLeft' || code === 'ControlRight')) e.preventDefault();
 
   if (code === 'Escape' || k === 'p' || k === 'з') {
     const anyModal = ['manual-modal', 'armory-modal', 'settings-modal', 'fl-p2p-modal'].find(id => document.getElementById(id).style.display === 'flex');
@@ -7892,7 +7939,7 @@ let hudTimer = 0;
 function showHitmarker(kind = 'hit') {
   hitmarkerKind = kind;
   hitmarkerT = 0.14;
-  AudioFX.play(kind === 'ricochet' ? 'ricochet' : 'hit');
+  if (Settings.data.hitSound !== false) AudioFX.play(kind === 'ricochet' ? 'ricochet' : 'hit');
 }
 
 function showCallout(msg) {
@@ -8325,7 +8372,7 @@ function startMatch() {
   ModeSys.reset();
   ModeSys.applyInitialBases();
   tickets = { blue: ModeSys.startTickets, red: ModeSys.startTickets };
-  matchStats = { kills: 0, headshots: 0, caps: 0, deaths: 0, vehicles: 0 };
+  matchStats = { kills: 0, headshots: 0, caps: 0, deaths: 0, vehicles: 0, longestShot: 0, revives: 0 };
   artilleryCd = 0; endDelayT = 0; spawnTickAccum = 0; aiGrenadeGlobalCd = 4.0;
   waveClock = 0; counterBatteryT = 18.0; aiMineGlobalCd = 6.0; aiBagGlobalCd = 5.0;
   document.getElementById('p2p-qcmd-bar').classList.toggle('visible', !!FL_P2P.role);
@@ -8571,9 +8618,15 @@ function finalizeMatchEnd() {
   document.getElementById('txt-end-title').textContent = matchWon ? tr.victory : tr.defeat;
   document.getElementById('txt-end-title').style.color = matchWon ? '#4ade80' : '#f87171';
   const kd = (matchStats.kills / Math.max(1, matchStats.deaths)).toFixed(2);
+  const longestM = matchStats.longestShot || 0;
+  const revCnt = matchStats.revives || 0;
+  const mvpName = (revCnt >= 2 && revCnt >= Math.floor(matchStats.kills * 0.4)) ? tr.mvpMedic
+    : (matchStats.vehicles >= 2 ? tr.mvpTank
+    : ((longestM >= 75 || (matchStats.headshots >= 3 && matchStats.headshots >= Math.ceil(matchStats.kills * 0.5))) ? tr.mvpSniper : tr.mvpFrontline));
   const rankLine = rw.rankedUp ? `<div style="color:#f0c05a;font-weight:900;margin:6px 0;padding:5px;border:1px solid #f0c05a;border-radius:6px;background:rgba(240,192,90,0.12)">${tr.rankUp.replace('{r}', Profile.rankTitle())}</div>` : '';
   document.getElementById('end-summary').innerHTML =
-    `<div style="margin-bottom:6px">${matchWon ? tr.winDesc : tr.defeatDesc}</div>${rankLine}` +
+    `<div style="margin-bottom:4px">${matchWon ? tr.winDesc : tr.defeatDesc}</div>` +
+    `<div class="mvp-badge">★ ${mvpName} ★</div>${rankLine}` +
     `<div class="scoreboard-grid">` +
     `<div class="sb-cell"><small>${tr.sbKills}</small><b>${matchStats.kills}</b></div>` +
     `<div class="sb-cell"><small>${tr.sbHs}</small><b>${matchStats.headshots}</b></div>` +
@@ -8581,6 +8634,8 @@ function finalizeMatchEnd() {
     `<div class="sb-cell"><small>${tr.sbKd}</small><b style="color:#fde047">${kd}</b></div>` +
     `<div class="sb-cell"><small>${tr.sbCaps}</small><b style="color:#60a5fa">${matchStats.caps}</b></div>` +
     `<div class="sb-cell"><small>${tr.sbVeh}</small><b style="color:#f97316">${matchStats.vehicles}</b></div>` +
+    `<div class="sb-cell"><small>${tr.sbLongest}</small><b style="color:#38bdf8">${longestM}m</b></div>` +
+    `<div class="sb-cell"><small>${tr.sbRevives}</small><b style="color:#4ade80">${revCnt}</b></div>` +
     `</div>` +
     `<div class="reward-row"><span style="color:#4ade80">+${rw.expGain} ${tr.xp}</span><span style="color:#38bdf8">+${rw.crGain} 💰 ${tr.sbCr}</span></div>` +
     `<div style="font-size:11px;color:var(--gold);margin-top:6px;font-weight:800">${Profile.rankTitle()}</div>`;
@@ -8588,11 +8643,6 @@ function finalizeMatchEnd() {
   document.getElementById('death-screen').classList.remove('spectating');
   document.body.classList.remove('hardcore-spectating');
   document.getElementById('gameover-screen').style.display = 'flex';
-  try {
-    if (window.parent && window.parent !== window) {
-      window.parent.postMessage({ type: 'KNICE_MATCH_END', gameId: 'spearhead', won: !!matchWon, kills: Number(matchStats.kills) || 0, caps: Number(matchStats.caps) || 0, deaths: Number(matchStats.deaths) || 0 }, '*');
-    }
-  } catch (_) {}
 }
 
 function applyLanguage(l) {
@@ -8626,6 +8676,8 @@ function applyLanguage(l) {
   document.getElementById('lbl-set-dmgnums').textContent = tr.setDmgNums;
   document.getElementById('lbl-set-killcam').textContent = tr.setKillcam;
   document.getElementById('lbl-set-persist').textContent = tr.setPersist;
+  document.getElementById('lbl-set-hitsound').textContent = tr.setHitSound;
+  if (typeof FL_P2P !== 'undefined') FL_P2P.renderUI();
   const hcBtn = document.getElementById('btn-hardcore');
   if (hcBtn) { hcBtn.textContent = ModeSys.hardcore ? tr.hardcoreOn : tr.hardcoreOff; hcBtn.classList.toggle('active-red', ModeSys.hardcore); }
   document.getElementById('btn-spec-prev').textContent = tr.hcPrev;
@@ -8746,34 +8798,8 @@ document.getElementById('btn-mute').addEventListener('click', () => {
   AudioFX.muted = !AudioFX.muted;
   document.getElementById('btn-mute').textContent = AudioFX.muted ? '🔇' : '🔊';
 });
-const KS_LOCK_KEYS = ['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','KeyR','KeyF','KeyG','KeyC','KeyT','KeyB','KeyV','KeyH','KeyZ','KeyX','ControlLeft','ControlRight','ShiftLeft','ShiftRight','Space','Tab','Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9'];
-let ksAllowLeave = false;
-function syncSpKeyboardLock() {
-  try {
-    if (!navigator.keyboard) return;
-    if (document.fullscreenElement && typeof navigator.keyboard.lock === 'function') {
-      const res = navigator.keyboard.lock(KS_LOCK_KEYS);
-      if (res && typeof res.catch === 'function') res.catch(() => {});
-    } else if (typeof navigator.keyboard.unlock === 'function') {
-      navigator.keyboard.unlock();
-    }
-  } catch (_) {}
-}
-document.addEventListener('fullscreenchange', syncSpKeyboardLock);
-document.addEventListener('click', (e) => {
-  const a = e.target && e.target.closest ? e.target.closest('a[href^="../"]') : null;
-  if (a) { ksAllowLeave = true; setTimeout(() => { ksAllowLeave = false; }, 2000); }
-}, true);
-window.addEventListener('beforeunload', (e) => {
-  if (ksAllowLeave) return;
-  if (gameState === 'playing' || gameState === 'paused' || gameState === 'dead') {
-    e.preventDefault();
-    e.returnValue = '';
-    return '';
-  }
-});
 document.getElementById('btn-fs').addEventListener('click', () => {
-  if (!document.fullscreenElement) document.documentElement.requestFullscreen().then(syncSpKeyboardLock).catch(() => {});
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
   else document.exitFullscreen().catch(() => {});
 });
 document.getElementById('btn-deploy').addEventListener('click', startMatch);
@@ -8788,6 +8814,7 @@ document.getElementById('fl-p2p-pill').addEventListener('click', () => FL_P2P.op
 document.getElementById('btn-p2p-host').addEventListener('click', () => FL_P2P.host());
 document.getElementById('btn-p2p-join').addEventListener('click', () => FL_P2P.join());
 document.getElementById('btn-p2p-copy').addEventListener('click', () => FL_P2P.copyInvite());
+document.getElementById('btn-p2p-rejoin').addEventListener('click', () => { if (FL_P2P.lastRoom) FL_P2P.join(FL_P2P.lastRoom); });
 document.getElementById('btn-p2p-leave').addEventListener('click', () => FL_P2P.disconnect());
 
 // Weather, Mode, Size, Tickets, Armory Tabs & Faction selectors
@@ -8827,6 +8854,7 @@ document.querySelectorAll('.arm-tab').forEach(btn => {
 document.getElementById('btn-set-dmgnums').addEventListener('click', () => { Settings.data.dmgNums = !Settings.data.dmgNums; Settings.save(false); AudioFX.play('ui'); });
 document.getElementById('btn-set-killcam').addEventListener('click', () => { Settings.data.killcam = !Settings.data.killcam; Settings.save(false); AudioFX.play('ui'); });
 document.getElementById('btn-set-persist').addEventListener('click', () => { Settings.data.persistDebris = !Settings.data.persistDebris; Settings.save(false); AudioFX.play('ui'); });
+document.getElementById('btn-set-hitsound').addEventListener('click', () => { Settings.data.hitSound = Settings.data.hitSound === false ? true : false; Settings.save(false); AudioFX.play('ui'); });
 document.getElementById('btn-hardcore').addEventListener('click', () => {
   AudioFX.init(); AudioFX.play('ui');
   ModeSys.hardcore = !ModeSys.hardcore;
@@ -9109,12 +9137,6 @@ window.addEventListener('message', (e) => {
   }
 });
 
-window.addEventListener('storage', (e) => {
-  if (e.key === 'frontline_lang' && (e.newValue === 'en' || e.newValue === 'ru') && e.newValue !== lang) {
-    applyLanguage(e.newValue);
-  }
-});
-
 window.getKniceAIGameContext = function () {
   try {
     const tr = (typeof T === 'function') ? T() : null;
@@ -9152,6 +9174,20 @@ const P2P_ICE_CONFIG = {
 const FL_P2P = {
   peer: null, role: null, roomCode: null, conn: null, guestTeam: 2,
   peerOpen: false, closing: false, connecting: false, guestHasPos: false, joinTimer: null, reconnT: null,
+  pingMs: null, lastPingTs: 0, lastRoom: '', lastRoomKey: 'frontline_spearhead_last_room',
+  loadLastRoom() {
+    try { this.lastRoom = (localStorage.getItem(this.lastRoomKey) || '').trim().toUpperCase(); } catch (_) { this.lastRoom = ''; }
+  },
+  saveLastRoom(code) {
+    if (!code) return;
+    this.lastRoom = code.toUpperCase();
+    try { localStorage.setItem(this.lastRoomKey, this.lastRoom); } catch (_) {}
+  },
+  updatePing(now) {
+    if (!this.conn || !this.conn.open || now - this.lastPingTs < 2500) return;
+    this.lastPingTs = now;
+    try { this.conn.send({ type: 'SP_PING_T', ts: Date.now() }); } catch (_) {}
+  },
   guestInput: { fwd: 0, right: 0, yaw: Math.PI / 2, pitch: 0, crouch: false, sprint: false, fire: false, ads: false, reload: false, grenade: false, slot: 1, jump: false },
   guestPendingGr: false, guestPendingRl: false,
   guestRespawnT: 0, lastSnapTs: 0, lastInpTs: 0, latestSnap: null,
@@ -9180,7 +9216,7 @@ const FL_P2P = {
     for (let i = 0; i < 4; i++) s += ch[Math.floor(Math.random() * ch.length)];
     return s;
   },
-  openModal() { document.getElementById('fl-p2p-modal').style.display = 'flex'; this.renderUI(); },
+  openModal() { this.loadLastRoom(); document.getElementById('fl-p2p-modal').style.display = 'flex'; this.renderUI(); },
   closeModal() { document.getElementById('fl-p2p-modal').style.display = 'none'; },
   renderUI(msg) {
     const st = document.getElementById('fl-p2p-status');
@@ -9188,7 +9224,13 @@ const FL_P2P = {
     const pt = document.getElementById('fl-p2p-pill-txt');
     const copy = document.getElementById('btn-p2p-copy');
     const leave = document.getElementById('btn-p2p-leave');
+    const rejoin = document.getElementById('btn-p2p-rejoin');
     if (msg && st) st.textContent = msg;
+    if (rejoin) {
+      const canRejoin = !this.role && !this.connecting && !!this.lastRoom;
+      rejoin.style.display = canRejoin ? 'inline-block' : 'none';
+      if (canRejoin) rejoin.textContent = (typeof T === 'function' && T().p2pRejoin ? T().p2pRejoin : 'REJOIN {r}').replace('{r}', this.lastRoom);
+    }
     if (!this.role && !this.connecting) {
       pill.classList.remove('visible');
       copy.style.display = 'none'; leave.style.display = 'none';
@@ -9199,7 +9241,8 @@ const FL_P2P = {
     leave.style.display = 'inline-block';
     const isCoopAlly = (this.role === 'guest' && P2PExt.coop);
     const badge = this.connecting ? '🟡 JOINING ' : (this.role === 'host' ? (P2PExt.coop ? '🔵 HOST CO-OP ' : '🔵 HOST ') : (isCoopAlly ? '🔵 ALLY CO-OP ' : '🔴 GUEST '));
-    const stateTag = this.connecting ? ' • WAIT' : ((this.conn && this.conn.open) ? ' • LINKED' : (this.role === 'host' && !this.peerOpen ? ' • OPENING' : ' • WAIT'));
+    const pingTag = (this.conn && this.conn.open && this.pingMs !== null) ? ` • ${this.pingMs}ms` : '';
+    const stateTag = this.connecting ? ' • WAIT' : ((this.conn && this.conn.open) ? (' • LINKED' + pingTag) : (this.role === 'host' && !this.peerOpen ? ' • OPENING' : ' • WAIT'));
     pt.textContent = badge + this.roomCode + stateTag;
     if (st && !msg) {
       st.textContent = this.role === 'host'
@@ -9278,6 +9321,7 @@ const FL_P2P = {
     peer.on('open', () => {
       if (this.peer !== peer) return;
       this.peerOpen = true;
+      this.saveLastRoom(this.roomCode);
       try { window.history.replaceState(null, '', '#room=' + this.roomCode); } catch (_) {}
       this.renderUI();
     });
@@ -9319,6 +9363,8 @@ const FL_P2P = {
         this.hostTick(performance.now());
       });
       conn.on('data', msg => {
+        if (msg && msg.type === 'SP_PING_T') { try { conn.send({ type: 'SP_PONG_T', ts: msg.ts }); } catch (_) {} return; }
+        if (msg && msg.type === 'SP_PONG_T') { this.pingMs = Math.max(1, Math.round(Date.now() - msg.ts)); this.renderUI(); return; }
         if (msg && P2PExt.handleMsg(msg)) return;
         if (msg && msg.type === 'SP_INP') {
           Object.assign(this.guestInput, {
@@ -9382,6 +9428,7 @@ const FL_P2P = {
         this.clearTimers();
         this.connecting = false;
         this.role = 'guest';
+        this.saveLastRoom(raw);
         this.latestSnap = null;
         this.guestHasPos = false;
         try { window.history.replaceState(null, '', '#room=' + raw); } catch (_) {}
@@ -9406,6 +9453,8 @@ const FL_P2P = {
       });
       conn.on('data', msg => {
         if (!msg) return;
+        if (msg.type === 'SP_PING_T') { try { conn.send({ type: 'SP_PONG_T', ts: msg.ts }); } catch (_) {} return; }
+        if (msg.type === 'SP_PONG_T') { this.pingMs = Math.max(1, Math.round(Date.now() - msg.ts)); this.renderUI(); return; }
         if (P2PExt.handleMsg(msg)) return;
         if (msg.type === 'SP_INIT') {
           selectedWeather = msg.weather || 'overcast';
@@ -9466,6 +9515,7 @@ const FL_P2P = {
     });
   },
   hostTick(now) {
+    this.updatePing(now);
     if (!this.conn || !this.conn.open || now - this.lastSnapTs < 66) return;
     if (this.conn.dataChannel && this.conn.dataChannel.bufferedAmount > 65536) return;
     this.lastSnapTs = now;
@@ -9488,6 +9538,7 @@ const FL_P2P = {
     try { this.conn.send(snap); } catch (_) {}
   },
   guestTick(dt, now) {
+    this.updatePing(now);
     if (this.guestFireCd > 0) this.guestFireCd -= dt;
     if (playerFireCd > 0) playerFireCd -= dt;
     playerRecoilKick = lerp(playerRecoilKick, 0, Math.min(1, dt * 14));
@@ -9596,7 +9647,7 @@ const FL_P2P = {
     this.closing = true;
     this.clearTimers();
     if (this.peer) { try { this.peer.destroy(); } catch (_) {} }
-    this.peer = null; this.role = null; this.roomCode = null; this.conn = null; this.latestSnap = null; this.guestTeam = 2; this.peerOpen = false; this.connecting = false; this.guestHasPos = false;
+    this.peer = null; this.role = null; this.roomCode = null; this.conn = null; this.latestSnap = null; this.guestTeam = 2; this.peerOpen = false; this.connecting = false; this.guestHasPos = false; this.pingMs = null; this.lastPingTs = 0;
     this.guestMirrors = { soldiers: [], tanks: [], turrets: [], projs: [] };
     if (!silent) this.renderUI(msg || 'Disconnected from P2P room.');
   }
@@ -9606,6 +9657,7 @@ window.FL_P2P = FL_P2P;
 // Boot
 Settings.load();
 Profile.load();
+FL_P2P.loadLastRoom();
 if (isTouchDevice()) {
   ModeSys.matchSize = 12;
   document.querySelectorAll('[data-size]').forEach(b => b.classList.toggle('active-blue', b.dataset.size === '12'));
@@ -9625,6 +9677,58 @@ window.addEventListener('load', () => {
   }
 });
 
+})();
+</script>
+<!-- Knice Studios Hotkey & Tab-Close Shield -->
+<script id="ks-hotkey-shield">
+(function () {
+  if (window.__ksHotkeyShieldInstalled) return;
+  window.__ksHotkeyShieldInstalled = true;
+  const LOCK_KEYS = [
+    'KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','KeyR','KeyF','KeyG',
+    'KeyC','KeyT','KeyB','KeyV','KeyH','KeyZ','KeyX',
+    'ControlLeft','ControlRight','ShiftLeft','ShiftRight','Space','Tab'
+  ];
+  let allowLeave = false;
+  let interacted = false;
+  const markInteracted = () => { interacted = true; };
+  window.addEventListener('pointerdown', markInteracted, { capture: true, passive: true });
+  window.addEventListener('keydown', markInteracted, { capture: true, passive: true });
+  document.addEventListener('click', (e) => {
+    const a = e.target && e.target.closest ? e.target.closest('a[href^="../"], .ks-hub-return a') : null;
+    if (a) { allowLeave = true; setTimeout(() => { allowLeave = false; }, 2000); }
+  }, true);
+  function syncLock() {
+    try {
+      if (!navigator.keyboard) return;
+      if (document.fullscreenElement && typeof navigator.keyboard.lock === 'function') {
+        const res = navigator.keyboard.lock(LOCK_KEYS);
+        if (res && typeof res.catch === 'function') res.catch(() => {});
+      } else if (typeof navigator.keyboard.unlock === 'function') {
+        navigator.keyboard.unlock();
+      }
+    } catch (_) {}
+  }
+  document.addEventListener('fullscreenchange', syncLock);
+  window.addEventListener('keydown', (e) => {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    const k = (e.key || '').toLowerCase();
+    const code = e.code || '';
+    const isReload = (k === 'r' || code === 'KeyR');
+    if (isReload && e.shiftKey) return; // Keep Ctrl+Shift+R hard refresh working
+    if (
+      k === 'w' || k === 's' || isReload || k === 'd' || k === 'g' || k === 'p' ||
+      code === 'KeyW' || code === 'KeyS' || code === 'KeyR' || code === 'KeyD' || code === 'KeyG' || code === 'KeyP'
+    ) {
+      e.preventDefault();
+    }
+  }, true);
+  window.addEventListener('beforeunload', (e) => {
+    if (allowLeave || !interacted) return;
+    e.preventDefault();
+    e.returnValue = '';
+    return '';
+  });
 })();
 </script>
 </body>

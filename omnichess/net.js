@@ -4,6 +4,8 @@
  * Degrades gracefully when offline or when PeerJS CDN is unavailable.
  */
 
+const LAST_ROOM_KEY = 'omnichess_last_room_v1';
+
 export class OnlineRoomManager {
   constructor(handlers = {}) {
     this.handlers = handlers;
@@ -14,6 +16,59 @@ export class OnlineRoomManager {
     this.connections = new Map(); // peerId -> { conn, factionId }
     this.hostConn = null;
     this.status = 'offline'; // 'offline' | 'connecting' | 'hosting' | 'joined' | 'unavailable'
+    this.latencyMs = null;
+    this._pingTimer = null;
+    this._lastPingSentAt = 0;
+  }
+
+  _saveLastRoom(code, role) {
+    if (!code) return;
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(LAST_ROOM_KEY, JSON.stringify({ code: String(code).toUpperCase(), role: role || 'guest', savedAt: Date.now() }));
+      }
+    } catch {}
+  }
+
+  getLastRoomInfo() {
+    try {
+      if (typeof localStorage === 'undefined') return null;
+      const raw = localStorage.getItem(LAST_ROOM_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && parsed.code ? parsed : null;
+    } catch {
+      return null;
+    }
+  }
+
+  clearLastRoom() {
+    try {
+      if (typeof localStorage !== 'undefined') localStorage.removeItem(LAST_ROOM_KEY);
+    } catch {}
+  }
+
+  _startPingLoop() {
+    this._stopPingLoop();
+    this._pingTimer = setInterval(() => {
+      if (this.role === 'guest' && this.hostConn?.open) {
+        this._lastPingSentAt = Date.now();
+        this.hostConn.send({ type: 'PING', ts: this._lastPingSentAt });
+      } else if (this.role === 'host' && this.connections.size > 0) {
+        this._lastPingSentAt = Date.now();
+        for (const entry of this.connections.values()) {
+          if (entry.conn?.open) entry.conn.send({ type: 'PING', ts: this._lastPingSentAt });
+        }
+      }
+    }, 4500);
+  }
+
+  _stopPingLoop() {
+    if (this._pingTimer) {
+      clearInterval(this._pingTimer);
+      this._pingTimer = null;
+    }
+    this.latencyMs = null;
   }
 
   isPeerAvailable() {
@@ -21,7 +76,11 @@ export class OnlineRoomManager {
   }
 
   isOnline() {
-    return this.role === 'host' || this.role === 'guest';
+    return (
+      (this.role === 'host' || this.role === 'guest') &&
+      this.status !== 'unavailable' &&
+      this.status !== 'offline'
+    );
   }
 
   isHost() {
@@ -41,7 +100,9 @@ export class OnlineRoomManager {
         role: this.role,
         roomCode: this.roomCode,
         localFactionId: this.localFactionId,
-        connectedCount: this.getConnectedCount()
+        connectedCount: this.getConnectedCount(),
+        latencyMs: this.latencyMs,
+        lastRoom: this.getLastRoomInfo()
       });
     }
   }
@@ -65,19 +126,21 @@ export class OnlineRoomManager {
     return `${base}#room=${this.roomCode}`;
   }
 
-  hostRoom(getConfigFn) {
-    this.disconnect();
+  hostRoom(getConfigFn, requestedCode = null) {
+    this.disconnect({ keepHash: true });
     if (!this.isPeerAvailable()) {
       this.status = 'unavailable';
       this._emitStatus();
       return;
     }
 
-    const code = OnlineRoomManager.generateRoomCode();
+    const cleanReq = requestedCode ? String(requestedCode).trim().toUpperCase().replace(/^#?ROOM=/i, '') : '';
+    const code = cleanReq || OnlineRoomManager.generateRoomCode();
     this.roomCode = code;
     this.role = 'host';
     this.localFactionId = 0;
     this.status = 'connecting';
+    this._saveLastRoom(code, 'host');
     this._emitStatus();
 
     const peerId = `omnichess-${code.toLowerCase()}`;
@@ -85,6 +148,7 @@ export class OnlineRoomManager {
 
     this.peer.on('open', () => {
       this.status = 'hosting';
+      this._startPingLoop();
       if (typeof window !== 'undefined') {
         window.history.replaceState(null, '', `#room=${code}`);
       }
@@ -94,7 +158,6 @@ export class OnlineRoomManager {
     this.peer.on('connection', (conn) => {
       conn.on('open', () => {
         const cfg = getConfigFn ? getConfigFn() : null;
-        // Assign next unoccupied human/AI slot > 0
         const used = new Set([0, ...[...this.connections.values()].map((c) => c.factionId)]);
         let assignedSlot = 1;
         const maxSlots = cfg?.playerCount || 8;
@@ -123,13 +186,32 @@ export class OnlineRoomManager {
     });
 
     this.peer.on('error', () => {
+      this._stopPingLoop();
+      try { this.peer?.destroy(); } catch {}
+      this.peer = null;
+      this.hostConn = null;
+      this.connections.clear();
+      this.role = null;
+      this.roomCode = null;
+      this.localFactionId = null;
       this.status = 'unavailable';
       this._emitStatus();
     });
   }
 
+  rejoinLastRoom(getConfigFn) {
+    const last = this.getLastRoomInfo();
+    if (!last || !last.code) return false;
+    if (last.role === 'host') {
+      this.hostRoom(getConfigFn, last.code);
+    } else {
+      this.joinRoom(last.code);
+    }
+    return true;
+  }
+
   joinRoom(rawCode) {
-    this.disconnect();
+    this.disconnect({ keepHash: true });
     if (!this.isPeerAvailable()) {
       this.status = 'unavailable';
       this._emitStatus();
@@ -141,6 +223,7 @@ export class OnlineRoomManager {
     this.roomCode = code;
     this.role = 'guest';
     this.status = 'connecting';
+    this._saveLastRoom(code, 'guest');
     this._emitStatus();
 
     this.peer = new window.Peer();
@@ -150,6 +233,7 @@ export class OnlineRoomManager {
       this.hostConn = conn;
 
       conn.on('open', () => {
+        this._startPingLoop();
         if (typeof window !== 'undefined') {
           window.history.replaceState(null, '', `#room=${code}`);
         }
@@ -163,6 +247,14 @@ export class OnlineRoomManager {
     });
 
     this.peer.on('error', () => {
+      this._stopPingLoop();
+      try { this.peer?.destroy(); } catch {}
+      this.peer = null;
+      this.hostConn = null;
+      this.connections.clear();
+      this.role = null;
+      this.roomCode = null;
+      this.localFactionId = null;
       this.status = 'unavailable';
       this._emitStatus();
     });
@@ -172,6 +264,16 @@ export class OnlineRoomManager {
     if (!msg || typeof msg !== 'object') return;
     const entry = this.connections.get(peerId);
     if (!entry) return;
+
+    if (msg.type === 'PING') {
+      if (entry.conn?.open) entry.conn.send({ type: 'PONG', ts: msg.ts });
+      return;
+    }
+    if (msg.type === 'PONG' && typeof msg.ts === 'number') {
+      this.latencyMs = Math.max(1, Date.now() - msg.ts);
+      this._emitStatus();
+      return;
+    }
 
     // Host relays authoritative action packet to all other peers and local game
     if (msg.type === 'ACTION_PACKET') {
@@ -183,6 +285,15 @@ export class OnlineRoomManager {
 
   _handleIncomingFromHost(msg) {
     if (!msg || typeof msg !== 'object') return;
+    if (msg.type === 'PING') {
+      if (this.hostConn?.open) this.hostConn.send({ type: 'PONG', ts: msg.ts });
+      return;
+    }
+    if (msg.type === 'PONG' && typeof msg.ts === 'number') {
+      this.latencyMs = Math.max(1, Date.now() - msg.ts);
+      this._emitStatus();
+      return;
+    }
     if (msg.type === 'WELCOME') {
       this.localFactionId = msg.assignedSlot;
       this.status = 'joined';
@@ -225,7 +336,8 @@ export class OnlineRoomManager {
     }
   }
 
-  disconnect() {
+  disconnect({ keepHash = false } = {}) {
+    this._stopPingLoop();
     for (const entry of this.connections.values()) {
       try { entry.conn.close(); } catch {}
     }
@@ -242,7 +354,7 @@ export class OnlineRoomManager {
     this.roomCode = null;
     this.localFactionId = null;
     this.status = 'offline';
-    if (typeof window !== 'undefined' && window.location.hash.includes('room=')) {
+    if (!keepHash && typeof window !== 'undefined' && window.location.hash.includes('room=')) {
       window.history.replaceState(null, '', window.location.pathname + window.location.search);
     }
     this._emitStatus();

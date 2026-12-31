@@ -501,6 +501,7 @@ class OmniChessApp {
     document.getElementById('btn-pause-resume').addEventListener('click', () => this.resumeGame());
     document.getElementById('btn-pause-restart').addEventListener('click', () => {
       this._resetPauseState();
+      this._haltMatchTimersAndPremoves();
       if (this.lastConfig) {
         this.lastConfig.seed = Date.now() & 0x7fffffff;
         if (this.net.isOnline() && !this.net.isHost()) return;
@@ -733,6 +734,9 @@ class OmniChessApp {
       const code = document.getElementById('net-room-input').value;
       this.net.joinRoom(code);
     });
+    document.getElementById('btn-net-rejoin')?.addEventListener('click', () => {
+      this.net.rejoinLastRoom(() => this.lobbyConfig);
+    });
     document.getElementById('btn-net-copy').addEventListener('click', () => {
       const url = this.net.getInviteUrl();
       if (url) navigator.clipboard?.writeText(url).catch(() => {});
@@ -755,6 +759,9 @@ class OmniChessApp {
     document.getElementById('btn-victory-review').addEventListener('click', () => {
       document.getElementById('victory-modal').classList.add('hidden');
       this._enterReviewMode();
+    });
+    document.getElementById('btn-victory-export')?.addEventListener('click', () => {
+      this._openSaveLoadModal();
     });
     document.getElementById('btn-exit-review').addEventListener('click', () => this._exitReviewMode());
     document.getElementById('btn-rp-first').addEventListener('click', () => this._stepReplay(0));
@@ -815,6 +822,7 @@ class OmniChessApp {
     });
     document.getElementById('btn-victory-rematch').addEventListener('click', () => {
       document.getElementById('victory-modal').classList.add('hidden');
+      this._haltMatchTimersAndPremoves();
       if (this.lastConfig) {
         this.lastConfig.seed = Date.now() & 0x7fffffff;
         if (this.net.isHost()) this.net.broadcastStartMatch(this.lastConfig);
@@ -1009,7 +1017,9 @@ class OmniChessApp {
       status: this.net.status,
       roomCode: this.net.roomCode,
       localFactionId: this.net.localFactionId,
-      connectedCount: this.net.getConnectedCount()
+      connectedCount: this.net.getConnectedCount(),
+      latencyMs: this.net.latencyMs ?? null,
+      lastRoom: this.net.getLastRoomInfo?.() || null
     });
   }
 
@@ -1017,32 +1027,83 @@ class OmniChessApp {
     const el = document.getElementById('net-status-text');
     const copyBtn = document.getElementById('btn-net-copy');
     const leaveBtn = document.getElementById('btn-net-leave');
+    const rejoinBtn = document.getElementById('btn-net-rejoin');
+    const pingPill = document.getElementById('net-ping-pill');
     const startBtn = document.getElementById('btn-start-match');
+    const lastRoom = info.lastRoom ?? this.net.getLastRoomInfo?.() ?? null;
+    const msVal = Number.isFinite(info.latencyMs) ? Math.max(1, Math.round(info.latencyMs)) : null;
 
     if (info.status === 'hosting') {
-      el.textContent = t('netHosting', { code: info.roomCode, count: info.connectedCount });
+      const base = t('netHosting', { code: info.roomCode, count: info.connectedCount });
+      el.textContent = msVal !== null ? `${base} • ${msVal}ms` : base;
       copyBtn.classList.remove('hidden');
       leaveBtn.classList.remove('hidden');
+      if (rejoinBtn) rejoinBtn.classList.add('hidden');
+      if (pingPill) {
+        pingPill.classList.remove('hidden');
+        pingPill.classList.toggle('connecting', msVal === null);
+        pingPill.textContent = msVal !== null
+          ? t('netPingLive', { code: info.roomCode, ms: msVal })
+          : t('netPingWaiting', { code: info.roomCode });
+      }
       startBtn.disabled = false;
     } else if (info.status === 'joined') {
-      el.textContent = t('netJoined', { code: info.roomCode, slot: (info.localFactionId ?? 0) + 1 });
+      const base = t('netJoined', { code: info.roomCode, slot: (info.localFactionId ?? 0) + 1 });
+      el.textContent = msVal !== null ? `${base} • ${msVal}ms` : base;
       copyBtn.classList.remove('hidden');
       leaveBtn.classList.remove('hidden');
+      if (rejoinBtn) rejoinBtn.classList.add('hidden');
+      if (pingPill) {
+        pingPill.classList.remove('hidden');
+        pingPill.classList.toggle('connecting', msVal === null);
+        pingPill.textContent = msVal !== null
+          ? t('netPingLive', { code: info.roomCode, ms: msVal })
+          : t('netPingWaiting', { code: info.roomCode });
+      }
       startBtn.disabled = true; // Host launches match
     } else if (info.status === 'connecting') {
       el.textContent = t('netConnecting');
       copyBtn.classList.add('hidden');
       leaveBtn.classList.remove('hidden');
+      if (rejoinBtn) rejoinBtn.classList.add('hidden');
+      if (pingPill) {
+        pingPill.classList.remove('hidden');
+        pingPill.classList.add('connecting');
+        pingPill.textContent = t('netPingWaiting', { code: info.roomCode || '...' });
+      }
     } else if (info.status === 'unavailable') {
       el.textContent = t('netUnavailable');
       copyBtn.classList.add('hidden');
       leaveBtn.classList.add('hidden');
+      if (rejoinBtn) {
+        if (lastRoom?.code) {
+          rejoinBtn.textContent = t('netRejoinRoom', { code: lastRoom.code });
+          rejoinBtn.classList.remove('hidden');
+        } else {
+          rejoinBtn.classList.add('hidden');
+        }
+      }
+      if (pingPill) pingPill.classList.add('hidden');
       startBtn.disabled = false;
     } else {
       el.textContent = t('netOfflineStatus');
       copyBtn.classList.add('hidden');
       leaveBtn.classList.add('hidden');
+      if (rejoinBtn) {
+        if (lastRoom?.code) {
+          rejoinBtn.textContent = t('netRejoinRoom', { code: lastRoom.code });
+          rejoinBtn.classList.remove('hidden');
+        } else {
+          rejoinBtn.classList.add('hidden');
+        }
+      }
+      if (pingPill) pingPill.classList.add('hidden');
       startBtn.disabled = false;
+    }
+
+    const pauseSub = document.getElementById('pause-subtitle');
+    if (pauseSub) {
+      pauseSub.textContent = this.net.isOnline() ? t('pauseSubtitleOnline') : t('pauseSubtitleFrozen');
     }
   }
 
@@ -1348,15 +1409,38 @@ class OmniChessApp {
     document.getElementById('btn-flip')?.classList.toggle('active', this.renderer.flipped);
   }
 
-  launchNewMatch(config) {
+  _haltMatchTimersAndPremoves() {
     if (this.aiTimer) clearTimeout(this.aiTimer);
     if (this.clockTimer) clearInterval(this.clockTimer);
-    this._stopPuzzleRush();
     this.aiTimer = null;
+    this.clockTimer = null;
+    this._aiPausedTask = null;
     this.isAIThinking = false;
+    this.forcedBonusUid = null;
+    this.pendingDrawFrom = null;
+    this.awaitingRemoteDraw = false;
+    this.premoveSelectedUid = null;
+    this._lastClockTickAt = 0;
+    this.matchEpoch++;
+    if (this.renderer) {
+      this.renderer.premoveCandidateMoves = [];
+      this.renderer.premoveHighlights = [];
+      this.renderer.hintMove = null;
+      this.renderer.orderTargetHighlight = [];
+    }
+    if (this.state?.premoveQueues) {
+      for (const f of this.state.factions) {
+        clearPremoveQueue(this.state, f.id);
+      }
+    }
+    this._renderDrawOfferBanner();
+  }
+
+  launchNewMatch(config) {
+    this._haltMatchTimersAndPremoves();
+    this._stopPuzzleRush();
     this.isReviewing = false;
     this._resetPauseState();
-    this.matchEpoch++;
     this._setMobileDrawer(null);
     document.getElementById('mobile-mini-inspector')?.classList.add('hidden');
     document.getElementById('replay-bar')?.classList.add('hidden');
@@ -1388,13 +1472,9 @@ class OmniChessApp {
   }
 
   _loadImportedState(importedState, msg, importedFrames = null) {
-    if (this.aiTimer) clearTimeout(this.aiTimer);
-    if (this.clockTimer) clearInterval(this.clockTimer);
-    this.aiTimer = null;
-    this.isAIThinking = false;
+    this._haltMatchTimersAndPremoves();
     this.isReviewing = false;
     this._resetPauseState();
-    this.matchEpoch++;
     document.getElementById('replay-bar')?.classList.add('hidden');
     this.renderer.setFlipped(false);
     document.getElementById('btn-flip')?.classList.toggle('active', false);
@@ -1556,6 +1636,7 @@ class OmniChessApp {
         this.isAIThinking = false;
         this.matchEpoch++;
         if (this.state.phase === 'GAME_OVER') {
+          this._haltMatchTimersAndPremoves();
           this._addLog(this.state.turnNumber, active.name, '⏰ Time Flag-Fall!');
           this._refreshAllUI();
           this._showVictoryModal();
@@ -1975,7 +2056,10 @@ class OmniChessApp {
 
       if (act.type === 'order') {
         const res = executeTacticalOrder(this.state, item.fid, act.orderType, act.params);
-        if (res.ok) this._addLog(this.state.turnNumber, faction.name, res.notation);
+        if (res.ok) {
+          this.state.ordersUsed = (this.state.ordersUsed || 0) + 1;
+          this._addLog(this.state.turnNumber, faction.name, res.notation);
+        }
       } else if (act.type === 'reinforce') {
         const res = executeReinforcementDeploy(this.state, item.fid, act.pieceType, act.x, act.y);
         if (res.ok) this._addLog(this.state.turnNumber, faction.name, res.notation);
@@ -2050,6 +2134,7 @@ class OmniChessApp {
       if (action.type === 'order') {
         const res = executeTacticalOrder(this.state, factionId, action.orderType, action.params);
         if (res.ok) {
+          this.state.ordersUsed = (this.state.ordersUsed || 0) + 1;
           this.sfx.play('order');
           this._addLog(this.state.turnNumber, faction.name, res.notation);
           if (this.net.isHost()) {
@@ -2117,14 +2202,23 @@ class OmniChessApp {
     } else if (pkt.kind === 'resign') {
       this._applyResign(pkt.factionId, { fromNetwork: true });
     } else if (pkt.kind === 'draw_offer') {
+      if (pkt.fromId === this.net.localFactionId) return;
       this.pendingDrawFrom = pkt.fromId;
       this._renderDrawOfferBanner();
+      this._refreshAllUI();
+    } else if (pkt.kind === 'draw_cancel') {
+      this.pendingDrawFrom = null;
+      this.awaitingRemoteDraw = false;
+      this._renderDrawOfferBanner();
+      const oppName = this.state.factions[pkt.fromId]?.name || 'Opponent';
+      this._addLog(this.state.turnNumber, oppName, t('netDrawCancelMsg', { name: oppName }));
       this._refreshAllUI();
     } else if (pkt.kind === 'draw_response') {
       this.pendingDrawFrom = null;
       this.awaitingRemoteDraw = false;
       this._renderDrawOfferBanner();
       if (pkt.accepted) {
+        this._haltMatchTimersAndPremoves();
         this.state.winner = { factionId: null, reason: t('drawAcceptedMsg') };
         this.state.phase = 'GAME_OVER';
         this._refreshAllUI();
@@ -2135,9 +2229,7 @@ class OmniChessApp {
         this._refreshAllUI();
       }
     } else if (pkt.kind === 'draw_agree') {
-      this.pendingDrawFrom = null;
-      this.awaitingRemoteDraw = false;
-      this._renderDrawOfferBanner();
+      this._haltMatchTimersAndPremoves();
       this.state.winner = { factionId: null, reason: t('drawAcceptedMsg') };
       this.state.phase = 'GAME_OVER';
       this._refreshAllUI();
@@ -2145,6 +2237,7 @@ class OmniChessApp {
     } else if (pkt.kind === 'order') {
       const res = executeTacticalOrder(this.state, pkt.factionId, pkt.orderType, pkt.params);
       if (res.ok) {
+        this.state.ordersUsed = (this.state.ordersUsed || 0) + 1;
         this.sfx.play('order');
         this._addLog(this.state.turnNumber, this.state.factions[pkt.factionId].name, res.notation);
         if (res.endsTurn) this._advanceTurnPointer();
@@ -2334,6 +2427,7 @@ class OmniChessApp {
       const params = { pieceUid: this.selectedUid, toX: x, toY: y };
       const res = executeTacticalOrder(this.state, faction.id, 'regroup', params);
       if (res.ok) {
+        this.state.ordersUsed = (this.state.ordersUsed || 0) + 1;
         this.sfx.play('order');
         this._addLog(this.state.turnNumber, faction.name, res.notation);
         if (this.net.isOnline()) {
@@ -2357,6 +2451,7 @@ class OmniChessApp {
       const params = { pieceUid: this.selectedUid, toX: x, toY: y };
       const res = executeTacticalOrder(this.state, faction.id, 'plant_mine', params);
       if (res.ok) {
+        this.state.ordersUsed = (this.state.ordersUsed || 0) + 1;
         this.sfx.play('order');
         this._addLog(this.state.turnNumber, faction.name, res.notation);
         if (this.net.isOnline()) {
@@ -2595,12 +2690,18 @@ class OmniChessApp {
     this.state.sanMoves.push(sanStr);
 
     // Playing a normal move cancels/declines any active draw offer from the opponent
+    // or withdraws our own pending remote draw offer when we play another move
     if (this.pendingDrawFrom !== null && move.owner !== this.pendingDrawFrom) {
       this.pendingDrawFrom = null;
       this.awaitingRemoteDraw = false;
       this._renderDrawOfferBanner();
       if (this.net.isOnline() && !opts.fromNetwork) {
         this.net.sendActionPacket({ kind: 'draw_response', accepted: false, fromId: move.owner });
+      }
+    } else if (this.awaitingRemoteDraw && !opts.fromNetwork) {
+      this.awaitingRemoteDraw = false;
+      if (this.net.isOnline()) {
+        this.net.sendActionPacket({ kind: 'draw_cancel', fromId: move.owner });
       }
     }
 
@@ -2768,6 +2869,7 @@ class OmniChessApp {
       const params = { pieceUid: this.selectedUid };
       const res = executeTacticalOrder(this.state, faction.id, 'forage', params);
       if (res.ok) {
+        this.state.ordersUsed = (this.state.ordersUsed || 0) + 1;
         this.sfx.play('order');
         this._addLog(this.state.turnNumber, faction.name, res.notation);
         if (this.net.isOnline()) {
@@ -2837,6 +2939,7 @@ class OmniChessApp {
     const params = { pieceUid: this.selectedUid };
     const res = executeTacticalOrder(this.state, faction.id, orderType, params);
     if (res.ok) {
+      this.state.ordersUsed = (this.state.ordersUsed || 0) + 1;
       this.sfx.play('order');
       this._addLog(this.state.turnNumber, faction.name, res.notation);
       if (this.net.isOnline()) {
@@ -2961,11 +3064,8 @@ class OmniChessApp {
   _showVictoryModal() {
     this._resetPauseState();
     this._clearMatchAutosave();
-    this.pendingDrawFrom = null;
-    this.awaitingRemoteDraw = false;
-    this._renderDrawOfferBanner();
+    this._haltMatchTimersAndPremoves();
     this.sfx.play('victory');
-    if (this.clockTimer) clearInterval(this.clockTimer);
 
     const modal = document.getElementById('victory-modal');
     const win = this.state.winner;
@@ -2996,10 +3096,37 @@ class OmniChessApp {
       ? t('victoryTitleWin', { name: winnerFaction.name })
       : t('victoryTitleDraw');
     document.getElementById('victory-reason').textContent = win?.reason || '';
+
+    const matSummary = computeMaterialSummary(this.state);
+    let totalCapturedCount = 0;
+    let totalCapturedPts = 0;
+    for (const f of this.state.factions) {
+      const cap = matSummary[f.id]?.captured || [];
+      totalCapturedCount += cap.length;
+      for (const pType of cap) {
+        totalCapturedPts += PIECE_DEFS[pType]?.value || 1;
+      }
+    }
+    const ladderBot = this.state.ladderBotId
+      ? BOT_LADDER.find((b) => b.id === this.state.ladderBotId)
+      : null;
+    const botResultHtml = ladderBot
+      ? `<div class="summary-cell"><span>${t('summaryBotResult')}</span><strong>${
+          win?.factionId === 0
+            ? t('summaryEloWon', { name: ladderBot.name, elo: ladderBot.elo })
+            : t('summaryEloLost', { name: ladderBot.name, elo: ladderBot.elo })
+        }</strong></div>`
+      : '';
+
     document.getElementById('victory-stats').innerHTML = `
-      <div>Turns: ${this.state.turnNumber}</div>
-      <div>Units: ${this.state.pieces.length}</div>
-      <div>Preset: ${t(`presets.${this.state.presetId}.name`) || this.state.presetId}</div>
+      <div class="summary-grid">
+        <div class="summary-cell"><span>${t('summaryTurns')}</span><strong>${this.state.turnNumber}</strong></div>
+        <div class="summary-cell"><span>${t('summaryUnitsLeft')}</span><strong>${this.state.pieces.length}</strong></div>
+        <div class="summary-cell"><span>${t('summaryCaptured')}</span><strong>${totalCapturedCount} (${Math.round(totalCapturedPts)}★)</strong></div>
+        <div class="summary-cell"><span>${t('summaryOrders')}</span><strong>${this.state.ordersUsed || 0}</strong></div>
+        <div class="summary-cell"><span>${t('summaryPreset')}</span><strong>${t(`presets.${this.state.presetId}.name`) || this.state.presetId}</strong></div>
+        ${botResultHtml}
+      </div>
     `;
 
     // Accuracy % & Move Quality Breakdown
@@ -3086,6 +3213,7 @@ class OmniChessApp {
     if (!f || f.eliminated) return;
     const survivors = this.state.factions.filter((x) => !x.eliminated && x.id !== factionId);
     if (survivors.length <= 1) {
+      this._haltMatchTimersAndPremoves();
       this.state.winner = { factionId: survivors[0]?.id ?? null, reason: `${f.name} Resigned` };
       this.state.phase = 'GAME_OVER';
       this._refreshAllUI();
@@ -3119,6 +3247,7 @@ class OmniChessApp {
     if (living.length === 2 && aiOpp) {
       this.drawOfferCooldownTurn = this.state.turnNumber;
       if (shouldAIAcceptDraw(this.state, aiOpp.id)) {
+        this._haltMatchTimersAndPremoves();
         this.state.winner = { factionId: null, reason: t('drawAcceptedMsg') };
         this.state.phase = 'GAME_OVER';
         this._refreshAllUI();
@@ -3161,6 +3290,7 @@ class OmniChessApp {
     }
 
     if (accepted) {
+      this._haltMatchTimersAndPremoves();
       this.state.winner = { factionId: null, reason: t('drawAcceptedMsg') };
       this.state.phase = 'GAME_OVER';
       this._refreshAllUI();

@@ -665,7 +665,7 @@ export class BoardRenderer {
     const pad = 44;
     const scaleX = (this.viewWidth - pad) / bw;
     const scaleY = (this.viewHeight - pad) / bh;
-    const scale = Math.max(0.24, Math.min(1.4, Math.min(scaleX, scaleY)));
+    const scale = Math.max(0.16, Math.min(1.4, Math.min(scaleX, scaleY)));
     this.camera.scale = scale;
     this.camera.x = (this.viewWidth - bw * scale) * 0.5 - b.minX * scale;
     this.camera.y = (this.viewHeight - bh * scale) * 0.5 - b.minY * scale;
@@ -674,7 +674,7 @@ export class BoardRenderer {
   zoomAt(sx, sy, factor) {
     this._userMovedCamera = true;
     const oldScale = this.camera.scale;
-    const newScale = Math.max(0.22, Math.min(3.2, oldScale * factor));
+    const newScale = Math.max(0.16, Math.min(3.2, oldScale * factor));
     const ratio = newScale / oldScale;
     this.camera.x = sx - (sx - this.camera.x) * ratio;
     this.camera.y = sy - (sy - this.camera.y) * ratio;
@@ -1869,18 +1869,26 @@ export class BoardRenderer {
 
       if (m.isCapture) {
         ctx.save();
-        ctx.strokeStyle = '#fb923c';
-        ctx.lineWidth = 3;
+        ctx.strokeStyle = this.theme === 'abyss' ? '#fb923c' : '#ea580c';
+        ctx.lineWidth = Math.max(2.5, Math.min(4, tr * 0.12));
         ctx.beginPath();
         ctx.arc(tx, ty, tr * 0.84, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
       } else {
         ctx.save();
-        ctx.fillStyle = m.promotes ? 'rgba(250, 204, 21, 0.85)' : 'rgba(56, 189, 248, 0.78)';
+        const isLightTheme = this.theme === 'chesscom' || this.theme === 'parchment';
+        ctx.fillStyle = m.promotes
+          ? 'rgba(245, 158, 11, 0.88)'
+          : (isLightTheme ? 'rgba(15, 23, 42, 0.28)' : 'rgba(56, 189, 248, 0.78)');
         ctx.beginPath();
-        ctx.arc(tx, ty, m.promotes ? Math.min(9, tr * 0.35) : Math.min(7.5, tr * 0.3), 0, Math.PI * 2);
+        ctx.arc(tx, ty, m.promotes ? Math.min(9.5, tr * 0.36) : Math.min(8, tr * 0.32), 0, Math.PI * 2);
         ctx.fill();
+        if (isLightTheme && !m.promotes) {
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
         ctx.restore();
       }
 

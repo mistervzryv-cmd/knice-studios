@@ -4,14 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OmniChess: Grand Wargame</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23130a24'/><rect x='6' y='6' width='10' height='10' fill='%23a855f7'/><rect x='16' y='6' width='10' height='10' fill='%231e1b4b'/><rect x='6' y='16' width='10' height='10' fill='%231e1b4b'/><rect x='16' y='16' width='10' height='10' fill='%2338bdf8'/><polygon points='9,21 8,12 13,16 16,9.5 19,16 24,12 23,21' fill='%23facc15' stroke='%23130a24' stroke-width='1.2' stroke-linejoin='round'/></svg>" />
+  <script>
+    (function () {
+      var p = window.location.pathname;
+      if (p && !p.endsWith('/') && !/\.html?$/i.test(p)) {
+        window.location.replace(p + '/' + window.location.search + window.location.hash);
+      }
+    })();
+  </script>
   <link rel="stylesheet" href="style.css" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'>
 </head>
 <body>
   <div id="app-shell">
     <!-- TOP COMMAND BAR -->
     <header id="top-bar">
       <div class="brand-cluster">
+        <a id="btn-hub-return" class="btn btn-glass hub-link" href="../" title="Return to Knice GameHub" data-i18n="btnGameHub">🏠 Hub</a>
         <span class="brand-emblem">⚔</span>
         <div>
           <h1 data-i18n="appTitle">OMNICHESS</h1>
@@ -23,6 +32,7 @@
         <span id="status-dot" class="dot"></span>
         <span id="status-text">Initializing Command Theatre...</span>
       </div>
+      <span id="net-ping-pill" class="net-ping-pill hidden" title="Live P2P Connection Status"></span>
 
       <div class="top-actions">
         <div class="top-cluster primary-cluster">
@@ -388,6 +398,7 @@
             <div id="net-status-text" class="net-status">Local Mode (Offline / Hotseat)</div>
             <div class="online-actions">
               <button id="btn-net-host" class="btn btn-primary btn-tiny" data-i18n="netHostBtn">Host Online Room</button>
+              <button id="btn-net-rejoin" class="btn btn-tiny btn-amber hidden" data-i18n="netRejoinBtn">↻ Rejoin</button>
               <button id="btn-net-copy" class="btn btn-tiny hidden" data-i18n="netCopyBtn">Copy Invite Link</button>
               <button id="btn-net-leave" class="btn btn-tiny hidden" data-i18n="netLeaveBtn">Disconnect</button>
             </div>
@@ -474,8 +485,11 @@
         </div>
       </div>
       <div class="modal-footer">
-        <button id="btn-victory-lobby" class="btn" data-i18n="btnLobby">⚙ Rule Builder</button>
-        <button id="btn-victory-rematch" class="btn btn-primary" data-i18n="victoryRematch">↻ Rematch</button>
+        <button id="btn-victory-export" class="btn" data-i18n="victoryExportBtn">💾 Export FEN/JSON</button>
+        <div class="banner-actions">
+          <button id="btn-victory-lobby" class="btn" data-i18n="btnLobby">⚙ Rule Builder</button>
+          <button id="btn-victory-rematch" class="btn btn-primary" data-i18n="victoryRematch">↻ Rematch</button>
+        </div>
       </div>
     </div>
   </div>
@@ -548,6 +562,7 @@
         <button id="btn-pause-restart" class="btn full-width" data-i18n="pauseRestart">↻ Restart Match</button>
         <button id="btn-pause-saveload" class="btn full-width" data-i18n="pauseSaveLoad">💾 Save / Load FEN</button>
         <button id="btn-pause-lobby" class="btn full-width" data-i18n="pauseLobby">⚙ Rule Builder</button>
+        <a id="btn-pause-hub" class="btn full-width" href="../" data-i18n="pauseHub">🏠 Back to GameHub</a>
         <button id="btn-pause-resign" class="btn btn-danger full-width" data-i18n="pauseResign">🏳 Resign</button>
       </div>
     </div>
@@ -655,20 +670,6 @@
 
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script type="module" src="main.js"></script>
-
-<!-- Knice Studios GameHub Return Link -->
-<style>
-  .ks-hub-return{position:fixed;bottom:10px;left:10px;z-index:2147483000;display:inline-flex;align-items:center;gap:4px;padding:4px 6px 4px 10px;border-radius:999px;background:rgba(11,15,25,0.78);border:1px solid rgba(255,255,255,0.16);color:#e2e8f0;font:600 11px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;opacity:0.55;transition:opacity .15s ease,border-color .15s ease;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(0,0,0,0.35);}
-  .ks-hub-return:hover,.ks-hub-return:focus-within{opacity:1;border-color:rgba(56,189,248,0.55);}
-  .ks-hub-return a{color:#e2e8f0;text-decoration:none;white-space:nowrap;}
-  .ks-hub-return a:hover,.ks-hub-return a:focus-visible{color:#38bdf8;outline:none;}
-  .ks-hub-return button{background:none;border:none;color:#94a3b8;font:700 12px/1 sans-serif;cursor:pointer;padding:0 3px;margin-left:2px;}
-  .ks-hub-return button:hover{color:#ffffff;}
-</style>
-<div class="ks-hub-return" role="navigation" aria-label="GameHub navigation">
-  <a href="../" title="Back to Knice Studios GameHub">← GameHub</a>
-  <button type="button" aria-label="Hide GameHub link" title="Hide" onclick="this.parentElement.remove()">×</button>
-</div>
 <!-- Knice Studios Hotkey & Tab-Close Shield -->
 <script id="ks-hotkey-shield">
 (function () {

@@ -24,6 +24,7 @@ import {
   applyDuckPlacement,
   getPremovePseudoMovesForPiece,
   queuePremove,
+  clearPremoveQueue,
   popAndValidatePremove,
   tickFactionClock,
   applyClockIncrement,
@@ -59,6 +60,7 @@ import {
   tickDiplomacyRound
 } from '../js/diplomacy.js';
 import { LANGS, setLanguage, t, getPieceText } from '../js/i18n.js';
+import { OnlineRoomManager } from '../js/net.js';
 import {
   AI_DIFFICULTY_PROFILES,
   BOT_LADDER,
@@ -1128,4 +1130,95 @@ test('Phase 8: All 22+ Curated Puzzles (Mate in 1, Mate in 2, Tactics, Variants)
     }
     assert.ok(Array.isArray(LANGS[lang].guideSlides) && LANGS[lang].guideSlides.length === 3, `Expected 3 guide slides for ${lang}`);
   }
+});
+
+test('Phase 9: v1.1 Polish — EN/RU New Keys, P2P Reconnect/Ping/Pong, Captured Material Summary & Premove Reset', () => {
+  // 1. EN/RU parity for v1.1 navigation, P2P ping/rejoin, draw cancel & post-match summary keys
+  for (const lang of ['en', 'ru']) {
+    for (const k of [
+      'btnGameHub', 'pauseHub', 'netRejoinBtn', 'netRejoinRoom',
+      'netPingLive', 'netPingWaiting', 'netDrawCancelMsg',
+      'victoryExportBtn', 'summaryTurns', 'summaryUnitsLeft',
+      'summaryCaptured', 'summaryOrders', 'summaryPreset',
+      'summaryBotResult', 'summaryEloWon', 'summaryEloLost'
+    ]) {
+      assert.equal(typeof LANGS[lang][k], 'string', `Expected ${lang}.${k} string`);
+      assert.ok(LANGS[lang][k].length > 0, `Expected non-empty ${lang}.${k}`);
+    }
+  }
+
+  // 2. OnlineRoomManager last-room persistence, rejoin guard & PING/PONG RTT computation
+  const mem = new Map();
+  const prevLS = globalThis.localStorage;
+  globalThis.localStorage = {
+    getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+    setItem: (k, v) => mem.set(k, String(v)),
+    removeItem: (k) => mem.delete(k)
+  };
+  try {
+    const events = [];
+    const net = new OnlineRoomManager({ onStatus: (info) => events.push(info) });
+    assert.equal(net.getLastRoomInfo(), null);
+
+    net._saveLastRoom('omni-7x7p', 'host');
+    const saved = net.getLastRoomInfo();
+    assert.equal(saved?.code, 'OMNI-7X7P');
+    assert.equal(saved?.role, 'host');
+
+    // Simulate PeerJS failure while joining/hosting -> must clear role so isOnline() becomes false and local deploy remains enabled
+    net.role = 'guest';
+    net.status = 'unavailable';
+    assert.equal(net.isOnline(), false, 'unavailable status must never keep isOnline() stuck true');
+    net.role = null;
+
+    // Rejoin gracefully handles unavailable PeerJS without throwing and emits status
+    const didRejoin = net.rejoinLastRoom(() => ({ boardId: 'classic_8x8' }));
+    assert.equal(didRejoin, true);
+    assert.equal(events.at(-1)?.status, 'unavailable');
+    assert.equal(events.at(-1)?.lastRoom?.code, 'OMNI-7X7P');
+    assert.equal(net.isOnline(), false);
+
+    // Mock active guest connection receiving PING (replies PONG) and PONG (updates latencyMs)
+    const sentToGuest = [];
+    net.connections.set('peer-g1', { factionId: 1, conn: { open: true, send: (m) => sentToGuest.push(m) } });
+    net._handleIncomingFromGuest('peer-g1', { type: 'PING', ts: Date.now() - 12 });
+    assert.equal(sentToGuest.length, 1);
+    assert.equal(sentToGuest[0].type, 'PONG');
+
+    net._handleIncomingFromHost({ type: 'PONG', ts: Date.now() - 25 });
+    assert.ok(Number.isFinite(net.latencyMs) && net.latencyMs >= 1, 'PONG must measure positive RTT latencyMs');
+    assert.ok(Number.isFinite(events.at(-1)?.latencyMs), '_emitStatus must include latencyMs');
+
+    net.clearLastRoom();
+    assert.equal(net.getLastRoomInfo(), null);
+  } finally {
+    globalThis.localStorage = prevLS;
+  }
+
+  // 3. Captured material accumulation + premove queue reset check
+  const st = makeEmptyState(8, 8, { classicCheckmate: false, kingCapture: true, logistics: false });
+  addUnit(st, 'king', 0, 4, 7, { isRoyal: true });
+  addUnit(st, 'rook', 0, 0, 7);
+  addUnit(st, 'king', 1, 4, 0, { isRoyal: true });
+  const eq = addUnit(st, 'queen', 1, 0, 2);
+  applyActionCore(st, {
+    owner: 0,
+    pieceUid: st.pieces.find((p) => p.owner === 0 && p.type === 'rook').uid,
+    fromX: 0,
+    fromY: 7,
+    toX: 0,
+    toY: 2,
+    isCapture: true,
+    capturedUid: eq.uid,
+    spCost: 0
+  }, { checkEndGame: true });
+
+  const sum = computeMaterialSummary(st);
+  assert.deepEqual(sum[0].captured, ['queen']);
+  assert.equal(PIECE_DEFS[sum[0].captured[0]].value, PIECE_DEFS.queen.value);
+
+  queuePremove(st, 1, { owner: 1, pieceUid: st.pieces.find((p) => p.owner === 1).uid, fromX: 4, fromY: 0, toX: 3, toY: 0 });
+  assert.equal(st.premoveQueues[1].length, 1);
+  clearPremoveQueue(st, 1);
+  assert.equal(st.premoveQueues[1].length, 0);
 });

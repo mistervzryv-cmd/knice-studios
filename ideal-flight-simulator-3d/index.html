@@ -2,9 +2,8 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Ideal 3D Flight Simulator 2.1 - Precision Edition</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='s' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%230369a1'/><stop offset='1' stop-color='%2338bdf8'/></linearGradient></defs><rect width='32' height='32' rx='6' fill='url(%23s)'/><polygon points='16,4.5 19,14 27,20 27,22.5 18.5,19.5 18,24 21,26 21,27.5 16,26 11,27.5 11,26 14,24 13.5,19.5 5,22.5 5,20 13,14' fill='%23f8fafc'/><circle cx='16' cy='14.5' r='1.8' fill='%230284c7'/></svg>" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Ideal 3D Flight Simulator 2.2 - Final Edition</title>
     <style>
         * {
             box-sizing: border-box;
@@ -28,40 +27,76 @@
             display: block; z-index: 1;
         }
 
+        /* ===== КНОПКА ВОЗВРАТА В GAMEHUB ===== */
+        .gamehub-pill {
+            position: fixed;
+            top: calc(10px + env(safe-area-inset-top));
+            left: calc(12px + env(safe-area-inset-left));
+            z-index: 120;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(4, 18, 28, 0.72);
+            border: 1px solid rgba(0, 255, 204, 0.35);
+            color: #c8f7ee;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            text-decoration: none;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            pointer-events: auto;
+            transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .gamehub-pill:hover {
+            background: rgba(0, 255, 204, 0.2);
+            border-color: rgba(0, 255, 204, 0.8);
+            color: #ffffff;
+        }
+        .gamehub-pill:active { transform: scale(0.95); }
+
         /* ===== ОБЩИЕ СТИЛИ ОВЕРЛЕЕВ И МОДАЛОК ===== */
         .overlay-screen {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(3, 10, 18, 0.88); z-index: 100;
             display: flex; flex-direction: column; justify-content: center; align-items: center;
+            padding: calc(48px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
             backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             transition: opacity 0.25s ease;
         }
         .modal-box {
             background: rgba(5, 20, 32, 0.88);
             border: 2px solid rgba(0, 255, 204, 0.45);
             border-radius: 14px;
-            padding: 28px 36px;
+            padding: 24px 32px;
             text-align: center;
             max-width: 580px;
-            width: 92%;
+            width: 94%;
+            max-height: 100%;
+            overflow-y: auto;
             box-shadow: 0 16px 40px rgba(0,0,0,0.7), 0 0 25px rgba(0, 255, 204, 0.15);
             color: #d8f5f0;
             pointer-events: auto;
         }
         .modal-box h1 {
-            font-size: 26px; letter-spacing: 2px; color: #00ffcc; margin-bottom: 20px;
+            font-size: 25px; letter-spacing: 2px; color: #00ffcc; margin-bottom: 18px;
             text-shadow: 0 0 12px rgba(0, 255, 204, 0.6);
         }
         .modal-box h2 {
-            font-size: 20px; color: #00ffcc; margin-bottom: 12px;
+            font-size: 19px; color: #00ffcc; margin-bottom: 10px;
         }
-        .menu-section { margin: 16px 0; }
+        .menu-section { margin: 14px 0; }
         .menu-section h3 {
-            color: #88c2ba; margin-bottom: 10px; font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase;
+            color: #88c2ba; margin-bottom: 9px; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase;
         }
-        .toggle-group { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+        .toggle-group { display: flex; justify-content: center; gap: 9px; flex-wrap: wrap; }
         .toggle-btn {
-            padding: 10px 18px;
+            padding: 9px 16px;
             border: 1px solid #00ffcc;
             border-radius: 6px;
             color: #00ffcc;
@@ -79,11 +114,11 @@
             border-color: #00ffd0;
         }
         .btn-action {
-            margin-top: 20px;
-            padding: 14px 40px;
+            margin-top: 18px;
+            padding: 13px 38px;
             background: rgba(255, 51, 68, 0.88);
             color: white;
-            font-size: 18px;
+            font-size: 17px;
             font-weight: bold;
             border-radius: 8px;
             cursor: pointer;
@@ -101,7 +136,7 @@
             color: #00ffcc;
             box-shadow: 0 0 15px rgba(0, 255, 204, 0.25);
             margin: 6px;
-            padding: 10px 24px;
+            padding: 10px 22px;
             font-size: 14px;
         }
         .btn-secondary:hover { box-shadow: 0 0 20px rgba(0, 255, 204, 0.5); }
@@ -109,17 +144,19 @@
         /* ===== HUD ТЕЛЕМЕТРИЯ И ПРИБОРЫ ===== */
         #hud {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            z-index: 10; pointer-events: none; padding: 20px;
+            z-index: 10; pointer-events: none;
+            padding: calc(46px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));
             display: flex; flex-direction: column; justify-content: space-between;
             color: #00ffcc; text-shadow: 0 0 6px rgba(0, 255, 204, 0.65);
             font-family: 'Consolas', 'Courier New', monospace; font-weight: bold;
         }
         .hud-top {
-            display: flex; justify-content: space-between; align-items: flex-start; width: 100%;
+            display: flex; justify-content: space-between; align-items: flex-start; width: 100%; gap: 10px;
         }
         .hud-card {
             background: rgba(4, 18, 28, 0.72); border: 1px solid rgba(0, 255, 204, 0.35);
-            border-radius: 8px; padding: 12px 18px; backdrop-filter: blur(6px);
+            border-radius: 8px; padding: 11px 16px; backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
             font-size: 13px; line-height: 1.55; pointer-events: auto;
             box-shadow: 0 4px 15px rgba(0,0,0,0.4);
         }
@@ -132,10 +169,14 @@
 
         /* Компасная лента по центру вверху */
         #heading-tape-container {
-            position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
+            position: absolute;
+            top: calc(12px + env(safe-area-inset-top));
+            left: 50%;
+            transform: translateX(-50%);
             width: 320px; height: 42px; background: rgba(4, 18, 28, 0.75);
             border: 1px solid rgba(0, 255, 204, 0.4); border-radius: 6px;
-            backdrop-filter: blur(5px); overflow: hidden; pointer-events: none;
+            backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+            overflow: hidden; pointer-events: none;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
         }
         #heading-tape-viewport {
@@ -189,7 +230,9 @@
             box-shadow: 0 0 10px #ffcc00; pointer-events: none;
         }
         #mouse-yoke-status {
-            position: absolute; bottom: 80px; left: 50%; transform: translateX(-50%);
+            position: absolute;
+            bottom: calc(76px + env(safe-area-inset-bottom));
+            left: 50%; transform: translateX(-50%);
             font-size: 12px; background: rgba(4, 18, 28, 0.7);
             border: 1px solid rgba(0, 255, 204, 0.3); border-radius: 6px;
             padding: 4px 12px; color: #ffcc00; pointer-events: auto; cursor: pointer;
@@ -204,26 +247,34 @@
 
         /* Оповещения по центру */
         .hud-center-messages {
-            position: absolute; top: 22%; left: 0; width: 100%;
+            position: absolute; top: calc(22% + env(safe-area-inset-top) * 0.2); left: 0; width: 100%;
             display: flex; flex-direction: column; align-items: center; pointer-events: none;
+            padding: 0 12px;
         }
         .alert-box {
-            font-size: 19px; color: #ff3344; text-shadow: 0 0 12px #ff0022;
+            font-size: 18px; color: #ff3344; text-shadow: 0 0 12px #ff0022;
             min-height: 28px; text-align: center; font-weight: 900;
-            background: rgba(30, 4, 8, 0.6); padding: 4px 16px; border-radius: 6px;
-            border: 1px solid rgba(255, 51, 68, 0.4); display: none; margin-bottom: 6px;
+            background: rgba(30, 4, 8, 0.72); padding: 5px 16px; border-radius: 6px;
+            border: 1px solid rgba(255, 51, 68, 0.55); display: none; margin-bottom: 6px;
+        }
+        .impact-box {
+            color: #ffaa00;
+            text-shadow: 0 0 12px rgba(255, 136, 0, 0.9);
+            background: rgba(38, 16, 2, 0.78);
+            border-color: rgba(255, 140, 0, 0.75);
+            animation: pulse-flash 0.32s infinite alternate;
         }
         .stall-box {
             animation: pulse-flash 0.4s infinite alternate;
         }
         @keyframes pulse-flash {
-            0% { opacity: 0.3; transform: scale(0.96); }
+            0% { opacity: 0.35; transform: scale(0.96); }
             100% { opacity: 1; transform: scale(1.04); }
         }
         .objective-banner {
-            font-size: 14px; color: #ffcc00; text-shadow: 0 0 8px rgba(255, 204, 0, 0.6);
-            background: rgba(18, 16, 2, 0.7); padding: 6px 18px; border-radius: 6px;
-            border: 1px solid rgba(255, 204, 0, 0.4); letter-spacing: 1px;
+            font-size: 13px; color: #ffcc00; text-shadow: 0 0 8px rgba(255, 204, 0, 0.6);
+            background: rgba(18, 16, 2, 0.72); padding: 6px 16px; border-radius: 6px;
+            border: 1px solid rgba(255, 204, 0, 0.4); letter-spacing: 0.8px; text-align: center;
         }
 
         /* Нижняя часть HUD */
@@ -235,10 +286,10 @@
             border-radius: 8px; padding: 10px 16px; font-size: 11px;
             color: #c0ebe2; line-height: 1.45;
         }
-        .top-btns { display: flex; gap: 8px; margin-top: 10px; }
+        .top-btns { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; justify-content: flex-end; }
         .m-btn {
             background: rgba(4, 18, 28, 0.75); border: 1px solid rgba(0, 255, 204, 0.5);
-            color: #00ffcc; border-radius: 6px; padding: 8px 14px; font-family: inherit;
+            color: #00ffcc; border-radius: 6px; padding: 7px 12px; font-family: inherit;
             font-weight: bold; pointer-events: auto; text-align: center;
             -webkit-tap-highlight-color: transparent; cursor: pointer; font-size: 11px;
             transition: background 0.15s, border-color 0.15s;
@@ -249,7 +300,7 @@
         /* Дебрифинг посадки */
         #debrief-overlay { display: none; }
         .score-badge {
-            font-size: 58px; font-weight: 900; margin: 10px 0;
+            font-size: 56px; font-weight: 900; margin: 8px 0;
             text-shadow: 0 0 20px currentColor;
         }
         .grade-S { color: #ffcc00; }
@@ -259,12 +310,30 @@
         .grade-F { color: #ff3344; }
         .stats-grid {
             display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
-            margin: 16px 0; font-size: 14px; text-align: left;
-            background: rgba(0,0,0,0.3); padding: 14px; border-radius: 8px;
+            margin: 14px 0; font-size: 13px; text-align: left;
+            background: rgba(0,0,0,0.35); padding: 14px; border-radius: 8px;
+            border: 1px solid rgba(0, 255, 204, 0.18);
         }
-        .stats-grid div span { color: #00ffcc; font-weight: bold; }
+        .stats-grid div span.stat-val { color: #00ffcc; font-weight: bold; }
+        .stats-best-row {
+            grid-column: 1 / -1;
+            border-top: 1px solid rgba(0, 255, 204, 0.22);
+            padding-top: 9px;
+            margin-top: 2px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 12px;
+            color: #c8f2ea;
+        }
+        .new-best-tag {
+            color: #ffcc00;
+            font-weight: 900;
+            text-shadow: 0 0 8px rgba(255, 204, 0, 0.65);
+        }
 
-        /* Мобильные контролы */
+        /* Мобильные контролы с учетом safe-area-inset */
         #mobile-controls {
             display: none; position: absolute; top: 0; left: 0;
             width: 100%; height: 100%; z-index: 15; pointer-events: none;
@@ -272,12 +341,35 @@
         @media (pointer: coarse) {
             .help-box { display: none; }
             #mobile-controls { display: block; }
-            .hud-card { font-size: 11px; padding: 8px 12px; }
-            .bar-container { width: 60px; }
-            #heading-tape-container { width: 240px; }
+            .hud-card { font-size: 11px; padding: 8px 10px; }
+            .bar-container { width: 56px; }
+        }
+        @media (max-width: 900px) {
+            #heading-tape-container {
+                top: calc(10px + env(safe-area-inset-top));
+                right: calc(12px + env(safe-area-inset-right));
+                left: auto;
+                transform: none;
+                width: 210px;
+                height: 36px;
+            }
+            #heading-tape-viewport { height: 20px; }
+            #heading-digital { font-size: 11px; }
+            .alert-box { font-size: 14px; }
+            .objective-banner { font-size: 11px; padding: 5px 10px; }
+        }
+        @media (max-width: 600px) {
+            .gamehub-pill { font-size: 11px; padding: 5px 10px; }
+            #heading-tape-container { width: 170px; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .modal-box { padding: 18px 20px; }
+            .modal-box h1 { font-size: 20px; }
         }
         #joy-base {
-            position: absolute; bottom: 35px; left: 35px; width: 120px; height: 120px;
+            position: absolute;
+            bottom: calc(32px + env(safe-area-inset-bottom));
+            left: calc(28px + env(safe-area-inset-left));
+            width: 120px; height: 120px;
             background: rgba(0, 255, 204, 0.08); border: 2px solid rgba(0, 255, 204, 0.4);
             border-radius: 50%; pointer-events: auto;
         }
@@ -287,7 +379,10 @@
             transform: translate(-50%, -50%); box-shadow: 0 0 10px rgba(0, 255, 204, 0.5); pointer-events: none;
         }
         #throttle-base {
-            position: absolute; bottom: 35px; right: 35px; width: 44px; height: 180px;
+            position: absolute;
+            bottom: calc(32px + env(safe-area-inset-bottom));
+            right: calc(28px + env(safe-area-inset-right));
+            width: 44px; height: 180px;
             background: rgba(0, 255, 204, 0.08); border: 2px solid rgba(0, 255, 204, 0.4);
             border-radius: 22px; pointer-events: auto;
         }
@@ -299,33 +394,48 @@
             font-weight: bold;
         }
         #btn-brake {
-            position: absolute; bottom: 35px; right: 95px; width: 80px; height: 55px;
+            position: absolute;
+            bottom: calc(32px + env(safe-area-inset-bottom));
+            right: calc(92px + env(safe-area-inset-right));
+            width: 80px; height: 55px;
             display: flex; align-items: center; justify-content: center; font-size: 13px;
             background: rgba(255, 51, 68, 0.2); border-color: #ff3344; color: #ff3344;
         }
         #btn-brake:active { background: rgba(255, 51, 68, 0.55); }
-        #yaw-controls { position: absolute; bottom: 105px; right: 95px; display: flex; gap: 8px; }
+        #yaw-controls {
+            position: absolute;
+            bottom: calc(102px + env(safe-area-inset-bottom));
+            right: calc(92px + env(safe-area-inset-right));
+            display: flex; gap: 8px;
+        }
         .yaw-btn { width: 46px; height: 42px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
         #btn-flaps-mob {
-            position: absolute; bottom: 160px; right: 95px; width: 100px; height: 40px;
+            position: absolute;
+            bottom: calc(158px + env(safe-area-inset-bottom));
+            right: calc(92px + env(safe-area-inset-right));
+            width: 100px; height: 40px;
             display: flex; align-items: center; justify-content: center; font-size: 11px;
         }
 
         /* Настройки в паузе */
         .settings-row {
-            display: flex; justify-content: space-between; align-items: center; margin: 12px 0;
-            font-size: 14px;
+            display: flex; justify-content: space-between; align-items: center; margin: 11px 0;
+            font-size: 13px; gap: 12px; text-align: left;
         }
         .slider-control {
-            width: 160px; accent-color: #00ffcc; cursor: pointer;
+            width: 150px; accent-color: #00ffcc; cursor: pointer;
         }
     </style>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'>
 </head>
 <body>
+    <!-- КНОПКА ВОЗВРАТА В GAMEHUB -->
+    <a id="gamehub-return" href="../" class="gamehub-pill" aria-label="Return to GameHub">← GameHub</a>
+
     <!-- СТАРТОВОЕ МЕНЮ -->
     <div id="start-overlay" class="overlay-screen">
         <div class="modal-box">
-            <h1 id="txt-title">IDEAL FLIGHT SIMULATOR 2.1</h1>
+            <h1 id="txt-title">IDEAL FLIGHT SIMULATOR 2.2</h1>
             <div class="menu-section">
                 <h3 id="txt-lang">ЯЗЫК / LANGUAGE</h3>
                 <div class="toggle-group" id="lang-group">
@@ -352,6 +462,8 @@
                 <div class="toggle-group" id="time-group">
                     <div class="toggle-btn active" data-val="day" id="btn-time-day">ДЕНЬ</div>
                     <div class="toggle-btn" data-val="sunset" id="btn-time-sunset">ЗАКАТ</div>
+                    <div class="toggle-btn" data-val="night" id="btn-time-night">НОЧЬ</div>
+                    <div class="toggle-btn" data-val="fog" id="btn-time-fog">ТУМАН</div>
                 </div>
             </div>
             <div class="btn-action" id="btn-start-flight">В ПОЛЁТ</div>
@@ -362,7 +474,7 @@
     <div id="pause-overlay" class="overlay-screen" style="display: none;">
         <div class="modal-box">
             <h1 id="txt-pause-title">ПОЛЁТ НА ПАУЗЕ</h1>
-            
+
             <div class="settings-row">
                 <span id="txt-vol">ГРОМКОСТЬ ЗВУКА</span>
                 <input type="range" min="0" max="100" value="80" class="slider-control" id="slider-volume">
@@ -377,6 +489,14 @@
             </div>
 
             <div class="menu-section">
+                <h3 id="txt-graphics">ГРАФИКА</h3>
+                <div class="toggle-group" id="graphics-group">
+                    <div class="toggle-btn" data-val="low" id="btn-gfx-low">НИЗКАЯ</div>
+                    <div class="toggle-btn active" data-val="high" id="btn-gfx-high">ВЫСОКАЯ</div>
+                </div>
+            </div>
+
+            <div class="menu-section">
                 <h3 id="txt-pause-mode">РЕЖИМ ИГРЫ</h3>
                 <div class="toggle-group" id="pause-mode-group">
                     <div class="toggle-btn active" data-val="challenge" id="btn-pause-challenge">ИСПЫТАНИЕ</div>
@@ -384,7 +504,7 @@
                 </div>
             </div>
 
-            <div style="margin-top: 18px;">
+            <div style="margin-top: 14px;">
                 <div class="btn-action btn-secondary" id="btn-resume-flight">ПРОДОЛЖИТЬ (ESC)</div>
                 <div class="btn-action btn-secondary" id="btn-restart-flight">ПЕРЕЗАПУСК</div>
             </div>
@@ -399,10 +519,15 @@
             <h2 id="debrief-summary">ОТЛИЧНАЯ ПОСАДКА</h2>
 
             <div class="stats-grid">
-                <div><span id="lbl-db-vs">Верт. скорость:</span> <span id="val-db-vs">-1.1 м/с</span></div>
-                <div><span id="lbl-db-center">Отклонение от оси:</span> <span id="val-db-center">1.4 м</span></div>
-                <div><span id="lbl-db-rings">Пройдено колец:</span> <span id="val-db-rings">8 / 8</span></div>
-                <div><span id="lbl-db-score">Общий счёт:</span> <span id="val-db-score">1420 pts</span></div>
+                <div><span id="lbl-db-vs">Верт. скорость:</span> <span class="stat-val" id="val-db-vs">-1.1 м/с</span></div>
+                <div><span id="lbl-db-center">Отклонение от оси:</span> <span class="stat-val" id="val-db-center">1.4 м</span></div>
+                <div><span id="lbl-db-rings">Пройдено колец:</span> <span class="stat-val" id="val-db-rings">8 / 8</span></div>
+                <div><span id="lbl-db-time">Время трассы:</span> <span class="stat-val" id="val-db-time">--:--.-</span></div>
+                <div><span id="lbl-db-score">Общий счёт:</span> <span class="stat-val" id="val-db-score">1420 pts</span></div>
+                <div><span id="lbl-db-best-score">Лучший счёт:</span> <span class="stat-val" id="val-db-best-score">—</span></div>
+                <div class="stats-best-row">
+                    <div><span id="lbl-db-best-time">Лучшее время колец:</span> <span class="stat-val" id="val-db-best-time">--:--.-</span></div>
+                </div>
             </div>
 
             <div>
@@ -421,6 +546,7 @@
                 <div><span id="lbl-alt">ВЫСОТА AGL</span>: <span id="hud-alt" style="color:#ffffff">0</span> <span id="lbl-alt-unit">м</span></div>
                 <div><span id="lbl-vs">ВЕРТ.СК</span>: <span id="hud-vs" style="color:#ffffff">0</span> <span id="lbl-vs-unit">м/с</span></div>
                 <div id="hud-rings-row"><span id="lbl-rings" style="color:#ffcc00">КОЛЬЦА</span>: <span id="hud-rings" style="color:#ffcc00">0/8</span></div>
+                <div id="hud-time-row"><span id="lbl-hud-time" style="color:#7ceee0">ВРЕМЯ</span>: <span id="hud-time" style="color:#ffffff">00:00.0</span></div>
             </div>
 
             <!-- Компасная лента -->
@@ -504,8 +630,8 @@
 
         <!-- Центральные сообщения и алерты -->
         <div class="hud-center-messages">
-            <div id="hud-alert-stall" class="alert-box stall-box">ВНИМАНИЕ: СВАЛИВАНИЕ! / STALL WARNING</div>
-            <div id="hud-alert-impact" class="alert-box">ОПАСНОЕ СБЛИЖЕНИЕ С ЗЕМЛЕЙ!</div>
+            <div id="hud-alert-stall" class="alert-box stall-box">ВНИМАНИЕ: СВАЛИВАНИЕ!</div>
+            <div id="hud-alert-impact" class="alert-box impact-box">СБЛИЖЕНИЕ С ЗЕМЛЁЙ! ТЯНИТЕ ВВЕРХ!</div>
             <div id="hud-objective-banner" class="objective-banner">ПРОЛЕТИТЕ СКВОЗЬ КОЛЬЦА</div>
         </div>
 
@@ -538,29 +664,76 @@
 
     <script>
         // =====================================================================
-        // 1. ЛОКАЛИЗАЦИЯ И СИСТЕМНОЕ СОСТОЯНИЕ
+        // 1. ХРАНИЛИЩЕ, ЛОКАЛИЗАЦИЯ И СИСТЕМНОЕ СОСТОЯНИЕ
         // =====================================================================
-        let currentLang = localStorage.getItem('flightsim_lang') || 'ru';
+        const STORAGE_KEYS = {
+            lang: 'flightsim_lang',
+            graphics: 'flightsim_graphics',
+            bestScore: 'flightsim_best_score',
+            bestRingTime: 'flightsim_best_ring_time'
+        };
+
+        function readStorage(key) {
+            try { return localStorage.getItem(key); } catch (_) { return null; }
+        }
+        function writeStorage(key, value) {
+            try { localStorage.setItem(key, String(value)); } catch (_) {}
+        }
+
+        let currentLang = readStorage(STORAGE_KEYS.lang) === 'en' ? 'en' : 'ru';
+        let graphicsQuality = readStorage(STORAGE_KEYS.graphics) === 'low' ? 'low' : 'high';
         let gameMode = 'challenge'; // 'challenge' или 'free'
         let startType = 'runway';
         let timeOfDay = 'day';
         let isPaused = true;
+        let gameStarted = false;
         let flightFinished = false;
+
+        // Рекорды и таймер испытания
+        const storedBestScore = Number(readStorage(STORAGE_KEYS.bestScore));
+        let bestScore = (Number.isFinite(storedBestScore) && storedBestScore > 0) ? Math.round(storedBestScore) : 0;
+        const storedBestTime = Number(readStorage(STORAGE_KEYS.bestRingTime));
+        let bestRingTime = (Number.isFinite(storedBestTime) && storedBestTime > 0) ? storedBestTime : null;
+
+        let challengeTimer = 0;
+        let challengeTimerRunning = false;
+        let ringCourseTime = null;
+        let isNewBestScore = false;
+        let isNewBestTime = false;
+
+        function formatTime(sec) {
+            if (sec === null || !Number.isFinite(sec)) return '--:--.-';
+            const totalTenths = Math.round(Math.max(0, sec) * 10);
+            const mins = Math.floor(totalTenths / 600);
+            const remTenths = totalTenths % 600;
+            const wholeSecs = Math.floor(remTenths / 10);
+            const tenths = remTenths % 10;
+            return `${String(mins).padStart(2, '0')}:${String(wholeSecs).padStart(2, '0')}.${tenths}`;
+        }
 
         const i18n = {
             ru: {
-                title: "IDEAL FLIGHT SIMULATOR 2.1",
+                title: "IDEAL FLIGHT SIMULATOR 2.2",
                 pauseTitle: "ПОЛЁТ НА ПАУЗЕ",
+                gamehub: "← GameHub",
                 langSection: "ЯЗЫК / LANGUAGE",
                 modeSection: "РЕЖИМ ПОЛЁТА",
+                pauseModeSection: "РЕЖИМ ИГРЫ",
                 modeChallenge: "ИСПЫТАНИЕ С ПОСАДКОЙ",
                 modeFree: "СВОБОДНЫЙ ПОЛЁТ",
+                modeChallengeShort: "ИСПЫТАНИЕ",
+                modeFreeShort: "СВОБОДНЫЙ",
                 spawnSection: "ТОЧКА СТАРТА",
                 spawnRunway: "ВПП 36",
                 spawnAir: "В ВОЗДУХЕ",
                 timeSection: "ВРЕМЯ СУТОК",
                 timeDay: "ДЕНЬ",
                 timeSunset: "ЗАКАТ",
+                timeNight: "НОЧЬ",
+                timeFog: "ТУМАН",
+                gfxSection: "ГРАФИКА",
+                gfxLow: "НИЗКАЯ",
+                gfxHigh: "ВЫСОКАЯ",
                 startFlight: "В ПОЛЁТ",
                 resume: "ПРОДОЛЖИТЬ (ESC)",
                 restart: "ПЕРЕЗАПУСК",
@@ -569,7 +742,7 @@
                 invertPitch: "ИНВЕРТИРОВАТЬ ТАНГАЖ МЫШИ",
                 spd: "СКОРОСТЬ", alt: "ВЫСОТА AGL", vs: "ВЕРТ.СК",
                 spdUnit: "км/ч", altUnit: "м", vsUnit: "м/с",
-                thr: "ТЯГА", roll: "КРЕН", gear: "ШАССИ", flaps: "ЗАКРЫЛКИ", rings: "КОЛЬЦА",
+                thr: "ТЯГА", roll: "КРЕН", gear: "ШАССИ", flaps: "ЗАКРЫЛКИ", rings: "КОЛЬЦА", hudTime: "ВРЕМЯ",
                 gearDown: "ВЫПУЩЕНЫ", gearUp: "УБРАНЫ",
                 btnPause: "ПАУЗА [ESC]", btnGear: "ШАССИ", btnCam: "КАМЕРА",
                 btnBrake: "ТОРМОЗ", btnThrottle: "ГАЗ",
@@ -579,6 +752,8 @@
                 objLand: "КОЛЬЦА ПРОЙДЕНЫ! ВЫПОЛНИТЕ ПОСАДКУ НА ВПП 36",
                 objFree: "СВОБОДНЫЙ ПОЛЁТ",
                 stall: "ВНИМАНИЕ: СВАЛИВАНИЕ!",
+                impactWarn: "СБЛИЖЕНИЕ С ЗЕМЛЁЙ! ТЯНИТЕ ВВЕРХ!",
+                impactGearWarn: "СБЛИЖЕНИЕ! ВЫПУСТИТЕ ШАССИ [G]!",
                 crashSpeed: "КАТАСТРОФА: СЛИШКОМ ВЫСОКАЯ ВЕРТИКАЛЬНАЯ СКОРОСТЬ!",
                 crashRoll: "КАТАСТРОФА: КРЕН ПРИ КАСАНИИ ЗЕМЛИ!",
                 crashNose: "КАТАСТРОФА: УДАР НОСОВОЙ ЧАСТЬЮ О ЗЕМЛЮ!",
@@ -594,24 +769,37 @@
                 lblDbVs: "Верт. скорость:",
                 lblDbCenter: "Отклонение от оси ВПП:",
                 lblDbRings: "Пройдено колец:",
+                lblDbTime: "Время трассы:",
                 lblDbScore: "Итоговый счёт:",
+                lblDbBestScore: "Лучший счёт:",
+                lblDbBestTime: "Лучшее время колец:",
+                newBest: "РЕКОРД!",
                 btnDbRestart: "ЛЕТЕТЬ СНОВА",
                 btnDbFree: "СВОБОДНЫЙ ПОЛЁТ",
                 help: "<b>Управление:</b> W/S или ↑/↓ — Тангаж | A/D или ←/→ — Крен | Q/E — Рыскание<br>M / Ср.кнопка — Штурвал мыши | ПРОБЕЛ / SHIFT / CTRL — Тяга | F — Закрылки<br>B — Тормоза | G — Шасси | C — Камера | ESC — Меню / Пауза"
             },
             en: {
-                title: "IDEAL FLIGHT SIMULATOR 2.1",
+                title: "IDEAL FLIGHT SIMULATOR 2.2",
                 pauseTitle: "FLIGHT PAUSED",
+                gamehub: "← GameHub",
                 langSection: "LANGUAGE / ЯЗЫК",
                 modeSection: "FLIGHT MODE",
+                pauseModeSection: "GAME MODE",
                 modeChallenge: "LANDING CHALLENGE",
                 modeFree: "FREE FLIGHT",
+                modeChallengeShort: "CHALLENGE",
+                modeFreeShort: "FREE FLIGHT",
                 spawnSection: "START LOCATION",
                 spawnRunway: "RUNWAY 36",
                 spawnAir: "AIRBORNE",
                 timeSection: "TIME OF DAY",
                 timeDay: "DAY",
                 timeSunset: "SUNSET",
+                timeNight: "NIGHT",
+                timeFog: "FOG",
+                gfxSection: "GRAPHICS",
+                gfxLow: "LOW",
+                gfxHigh: "HIGH",
                 startFlight: "FLY NOW",
                 resume: "RESUME (ESC)",
                 restart: "RESTART FLIGHT",
@@ -620,7 +808,7 @@
                 invertPitch: "INVERT MOUSE PITCH",
                 spd: "AIRSPEED", alt: "ALTITUDE AGL", vs: "V.SPEED",
                 spdUnit: "km/h", altUnit: "m", vsUnit: "m/s",
-                thr: "THROTTLE", roll: "ROLL", gear: "GEAR", flaps: "FLAPS", rings: "RINGS",
+                thr: "THROTTLE", roll: "ROLL", gear: "GEAR", flaps: "FLAPS", rings: "RINGS", hudTime: "TIME",
                 gearDown: "DOWN", gearUp: "UP",
                 btnPause: "PAUSE [ESC]", btnGear: "GEAR", btnCam: "CAMERA",
                 btnBrake: "BRAKE", btnThrottle: "THR",
@@ -630,6 +818,8 @@
                 objLand: "RINGS CLEARED! APPROACH & LAND ON RUNWAY 36",
                 objFree: "FREE FLIGHT MODE",
                 stall: "WARNING: STALL DETECTED!",
+                impactWarn: "PULL UP! HIGH SINK RATE!",
+                impactGearWarn: "PULL UP! GEAR UP — DEPLOY [G]!",
                 crashSpeed: "CRASH: EXCESSIVE VERTICAL DESCENT RATE!",
                 crashRoll: "CRASH: SEVERE BANK ANGLE ON TOUCHDOWN!",
                 crashNose: "CRASH: NOSE IMPACT WITH RUNWAY!",
@@ -645,7 +835,11 @@
                 lblDbVs: "Vertical Speed:",
                 lblDbCenter: "Centerline Error:",
                 lblDbRings: "Rings Cleared:",
+                lblDbTime: "Course Time:",
                 lblDbScore: "Total Score:",
+                lblDbBestScore: "Best Score:",
+                lblDbBestTime: "Best Ring Time:",
+                newBest: "NEW BEST!",
                 btnDbRestart: "FLY AGAIN",
                 btnDbFree: "FREE FLIGHT",
                 help: "<b>Controls:</b> W/S or ↑/↓ — Pitch | A/D or ←/→ — Roll | Q/E — Yaw<br>M / Middle Click — Mouse Yoke | SPACE / SHIFT / CTRL — Throttle | F — Flaps<br>B — Brakes | G — Gear | C — Camera | ESC — Menu / Pause"
@@ -653,24 +847,32 @@
         };
 
         function setLanguage(lang) {
-            currentLang = lang;
-            localStorage.setItem('flightsim_lang', lang);
-            const t = i18n[lang];
+            currentLang = lang === 'en' ? 'en' : 'ru';
+            writeStorage(STORAGE_KEYS.lang, currentLang);
+            document.documentElement.lang = currentLang;
+            const t = i18n[currentLang];
 
+            document.getElementById('gamehub-return').textContent = t.gamehub;
             document.getElementById('txt-title').textContent = t.title;
             document.getElementById('txt-pause-title').textContent = t.pauseTitle;
             document.getElementById('txt-lang').textContent = t.langSection;
             document.getElementById('txt-mode').textContent = t.modeSection;
+            document.getElementById('txt-pause-mode').textContent = t.pauseModeSection;
             document.getElementById('btn-mode-challenge').textContent = t.modeChallenge;
             document.getElementById('btn-mode-free').textContent = t.modeFree;
-            document.getElementById('btn-pause-challenge').textContent = t.modeChallenge;
-            document.getElementById('btn-pause-free').textContent = t.modeFree;
+            document.getElementById('btn-pause-challenge').textContent = t.modeChallengeShort;
+            document.getElementById('btn-pause-free').textContent = t.modeFreeShort;
             document.getElementById('txt-spawn').textContent = t.spawnSection;
             document.getElementById('btn-spawn-runway').textContent = t.spawnRunway;
             document.getElementById('btn-spawn-air').textContent = t.spawnAir;
             document.getElementById('txt-time').textContent = t.timeSection;
             document.getElementById('btn-time-day').textContent = t.timeDay;
             document.getElementById('btn-time-sunset').textContent = t.timeSunset;
+            document.getElementById('btn-time-night').textContent = t.timeNight;
+            document.getElementById('btn-time-fog').textContent = t.timeFog;
+            document.getElementById('txt-graphics').textContent = t.gfxSection;
+            document.getElementById('btn-gfx-low').textContent = t.gfxLow;
+            document.getElementById('btn-gfx-high').textContent = t.gfxHigh;
             document.getElementById('btn-start-flight').textContent = t.startFlight;
 
             document.getElementById('btn-resume-flight').textContent = t.resume;
@@ -690,6 +892,7 @@
             document.getElementById('lbl-gear').textContent = t.gear;
             document.getElementById('lbl-flaps').textContent = t.flaps;
             document.getElementById('lbl-rings').textContent = t.rings;
+            document.getElementById('lbl-hud-time').textContent = t.hudTime;
 
             document.getElementById('btn-pause-hud').textContent = t.btnPause;
             document.getElementById('btn-gear').textContent = t.btnGear;
@@ -699,8 +902,10 @@
             document.getElementById('btn-brake').textContent = t.btnBrake;
             document.getElementById('throttle-knob').textContent = t.btnThrottle;
             document.getElementById('help-box-content').innerHTML = t.help;
+            document.getElementById('hud-alert-stall').textContent = t.stall;
+            document.getElementById('hud-alert-impact').textContent = state.gearDeployed ? t.impactWarn : t.impactGearWarn;
 
-            document.getElementById('btn-lang-hud').textContent = lang === 'ru' ? 'EN' : 'RU';
+            document.getElementById('btn-lang-hud').textContent = currentLang === 'ru' ? 'EN' : 'RU';
 
             const hudGear = document.getElementById('hud-gear');
             hudGear.textContent = state.gearDeployed ? t.gearDown : t.gearUp;
@@ -711,18 +916,28 @@
             document.getElementById('lbl-db-vs').textContent = t.lblDbVs;
             document.getElementById('lbl-db-center').textContent = t.lblDbCenter;
             document.getElementById('lbl-db-rings').textContent = t.lblDbRings;
+            document.getElementById('lbl-db-time').textContent = t.lblDbTime;
             document.getElementById('lbl-db-score').textContent = t.lblDbScore;
+            document.getElementById('lbl-db-best-score').textContent = t.lblDbBestScore;
+            document.getElementById('lbl-db-best-time').textContent = t.lblDbBestTime;
             document.getElementById('btn-debrief-restart').textContent = t.btnDbRestart;
             document.getElementById('btn-debrief-free').textContent = t.btnDbFree;
 
             document.querySelectorAll('#lang-group .toggle-btn').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.val === lang);
+                btn.classList.toggle('active', btn.dataset.val === currentLang);
             });
             updateObjectiveDisplay();
+            if (flightFinished) refreshDebriefBestLabels();
         }
 
         function toggleLanguage() {
             setLanguage(currentLang === 'ru' ? 'en' : 'ru');
+        }
+
+        function syncModeButtons() {
+            document.querySelectorAll('#mode-group .toggle-btn, #pause-mode-group .toggle-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.val === gameMode);
+            });
         }
 
         // =====================================================================
@@ -752,6 +967,7 @@
                     return;
                 }
                 const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContext) return;
                 this.ctx = new AudioContext();
 
                 this.masterGain = this.ctx.createGain();
@@ -1033,11 +1249,34 @@
             return Math.max(-5, h * riverDamp) * airfieldWeight;
         }
 
+        function isOverRunway(x, z) {
+            return Math.abs(x) < 32 && Math.abs(z) < 460;
+        }
+
+        function getSurfaceHeight(x, z) {
+            return isOverRunway(x, z) ? 0.40 : getTerrainHeight(x, z);
+        }
+
+        function createGlowTexture() {
+            const size = 64;
+            const c = document.createElement('canvas');
+            c.width = size; c.height = size;
+            const ctx = c.getContext('2d');
+            const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+            grad.addColorStop(0.0, 'rgba(255,255,255,1.0)');
+            grad.addColorStop(0.22, 'rgba(255,255,255,0.78)');
+            grad.addColorStop(0.55, 'rgba(255,255,255,0.2)');
+            grad.addColorStop(1.0, 'rgba(255,255,255,0.0)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, size, size);
+            return new THREE.CanvasTexture(c);
+        }
+
         const canvas = document.getElementById('webgl-canvas');
         const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
         renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        renderer.shadowMap.enabled = true;
+        renderer.setPixelRatio(graphicsQuality === 'low' ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+        renderer.shadowMap.enabled = graphicsQuality === 'high';
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
         const scene = new THREE.Scene();
@@ -1045,7 +1284,7 @@
 
         const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.35, 13000);
 
-        // Небо
+        // Небо (шейдерная сфера; depthWrite: false + renderOrder: -1000 гарантируют отсутствие клиппинга при любом camera.far)
         const skyUniforms = {
             topColor: { value: new THREE.Color(0x0f388c) },
             bottomColor: { value: new THREE.Color(0xb8dbf5) },
@@ -1053,12 +1292,13 @@
         };
         const skyMat = new THREE.ShaderMaterial({
             side: THREE.BackSide,
+            depthWrite: false,
             uniforms: skyUniforms,
             vertexShader: `
-                varying vec3 vWorldPos;
+                varying vec3 vLocalPos;
                 void main() {
+                    vLocalPos = position;
                     vec4 worldPos = modelMatrix * vec4(position, 1.0);
-                    vWorldPos = worldPos.xyz;
                     gl_Position = projectionMatrix * viewMatrix * worldPos;
                 }
             `,
@@ -1066,11 +1306,11 @@
                 uniform vec3 topColor;
                 uniform vec3 bottomColor;
                 uniform vec3 groundColor;
-                varying vec3 vWorldPos;
+                varying vec3 vLocalPos;
                 void main() {
-                    float h = normalize(vWorldPos).y;
+                    float h = normalize(vLocalPos).y;
                     if (h > 0.0) {
-                        gl_FragColor = vec4(mix(bottomColor, topColor, pow(h, 0.6)), 1.0);
+                        gl_FragColor = vec4(mix(bottomColor, topColor, pow(max(h, 0.0001), 0.6)), 1.0);
                     } else {
                         gl_FragColor = vec4(mix(bottomColor, groundColor, clamp(-h * 5.0, 0.0, 1.0)), 1.0);
                     }
@@ -1078,13 +1318,14 @@
             `
         });
         const skyMesh = new THREE.Mesh(new THREE.SphereGeometry(10000, 32, 16), skyMat);
+        skyMesh.renderOrder = -1000;
         scene.add(skyMesh);
 
         const ambientLight = new THREE.HemisphereLight(0xffffff, 0x445533, 0.6);
         scene.add(ambientLight);
         const sunLight = new THREE.DirectionalLight(0xfff6e5, 1.3);
         sunLight.position.set(2000, 3500, 1500);
-        sunLight.castShadow = true;
+        sunLight.castShadow = graphicsQuality === 'high';
         sunLight.shadow.mapSize.width = 1024;
         sunLight.shadow.mapSize.height = 1024;
         sunLight.shadow.camera.near = 100;
@@ -1095,9 +1336,23 @@
         sunLight.shadow.camera.bottom = -600;
         scene.add(sunLight);
 
+        const glowTex = createGlowTexture();
         const lightMatRed = new THREE.MeshBasicMaterial({ color: 0xff1111 });
         const lightMatGreen = new THREE.MeshBasicMaterial({ color: 0x11ff11 });
         const lightMatWhite = new THREE.MeshBasicMaterial({ color: 0xffffff });
+
+        const haloMatRed = new THREE.SpriteMaterial({
+            map: glowTex, color: 0xff2222, transparent: true, opacity: 0.9,
+            blending: THREE.AdditiveBlending, depthWrite: false
+        });
+        const haloMatGreen = new THREE.SpriteMaterial({
+            map: glowTex, color: 0x22ff44, transparent: true, opacity: 0.9,
+            blending: THREE.AdditiveBlending, depthWrite: false
+        });
+        const haloMatWhite = new THREE.SpriteMaterial({
+            map: glowTex, color: 0xffffff, transparent: true, opacity: 0.9,
+            blending: THREE.AdditiveBlending, depthWrite: false
+        });
 
         // Ландшафт
         const WORLD_SIZE = 9000;
@@ -1129,13 +1384,15 @@
 
         const waterGeo = new THREE.PlaneGeometry(WORLD_SIZE, 340);
         waterGeo.rotateX(-Math.PI / 2);
-        const waterMesh = new THREE.Mesh(waterGeo, new THREE.MeshStandardMaterial({ color: 0x1f5f8b, transparent: true, opacity: 0.88 }));
+        const waterMat = new THREE.MeshStandardMaterial({ color: 0x1f5f8b, transparent: true, opacity: 0.88 });
+        const waterMesh = new THREE.Mesh(waterGeo, waterMat);
         waterMesh.position.set(0, 1.5, 450);
         scene.add(waterMesh);
 
         // ВПП (Runway 36) - Верхнее покрытие на y = 0.40
         const runwayGroup = new THREE.Group();
-        const runwayBase = new THREE.Mesh(new THREE.BoxGeometry(60, 0.4, 900), new THREE.MeshStandardMaterial({ color: 0x222628, roughness: 0.85 }));
+        const runwayMat = new THREE.MeshStandardMaterial({ color: 0x222628, roughness: 0.85 });
+        const runwayBase = new THREE.Mesh(new THREE.BoxGeometry(60, 0.4, 900), runwayMat);
         runwayBase.position.set(0, 0.2, 0);
         runwayBase.receiveShadow = true;
         runwayGroup.add(runwayBase);
@@ -1154,12 +1411,16 @@
         }
 
         const rLightGeo = new THREE.SphereGeometry(0.5, 8, 8);
+        const rGlowPositions = [];
+        const rGlowColors = [];
         const edgeInst = new THREE.InstancedMesh(rLightGeo, lightMatWhite, 38);
         const dummy = new THREE.Object3D();
         let idx = 0;
         for (let z = -450; z <= 450; z += 50) {
             dummy.position.set(-32, 0.5, z); dummy.updateMatrix(); edgeInst.setMatrixAt(idx++, dummy.matrix);
+            rGlowPositions.push(-32, 0.6, z); rGlowColors.push(1.0, 0.96, 0.86);
             dummy.position.set(32, 0.5, z); dummy.updateMatrix(); edgeInst.setMatrixAt(idx++, dummy.matrix);
+            rGlowPositions.push(32, 0.6, z); rGlowColors.push(1.0, 0.96, 0.86);
         }
         runwayGroup.add(edgeInst);
 
@@ -1167,6 +1428,7 @@
         idx = 0;
         for (let x = -28; x <= 28; x += 4) {
             dummy.position.set(x, 0.5, 450); dummy.updateMatrix(); threshInst.setMatrixAt(idx++, dummy.matrix);
+            rGlowPositions.push(x, 0.6, 450); rGlowColors.push(0.15, 1.0, 0.3);
         }
         runwayGroup.add(threshInst);
 
@@ -1174,15 +1436,39 @@
         idx = 0;
         for (let x = -28; x <= 28; x += 4) {
             dummy.position.set(x, 0.5, -450); dummy.updateMatrix(); endInst.setMatrixAt(idx++, dummy.matrix);
+            rGlowPositions.push(x, 0.6, -450); rGlowColors.push(1.0, 0.15, 0.15);
         }
         runwayGroup.add(endInst);
 
+        const rGlowGeo = new THREE.BufferGeometry();
+        rGlowGeo.setAttribute('position', new THREE.Float32BufferAttribute(rGlowPositions, 3));
+        rGlowGeo.setAttribute('color', new THREE.Float32BufferAttribute(rGlowColors, 3));
+        const runwayGlowMat = new THREE.PointsMaterial({
+            size: 5.2,
+            map: glowTex,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.9,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+            sizeAttenuation: true
+        });
+        const runwayGlowPoints = new THREE.Points(rGlowGeo, runwayGlowMat);
+        runwayGlowPoints.visible = false;
+        runwayGroup.add(runwayGlowPoints);
+
         const papiLights = [];
+        const papiHalos = [];
         for (let i = 0; i < 4; i++) {
             const pLight = new THREE.Mesh(new THREE.SphereGeometry(0.8, 8, 8), lightMatWhite);
             pLight.position.set(-36 - i * 4, 0.5, 350);
+            const pHalo = new THREE.Sprite(haloMatWhite);
+            pHalo.scale.set(4.0, 4.0, 1);
+            pHalo.visible = false;
+            pLight.add(pHalo);
             runwayGroup.add(pLight);
             papiLights.push(pLight);
+            papiHalos.push(pHalo);
         }
         scene.add(runwayGroup);
 
@@ -1243,12 +1529,12 @@
         const _ringToB = new THREE.Vector3();
         const _intersectPt = new THREE.Vector3();
         const prevPlanePos = new THREE.Vector3();
-        let prevPosInitialized = false;
 
         // --- 3D МОДЕЛЬ САМОЛЁТА ---
         const airplane = new THREE.Group();
         const matSilver = new THREE.MeshStandardMaterial({ color: 0xd8dde3, metalness: 0.75, roughness: 0.3 });
         const matRed = new THREE.MeshStandardMaterial({ color: 0xd91e18, roughness: 0.4 });
+        const matDark = new THREE.MeshStandardMaterial({ color: 0x1a1a1a });
 
         const bodyGeo = new THREE.CylinderGeometry(1.2, 0.6, 12, 16); bodyGeo.rotateX(Math.PI / 2);
         const fuselage = new THREE.Mesh(bodyGeo, matSilver); fuselage.castShadow = true; airplane.add(fuselage);
@@ -1279,19 +1565,31 @@
 
         const propGroup = new THREE.Group(); propGroup.position.set(0, 0, -6.6);
         const propSpinner = new THREE.Mesh(new THREE.ConeGeometry(0.4, 0.7, 12), matSilver); propSpinner.rotation.x = -Math.PI / 2; propGroup.add(propSpinner);
-        const blade = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.22, 0.05), new THREE.MeshStandardMaterial({ color: 0x1a1a1a }));
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.22, 0.05), matDark);
         propGroup.add(blade); airplane.add(propGroup);
 
         const navGeo = new THREE.SphereGeometry(0.25, 8, 8);
         const navLeft = new THREE.Mesh(navGeo, lightMatRed); navLeft.position.set(-7.9, 0.1, -0.6); airplane.add(navLeft);
+        const navLeftHalo = new THREE.Sprite(haloMatRed); navLeftHalo.scale.set(2.2, 2.2, 1); navLeftHalo.visible = false; navLeft.add(navLeftHalo);
+
         const navRight = new THREE.Mesh(navGeo, lightMatGreen); navRight.position.set(7.9, 0.1, -0.6); airplane.add(navRight);
+        const navRightHalo = new THREE.Sprite(haloMatGreen); navRightHalo.scale.set(2.2, 2.2, 1); navRightHalo.visible = false; navRight.add(navRightHalo);
+
         const tailStrobe = new THREE.Mesh(navGeo, lightMatWhite); tailStrobe.position.set(0, 2.65, 5.2); airplane.add(tailStrobe);
+        const tailStrobeHalo = new THREE.Sprite(haloMatWhite); tailStrobeHalo.scale.set(3.2, 3.2, 1); tailStrobeHalo.visible = false; tailStrobe.add(tailStrobeHalo);
+
+        const navHalos = [navLeftHalo, navRightHalo, tailStrobeHalo];
+
+        // Посадочная фара на носу для ночных/туманных заходов
+        const landingLight = new THREE.PointLight(0xfff1cc, 0, 140, 1.5);
+        landingLight.position.set(0, -0.2, -6.5);
+        airplane.add(landingLight);
 
         const gearGroup = new THREE.Group();
         function createGearLeg(x, y, z) {
             const leg = new THREE.Group(); leg.position.set(x, y, z);
             const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.4), matSilver); strut.position.y = -0.7; leg.add(strut);
-            const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.3, 12), new THREE.MeshStandardMaterial({ color: 0x1a1a1a }));
+            const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.3, 12), matDark);
             wheel.rotation.z = Math.PI / 2; wheel.position.y = -1.4; leg.add(wheel); return leg;
         }
         gearGroup.add(createGearLeg(0, -0.4, -3.2));
@@ -1310,6 +1608,7 @@
         // Приборная панель в кокпите
         const dashGroup = new THREE.Group();
         dashGroup.position.set(0, -0.22, -0.7);
+        dashGroup.visible = false;
         cockpitCameraAnchor.add(dashGroup);
 
         const dialGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.02, 32); dialGeo.rotateX(Math.PI / 2);
@@ -1384,6 +1683,23 @@
             headingDeg: 0
         };
 
+        const MASS = 1100, ENGINE_FORCE = 6800, WING_AREA = 16.5, AIR_DENSITY = 1.225, GRAVITY = 9.81;
+        const _vForward = new THREE.Vector3(0, 0, -1);
+        const _vUp = new THREE.Vector3(0, 1, 0);
+        const _vRight = new THREE.Vector3(1, 0, 0);
+        const _vAir = new THREE.Vector3();
+        const _totalForce = new THREE.Vector3(), _liftForce = new THREE.Vector3(), _thrustForce = new THREE.Vector3(), _dragForce = new THREE.Vector3(), _gravityForce = new THREE.Vector3(0, -MASS * GRAVITY, 0);
+        const _qRot = new THREE.Quaternion(), _surfNormal = new THREE.Vector3(), _alignQuat = new THREE.Quaternion(), _targetQuat = new THREE.Quaternion();
+        const _pSpawnPos = new THREE.Vector3(), _papiTarget = new THREE.Vector3(-35, 0, 350), _vecToPlane = new THREE.Vector3();
+        const _vWind = new THREE.Vector3(-3.5, 0, 2.0);
+        const cDust = new THREE.Color(0xa99985), cExhaust = new THREE.Color(0x555555);
+
+        const _camTargetPos = new THREE.Vector3();
+        const _camLookTarget = new THREE.Vector3();
+        const _shakeOffset = new THREE.Vector3();
+        const currentCamBasePos = new THREE.Vector3(0, 6.6, 402);
+        const currentCamLookPos = new THREE.Vector3(0, 2.2, 364);
+
         const keyboard = {};
         window.addEventListener('keydown', (e) => {
             keyboard[e.code] = true;
@@ -1415,6 +1731,7 @@
         }
 
         window.addEventListener('mousedown', (e) => {
+            if (e.target && e.target.closest && e.target.closest('#gamehub-return')) return;
             if (e.button === 1) { // Средняя кнопка мыши
                 e.preventDefault();
                 toggleMouseControl();
@@ -1530,7 +1847,6 @@
             nose.visible = (state.cameraMode === 0);
             dashGroup.visible = (state.cameraMode === 1);
 
-            // Мгновенная синхронизация вектора Up при смене ракурса
             camera.up.copy(_vUp);
             if (state.cameraMode === 1) {
                 cockpitCameraAnchor.getWorldPosition(currentCamBasePos);
@@ -1551,7 +1867,7 @@
         }
 
         function togglePause() {
-            if (flightFinished) return;
+            if (!gameStarted || flightFinished) return;
             isPaused = !isPaused;
             document.getElementById('pause-overlay').style.display = isPaused ? 'flex' : 'none';
             if (!isPaused) {
@@ -1567,14 +1883,160 @@
             isPaused = false;
         });
 
+        // --- ПРЕСЕТЫ ВРЕМЕНИ СУТОК (DAY / SUNSET / NIGHT / FOG) ---
+        function applyEnvironmentSettings() {
+            const isLow = graphicsQuality === 'low';
+            let fogDensity = 0.00018;
+
+            if (timeOfDay === 'sunset') {
+                skyMat.uniforms.topColor.value.setHex(0x2a1a4a);
+                skyMat.uniforms.bottomColor.value.setHex(0xe86a33);
+                skyMat.uniforms.groundColor.value.setHex(0x1f1f2e);
+                sunLight.color.setHex(0xff8844);
+                sunLight.intensity = 0.72;
+                ambientLight.color.setHex(0xffb58a);
+                ambientLight.groundColor.setHex(0x332222);
+                ambientLight.intensity = 0.36;
+                scene.fog.color.setHex(0xe86a33);
+                fogDensity = isLow ? 0.00046 : 0.00025;
+                waterMat.color.setHex(0x2d4363);
+
+                lightMatRed.fog = true; lightMatGreen.fog = true; lightMatWhite.fog = true;
+                haloMatRed.fog = true; haloMatGreen.fog = true; haloMatWhite.fog = true;
+                haloMatRed.opacity = 0.38; haloMatGreen.opacity = 0.38; haloMatWhite.opacity = 0.38;
+                runwayGlowPoints.visible = true;
+                runwayGlowMat.fog = true;
+                runwayGlowMat.opacity = 0.45;
+                runwayGlowMat.size = 3.2;
+                papiHalos.forEach(h => { h.visible = true; h.scale.set(2.4, 2.4, 1); });
+                navHalos.forEach(h => { h.visible = true; h.scale.set(h === tailStrobeHalo ? 2.0 : 1.4, h === tailStrobeHalo ? 2.0 : 1.4, 1); });
+                landingLight.intensity = 0.5;
+                ringMatUnpassed.fog = true; ringMatPassed.fog = true;
+                ringMatUnpassed.opacity = 0.9;
+            } else if (timeOfDay === 'night') {
+                skyMat.uniforms.topColor.value.setHex(0x020612);
+                skyMat.uniforms.bottomColor.value.setHex(0x0c1730);
+                skyMat.uniforms.groundColor.value.setHex(0x05080f);
+                sunLight.color.setHex(0x9bbcff);
+                sunLight.intensity = 0.28;
+                ambientLight.color.setHex(0x3c588c);
+                ambientLight.groundColor.setHex(0x101826);
+                ambientLight.intensity = 0.36;
+                scene.fog.color.setHex(0x0c1730);
+                fogDensity = isLow ? 0.00044 : 0.00020;
+                waterMat.color.setHex(0x0c1f33);
+
+                lightMatRed.fog = false; lightMatGreen.fog = false; lightMatWhite.fog = false;
+                haloMatRed.fog = false; haloMatGreen.fog = false; haloMatWhite.fog = false;
+                haloMatRed.opacity = 0.95; haloMatGreen.opacity = 0.95; haloMatWhite.opacity = 0.95;
+                runwayGlowPoints.visible = true;
+                runwayGlowMat.fog = false;
+                runwayGlowMat.opacity = 0.95;
+                runwayGlowMat.size = 5.6;
+                papiHalos.forEach(h => { h.visible = true; h.scale.set(4.2, 4.2, 1); });
+                navHalos.forEach(h => { h.visible = true; h.scale.set(h === tailStrobeHalo ? 3.6 : 2.5, h === tailStrobeHalo ? 3.6 : 2.5, 1); });
+                landingLight.intensity = 2.8;
+                ringMatUnpassed.fog = false; ringMatPassed.fog = false;
+                ringMatUnpassed.opacity = 0.95;
+            } else if (timeOfDay === 'fog') {
+                skyMat.uniforms.topColor.value.setHex(0x7c8b99);
+                skyMat.uniforms.bottomColor.value.setHex(0xc2ccd4);
+                skyMat.uniforms.groundColor.value.setHex(0x5b6669);
+                sunLight.color.setHex(0xe2e8ee);
+                sunLight.intensity = 0.52;
+                ambientLight.color.setHex(0xd4dde5);
+                ambientLight.groundColor.setHex(0x4d5652);
+                ambientLight.intensity = 0.78;
+                scene.fog.color.setHex(0xc2ccd4);
+                fogDensity = isLow ? 0.00095 : 0.00085;
+                waterMat.color.setHex(0x465e6d);
+
+                lightMatRed.fog = true; lightMatGreen.fog = true; lightMatWhite.fog = true;
+                haloMatRed.fog = true; haloMatGreen.fog = true; haloMatWhite.fog = true;
+                haloMatRed.opacity = 0.75; haloMatGreen.opacity = 0.75; haloMatWhite.opacity = 0.75;
+                runwayGlowPoints.visible = true;
+                runwayGlowMat.fog = true;
+                runwayGlowMat.opacity = 0.85;
+                runwayGlowMat.size = 5.2;
+                papiHalos.forEach(h => { h.visible = true; h.scale.set(3.4, 3.4, 1); });
+                navHalos.forEach(h => { h.visible = true; h.scale.set(h === tailStrobeHalo ? 2.6 : 1.8, h === tailStrobeHalo ? 2.6 : 1.8, 1); });
+                landingLight.intensity = 0.8;
+                ringMatUnpassed.fog = true; ringMatPassed.fog = true;
+                ringMatUnpassed.opacity = 0.95;
+            } else {
+                // day
+                skyMat.uniforms.topColor.value.setHex(0x0f388c);
+                skyMat.uniforms.bottomColor.value.setHex(0xb8dbf5);
+                skyMat.uniforms.groundColor.value.setHex(0x3e7a32);
+                sunLight.color.setHex(0xfff6e5);
+                sunLight.intensity = 1.3;
+                ambientLight.color.setHex(0xffffff);
+                ambientLight.groundColor.setHex(0x445533);
+                ambientLight.intensity = 0.6;
+                scene.fog.color.setHex(0xb7d8ed);
+                fogDensity = isLow ? 0.00042 : 0.00018;
+                waterMat.color.setHex(0x1f5f8b);
+
+                lightMatRed.fog = true; lightMatGreen.fog = true; lightMatWhite.fog = true;
+                haloMatRed.fog = true; haloMatGreen.fog = true; haloMatWhite.fog = true;
+                runwayGlowPoints.visible = false;
+                papiHalos.forEach(h => { h.visible = false; });
+                navHalos.forEach(h => { h.visible = false; });
+                landingLight.intensity = 0;
+                ringMatUnpassed.fog = true; ringMatPassed.fog = true;
+                ringMatUnpassed.opacity = 0.85;
+            }
+
+            scene.fog.density = fogDensity;
+            lightMatRed.needsUpdate = true; lightMatGreen.needsUpdate = true; lightMatWhite.needsUpdate = true;
+            haloMatRed.needsUpdate = true; haloMatGreen.needsUpdate = true; haloMatWhite.needsUpdate = true;
+            runwayGlowMat.needsUpdate = true;
+            ringMatUnpassed.needsUpdate = true; ringMatPassed.needsUpdate = true;
+        }
+
+        // --- ПРЕСЕТ ГРАФИКИ (LOW / HIGH) ---
+        function applyGraphicsSettings(quality) {
+            graphicsQuality = quality === 'low' ? 'low' : 'high';
+            writeStorage(STORAGE_KEYS.graphics, graphicsQuality);
+            const isLow = graphicsQuality === 'low';
+
+            renderer.setPixelRatio(isLow ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+            renderer.setSize(window.innerWidth, window.innerHeight);
+
+            renderer.shadowMap.enabled = !isLow;
+            sunLight.castShadow = !isLow;
+            if (!isLow) renderer.shadowMap.needsUpdate = true;
+
+            terrainMat.needsUpdate = true;
+            runwayMat.needsUpdate = true;
+            waterMat.needsUpdate = true;
+            matSilver.needsUpdate = true;
+            matRed.needsUpdate = true;
+            matDark.needsUpdate = true;
+            trunkMat.needsUpdate = true;
+            crownMat.needsUpdate = true;
+
+            camera.far = isLow ? 6500 : 13000;
+            skyMesh.scale.setScalar(isLow ? 0.5 : 1.0);
+            camera.updateProjectionMatrix();
+
+            applyEnvironmentSettings();
+
+            document.querySelectorAll('#graphics-group .toggle-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.val === graphicsQuality);
+            });
+
+            if (isPaused) renderer.render(scene, camera);
+        }
+
         // Настройка селекторов режимов меню
         const setupMenuButtons = (selector, variableCallback) => {
             document.querySelectorAll(selector).forEach(btn => {
                 const handler = (e) => {
                     e.preventDefault(); e.stopPropagation();
                     document.querySelectorAll(selector).forEach(b => b.classList.remove('active'));
-                    e.target.classList.add('active');
-                    variableCallback(e.target.dataset.val);
+                    btn.classList.add('active');
+                    variableCallback(btn.dataset.val);
                 };
                 btn.addEventListener('touchstart', handler, { passive: false });
                 btn.addEventListener('click', handler);
@@ -1582,26 +2044,37 @@
         };
 
         setupMenuButtons('#lang-group .toggle-btn', val => setLanguage(val));
-        setupMenuButtons('#mode-group .toggle-btn', val => { gameMode = val; updateObjectiveDisplay(); });
-        setupMenuButtons('#pause-mode-group .toggle-btn', val => { gameMode = val; updateObjectiveDisplay(); });
+        setupMenuButtons('#mode-group .toggle-btn', val => { gameMode = val; syncModeButtons(); updateObjectiveDisplay(); });
+        setupMenuButtons('#pause-mode-group .toggle-btn', val => { gameMode = val; syncModeButtons(); updateObjectiveDisplay(); });
         setupMenuButtons('#spawn-group .toggle-btn', val => startType = val);
-        setupMenuButtons('#time-group .toggle-btn', val => timeOfDay = val);
+        setupMenuButtons('#time-group .toggle-btn', val => {
+            timeOfDay = val;
+            applyEnvironmentSettings();
+            if (isPaused) renderer.render(scene, camera);
+        });
+        setupMenuButtons('#graphics-group .toggle-btn', val => applyGraphicsSettings(val));
 
         document.getElementById('btn-start-flight').addEventListener('click', () => {
-            sound.init(); applyStartSettings();
+            sound.init();
+            applyStartSettings();
             document.getElementById('start-overlay').style.display = 'none';
+            gameStarted = true;
             isPaused = false;
+            lastTime = performance.now();
         });
 
         function updateObjectiveDisplay() {
             const banner = document.getElementById('hud-objective-banner');
             const ringsRow = document.getElementById('hud-rings-row');
+            const timeRow = document.getElementById('hud-time-row');
             if (gameMode === 'free') {
                 banner.textContent = i18n[currentLang].objFree;
                 ringsRow.style.display = 'none';
+                timeRow.style.display = 'none';
                 ringsGroup.visible = false;
             } else {
                 ringsRow.style.display = 'block';
+                timeRow.style.display = 'block';
                 ringsGroup.visible = true;
                 if (currentRingIndex < rings.length) {
                     banner.textContent = i18n[currentLang].objRings;
@@ -1615,27 +2088,26 @@
             currentRingIndex = 0;
             flightFinished = false;
             state.landingTouchdownDone = false;
+            state.touchdownVSpeed = 0;
+            state.touchdownCenterline = 0;
+            challengeTimer = 0;
+            ringCourseTime = null;
+            isNewBestScore = false;
+            isNewBestTime = false;
+            challengeTimerRunning = (gameMode === 'challenge' && startType === 'air');
+
             rings.forEach(r => { r.material = ringMatUnpassed; });
             document.getElementById('hud-rings').textContent = `0/8`;
+            const hudTimeEl = document.getElementById('hud-time');
+            hudTimeEl.textContent = '00:00.0';
+            hudTimeEl.style.color = '#ffffff';
             document.getElementById('debrief-overlay').style.display = 'none';
 
-            if (timeOfDay === 'sunset') {
-                skyMat.uniforms.topColor.value.setHex(0x2a1a4a);
-                skyMat.uniforms.bottomColor.value.setHex(0xe86a33);
-                skyMat.uniforms.groundColor.value.setHex(0x1f1f2e);
-                sunLight.color.setHex(0xff8844); sunLight.intensity = 0.7; ambientLight.intensity = 0.3;
-                scene.fog.color.setHex(0xe86a33); scene.fog.density = 0.00025;
-            } else {
-                skyMat.uniforms.topColor.value.setHex(0x0f388c);
-                skyMat.uniforms.bottomColor.value.setHex(0xb8dbf5);
-                skyMat.uniforms.groundColor.value.setHex(0x3e7a32);
-                sunLight.color.setHex(0xfff6e5); sunLight.intensity = 1.3; ambientLight.intensity = 0.6;
-                scene.fog.color.setHex(0xb7d8ed); scene.fog.density = 0.00018;
-            }
+            applyEnvironmentSettings();
 
             if (startType === 'air') {
                 airplane.position.set(0, 600, 3500); airplane.quaternion.identity();
-                state.velocity.set(0, -1.5, -50); state.speed = 50; state.throttle = 0.65;
+                state.velocity.set(0, -1.5, -50); state.speed = 50; state.airSpeed = 50; state.throttle = 0.65;
                 state.gearDeployed = false; state.gearAnimation = 0.0; state.flaps = 0;
                 state.crashed = false; state.isGrounded = false;
                 throttleKnob.style.bottom = '65%'; throttleKnob.style.transform = `translate(-50%, 50%)`;
@@ -1644,7 +2116,7 @@
             } else {
                 // ВПП 36: Верх покрытия на y = 0.40, колесная высота 1.8 м -> y = 2.20
                 airplane.position.set(0, 2.2, 380); airplane.quaternion.identity();
-                state.velocity.set(0, 0, 0); state.speed = 0; state.throttle = 0;
+                state.velocity.set(0, 0, 0); state.speed = 0; state.airSpeed = 0; state.throttle = 0;
                 state.gearDeployed = true; state.gearAnimation = 1.0; state.flaps = 0;
                 state.crashed = false; state.isGrounded = true;
                 throttleKnob.style.bottom = '0%'; throttleKnob.style.transform = `translate(-50%, 0%)`;
@@ -1658,36 +2130,66 @@
 
             // Инициализация камеры точно за самолётом
             camera.up.copy(_vUp);
-            currentCamBasePos.copy(airplane.position).addScaledVector(_vForward, -22).addScaledVector(_vUp, 4.4);
-            currentCamLookPos.copy(airplane.position).addScaledVector(_vForward, 16);
+            if (state.cameraMode === 1) {
+                cockpitCameraAnchor.getWorldPosition(currentCamBasePos);
+                currentCamLookPos.copy(currentCamBasePos).addScaledVector(_vForward, 60);
+            } else {
+                currentCamBasePos.copy(airplane.position).addScaledVector(_vForward, -22).addScaledVector(_vUp, 4.4);
+                currentCamLookPos.copy(airplane.position).addScaledVector(_vForward, 16);
+            }
+            camera.position.copy(currentCamBasePos);
+            camera.lookAt(currentCamLookPos);
+            skyMesh.position.copy(camera.position);
 
             // Инициализация точки детекции колец
             prevPlanePos.copy(airplane.position);
-            prevPosInitialized = true;
 
             document.getElementById('hud-alert-stall').style.display = 'none';
             document.getElementById('hud-alert-impact').style.display = 'none';
             document.getElementById('hud-flaps').textContent = '0°';
             document.getElementById('btn-flaps-mob').textContent = `${i18n[currentLang].flaps}: 0°`;
             updateObjectiveDisplay();
+            syncModeButtons();
         }
 
         function respawnAirplane() { applyStartSettings(); }
 
         // --- ДЕБРИФИНГ И ОЦЕНКА ПОСАДКИ ---
+        function refreshDebriefBestLabels() {
+            const t = i18n[currentLang];
+            const bestScoreEl = document.getElementById('val-db-best-score');
+            if (bestScore > 0) {
+                bestScoreEl.innerHTML = `${bestScore} pts` + (isNewBestScore ? ` <span class="new-best-tag">${t.newBest}</span>` : '');
+            } else {
+                bestScoreEl.textContent = '—';
+            }
+
+            const bestTimeEl = document.getElementById('val-db-best-time');
+            if (bestRingTime !== null) {
+                bestTimeEl.innerHTML = `${formatTime(bestRingTime)}` + (isNewBestTime ? ` <span class="new-best-tag">${t.newBest}</span>` : '');
+            } else {
+                bestTimeEl.textContent = '--:--.-';
+            }
+        }
+
         function triggerLandingDebrief(isCrash, crashReason = "") {
             flightFinished = true;
+            challengeTimerRunning = false;
+            const t = i18n[currentLang];
             const debrief = document.getElementById('debrief-overlay');
             const gradeEl = document.getElementById('debrief-grade');
             const summaryEl = document.getElementById('debrief-summary');
+
+            document.getElementById('val-db-time').textContent =
+                ringCourseTime !== null ? formatTime(ringCourseTime) : (challengeTimer > 0 ? formatTime(challengeTimer) : '--:--.-');
 
             if (isCrash) {
                 sound.playCrashSound();
                 gradeEl.className = 'score-badge grade-F';
                 gradeEl.textContent = 'F';
-                summaryEl.textContent = crashReason || i18n[currentLang].dbCrash;
-                document.getElementById('val-db-vs').textContent = `${Math.abs(state.touchdownVSpeed).toFixed(1)} м/с`;
-                document.getElementById('val-db-center').textContent = `${state.touchdownCenterline.toFixed(1)} м`;
+                summaryEl.textContent = crashReason || t.dbCrash;
+                document.getElementById('val-db-vs').textContent = `${Math.abs(state.touchdownVSpeed).toFixed(1)} ${t.vsUnit}`;
+                document.getElementById('val-db-center').textContent = `${state.touchdownCenterline.toFixed(1)} ${t.altUnit}`;
                 document.getElementById('val-db-rings').textContent = `${currentRingIndex} / 8`;
                 document.getElementById('val-db-score').textContent = '0 pts';
             } else {
@@ -1707,49 +2209,50 @@
                 // Очки за кольца
                 score += currentRingIndex * 100;
 
+                if (gameMode === 'challenge' && score > bestScore) {
+                    bestScore = score;
+                    isNewBestScore = true;
+                    writeStorage(STORAGE_KEYS.bestScore, bestScore);
+                }
+
                 let grade = 'C';
                 let gradeClass = 'grade-C';
-                let summary = i18n[currentLang].dbHard;
+                let summary = t.dbHard;
 
-                if (score >= 1400) { grade = 'S'; gradeClass = 'grade-S'; summary = i18n[currentLang].dbButter; }
-                else if (score >= 1150) { grade = 'A'; gradeClass = 'grade-A'; summary = i18n[currentLang].dbGood; }
-                else if (score >= 850) { grade = 'B'; gradeClass = 'grade-B'; summary = i18n[currentLang].dbGood; }
+                if (score >= 1400) { grade = 'S'; gradeClass = 'grade-S'; summary = t.dbButter; }
+                else if (score >= 1150) { grade = 'A'; gradeClass = 'grade-A'; summary = t.dbGood; }
+                else if (score >= 850) { grade = 'B'; gradeClass = 'grade-B'; summary = t.dbGood; }
 
                 gradeEl.className = `score-badge ${gradeClass}`;
                 gradeEl.textContent = grade;
                 summaryEl.textContent = summary;
 
-                document.getElementById('val-db-vs').textContent = `-${vs.toFixed(1)} м/с (${Math.round(vs * 196.8)} fpm)`;
-                document.getElementById('val-db-center').textContent = `${dev.toFixed(1)} м`;
+                document.getElementById('val-db-vs').textContent = `-${vs.toFixed(1)} ${t.vsUnit} (${Math.round(vs * 196.8)} fpm)`;
+                document.getElementById('val-db-center').textContent = `${dev.toFixed(1)} ${t.altUnit}`;
                 document.getElementById('val-db-rings').textContent = `${currentRingIndex} / 8`;
                 document.getElementById('val-db-score').textContent = `${score} pts`;
             }
+
+            refreshDebriefBestLabels();
             debrief.style.display = 'flex';
         }
 
         document.getElementById('btn-debrief-restart').addEventListener('click', () => {
-            const debriefOverlay = document.getElementById('debrief-overlay');
-            debriefOverlay.style.display = 'none';
+            document.getElementById('debrief-overlay').style.display = 'none';
             respawnAirplane();
+            lastTime = performance.now();
         });
         document.getElementById('btn-debrief-free').addEventListener('click', () => {
             document.getElementById('debrief-overlay').style.display = 'none';
             gameMode = 'free';
+            syncModeButtons();
             respawnAirplane();
+            lastTime = performance.now();
         });
 
         // =====================================================================
         // 5. ОСНОВНОЙ ФИЗИЧЕСКИЙ ЦИКЛ ПОЛЁТА
         // =====================================================================
-        const MASS = 1100, ENGINE_FORCE = 6800, WING_AREA = 16.5, AIR_DENSITY = 1.225, GRAVITY = 9.81;
-        const _vForward = new THREE.Vector3(), _vUp = new THREE.Vector3(), _vRight = new THREE.Vector3(), _vAir = new THREE.Vector3();
-        const _totalForce = new THREE.Vector3(), _liftForce = new THREE.Vector3(), _thrustForce = new THREE.Vector3(), _dragForce = new THREE.Vector3(), _gravityForce = new THREE.Vector3(0, -MASS * GRAVITY, 0);
-        const _qRot = new THREE.Quaternion(), _surfNormal = new THREE.Vector3(), _alignQuat = new THREE.Quaternion(), _targetQuat = new THREE.Quaternion();
-        const _pSpawnPos = new THREE.Vector3(), _papiTarget = new THREE.Vector3(-35, 0, 350), _vecToPlane = new THREE.Vector3();
-        const _vWind = new THREE.Vector3(-3.5, 0, 2.0);
-        const cDust = new THREE.Color(0xa99985), cExhaust = new THREE.Color(0x555555);
-
-        // Сглаженные значения ввода
         let currentPitchInput = 0, currentRollInput = 0, currentYawInput = 0;
 
         function updateLighting(now) {
@@ -1762,7 +2265,11 @@
                 let wCount = 0;
                 if (angle > 3.5) wCount = 4; else if (angle > 3.2) wCount = 3;
                 else if (angle > 2.8) wCount = 2; else if (angle > 2.5) wCount = 1; else wCount = 0;
-                for (let i = 0; i < 4; i++) papiLights[i].material = (i < (4 - wCount)) ? lightMatRed : lightMatWhite;
+                for (let i = 0; i < 4; i++) {
+                    const isRed = i < (4 - wCount);
+                    papiLights[i].material = isRed ? lightMatRed : lightMatWhite;
+                    papiHalos[i].material = isRed ? haloMatRed : haloMatWhite;
+                }
             }
         }
 
@@ -1852,8 +2359,7 @@
             let dragCoeff = 0.035 + (state.gearAnimation * 0.03) + flapDrag + Math.abs(alpha) * 1.2;
 
             // Экранный эффект у земли (Ground Effect)
-            const onRunway = Math.abs(airplane.position.x) < 32 && Math.abs(airplane.position.z) < 460;
-            const surfaceAlt = onRunway ? 0.40 : getTerrainHeight(airplane.position.x, airplane.position.z);
+            const surfaceAlt = getSurfaceHeight(airplane.position.x, airplane.position.z);
             const wheelBaseAlt = surfaceAlt + (state.gearDeployed ? 1.8 : 0.6);
             let hAGL = airplane.position.y - wheelBaseAlt;
             let wasGrounded = state.isGrounded;
@@ -1899,7 +2405,7 @@
             airplane.position.addScaledVector(state.velocity, dt);
 
             // Столкновения с поверхностью: учет высоты ВПП (+0.40 м)
-            const currentOnRunway = Math.abs(airplane.position.x) < 32 && Math.abs(airplane.position.z) < 460;
+            const currentOnRunway = isOverRunway(airplane.position.x, airplane.position.z);
             const currentGroundY = currentOnRunway ? 0.40 : getTerrainHeight(airplane.position.x, airplane.position.z);
             const currentWheelAlt = currentGroundY + (state.gearDeployed ? 1.8 : 0.6);
 
@@ -1935,6 +2441,8 @@
                     state.crashed = true;
                     state.touchdownVSpeed = verticalImpact;
                     state.touchdownCenterline = Math.abs(airplane.position.x);
+                    document.getElementById('hud-alert-impact').style.display = 'none';
+                    document.getElementById('hud-alert-stall').style.display = 'none';
                     triggerLandingDebrief(true, crashReason);
                     return;
                 }
@@ -1998,6 +2506,16 @@
                 state.isGrounded = false;
             }
 
+            // Таймер испытания: запускается при отрыве от ВПП (или сразу при старте в воздухе)
+            if (gameMode === 'challenge' && ringCourseTime === null) {
+                if (!challengeTimerRunning && !state.isGrounded) {
+                    challengeTimerRunning = true;
+                }
+                if (challengeTimerRunning) {
+                    challengeTimer += dt;
+                }
+            }
+
             // Выхлопные газы двигателя
             if (state.throttle > 0.6 && Math.random() > 0.4) {
                 pIndex = (pIndex + 1) % MAX_PARTICLES; pAges[pIndex] = 0;
@@ -2038,13 +2556,11 @@
                     const dA = _ringToA.dot(_ringNormal);
                     const dB = _ringToB.dot(_ringNormal);
 
-                    // Если знаки расстояний до плоскости противоположны, отрезок траектории пересёк плоскость кольца
                     if ((dA >= 0 && dB <= 0) || (dA <= 0 && dB >= 0)) {
                         const denom = dA - dB;
                         const t = Math.abs(denom) > 1e-5 ? dA / denom : 0.5;
                         _intersectPt.copy(prevPlanePos).lerp(airplane.position, THREE.MathUtils.clamp(t, 0, 1));
                         const radialDist = _intersectPt.distanceTo(ringPos);
-                        // Радиус кольца 32м + запас допуска до 42м
                         if (radialDist <= 42) {
                             ringPassed = true;
                         }
@@ -2056,6 +2572,19 @@
                     currentRingIndex++;
                     document.getElementById('hud-rings').textContent = `${currentRingIndex}/8`;
                     sound.playRingChime();
+
+                    // Фиксируем время прохождения всех 8 колец и сохраняем рекорд сразу
+                    if (currentRingIndex >= rings.length && ringCourseTime === null) {
+                        ringCourseTime = challengeTimer;
+                        challengeTimerRunning = false;
+                        document.getElementById('hud-time').style.color = '#00ff88';
+                        if (ringCourseTime > 0 && (bestRingTime === null || ringCourseTime < bestRingTime)) {
+                            bestRingTime = ringCourseTime;
+                            isNewBestTime = true;
+                            writeStorage(STORAGE_KEYS.bestRingTime, bestRingTime.toFixed(2));
+                        }
+                    }
+
                     updateObjectiveDisplay();
                 }
             }
@@ -2063,16 +2592,13 @@
             // Сохраняем позицию самолёта для проверки следующего кадра
             prevPlanePos.copy(airplane.position);
 
-            // Вычисление углов ориентации без ошибок Эйлера
-            // Крен strictly via quaternion vectors
+            // Вычисление углов ориентации строго через кватернионный базис
             const rollRad = Math.atan2(_vRight.y, _vUp.y);
             state.rollAngleDeg = Math.round(rollRad * (180 / Math.PI));
 
-            // Тангаж
             const pitchRad = Math.asin(THREE.MathUtils.clamp(_vForward.y, -1, 1));
             state.pitchAngleDeg = Math.round(pitchRad * (180 / Math.PI));
 
-            // Рыскание / Компасный курс (0 - 360)
             const headingRad = Math.atan2(_vForward.x, -_vForward.z);
             state.headingDeg = Math.round((headingRad * (180 / Math.PI) + 360) % 360);
 
@@ -2101,14 +2627,7 @@
         // =====================================================================
         // 6. КАМЕРА С ОРИЕНТАЦИЕЙ ПО ЛОКАЛЬНОМУ БАЗИСУ САМОЛЁТА (КРЕН, ТАНГАЖ, КУРС)
         // =====================================================================
-        const _camTargetPos = new THREE.Vector3();
-        const _camLookTarget = new THREE.Vector3();
-        const _shakeOffset = new THREE.Vector3();
-        const currentCamBasePos = new THREE.Vector3(0, 5, 400);
-        const currentCamLookPos = new THREE.Vector3(0, 0, 350);
-
         function updateCamera(dt) {
-            // Изолированная визуальная тряска
             const shakeIntensity = Math.max(0, Math.min(2.5, (state.speed - 45) * 0.0035));
             _shakeOffset.set(
                 (Math.random() - 0.5) * shakeIntensity,
@@ -2116,7 +2635,6 @@
                 (Math.random() - 0.5) * shakeIntensity
             );
 
-            // Экспоненциальное сглаживание: строго идентично на 30 Hz, 60 Hz и 144+ Hz
             const posDecay = 1.0 - Math.exp(-8.0 * dt);
             const lookDecay = 1.0 - Math.exp(-14.0 * dt);
 
@@ -2130,10 +2648,7 @@
                 _camLookTarget.copy(airplane.position).addScaledVector(_vForward, 16);
                 currentCamLookPos.lerp(_camLookTarget, lookDecay);
 
-                // Динамическое сглаживание вектора UP камеры к локальному вектору UP самолёта
-                // Позволяет камере плавно крениться и вращаться вместе с самолётом
                 camera.up.lerp(_vUp, Math.min(1.0, 12.0 * dt)).normalize();
-
                 camera.position.copy(currentCamBasePos).add(_shakeOffset);
                 camera.lookAt(currentCamLookPos);
             } else {
@@ -2142,13 +2657,11 @@
                 _camLookTarget.copy(_camTargetPos).addScaledVector(_vForward, 60);
                 currentCamLookPos.lerp(_camLookTarget, 1.0 - Math.exp(-25.0 * dt));
 
-                // В кокпите ориентация строго зафиксирована в локальном базисе самолёта
                 camera.up.copy(_vUp);
                 camera.position.copy(currentCamBasePos).add(_shakeOffset);
                 camera.lookAt(currentCamLookPos);
             }
 
-            // Динамический угол обзора (FOV) со скоростью
             let desiredFov = 60 + Math.max(0, state.speed - 30) * 0.15;
             desiredFov = Math.min(88, desiredFov);
             if (Math.abs(camera.fov - desiredFov) > 0.05) {
@@ -2156,10 +2669,8 @@
                 camera.updateProjectionMatrix();
             }
 
-            // Небо всегда центрируется на камере (нет клиппинга границ сферы)
             skyMesh.position.copy(camera.position);
 
-            // Солнечный свет следует за самолётом
             sunLight.position.set(airplane.position.x + 1000, 2200, airplane.position.z + 800);
             sunLight.target = airplane;
         }
@@ -2167,7 +2678,7 @@
         // =====================================================================
         // 7. HUD И ИНСТРУМЕНТАЛЬНЫЙ ОВЕРЛЕЙ
         // =====================================================================
-        // Инициализация ленты компаса
+        const tapeViewport = document.getElementById('heading-tape-viewport');
         const tapeStrip = document.getElementById('heading-tape-strip');
         const tapeMarkers = ['N', '015', '030', '045', '060', '075', 'E', '105', '120', '135', '150', '165', 'S', '195', '210', '225', '240', '255', 'W', '285', '300', '315', '330', '345'];
         for (let cycle = 0; cycle < 3; cycle++) {
@@ -2181,18 +2692,42 @@
 
         const hudPitchLadder = document.getElementById('hud-pitch-ladder');
         const waypointArrow = document.getElementById('waypoint-arrow');
+        const hudAlertImpact = document.getElementById('hud-alert-impact');
         const _projTarget = new THREE.Vector3();
 
         function updateHUD() {
+            // Точный расчёт AGL с учётом высоты рельефа (или +0.40 м на ВПП 36)
+            const overRunway = isOverRunway(airplane.position.x, airplane.position.z);
+            const surfaceY = overRunway ? 0.40 : getTerrainHeight(airplane.position.x, airplane.position.z);
+            const wheelOffset = state.gearDeployed ? 1.8 : 0.6;
+            const agl = Math.max(0, airplane.position.y - surfaceY - wheelOffset);
+
             // Телеметрия
             document.getElementById('hud-spd').textContent = Math.round(state.airSpeed * 3.6) || 0;
-            document.getElementById('hud-alt').textContent = Math.round(Math.max(0, airplane.position.y - 0.4 - 1.8)) || 0;
-            const vs = Math.round(state.velocity.y) || 0;
+            document.getElementById('hud-alt').textContent = Math.round(agl) || 0;
+            const vsRaw = state.velocity.y;
+            const vs = Math.round(vsRaw) || 0;
             document.getElementById('hud-vs').textContent = (vs > 0 ? '+' : '') + vs;
             const thr = Math.round(state.throttle * 100) || 0;
             document.getElementById('hud-thr').textContent = thr;
             document.getElementById('hud-thr-bar').style.width = thr + '%';
             document.getElementById('hud-roll').textContent = state.rollAngleDeg;
+
+            // Таймер испытания
+            if (gameMode === 'challenge') {
+                const displayedTime = ringCourseTime !== null ? ringCourseTime : challengeTimer;
+                document.getElementById('hud-time').textContent = formatTime(displayedTime);
+            }
+
+            // Предупреждение о столкновении с землёй (#hud-alert-impact)
+            const showImpactWarning = !state.isGrounded && !state.crashed && !flightFinished &&
+                agl < 65 && vsRaw < -7 && (!state.gearDeployed || !overRunway || vsRaw < -10.5);
+            if (showImpactWarning) {
+                hudAlertImpact.textContent = state.gearDeployed ? i18n[currentLang].impactWarn : i18n[currentLang].impactGearWarn;
+                hudAlertImpact.style.display = 'block';
+            } else {
+                hudAlertImpact.style.display = 'none';
+            }
 
             // Компас
             const hdg = state.headingDeg;
@@ -2207,10 +2742,11 @@
             else cardinal = 'NW';
 
             document.getElementById('heading-digital').textContent = `HDG ${String(hdg).padStart(3, '0')}° [${cardinal}]`;
-            const tapeOffsetPx = - ((hdg / 15.0) * 40 + 24 * 40) + 140;
+            const halfViewport = (tapeViewport.clientWidth || 320) * 0.5;
+            const tapeOffsetPx = - ((hdg / 15.0) * 40 + 24 * 40) + (halfViewport - 20);
             tapeStrip.style.transform = `translateX(${tapeOffsetPx}px)`;
 
-            // Авиагоризонт: вращение по крену + вертикальное смещение по тангажу (3.8px на 1 градус)
+            // Авиагоризонт: вращение по крену + вертикальное смещение по тангажу
             const pitchOffsetPx = state.pitchAngleDeg * 3.8;
             hudPitchLadder.style.transform = `rotate(${-state.rollAngleDeg}deg) translateY(${pitchOffsetPx}px)`;
 
@@ -2270,28 +2806,18 @@
         window.addEventListener('resize', () => {
             camera.aspect = window.innerWidth / window.innerHeight;
             camera.updateProjectionMatrix();
+            renderer.setPixelRatio(graphicsQuality === 'low' ? 1 : Math.min(window.devicePixelRatio || 1, 2));
             renderer.setSize(window.innerWidth, window.innerHeight);
+            if (isPaused) renderer.render(scene, camera);
         });
 
-        // Запуск
+        // Инициализация
         setLanguage(currentLang);
+        applyStartSettings();
+        applyGraphicsSettings(graphicsQuality);
         renderer.render(scene, camera);
         requestAnimationFrame((time) => { lastTime = time; animate(time); });
     </script>
-
-<!-- Knice Studios GameHub Return Link -->
-<style>
-  .ks-hub-return{position:fixed;bottom:10px;left:10px;z-index:2147483000;display:inline-flex;align-items:center;gap:4px;padding:4px 6px 4px 10px;border-radius:999px;background:rgba(11,15,25,0.78);border:1px solid rgba(255,255,255,0.16);color:#e2e8f0;font:600 11px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;opacity:0.55;transition:opacity .15s ease,border-color .15s ease;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(0,0,0,0.35);}
-  .ks-hub-return:hover,.ks-hub-return:focus-within{opacity:1;border-color:rgba(56,189,248,0.55);}
-  .ks-hub-return a{color:#e2e8f0;text-decoration:none;white-space:nowrap;}
-  .ks-hub-return a:hover,.ks-hub-return a:focus-visible{color:#38bdf8;outline:none;}
-  .ks-hub-return button{background:none;border:none;color:#94a3b8;font:700 12px/1 sans-serif;cursor:pointer;padding:0 3px;margin-left:2px;}
-  .ks-hub-return button:hover{color:#ffffff;}
-</style>
-<div class="ks-hub-return" role="navigation" aria-label="GameHub navigation">
-  <a href="../" title="Back to Knice Studios GameHub">← GameHub</a>
-  <button type="button" aria-label="Hide GameHub link" title="Hide" onclick="this.parentElement.remove()">×</button>
-</div>
 <!-- Knice Studios Hotkey & Tab-Close Shield -->
 <script id="ks-hotkey-shield">
 (function () {
