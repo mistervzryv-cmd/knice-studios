@@ -3249,5 +3249,57 @@ const game = new Game()
   <a href="../" title="Back to Knice Studios GameHub">← GameHub</a>
   <button type="button" aria-label="Hide GameHub link" title="Hide" onclick="this.parentElement.remove()">×</button>
 </div>
+<!-- Knice Studios Hotkey & Tab-Close Shield -->
+<script id="ks-hotkey-shield">
+(function () {
+  if (window.__ksHotkeyShieldInstalled) return;
+  window.__ksHotkeyShieldInstalled = true;
+  const LOCK_KEYS = [
+    'KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','KeyR','KeyF','KeyG',
+    'KeyC','KeyT','KeyB','KeyV','KeyH','KeyZ','KeyX',
+    'ControlLeft','ControlRight','ShiftLeft','ShiftRight','Space','Tab'
+  ];
+  let allowLeave = false;
+  let interacted = false;
+  const markInteracted = () => { interacted = true; };
+  window.addEventListener('pointerdown', markInteracted, { capture: true, passive: true });
+  window.addEventListener('keydown', markInteracted, { capture: true, passive: true });
+  document.addEventListener('click', (e) => {
+    const a = e.target && e.target.closest ? e.target.closest('a[href^="../"], .ks-hub-return a') : null;
+    if (a) { allowLeave = true; setTimeout(() => { allowLeave = false; }, 2000); }
+  }, true);
+  function syncLock() {
+    try {
+      if (!navigator.keyboard) return;
+      if (document.fullscreenElement && typeof navigator.keyboard.lock === 'function') {
+        const res = navigator.keyboard.lock(LOCK_KEYS);
+        if (res && typeof res.catch === 'function') res.catch(() => {});
+      } else if (typeof navigator.keyboard.unlock === 'function') {
+        navigator.keyboard.unlock();
+      }
+    } catch (_) {}
+  }
+  document.addEventListener('fullscreenchange', syncLock);
+  window.addEventListener('keydown', (e) => {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    const k = (e.key || '').toLowerCase();
+    const code = e.code || '';
+    const isReload = (k === 'r' || code === 'KeyR');
+    if (isReload && e.shiftKey) return; // Keep Ctrl+Shift+R hard refresh working
+    if (
+      k === 'w' || k === 's' || isReload || k === 'd' || k === 'g' || k === 'p' ||
+      code === 'KeyW' || code === 'KeyS' || code === 'KeyR' || code === 'KeyD' || code === 'KeyG' || code === 'KeyP'
+    ) {
+      e.preventDefault();
+    }
+  }, true);
+  window.addEventListener('beforeunload', (e) => {
+    if (allowLeave || !interacted) return;
+    e.preventDefault();
+    e.returnValue = '';
+    return '';
+  });
+})();
+</script>
 </body>
 </html>
