@@ -1,0 +1,382 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — Knice Studios GameHub (knice-studios-hub)
+// ===============================================================
+//
+// Collection: users/{uid}
+// Document ID: Firebase Auth UID
+// Access: Strictly owner-only (read, create, update, delete). No listing other users.
+// Supports two mutually exclusive shapes:
+//
+//   (A) E2EE Encrypted Envelope (isEncrypted == true):
+//       - schemaVersion: int (required, 1..10; current client writes 2)
+//       - isEncrypted: bool (required, must be true)
+//       - enc: map (required, exact keys: v, alg, kdf, iter, salt, iv, ct)
+//           - v: int (required, 1..10; current client writes 1)
+//           - alg: string (required, 'AES-GCM-256')
+//           - kdf: string (required, 'PBKDF2-SHA256')
+//           - iter: int (required, 10000..2000000; current client writes 120000)
+//           - salt: string (required, base64/base64url, 16..128 chars)
+//           - iv: string (required, base64/base64url, 12..64 chars)
+//           - ct: string (required, ciphertext base64, 1..972800 chars / ~950 KB)
+//       - updatedAt: timestamp (required, recent on create; recent or unchanged on update)
+//
+//   (B) Plaintext launcherState (isEncrypted == false or omitted):
+//       - schemaVersion: int (optional, 1..10; current client writes 2)
+//       - isEncrypted: bool (optional, must be false when present)
+//       - enc: null (optional, must be null when present)
+//       - updatedAt: timestamp (required, recent on create; recent or unchanged on update)
+//       - activeGameId: string (optional, <= 64 chars)
+//       - muted: bool (optional)
+//       - curatorSwitchCount: number (optional, 0..100000000)
+//       - favorites: list (optional, <= 100 items)
+//       - compactLibrary: bool (optional)
+//       - ecoMode: bool (optional)
+//       - masterVolume: number (optional, 0..1)
+//       - droneEnabled: bool (optional)
+//       - librarySort: string (optional, <= 32 chars)
+//       - callsign: string (optional, 1..32 chars)
+//       - avatar: string (optional, 1..512 chars, non-dangerous URI scheme)
+//       - accentLock: string|null (optional, <= 64 chars)
+//       - lang: string (optional, 1..16 chars)
+//       - audioProfile: string (optional, enum: tactical|arcade|industrial|minimal)
+//       - hubTheme: string (optional, enum: cyber|gold|minimal)
+//       - commanderXp: number (optional, 0..1000000000)
+//       - dailyMission: map|null (optional, keys: dateKey, gameId, targetSeconds,
+//                                 progressSeconds, completed, xpAwarded)
+//       - recentGames: list (optional, <= 20 items)
+//       - games: map (optional, <= 100 entries)
+//       - achievements: map (optional, <= 200 entries)
+//       - uid: string (optional, if present must equal path {uid})
+//       - [extra preference fields permitted up to 40 total top-level keys;
+//          privilege/role/admin keys are explicitly forbidden]
+//
+// Subcollection: users/{uid}/saves/{saveKey}
+// Document ID: localStorage save key (1..128 chars, not '.' or '..')
+// Access: Strictly owner-only (read, create, update, delete).
+// NOTE: Parent existence check on users/{uid} is intentionally omitted so initial
+// cross-device save sync cannot fail on write ordering or incur an extra billed
+// read per save operation; ownership is still strictly enforced via isOwner(uid).
+// Fields (strict hasOnly — exact 8 allowed fields):
+//   - value: string|map|null (raw JSON/gzip+base64 string <= 972800 chars; required
+//            when unencrypted; when isEncrypted == true may be null/omitted/empty
+//            if enc is present, or hold the encrypted envelope map or JSON string)
+//   - enc: map|null (optional; required as valid enc map when isEncrypted == true
+//            and value is not carrying the envelope; must be null/omitted otherwise)
+//   - isEncrypted: bool (optional)
+//   - compressed: bool (optional — true when gzip+base64 compressed)
+//   - hash: string (required, content hash, 1..128 chars)
+//   - updatedAt: timestamp (required, recent on create; recent or unchanged on update)
+//   - device: string (required, short device label, 1..80 chars)
+//   - size: number (required, byte size, 0..1048576)
+//
+// Collection: leaderboards/{uid}
+// Document ID: Firebase Auth UID
+// Access: Public read (explicitly requested for the GameHub Leaderboard tab;
+//         contains zero PII — no email, phone, address, or private settings).
+//         Strictly owner-only create, update, and delete.
+//         NOTE: Because Knice Studios GameHub is currently a static client app
+//         without a server-side Cloud Function verifier, leaderboard stats are
+//         client-reported within bounded ranges.
+// Fields (strict hasOnly — exact 7 allowed fields):
+//   - uid: string (required, immutable, must equal path {uid})
+//   - callsign: string (required, 1..32 chars)
+//   - avatar: string (required, 1..512 chars, non-dangerous URI scheme)
+//   - level: number (required, 1..9999)
+//   - totalPlaytimeSeconds: number (required, 0..3153600000)
+//   - unlockedAchievements: number (required, 0..100)
+//   - updatedAt: timestamp (required, recent on create; recent or unchanged on update)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the request comes from an authenticated user
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the target userId path
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Verify uid field matches the authenticated user on create
+    function uidUnchanged(expectedUid) {
+      return ('uid' in request.resource.data) &&
+             request.resource.data.uid is string &&
+             request.resource.data.uid == request.auth.uid &&
+             request.resource.data.uid == expectedUid;
+    }
+
+    // Verify uid field cannot be modified on update
+    function uidNotModified() {
+      return ('uid' in request.resource.data) &&
+             ('uid' in resource.data) &&
+             request.resource.data.uid is string &&
+             request.resource.data.uid == resource.data.uid;
+    }
+
+    // Check required fields exist on the resulting document
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Enforce strict schema by allowing only the listed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate list type and maximum size
+    function isValidList(listVal, maxSize) {
+      return listVal is list && listVal.size() <= maxSize;
+    }
+
+    // Validate timestamp is logically valid and recent (accepts serverTimestamp()
+    // which evaluates to request.time, while blocking far-past/future spoofing)
+    function isRecent(time) {
+      return time is timestamp &&
+             time > request.time - duration.value(10, 'm') &&
+             time <= request.time;
+    }
+
+    // Require recent updatedAt on document creation
+    function isValidUpdatedAtOnCreate(data) {
+      return ('updatedAt' in data) && isRecent(data.updatedAt);
+    }
+
+    // Allow updatedAt on update if newly set to a recent time or left unchanged
+    function isValidUpdatedAtOnUpdate(data) {
+      return ('updatedAt' in data) && (
+        isRecent(data.updatedAt) ||
+        (('updatedAt' in resource.data) && data.updatedAt == resource.data.updatedAt)
+      );
+    }
+
+    // Validate avatar string (emoji or http(s) photoURL; block executable URI schemes)
+    function isSafeAvatar(val) {
+      return val is string &&
+             val.size() >= 1 &&
+             val.size() <= 512 &&
+             !val.lower().matches("^\\s*(javascript|data|vbscript):.*");
+    }
+
+    // Validate saveKey document ID length and disallow path-dot placeholders
+    function isValidSaveKey(saveKey) {
+      return saveKey is string &&
+             saveKey.size() >= 1 &&
+             saveKey.size() <= 128 &&
+             !(saveKey in ['.', '..']);
+    }
+
+    // ===============================================================
+    // Domain Validators (called in both create and update)
+    // ===============================================================
+
+    // Validate KniceCrypto.encryptJson() AES-GCM-256 envelope
+    // Note: intentionally avoids regex on 950 KB `ct` to prevent CPU/DoS timeouts
+    function isValidEncryptedPayload(enc) {
+      return enc is map &&
+             enc.keys().hasAll(['v', 'alg', 'kdf', 'iter', 'salt', 'iv', 'ct']) &&
+             enc.keys().hasOnly(['v', 'alg', 'kdf', 'iter', 'salt', 'iv', 'ct']) &&
+             enc.v is int && enc.v >= 1 && enc.v <= 10 &&
+             enc.alg is string && enc.alg in ['AES-GCM-256'] &&
+             enc.kdf is string && enc.kdf in ['PBKDF2-SHA256'] &&
+             enc.iter is int && enc.iter >= 10000 && enc.iter <= 2000000 &&
+             enc.salt is string && enc.salt.size() >= 16 && enc.salt.size() <= 128 &&
+             enc.salt.matches("^[A-Za-z0-9+/=_-]+$") &&
+             enc.iv is string && enc.iv.size() >= 12 && enc.iv.size() <= 64 &&
+             enc.iv.matches("^[A-Za-z0-9+/=_-]+$") &&
+             enc.ct is string && enc.ct.size() >= 1 && enc.ct.size() <= 972800;
+    }
+
+    // Validate optional dailyMission map inside plaintext launcherState
+    function isValidDailyMission(dm) {
+      return dm == null || (
+        dm is map &&
+        dm.keys().hasOnly([
+          'dateKey', 'gameId', 'targetSeconds',
+          'progressSeconds', 'completed', 'xpAwarded'
+        ]) &&
+        (!('dateKey' in dm) || (dm.dateKey is string && dm.dateKey.size() <= 32)) &&
+        (!('gameId' in dm) || (dm.gameId is string && dm.gameId.size() <= 64)) &&
+        (!('targetSeconds' in dm) || (dm.targetSeconds is number && dm.targetSeconds >= 1 && dm.targetSeconds <= 86400)) &&
+        (!('progressSeconds' in dm) || (dm.progressSeconds is number && dm.progressSeconds >= 0 && dm.progressSeconds <= 10000000)) &&
+        (!('completed' in dm) || dm.completed is bool) &&
+        (!('xpAwarded' in dm) || dm.xpAwarded is bool)
+      );
+    }
+
+    // Strict schema for users/{uid} when E2EE encryption is enabled
+    function isValidEncryptedUserDoc(data) {
+      return hasOnlyAllowedFields(['schemaVersion', 'isEncrypted', 'enc', 'updatedAt']) &&
+             hasRequiredFields(['schemaVersion', 'isEncrypted', 'enc', 'updatedAt']) &&
+             data.schemaVersion is int && data.schemaVersion >= 1 && data.schemaVersion <= 10 &&
+             data.isEncrypted == true &&
+             isValidEncryptedPayload(data.enc);
+    }
+
+    // Validated schema for plaintext users/{uid} launcherState
+    // Allows extra preference fields up to 40 total keys so future UI settings
+    // do not break sync, while forbidding privilege/role keys and checking all
+    // known fields for strict types and bounds.
+    function isValidPlaintextUserDoc(data, uid) {
+      return data.keys().size() <= 40 &&
+             !data.keys().hasAny([
+               'role', 'roles', 'isAdmin', 'admin', 'permissions',
+               'claims', 'ownerId', 'staff', 'subscription', 'tier'
+             ]) &&
+             (!('uid' in data) || (data.uid is string && data.uid == uid)) &&
+             (!('schemaVersion' in data) || (data.schemaVersion is int && data.schemaVersion >= 1 && data.schemaVersion <= 10)) &&
+             (!('isEncrypted' in data) || data.isEncrypted == false) &&
+             (!('enc' in data) || data.enc == null) &&
+             (!('activeGameId' in data) || (data.activeGameId is string && data.activeGameId.size() <= 64)) &&
+             (!('muted' in data) || data.muted is bool) &&
+             (!('curatorSwitchCount' in data) || (data.curatorSwitchCount is number && data.curatorSwitchCount >= 0 && data.curatorSwitchCount <= 100000000)) &&
+             (!('favorites' in data) || isValidList(data.favorites, 100)) &&
+             (!('compactLibrary' in data) || data.compactLibrary is bool) &&
+             (!('ecoMode' in data) || data.ecoMode is bool) &&
+             (!('masterVolume' in data) || (data.masterVolume is number && data.masterVolume >= 0 && data.masterVolume <= 1)) &&
+             (!('droneEnabled' in data) || data.droneEnabled is bool) &&
+             (!('librarySort' in data) || (data.librarySort is string && data.librarySort.size() <= 32)) &&
+             (!('callsign' in data) || (data.callsign is string && data.callsign.size() >= 1 && data.callsign.size() <= 32)) &&
+             (!('avatar' in data) || isSafeAvatar(data.avatar)) &&
+             (!('accentLock' in data) || data.accentLock == null || (data.accentLock is string && data.accentLock.size() <= 64)) &&
+             (!('lang' in data) || (data.lang is string && data.lang.size() >= 1 && data.lang.size() <= 16)) &&
+             (!('audioProfile' in data) || (data.audioProfile is string && data.audioProfile in ['tactical', 'arcade', 'industrial', 'minimal'])) &&
+             (!('hubTheme' in data) || (data.hubTheme is string && data.hubTheme in ['cyber', 'gold', 'minimal'])) &&
+             (!('commanderXp' in data) || (data.commanderXp is number && data.commanderXp >= 0 && data.commanderXp <= 1000000000)) &&
+             (!('dailyMission' in data) || isValidDailyMission(data.dailyMission)) &&
+             (!('recentGames' in data) || isValidList(data.recentGames, 20)) &&
+             (!('games' in data) || (data.games is map && data.games.size() <= 100)) &&
+             (!('achievements' in data) || (data.achievements is map && data.achievements.size() <= 200));
+    }
+
+    // Dispatch users/{uid} validation cleanly based on encryption mode
+    function isValidUserDoc(data, uid) {
+      return (!('isEncrypted' in data) || data.isEncrypted is bool) &&
+             (
+               ('isEncrypted' in data && data.isEncrypted == true)
+                 ? isValidEncryptedUserDoc(data)
+                 : isValidPlaintextUserDoc(data, uid)
+             );
+    }
+
+    // Strict schema validator for users/{uid}/saves/{saveKey}
+    // Enforces exact 8 fields and prevents oversized or hybrid-corrupted payloads.
+    function isValidGameSave(data) {
+      let encrypted = ('isEncrypted' in data) && data.isEncrypted == true;
+      return hasOnlyAllowedFields([
+               'value', 'enc', 'isEncrypted', 'compressed',
+               'hash', 'updatedAt', 'device', 'size'
+             ]) &&
+             hasRequiredFields(['hash', 'updatedAt', 'device', 'size']) &&
+             (!('isEncrypted' in data) || data.isEncrypted is bool) &&
+             (!('compressed' in data) || data.compressed is bool) &&
+             data.hash is string && data.hash.size() >= 1 && data.hash.size() <= 128 &&
+             data.device is string && data.device.size() >= 1 && data.device.size() <= 80 &&
+             data.size is number && data.size >= 0 && data.size <= 1048576 &&
+             (
+               encrypted
+                 ? (
+                     // Option 1: Encrypted envelope stored in `enc` (value omitted, null, or empty)
+                     (('enc' in data) && isValidEncryptedPayload(data.enc) &&
+                      (!('value' in data) || data.value == null || (data.value is string && data.value == ''))) ||
+                     // Option 2: Encrypted envelope map stored in `value` (enc omitted or null)
+                     (('value' in data) && isValidEncryptedPayload(data.value) &&
+                      (!('enc' in data) || data.enc == null)) ||
+                     // Option 3: JSON-stringified encrypted envelope in `value` (enc omitted or null)
+                     (('value' in data) && data.value is string &&
+                      data.value.size() >= 1 && data.value.size() <= 972800 &&
+                      (!('enc' in data) || data.enc == null))
+                   )
+                 : (
+                     // Plaintext or gzip+base64 string save (no stray enc map)
+                     ('value' in data) &&
+                     data.value is string &&
+                     data.value.size() <= 972800 &&
+                     (!('enc' in data) || data.enc == null)
+                   )
+             );
+    }
+
+    // Strict schema validator for leaderboards/{uid}
+    function isValidLeaderboardEntry(data, uid) {
+      return hasOnlyAllowedFields([
+               'uid', 'callsign', 'avatar', 'level',
+               'totalPlaytimeSeconds', 'unlockedAchievements', 'updatedAt'
+             ]) &&
+             hasRequiredFields([
+               'uid', 'callsign', 'avatar', 'level',
+               'totalPlaytimeSeconds', 'unlockedAchievements', 'updatedAt'
+             ]) &&
+             data.uid is string && data.uid == uid &&
+             data.callsign is string && data.callsign.size() >= 1 && data.callsign.size() <= 32 &&
+             isSafeAvatar(data.avatar) &&
+             data.level is number && data.level >= 1 && data.level <= 9999 &&
+             data.totalPlaytimeSeconds is number &&
+             data.totalPlaytimeSeconds >= 0 && data.totalPlaytimeSeconds <= 3153600000 &&
+             data.unlockedAchievements is number &&
+             data.unlockedAchievements >= 0 && data.unlockedAchievements <= 100;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // 1. User launcherState profile (plaintext or E2EE envelope)
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) &&
+                       isValidUserDoc(request.resource.data, uid) &&
+                       isValidUpdatedAtOnCreate(request.resource.data);
+      allow update: if isOwner(uid) &&
+                       isValidUserDoc(request.resource.data, uid) &&
+                       isValidUpdatedAtOnUpdate(request.resource.data);
+      allow delete: if isOwner(uid);
+
+      // 2. Per-game cross-device save subcollection
+      match /saves/{saveKey} {
+        // Keep read/delete free of saveKey predicates so collection list queries
+        // (getDocs on users/{uid}/saves) pass Firestore's static query check.
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) &&
+                         isValidSaveKey(saveKey) &&
+                         isValidGameSave(request.resource.data) &&
+                         isValidUpdatedAtOnCreate(request.resource.data);
+        allow update: if isOwner(uid) &&
+                         isValidSaveKey(saveKey) &&
+                         isValidGameSave(request.resource.data) &&
+                         isValidUpdatedAtOnUpdate(request.resource.data);
+        allow delete: if isOwner(uid);
+      }
+    }
+
+    // 3. Public non-PII leaderboard snapshots
+    // Explicitly public-readable for the GameHub Leaderboard tab (supports
+    // orderBy level/totalPlaytimeSeconds/unlockedAchievements desc, limit 15).
+    match /leaderboards/{uid} {
+      allow read: if true;
+      allow create: if isOwner(uid) &&
+                       uidUnchanged(uid) &&
+                       isValidLeaderboardEntry(request.resource.data, uid) &&
+                       isValidUpdatedAtOnCreate(request.resource.data);
+      allow update: if isOwner(uid) &&
+                       uidNotModified() &&
+                       isValidLeaderboardEntry(request.resource.data, uid) &&
+                       isValidUpdatedAtOnUpdate(request.resource.data);
+      allow delete: if isOwner(uid);
+    }
+
+    // 4. Default deny everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

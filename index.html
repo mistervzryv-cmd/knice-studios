@@ -5442,6 +5442,86 @@ color: var(--text-muted);
       border-color: rgba(56, 189, 248, 0.45);
       background: rgba(14, 165, 233, 0.12);
     }
+    /* Unified Cross-Device Game Save Conflict Modal */
+    #saveConflictModal {
+      position: fixed;
+      inset: 0;
+      z-index: 1400;
+      background: rgba(3, 7, 18, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    #saveConflictModal.active { display: flex; }
+    .ks-sc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 55vh;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .ks-sc-row {
+      background: #0f172a;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ks-sc-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ks-sc-title {
+      font-weight: 800;
+      font-size: 0.84rem;
+      color: #f8fafc;
+    }
+    .ks-sc-key {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: #94a3b8;
+    }
+    .ks-sc-meta {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.72rem;
+      color: #cbd5e1;
+    }
+    .ks-sc-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ks-sc-btn {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #f8fafc;
+      background: rgba(30, 41, 59, 0.9);
+    }
+    .ks-sc-btn.cloud {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: rgba(14, 165, 233, 0.2);
+      color: #7dd3fc;
+    }
+    .ks-sc-btn.local {
+      border-color: rgba(74, 222, 128, 0.5);
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+    }
+    .ks-sc-btn:hover { opacity: 0.92; }
+
     .gh-archive-badge.legacy {
       color: #fbbf24;
       border-color: rgba(251, 191, 36, 0.4);
@@ -6392,6 +6472,9 @@ color: var(--text-muted);
               <button class="btn-secondary-action" id="btnPassportSyncNow" style="display:none; min-height:36px; padding:7px 12px;" onclick="cloudManualSyncNow()">
                 <span>🔄</span> <span id="passportSyncNowLabel">Sync Now</span>
               </button>
+              <button class="btn-secondary-action" id="btnPassportSyncGameSaves" style="display:none; min-height:36px; padding:7px 12px;" onclick="manualSyncGameSaves()">
+                <span>💾</span> <span id="passportSyncSavesLabel">Sync Game Saves</span>
+              </button>
               <button class="btn-cloud-primary" id="btnPassportCloudAuth" onclick="openAuthModal()">
                 <span>☁️</span> <span id="passportCloudBtnLabel">Sign In / Cloud Sync</span>
               </button>
@@ -6399,6 +6482,7 @@ color: var(--text-muted);
           </div>
           <div style="margin-top:6px; font-size:0.72rem; color:#94a3b8; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
             <span id="passportE2eeStatusPill" class="ks-p45-e2ee-pill">🔓 Standard Cloud Sync</span>
+            <span id="passportSavesSyncNote" style="font-size:0.68rem; color:#64748b;"></span>
             <button type="button" class="ks-p45-btn ghost" style="padding:4px 9px; font-size:0.68rem;" onclick="openAuthModal()" id="btnPassportManageE2ee">Configure E2EE</button>
           </div>
         </div>
@@ -6554,6 +6638,29 @@ color: var(--text-muted);
   <!-- ==========================================================================
        CLOUD ACCOUNT / FIREBASE AUTH MODAL
        ========================================================================== -->
+  <!-- Unified Cross-Device Game Save Conflict Modal -->
+  <div id="saveConflictModal" onclick="if(event.target===this) closeSaveConflictModal()">
+    <div class="passport-modal-card" style="max-width:560px; width:100%;">
+      <div class="passport-header">
+        <div class="passport-profile-strip">
+          <div class="passport-avatar-lg" style="font-size:1.3rem;">⚠️</div>
+          <div class="passport-user-info">
+            <span class="passport-username" id="saveConflictTitle">Game Save Conflict</span>
+            <span class="passport-rank" id="saveConflictSubtitle">Both this device and the cloud changed these saves. Choose which copy to keep.</span>
+          </div>
+        </div>
+        <button type="button" class="win-btn close" onclick="closeSaveConflictModal()">✕</button>
+      </div>
+      <div class="passport-body" style="padding-top:12px;">
+        <div class="ks-sc-list" id="saveConflictList"></div>
+        <div style="margin-top:12px; display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+          <button type="button" class="ks-sc-btn local" id="btnConflictKeepAllLocal" onclick="resolveAllSaveConflicts('local')">Keep All Local</button>
+          <button type="button" class="ks-sc-btn cloud" id="btnConflictUseAllCloud" onclick="resolveAllSaveConflicts('cloud')">Use All Cloud</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="passport-modal-backdrop" id="authModal" onclick="closeAuthModalOnBackdrop(event)">
     <div class="passport-modal-card auth-modal-card">
       <div class="passport-header">
@@ -8779,7 +8886,10 @@ color: var(--text-muted);
     }
 
     window.addEventListener('pageshow', () => {
-      if (!currentRunningGame) settlePendingActiveSession();
+      if (!currentRunningGame) {
+        settlePendingActiveSession();
+        if (cloudState.user) syncGameSavesWithCloud({ reason: 'return' });
+      }
     });
 
     function recordGameLaunch(game, targetUrl, mode = 'direct', trackPending = true) {
@@ -8997,6 +9107,10 @@ color: var(--text-muted);
           savePendingActiveSession(gameId, url, 'overlay');
           saveState();
         }
+        if (cloudState.user && Date.now() - _lastOverlaySavesSyncTs >= 60000) {
+          _lastOverlaySavesSyncTs = Date.now();
+          syncGameSavesWithCloud({ reason: 'overlay' });
+        }
 
         updateHeroStatsDisplay();
         updateSystemBarPlaytime();
@@ -9075,6 +9189,7 @@ color: var(--text-muted);
       if (launcherState.droneEnabled && !launcherState.muted) SoundFX.startAmbientDrone();
 
       saveState();
+      if (cloudState.user) syncGameSavesWithCloud({ reason: 'exit' });
       updateInGameHeaderPill();
       updateTopBarNowPlaying();
       updateHeroStatsDisplay();
@@ -10903,6 +11018,7 @@ color: var(--text-muted);
         cloud_local_title: 'Local Sandbox Mode',
         cloud_local_sub: 'Sign in to sync saves, playtime & trophies across devices',
         cloud_sync_now: 'Sync Now',
+        cloud_sync_saves: 'Sync Game Saves',
         cloud_synced_status: 'Cloud Synced',
         cloud_syncing_status: 'Syncing...',
         cloud_offline_status: 'Offline - Saved Locally',
@@ -11126,6 +11242,7 @@ color: var(--text-muted);
         cloud_local_title: 'Локальный режим',
         cloud_local_sub: 'Войдите для синхронизации сохранений, времени и трофеев',
         cloud_sync_now: 'Синхронизировать',
+        cloud_sync_saves: 'Сохранения игр',
         cloud_synced_status: 'Синхронизировано',
         cloud_syncing_status: 'Синхронизация...',
         cloud_offline_status: 'Офлайн — сохранено локально',
@@ -11443,6 +11560,7 @@ color: var(--text-muted);
       const cloudTextMap = {
         passportCloudTitle: 'cloud_section_title',
         passportSyncNowLabel: 'cloud_sync_now',
+        passportSyncSavesLabel: 'cloud_sync_saves',
         authModalTitle: 'auth_modal_title',
         authModalSubtitle: 'auth_modal_sub',
         btnGoogleSignInLabel: 'auth_google_btn',
@@ -11671,35 +11789,90 @@ color: var(--text-muted);
 
     /* Unified Save Backup Export & Import (GameHub + Individual Game Keys) */
     const KNOWN_GAME_SAVE_KEYS = [
-      'idealworld_save',
-      'ancient4x_saved_game_v1',
-      'diag_os_repair_sim_v3',
-      'KniceArchive1989_v1',
-      'KniceDeadReckoning_v1',
-      'KniceOrbitalFoundry_v1',
-      'mega_evolution_spore_save_v3',
+      // Knice Bank (v5.0.0 / build 11.0 & legacy builds)
+      'knice_save_v11',
       'knice_save_v10',
-      'frontline_profile', 'frontline_spearhead_profile', 'frontline_spearhead_settings',
+      'knice_save_v9',
+      'knice_save_v8',
+      'KniceBank5',
+      'knice_accounts',
+      'knice_active_slot',
+      'KniceAudio',
+      'KniceLang',
+      'KniceTheme',
+      // Frontline 1944: Total War & Spearhead
+      'frontline_profile',
+      'frontline_lang',
+      'frontline_spearhead_profile',
+      'frontline_spearhead_settings',
+      // Grand Strategy, 4X & RTS
+      'ancient4x_saved_game_v1',
+      'idealworld_save',
+      'idealworld_muted',
+      'rasulworld_lang',
+      'ironbound_lang',
+      // Simulations & Evolution
+      'mega_evolution_spore_save_v3',
+      'spore_lang',
+      'spore_muted',
+      'flightsim_best_score',
+      'flightsim_best_ring_time',
+      'flightsim_lang',
+      // DIAG-OS
+      'diag_os_repair_sim_v3',
+      // OmniChess
+      'omnichess_autosave_v1',
+      'omnichess_ladder_wins',
+      'omnichess_puzzle_rush_best',
+      'omnichess_milestones',
+      'omnichess_ai_diff',
+      'omnichess_theme',
+      'omnichess_music',
+      'omnichess_lang',
+      'omnichess_seen_guide',
+      // Standalone v1.1 Trio
+      'KniceDeadReckoning_v1',
+      'KniceArchive1989_v1',
+      'KniceOrbitalFoundry_v1',
+      // Hub UI preferences
       'ks_ai_roam',
       'ks_last_seen_patch'
     ];
-    const GAME_SAVE_PREFIX_RE = /^(knice|diag_os|ancient4x|idealworld|mega_evolution|frontline|omnichess|hegemony|aetherion|rts_|flightsim|ks_ai|ks_last_seen)/i;
+    const SAVE_SYNC_HASHES_KEY = 'ks_save_sync_hashes_v1';
+    const TRANSIENT_GAME_SAVE_KEYS = new Set([
+      'knice_launcher_data_v2',
+      'knice_active_session',
+      'frontline_spearhead_last_room',
+      'omnichess_last_room_v1',
+      SAVE_SYNC_HASHES_KEY,
+      'ks_save_sync_meta_v1'
+    ]);
+    const TRANSIENT_SAVE_PREFIX_RE = /^(?:firebase:|ks_save_sync|ks_e2ee|ks_museum_|__)/i;
+    const GAME_SAVE_PREFIX_RE = /^(knice|diag_os|ancient4x|idealworld|rasulworld|mega_evolution|spore_|frontline|omnichess|hegemony|aetherion|rts_|ironbound|flightsim|ks_ai|ks_last_seen)/i;
+
+    function isSyncableGameSaveKey(k) {
+      if (!k || typeof k !== 'string') return false;
+      if (k === STORAGE_KEY || TRANSIENT_GAME_SAVE_KEYS.has(k)) return false;
+      if (TRANSIENT_SAVE_PREFIX_RE.test(k)) return false;
+      if (/(?:_last_room(?:_vd+)?|_active_session|_temp_lock)$/i.test(k)) return false;
+      if (k.includes('/') || k.length > 128) return false;
+      return KNOWN_GAME_SAVE_KEYS.includes(k) || GAME_SAVE_PREFIX_RE.test(k);
+    }
 
     function collectGameSavesFromLocalStorage() {
       const bundle = {};
       try {
         const seen = new Set();
         KNOWN_GAME_SAVE_KEYS.forEach(k => {
+          if (!isSyncableGameSaveKey(k)) return;
           const v = localStorage.getItem(k);
           if (v !== null) { bundle[k] = v; seen.add(k); }
         });
         for (let i = 0; i < localStorage.length; i++) {
           const k = localStorage.key(i);
-          if (!k || k === STORAGE_KEY || seen.has(k)) continue;
-          if (GAME_SAVE_PREFIX_RE.test(k)) {
-            const v = localStorage.getItem(k);
-            if (v !== null) bundle[k] = v;
-          }
+          if (!k || seen.has(k) || !isSyncableGameSaveKey(k)) continue;
+          const v = localStorage.getItem(k);
+          if (v !== null) bundle[k] = v;
         }
       } catch (_) {}
       return bundle;
@@ -12252,6 +12425,8 @@ color: var(--text-muted);
       const pTitle = document.getElementById('passportCloudStatusTitle');
       const pSub = document.getElementById('passportCloudStatusSub');
       const pSyncBtn = document.getElementById('btnPassportSyncNow');
+      const pSavesBtn = document.getElementById('btnPassportSyncGameSaves');
+      const pSavesNote = document.getElementById('passportSavesSyncNote');
       const pAuthLbl = document.getElementById('passportCloudBtnLabel');
       if (pAv && pTitle && pSub && pAuthLbl) {
         if (isSignedIn) {
@@ -12266,12 +12441,16 @@ color: var(--text-muted);
           pSub.textContent = `${statusLabel}${timeSuffix}`;
           pAuthLbl.textContent = t('cloud_manage_btn');
           if (pSyncBtn) pSyncBtn.style.display = 'inline-flex';
+        if (pSavesBtn) pSavesBtn.style.display = 'inline-flex';
+        if (pSavesNote && cloudState.lastSavesSyncText) pSavesNote.textContent = cloudState.lastSavesSyncText;
         } else {
           renderAvatarSlot(pAv, '☁️', '☁️');
           pTitle.textContent = t('cloud_local_title');
           pSub.textContent = t('cloud_local_sub');
           pAuthLbl.textContent = t('cloud_signin_btn');
           if (pSyncBtn) pSyncBtn.style.display = 'none';
+        if (pSavesBtn) pSavesBtn.style.display = 'none';
+        if (pSavesNote) pSavesNote.textContent = '';
         }
       }
 
@@ -12608,7 +12787,448 @@ color: var(--text-muted);
       }
     }
 
-    async function cloudManualSyncNow() {
+    /* ==========================================================================
+       UNIFIED CROSS-DEVICE GAME SAVE SYNC (users/{uid}/saves/{saveKey})
+       ========================================================================== */
+    const SAVE_GZIP_THRESHOLD_BYTES = 750 * 1024;
+    const SAVE_FIRESTORE_MAX_BYTES = 950 * 1024;
+    let _savesSyncInFlight = false;
+    let _lastAutoSavesSyncTs = 0;
+    let _lastOverlaySavesSyncTs = 0;
+    let _pendingSaveConflicts = [];
+
+    function computeSaveHash(str) {
+      const s = String(str);
+      let h1 = 0x811c9dc5;
+      let h2 = 0x9e3779b9;
+      for (let i = 0; i < s.length; i++) {
+        const c = s.charCodeAt(i);
+        h1 ^= c;
+        h1 = Math.imul(h1, 0x01000193);
+        h2 ^= (c + ((i << 1) & 0xff));
+        h2 = Math.imul(h2, 0x85ebca6b);
+      }
+      return (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0') + '_' + s.length.toString(36);
+    }
+
+    function loadSaveSyncHashes() {
+      try {
+        const raw = localStorage.getItem(SAVE_SYNC_HASHES_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveSaveSyncHashes(map) {
+      try {
+        localStorage.setItem(SAVE_SYNC_HASHES_KEY, JSON.stringify(map || {}));
+      } catch (_) {}
+    }
+
+    function getSaveDeviceLabel() {
+      const ua = (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent : '';
+      const isMob = /Android|iPhone|iPad|Mobile/i.test(ua);
+      return (isMob ? 'Mobile' : 'Desktop') + ' Browser';
+    }
+
+    function getFriendlySaveName(saveKey) {
+      const k = String(saveKey || '').toLowerCase();
+      if (k.startsWith('knice_save') || k.startsWith('knice_slot') || k.startsWith('knice_account') || k.startsWith('knicebank') || k.startsWith('kniceaudio') || k.startsWith('knicelang') || k.startsWith('knicetheme') || k === 'knice_active_slot') return 'Knice Bank';
+      if (k.startsWith('frontline_spearhead')) return 'Frontline 1944: Spearhead';
+      if (k.startsWith('frontline')) return 'Frontline 1944: Total War';
+      if (k.startsWith('ancient4x')) return 'Fracture of Empires';
+      if (k.startsWith('idealworld') || k.startsWith('rasulworld')) return 'Ideal World 2026';
+      if (k.startsWith('mega_evolution') || k.startsWith('spore_')) return 'Mega Evolution: Spore';
+      if (k.startsWith('flightsim')) return '3D Flight Simulator';
+      if (k.startsWith('ironbound') || k.startsWith('rts_')) return 'Ironbound RTS';
+      if (k.startsWith('diag_os')) return 'DIAG-OS';
+      if (k.startsWith('omnichess')) return 'OmniChess: Grand Wargame';
+      if (k.startsWith('knicedeadreckoning')) return 'Dead Reckoning';
+      if (k.startsWith('knicearchive1989')) return 'Archive 1989';
+      if (k.startsWith('kniceorbitalfoundry')) return 'Orbital Foundry';
+      return 'GameHub Preference';
+    }
+
+    function bytesToBase64(bytes) {
+      let bin = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      }
+      return btoa(bin);
+    }
+
+    function base64ToBytes(str) {
+      const bin = atob(str);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    async function encodeSavePayload(rawStr) {
+      const rawBytes = new TextEncoder().encode(rawStr);
+      let payloadStr = rawStr;
+      let compressed = false;
+
+      if (rawBytes.length >= SAVE_GZIP_THRESHOLD_BYTES) {
+        if (typeof CompressionStream !== 'function') {
+          return { skipped: true, reason: 'no_gzip', size: rawBytes.length };
+        }
+        try {
+          const cs = new CompressionStream('gzip');
+          const writer = cs.writable.getWriter();
+          writer.write(rawBytes);
+          writer.close();
+          const buf = await new Response(cs.readable).arrayBuffer();
+          payloadStr = bytesToBase64(new Uint8Array(buf));
+          compressed = true;
+        } catch (_) {
+          return { skipped: true, reason: 'gzip_failed', size: rawBytes.length };
+        }
+      }
+
+      const pass = (typeof getActiveE2eePassphrase === 'function') ? getActiveE2eePassphrase() : '';
+      const hash = computeSaveHash(rawStr);
+      const device = getSaveDeviceLabel();
+
+      if (pass && window.KniceCrypto) {
+        const enc = await window.KniceCrypto.encryptJson({ v: payloadStr, compressed }, pass);
+        const docSize = JSON.stringify(enc).length;
+        if (docSize > SAVE_FIRESTORE_MAX_BYTES) {
+          return { skipped: true, reason: 'too_large', size: docSize };
+        }
+        return {
+          doc: { value: null, enc, isEncrypted: true, compressed, hash, device, size: docSize },
+          hash
+        };
+      }
+
+      const docSize = payloadStr.length;
+      if (docSize > SAVE_FIRESTORE_MAX_BYTES) {
+        return { skipped: true, reason: 'too_large', size: docSize };
+      }
+      return {
+        doc: { value: payloadStr, enc: null, isEncrypted: false, compressed, hash, device, size: docSize },
+        hash
+      };
+    }
+
+    async function decodeSaveDoc(remoteDoc) {
+      if (!remoteDoc) return null;
+      let payloadStr = remoteDoc.value;
+      let compressed = Boolean(remoteDoc.compressed);
+      if (remoteDoc.isEncrypted && remoteDoc.enc) {
+        const pass = (typeof getActiveE2eePassphrase === 'function') ? getActiveE2eePassphrase() : '';
+        if (!pass || !window.KniceCrypto) throw new Error('E2EE_KEY_REQUIRED');
+        const dec = await window.KniceCrypto.decryptJson(remoteDoc.enc, pass);
+        payloadStr = dec && typeof dec.v === 'string' ? dec.v : '';
+        compressed = Boolean(dec && dec.compressed);
+      }
+      if (typeof payloadStr !== 'string') return null;
+      if (compressed) {
+        if (typeof DecompressionStream !== 'function') throw new Error('NO_GUNZIP');
+        const bytes = base64ToBytes(payloadStr);
+        const ds = new DecompressionStream('gzip');
+        const writer = ds.writable.getWriter();
+        writer.write(bytes);
+        writer.close();
+        return await new Response(ds.readable).text();
+      }
+      return payloadStr;
+    }
+
+    function formatRemoteTimestamp(ts) {
+      try {
+        if (!ts) return 'Unknown time';
+        if (typeof ts.toDate === 'function') return ts.toDate().toLocaleString();
+        if (typeof ts.seconds === 'number') return new Date(ts.seconds * 1000).toLocaleString();
+        return new Date(ts).toLocaleString();
+      } catch (_) {
+        return 'Unknown time';
+      }
+    }
+
+    function formatByteSize(n) {
+      const num = Number(n) || 0;
+      if (num >= 1024) return (num / 1024).toFixed(1) + ' KB';
+      return num + ' B';
+    }
+
+    function planGameSaveSync(localSaves, remoteDocs, lastHashes) {
+      const toPull = [];
+      const toPush = [];
+      const conflicts = [];
+      const unchangedHashes = {};
+      const allKeys = new Set([...Object.keys(localSaves || {}), ...Object.keys(remoteDocs || {})]);
+
+      for (const key of allKeys) {
+        if (!isSyncableGameSaveKey(key)) continue;
+        const hasLocal = Object.prototype.hasOwnProperty.call(localSaves || {}, key);
+        const hasRemote = Object.prototype.hasOwnProperty.call(remoteDocs || {}, key);
+        const localRaw = hasLocal ? localSaves[key] : null;
+        const localHash = hasLocal ? computeSaveHash(localRaw) : null;
+        const remoteDoc = hasRemote ? remoteDocs[key] : null;
+        const remoteHash = hasRemote && remoteDoc ? String(remoteDoc.hash || '') : null;
+        const baseHash = lastHashes && lastHashes[key] ? String(lastHashes[key]) : null;
+
+        if (hasLocal && !hasRemote) {
+          toPush.push({ key, localRaw, localHash });
+        } else if (!hasLocal && hasRemote) {
+          toPull.push({ key, remoteDoc, remoteHash });
+        } else if (localHash === remoteHash) {
+          unchangedHashes[key] = localHash;
+        } else if (baseHash && baseHash === remoteHash) {
+          toPush.push({ key, localRaw, localHash });
+        } else if (baseHash && baseHash === localHash) {
+          toPull.push({ key, remoteDoc, remoteHash });
+        } else {
+          conflicts.push({
+            key,
+            localRaw,
+            localHash,
+            remoteDoc,
+            remoteHash,
+            remoteTs: formatRemoteTimestamp(remoteDoc && remoteDoc.updatedAt),
+            remoteDevice: (remoteDoc && remoteDoc.device) ? remoteDoc.device : 'Cloud Device'
+          });
+        }
+      }
+      return { toPull, toPush, conflicts, unchangedHashes };
+    }
+
+    function openSaveConflictModal(conflicts) {
+      _pendingSaveConflicts = conflicts.slice();
+      const modal = document.getElementById('saveConflictModal');
+      const list = document.getElementById('saveConflictList');
+      if (!modal || !list) return;
+      const isRu = (launcherState.lang === 'ru');
+      const titleEl = document.getElementById('saveConflictTitle');
+      const subEl = document.getElementById('saveConflictSubtitle');
+      const keepAllEl = document.getElementById('btnConflictKeepAllLocal');
+      const useAllEl = document.getElementById('btnConflictUseAllCloud');
+      if (titleEl) titleEl.textContent = isRu ? 'Конфликт сохранений игр' : 'Game Save Conflict';
+      if (subEl) subEl.textContent = isRu
+        ? 'Эти сохранения изменились и локально, и в облаке. Выберите, какую версию оставить.'
+        : 'Both this device and the cloud changed these saves. Choose which copy to keep.';
+      if (keepAllEl) keepAllEl.textContent = isRu ? 'Оставить все локальные' : 'Keep All Local';
+      if (useAllEl) useAllEl.textContent = isRu ? 'Взять все из облака' : 'Use All Cloud';
+
+      list.replaceChildren();
+      _pendingSaveConflicts.forEach((c) => {
+        const row = document.createElement('div');
+        row.className = 'ks-sc-row';
+
+        const head = document.createElement('div');
+        head.className = 'ks-sc-head';
+        const t = document.createElement('span');
+        t.className = 'ks-sc-title';
+        t.textContent = getFriendlySaveName(c.key);
+        const k = document.createElement('span');
+        k.className = 'ks-sc-key';
+        k.textContent = c.key;
+        head.appendChild(t);
+        head.appendChild(k);
+        row.appendChild(head);
+
+        const meta = document.createElement('div');
+        meta.className = 'ks-sc-meta';
+        const lInfo = document.createElement('span');
+        lInfo.textContent = (isRu ? 'Локально: ' : 'Local: ') + formatByteSize(c.localRaw.length);
+        const rInfo = document.createElement('span');
+        rInfo.textContent = (isRu ? 'Облако: ' : 'Cloud: ') + c.remoteDevice + ' • ' + c.remoteTs;
+        meta.appendChild(lInfo);
+        meta.appendChild(rInfo);
+        row.appendChild(meta);
+
+        const acts = document.createElement('div');
+        acts.className = 'ks-sc-actions';
+        const btnLocal = document.createElement('button');
+        btnLocal.type = 'button';
+        btnLocal.className = 'ks-sc-btn local';
+        btnLocal.textContent = isRu ? 'Оставить локальное' : 'Keep Local';
+        btnLocal.onclick = () => resolveSingleSaveConflict(c.key, 'local');
+
+        const btnCloud = document.createElement('button');
+        btnCloud.type = 'button';
+        btnCloud.className = 'ks-sc-btn cloud';
+        btnCloud.textContent = isRu ? 'Взять облачное' : 'Use Cloud';
+        btnCloud.onclick = () => resolveSingleSaveConflict(c.key, 'cloud');
+
+        acts.appendChild(btnLocal);
+        acts.appendChild(btnCloud);
+        row.appendChild(acts);
+        list.appendChild(row);
+      });
+
+      modal.classList.add('active');
+    }
+
+    function closeSaveConflictModal() {
+      const modal = document.getElementById('saveConflictModal');
+      if (modal) modal.classList.remove('active');
+    }
+
+    async function resolveSingleSaveConflict(key, choice) {
+      if (!cloudState.user || !window.KniceFirebaseBridge) return;
+      const idx = _pendingSaveConflicts.findIndex(x => x.key === key);
+      if (idx === -1) return;
+      const c = _pendingSaveConflicts[idx];
+      const hashes = loadSaveSyncHashes();
+      const isRu = (launcherState.lang === 'ru');
+      try {
+        if (choice === 'local') {
+          const encRes = await encodeSavePayload(c.localRaw);
+          if (encRes.skipped) {
+            showToast('⚠️', isRu ? 'Сохранение пропущено' : 'Save Skipped', c.key + ' exceeds cloud size limit.');
+            return;
+          }
+          await window.KniceFirebaseBridge.pushGameSave(cloudState.user.uid, c.key, encRes.doc);
+          hashes[c.key] = encRes.hash;
+        } else {
+          const raw = await decodeSaveDoc(c.remoteDoc);
+          if (raw !== null) {
+            localStorage.setItem(c.key, raw);
+            hashes[c.key] = computeSaveHash(raw);
+          }
+        }
+        saveSaveSyncHashes(hashes);
+        _pendingSaveConflicts.splice(idx, 1);
+        if (_pendingSaveConflicts.length === 0) {
+          closeSaveConflictModal();
+          showToast('💾', isRu ? 'Конфликты решены' : 'Conflicts Resolved', isRu ? 'Сохранения игр синхронизированы.' : 'Game saves are now in sync.');
+        } else {
+          openSaveConflictModal(_pendingSaveConflicts);
+        }
+      } catch (err) {
+        showToast('⚠️', isRu ? 'Ошибка синхронизации' : 'Sync Error', err && err.message ? err.message : 'Failed to resolve conflict.');
+      }
+    }
+
+    async function resolveAllSaveConflicts(choice) {
+      const keys = _pendingSaveConflicts.map(c => c.key);
+      for (const k of keys) {
+        await resolveSingleSaveConflict(k, choice);
+      }
+    }
+
+    async function syncGameSavesWithCloud({ reason = 'auto', interactive = false } = {}) {
+      if (!cloudState.user || !window.KniceFirebaseBridge || !window.KniceFirebaseBridge.pushGameSave) return;
+      if (cloudState.needsE2eeKey || _savesSyncInFlight) return;
+      if (reason === 'return' && Date.now() - _lastAutoSavesSyncTs < 8000) return;
+
+      _savesSyncInFlight = true;
+      if (reason === 'return') _lastAutoSavesSyncTs = Date.now();
+      const isRu = (launcherState.lang === 'ru');
+      const uid = cloudState.user.uid;
+      let pushed = 0, pulled = 0, skipped = 0;
+
+      try {
+        const localSaves = collectGameSavesFromLocalStorage();
+        const hashes = loadSaveSyncHashes();
+
+        if (reason === 'login' || reason === 'manual') {
+          const remoteDocs = await window.KniceFirebaseBridge.fetchGameSaves(uid);
+          const plan = planGameSaveSync(localSaves, remoteDocs, hashes);
+          Object.assign(hashes, plan.unchangedHashes);
+
+          for (const item of plan.toPull) {
+            try {
+              const raw = await decodeSaveDoc(item.remoteDoc);
+              if (raw !== null) {
+                localStorage.setItem(item.key, raw);
+                hashes[item.key] = computeSaveHash(raw);
+                pulled++;
+              }
+            } catch (e) {
+              if (e && e.message === 'E2EE_KEY_REQUIRED') throw e;
+              skipped++;
+            }
+          }
+
+          for (const item of plan.toPush) {
+            const encRes = await encodeSavePayload(item.localRaw);
+            if (encRes.skipped) { skipped++; continue; }
+            await window.KniceFirebaseBridge.pushGameSave(uid, item.key, encRes.doc);
+            hashes[item.key] = encRes.hash;
+            pushed++;
+          }
+
+          saveSaveSyncHashes(hashes);
+
+          if (plan.conflicts.length > 0 && (interactive || reason === 'login' || reason === 'manual')) {
+            openSaveConflictModal(plan.conflicts);
+          }
+
+          const ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          cloudState.lastSavesSyncText = isRu
+            ? `Сохранения: ↑${pushed} ↓${pulled} (${ts})`
+            : `Saves: ↑${pushed} ↓${pulled} (${ts})`;
+          const noteEl = document.getElementById('passportSavesSyncNote');
+          if (noteEl) noteEl.textContent = cloudState.lastSavesSyncText;
+
+          if (interactive || pushed > 0 || pulled > 0 || skipped > 0) {
+            const msgParts = [];
+            if (pushed) msgParts.push((isRu ? 'загружено: ' : 'uploaded: ') + pushed);
+            if (pulled) msgParts.push((isRu ? 'получено: ' : 'restored: ') + pulled);
+            if (plan.conflicts.length) msgParts.push((isRu ? 'конфликтов: ' : 'conflicts: ') + plan.conflicts.length);
+            if (skipped) msgParts.push((isRu ? 'пропущено (размер): ' : 'skipped (size): ') + skipped);
+            showToast(
+              skipped ? '⚠️' : '💾',
+              isRu ? 'Сохранения игр синхронизированы' : 'Game Saves Synced',
+              msgParts.length ? msgParts.join(' • ') : (isRu ? 'Все сохранения актуальны.' : 'All game saves already up to date.')
+            );
+          }
+        } else {
+          // Upload-only lightweight checkpoint (0 Firestore reads, writes only changed keys)
+          for (const [key, raw] of Object.entries(localSaves)) {
+            const h = computeSaveHash(raw);
+            if (hashes[key] === h) continue;
+            const encRes = await encodeSavePayload(raw);
+            if (encRes.skipped) { skipped++; continue; }
+            await window.KniceFirebaseBridge.pushGameSave(uid, key, encRes.doc);
+            hashes[key] = encRes.hash;
+            pushed++;
+          }
+          if (pushed > 0) {
+            saveSaveSyncHashes(hashes);
+            const ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            cloudState.lastSavesSyncText = isRu
+              ? `Сохранения: ↑${pushed} (${ts})`
+              : `Saves: ↑${pushed} (${ts})`;
+            const noteEl = document.getElementById('passportSavesSyncNote');
+            if (noteEl) noteEl.textContent = cloudState.lastSavesSyncText;
+          }
+          if (skipped > 0) {
+            showToast('⚠️', isRu ? 'Большое сохранение пропущено' : 'Large Save Skipped', isRu ? 'Превышен лимит 1 МБ Firestore.' : 'Exceeds Firestore 1 MiB limit.');
+          }
+        }
+      } catch (err) {
+        if (err && err.message === 'E2EE_KEY_REQUIRED') {
+          cloudState.needsE2eeKey = true;
+          if (typeof updateE2eeUi === 'function') updateE2eeUi();
+        } else if (interactive) {
+          showToast('⚠️', isRu ? 'Ошибка синхронизации сохранений' : 'Game Save Sync Failed', err && err.message ? err.message : 'Network error.');
+        }
+      } finally {
+        _savesSyncInFlight = false;
+      }
+    }
+
+    async function manualSyncGameSaves() {
+      SoundFX.playSelect();
+      if (!cloudState.user || !window.KniceFirebaseBridge) return;
+      await syncGameSavesWithCloud({ reason: 'manual', interactive: true });
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && !currentRunningGame && cloudState.user) {
+        syncGameSavesWithCloud({ reason: 'return' });
+      }
+    });
+
+        async function cloudManualSyncNow() {
       SoundFX.playSelect();
       if (!cloudState.user || !window.KniceFirebaseBridge) return;
       const isRu = (launcherState.lang === 'ru');
@@ -14111,6 +14731,19 @@ color: var(--text-muted);
           } catch (_) {}
         }
 
+        async function fetchGameSaves(uid) {
+          const snap = await getDocs(collection(db, 'users', uid, 'saves'));
+          const map = {};
+          snap.forEach((d) => { map[d.id] = d.data(); });
+          return map;
+        }
+
+        async function pushGameSave(uid, saveKey, docData) {
+          if (!saveKey || saveKey.includes('/') || saveKey.length > 128) throw new Error('INVALID_SAVE_KEY');
+          const ref = doc(db, 'users', uid, 'saves', saveKey);
+          await setDoc(ref, { ...docData, updatedAt: serverTimestamp() });
+        }
+
         async function fetchLeaderboard(sortField) {
           const fieldMap = {
             level: 'level',
@@ -14131,7 +14764,9 @@ color: var(--text-muted);
           signOutUser: () => signOut(auth),
           fetchState,
           pushState,
-          fetchLeaderboard
+          fetchLeaderboard,
+          fetchGameSaves,
+          pushGameSave
         };
 
         cloudState.sdkReady = true;
@@ -14212,6 +14847,7 @@ color: var(--text-muted);
               cloudState.syncStatus = 'synced';
               cloudState.lastSyncTimestamp = Date.now();
               updateCloudUi();
+              syncGameSavesWithCloud({ reason: 'login', interactive: false });
 
               showToast(
                 '☁️',
@@ -14232,6 +14868,7 @@ color: var(--text-muted);
               cloudState.syncStatus = 'synced';
               cloudState.lastSyncTimestamp = Date.now();
               updateCloudUi();
+              syncGameSavesWithCloud({ reason: 'login', interactive: false });
 
               showToast(
                 '☁️',
