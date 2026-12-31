@@ -696,7 +696,7 @@
   <a class="util-btn" href="../frontline-1944/" title="Switch to 2D Frontline 1944: Total War" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;width:auto;padding:0 8px;">2D Total War</a>
   <button type="button" class="util-btn" id="btn-mute" title="Audio Mute">🔊</button>
   <button type="button" class="util-btn" id="btn-lang-top">RU</button>
-  <button type="button" class="util-btn" id="btn-fs" title="Fullscreen">⛶</button>
+  <button type="button" class="util-btn" id="btn-fs" title="Fullscreen (locks Ctrl+W &amp; game hotkeys in Chrome/Edge)">⛶</button>
 </div>
 
 <!-- Main Menu Overlay -->
@@ -7427,7 +7427,12 @@ function resetInput() {
 window.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   const code = e.code;
-  if (gameState === 'playing' && (code === 'Space' || code === 'Tab' || code === 'ArrowUp' || code === 'ArrowDown' || code === 'ControlLeft' || code === 'ControlRight')) e.preventDefault();
+  if (gameState === 'playing') {
+    if (code === 'Space' || code === 'Tab' || code === 'ArrowUp' || code === 'ArrowDown' || code === 'ControlLeft' || code === 'ControlRight') e.preventDefault();
+    if ((e.ctrlKey || e.metaKey) && ['w','s','d','g','r','p','a','f','h','t','b','q','c','v','x','z','e','ц','ы','в','п','к','з','ф','а','р','е','и','й','с','м','ч','я','у','1','2','3','4','5','6','7','8','9'].includes(k)) {
+      e.preventDefault();
+    }
+  }
 
   if (code === 'Escape' || k === 'p' || k === 'з') {
     const anyModal = ['manual-modal', 'armory-modal', 'settings-modal', 'fl-p2p-modal'].find(id => document.getElementById(id).style.display === 'flex');
@@ -8471,8 +8476,34 @@ document.getElementById('btn-mute').addEventListener('click', () => {
   AudioFX.muted = !AudioFX.muted;
   document.getElementById('btn-mute').textContent = AudioFX.muted ? '🔇' : '🔊';
 });
+const KS_LOCK_KEYS = ['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','KeyR','KeyF','KeyG','KeyC','KeyT','KeyB','KeyV','KeyH','KeyZ','KeyX','ControlLeft','ControlRight','ShiftLeft','ShiftRight','Space','Tab','Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9'];
+let ksAllowLeave = false;
+function syncSpKeyboardLock() {
+  try {
+    if (!navigator.keyboard) return;
+    if (document.fullscreenElement && typeof navigator.keyboard.lock === 'function') {
+      const res = navigator.keyboard.lock(KS_LOCK_KEYS);
+      if (res && typeof res.catch === 'function') res.catch(() => {});
+    } else if (typeof navigator.keyboard.unlock === 'function') {
+      navigator.keyboard.unlock();
+    }
+  } catch (_) {}
+}
+document.addEventListener('fullscreenchange', syncSpKeyboardLock);
+document.addEventListener('click', (e) => {
+  const a = e.target && e.target.closest ? e.target.closest('a[href^="../"]') : null;
+  if (a) { ksAllowLeave = true; setTimeout(() => { ksAllowLeave = false; }, 2000); }
+}, true);
+window.addEventListener('beforeunload', (e) => {
+  if (ksAllowLeave) return;
+  if (gameState === 'playing' || gameState === 'paused' || gameState === 'dead') {
+    e.preventDefault();
+    e.returnValue = '';
+    return '';
+  }
+});
 document.getElementById('btn-fs').addEventListener('click', () => {
-  if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen().then(syncSpKeyboardLock).catch(() => {});
   else document.exitFullscreen().catch(() => {});
 });
 document.getElementById('btn-deploy').addEventListener('click', startMatch);

@@ -8521,6 +8521,7 @@ color: var(--text-muted);
       frame.src = 'about:blank';
       setInGameHudOpen(false);
       viewport.classList.remove('active');
+      syncHubKeyboardLock();
       document.getElementById('mobileInGameSheet').classList.remove('active');
       currentRunningGame = null;
       isGameMinimized = false;
@@ -8568,11 +8569,20 @@ color: var(--text-muted);
       const isGameActive = inGame && inGame.classList.contains('active');
 
       if (isGameActive) {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+        const inInput = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable);
+        const lk = (e.key || '').toLowerCase();
+        if (!inInput && (e.ctrlKey || e.metaKey) && ['w','s','d','g','r','p','f','q'].includes(lk)) {
+          e.preventDefault();
+          return;
+        }
+        const gid = currentRunningGame ? currentRunningGame.id : '';
+        const usesQF = (gid === 'spearhead' || gid === 'frontline');
         // Desktop In-Game quick exit hotkey (ESC or Q) & Fullscreen (F)
-        if (e.key === 'Escape' || e.key === 'q' || e.key === 'Q') {
+        if (e.key === 'Escape' || (!inInput && !usesQF && (e.key === 'q' || e.key === 'Q'))) {
           if (e.key === 'q' || e.key === 'Q') e.preventDefault();
           closeGame();
-        } else if (e.key === 'f' || e.key === 'F') {
+        } else if (!inInput && !usesQF && (e.key === 'f' || e.key === 'F')) {
           e.preventDefault();
           toggleGameFullscreen();
         }
@@ -10148,7 +10158,15 @@ color: var(--text-muted);
       }
     });
     window.addEventListener('pagehide', saveSessionTelemetry);
-    window.addEventListener('beforeunload', saveSessionTelemetry);
+    window.addEventListener('beforeunload', (e) => {
+      saveSessionTelemetry();
+      const inGame = document.getElementById('inGameViewport');
+      if (inGame && inGame.classList.contains('active')) {
+        e.preventDefault();
+        e.returnValue = '';
+        return '';
+      }
+    });
 
 
 
@@ -11303,13 +11321,29 @@ color: var(--text-muted);
       showToast('🗑️', 'Gallery Cleared', 'Session screenshot buffer emptied.');
     }
 
+    const KS_HUB_LOCK_KEYS = ['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','KeyR','KeyF','KeyG','KeyC','KeyT','KeyB','KeyV','KeyH','KeyZ','KeyX','ControlLeft','ControlRight','ShiftLeft','ShiftRight','Space','Tab'];
+    function syncHubKeyboardLock() {
+      try {
+        if (!navigator.keyboard) return;
+        const inGame = document.getElementById('inGameViewport');
+        const active = !!(inGame && inGame.classList.contains('active'));
+        if (document.fullscreenElement && active && typeof navigator.keyboard.lock === 'function') {
+          const res = navigator.keyboard.lock(KS_HUB_LOCK_KEYS);
+          if (res && typeof res.catch === 'function') res.catch(() => {});
+        } else if (typeof navigator.keyboard.unlock === 'function') {
+          navigator.keyboard.unlock();
+        }
+      } catch (_) {}
+    }
+    document.addEventListener('fullscreenchange', syncHubKeyboardLock);
+
     function toggleGameFullscreen() {
       const viewport = document.getElementById('inGameViewport');
       if (!document.fullscreenElement) {
         if (viewport && viewport.requestFullscreen) {
-          viewport.requestFullscreen().catch(() => {});
+          viewport.requestFullscreen().then(syncHubKeyboardLock).catch(() => {});
         } else if (document.documentElement.requestFullscreen) {
-          document.documentElement.requestFullscreen().catch(() => {});
+          document.documentElement.requestFullscreen().then(syncHubKeyboardLock).catch(() => {});
         }
       } else {
         if (document.exitFullscreen) {
