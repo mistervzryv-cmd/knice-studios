@@ -5856,6 +5856,14 @@ function fireCoaxMG() {
 }
 
 function tryPlayerFire() {
+  if (FL_P2P.role === 'guest') {
+    if (gameState === 'playing' && playerAmmo > 0 && playerFireCd <= 0) {
+      playerFireCd = playerSlot === 2 ? 0.22 : 0.11;
+      playerRecoilKick = 0.04;
+      AudioFX.play(playerSlot === 2 ? 'pistol' : 'smg');
+    }
+    return;
+  }
   if (playerMounted) {
     if (playerMounted.reloadCd > 0) return;
     const isTank = playerMounted.hullYaw !== undefined;
@@ -7652,42 +7660,44 @@ window.addEventListener('keydown', e => {
   if (code === 'ControlLeft' || code === 'ControlRight') {
     if (!playerMounted && !e.repeat) { playerStance = (playerStance === 2 ? 0 : 2); playerCrouch = playerStance >= 1; }
   }
-  if ((k === 'v' || k === 'м') && !e.repeat) ATSys.doMelee();
-  if ((k === 'h' || k === 'р') && !e.repeat) MedicSys.use();
+  if ((k === 'v' || k === 'м') && !e.repeat) { if (FL_P2P.role !== 'guest') ATSys.doMelee(); }
+  if ((k === 'h' || k === 'р') && !e.repeat) { if (FL_P2P.role !== 'guest') MedicSys.use(); }
   if (code === 'Tab' && !e.repeat) SpotSys.pingFromCrosshair();
   if (code === 'Space') {
+    if (FL_P2P.role === 'guest') { e.preventDefault(); return; }
     if (playerBino) { callBinocularSupport('paradrop'); return; }
     if (playerMounted && playerMounted.hullYaw !== undefined) coaxHeld = true;
     else if (playerOnGround && !playerMounted) { playerStance = 0; playerCrouch = false; playerVel.y = 8.2; playerOnGround = false; }
   }
-  if (k === '1') { if (playerBino) callBinocularSupport('artillery'); else switchWeapon(1); }
-  if (k === '2') { if (playerBino) callBinocularSupport('airstrike'); else switchWeapon(2); }
-  if (k === '3') { if (playerBino) callBinocularSupport('paradrop'); else switchWeapon(3); }
-  if (k === '4') { if (playerBino) callBinocularSupport('smoke'); else quickBuild('mine'); }
-  if (k === '5') ATSys.throwSmoke();
-  if (k === '6') ATSys.throwMolotov();
+  if (k === '1') { if (playerBino && FL_P2P.role !== 'guest') callBinocularSupport('artillery'); else switchWeapon(1); }
+  if (k === '2') { if (playerBino && FL_P2P.role !== 'guest') callBinocularSupport('airstrike'); else switchWeapon(2); }
+  if (k === '3') { if (playerBino && FL_P2P.role !== 'guest') callBinocularSupport('paradrop'); else if (FL_P2P.role !== 'guest') switchWeapon(3); }
+  if (k === '4') { if (FL_P2P.role !== 'guest') { if (playerBino) callBinocularSupport('smoke'); else quickBuild('mine'); } }
+  if (k === '5') { if (FL_P2P.role !== 'guest') ATSys.throwSmoke(); }
+  if (k === '6') { if (FL_P2P.role !== 'guest') ATSys.throwMolotov(); }
   if (k === '7') P2PExt.sendQuickCmd(0);
   if (k === '8') P2PExt.sendQuickCmd(1);
   if (k === '9') P2PExt.sendQuickCmd(2);
   if (k === 'r' || k === 'к') { if (FL_P2P.role === 'guest') FL_P2P.guestPendingRl = true; else startReload(); }
   if (k === 'g' || k === 'п') { if (FL_P2P.role === 'guest') FL_P2P.guestPendingGr = true; else throwPlayerGrenade(); }
   if (k === 'e' || k === 'у') {
-    if (!e.repeat) {
+    if (FL_P2P.role !== 'guest' && !e.repeat) {
       eKeyHeld = true; eHoldTime = 0; eMountTriggered = false;
       if (playerMounted) { toggleMount(); eMountTriggered = true; }
       else if (!findRepairableFriendly()) { toggleMount(); eMountTriggered = true; }
     }
   }
   if (k === 'f' || k === 'а') {
+    if (FL_P2P.role === 'guest') return;
     if (playerMounted && playerMounted.hullYaw !== undefined) coaxHeld = true;
     else commandSquadRally();
   }
-  if (k === 'q' || k === 'й') commandAlliedSectorPush();
-  if (k === 'z' || k === 'я') quickBuild('sandbag');
-  if (k === 'x' || k === 'ч') quickBuild('wire');
+  if (k === 'q' || k === 'й') { if (FL_P2P.role !== 'guest') commandAlliedSectorPush(); }
+  if (k === 'z' || k === 'я') { if (FL_P2P.role !== 'guest') quickBuild('sandbag'); }
+  if (k === 'x' || k === 'ч') { if (FL_P2P.role !== 'guest') quickBuild('wire'); }
   if (k === 'c' || k === 'с') { if (!playerMounted && !e.repeat) { playerStance = (playerStance === 1 ? 0 : 1); playerCrouch = playerStance >= 1; } }
-  if (k === 't' || k === 'е') quickBuild('trench');
-  if (k === 'b' || k === 'и') toggleBinoculars();
+  if (k === 't' || k === 'е') { if (FL_P2P.role !== 'guest') quickBuild('trench'); }
+  if (k === 'b' || k === 'и') { if (FL_P2P.role !== 'guest') toggleBinoculars(); }
 });
 
 window.addEventListener('keyup', e => {
@@ -8239,6 +8249,7 @@ function clearWorld() {
   frontlineNodes = Array.from({ length: FRONT_SECTIONS }, (_, i) => ({ z: -HALF_D + (WORLD_D / (FRONT_SECTIONS - 1)) * i, x: 0, targetX: 0 }));
   terrainMesh = null;
   rainSystem = null; snowSystem = null; guestCmd = null;
+  if (typeof FL_P2P !== 'undefined') FL_P2P.guestMirrors = { soldiers: [], tanks: [], turrets: [], projs: [] };
   MedicSys.reset(selectedClass); ATSys.reset(selectedClass); DestructSys.reset(); SpotSys.reset(); AmbienceSys.reset(); P2PExt.reset();
 }
 
@@ -9003,6 +9014,15 @@ function animate(now) {
         if (endDelayT <= 0) finalizeMatchEnd();
       }
     }
+  } else if (gameState === 'paused' && FL_P2P.role === 'host' && FL_P2P.conn && FL_P2P.conn.open) {
+    // Keep P2P simulation & snapshots running even if Host opened Pause/modal or unlocked mouse
+    FL_P2P.stepGuestOnHost(dt);
+    updateSoldiers(dt);
+    updateTanksAndTurrets(dt);
+    updateProjectilesAndFX(dt);
+    MedicSys.update(dt); ATSys.update(dt); DestructSys.update(dt); SpotSys.update(dt); AmbienceSys.update(dt);
+    updateConquest(dt);
+    FL_P2P.hostTick(now);
   } else if (gameState === 'dead') {
     const simDt = endDelayT > 0 ? dt * 0.32 : dt;
     if (ModeSys.hardcore) {
@@ -9130,7 +9150,7 @@ const P2P_ICE_CONFIG = {
 };
 const FL_P2P = {
   peer: null, role: null, roomCode: null, conn: null, guestTeam: 2,
-  peerOpen: false, closing: false, joinTimer: null, reconnT: null,
+  peerOpen: false, closing: false, connecting: false, guestHasPos: false, joinTimer: null, reconnT: null,
   guestInput: { fwd: 0, right: 0, yaw: Math.PI / 2, pitch: 0, crouch: false, sprint: false, fire: false, ads: false, reload: false, grenade: false, slot: 1, jump: false },
   guestPendingGr: false, guestPendingRl: false,
   guestRespawnT: 0, lastSnapTs: 0, lastInpTs: 0, latestSnap: null,
@@ -9168,7 +9188,7 @@ const FL_P2P = {
     const copy = document.getElementById('btn-p2p-copy');
     const leave = document.getElementById('btn-p2p-leave');
     if (msg && st) st.textContent = msg;
-    if (!this.role) {
+    if (!this.role && !this.connecting) {
       pill.classList.remove('visible');
       copy.style.display = 'none'; leave.style.display = 'none';
       return;
@@ -9177,8 +9197,8 @@ const FL_P2P = {
     copy.style.display = ((this.role === 'host' && this.peerOpen) || (this.conn && this.conn.open)) ? 'inline-block' : 'none';
     leave.style.display = 'inline-block';
     const isCoopAlly = (this.role === 'guest' && P2PExt.coop);
-    const badge = this.role === 'host' ? (P2PExt.coop ? '🔵 HOST CO-OP ' : '🔵 HOST ') : (isCoopAlly ? '🔵 ALLY CO-OP ' : '🔴 GUEST ');
-    const stateTag = (this.conn && this.conn.open) ? ' • LINKED' : (this.role === 'host' && !this.peerOpen ? ' • OPENING' : ' • WAIT');
+    const badge = this.connecting ? '🟡 JOINING ' : (this.role === 'host' ? (P2PExt.coop ? '🔵 HOST CO-OP ' : '🔵 HOST ') : (isCoopAlly ? '🔵 ALLY CO-OP ' : '🔴 GUEST '));
+    const stateTag = this.connecting ? ' • WAIT' : ((this.conn && this.conn.open) ? ' • LINKED' : (this.role === 'host' && !this.peerOpen ? ' • OPENING' : ' • WAIT'));
     pt.textContent = badge + this.roomCode + stateTag;
     if (st && !msg) {
       st.textContent = this.role === 'host'
@@ -9274,9 +9294,12 @@ const FL_P2P = {
       this.conn = conn;
       conn.on('open', () => {
         if (gameState !== 'playing') startMatch();
+        this.guestTeam = P2PExt.coop ? 1 : 2;
         this.ensureGuestCmd();
+        this.closeModal();
         this.renderUI();
-        // Push initial match setup so guest builds matching 3D map/weather/factions + coop side & mode
+        showCallout(P2PExt.coop ? 'Co-op Ally linked! Click screen to lock aim.' : 'Red Commander linked! Click screen to lock aim.');
+        // Push initial match setup (+ tickets so guest never flashes 250/250) and immediately send first snapshot
         try {
           conn.send({
             type: 'SP_INIT',
@@ -9287,9 +9310,12 @@ const FL_P2P = {
             team: P2PExt.coop ? 1 : 2,
             role: P2PExt.coop ? 'ally' : 'enemy',
             mode: ModeSys.mode,
-            btIdx: ModeSys.btSectorIdx
+            btIdx: ModeSys.btSectorIdx,
+            tk: [tickets.blue, tickets.red]
           });
         } catch (_) {}
+        this.lastSnapTs = 0;
+        this.hostTick(performance.now());
       });
       conn.on('data', msg => {
         if (msg && P2PExt.handleMsg(msg)) return;
@@ -9319,13 +9345,14 @@ const FL_P2P = {
     if (raw.length < 4) { this.renderUI('Enter a valid FL44-XXXX code.'); return; }
     this.disconnect(true);
     this.closing = false;
-    this.role = 'guest'; this.roomCode = raw; this.peerOpen = false;
+    this.connecting = true; this.roomCode = raw; this.peerOpen = false;
     document.getElementById('fl-p2p-code').value = raw;
     this.renderUI(`Connecting to signaling server for ${raw}...`);
     const peer = new window.Peer(undefined, P2P_ICE_CONFIG);
     this.peer = peer;
     this.joinTimer = setTimeout(() => {
       if (this.peer === peer && (!this.conn || !this.conn.open)) {
+        this.connecting = false;
         this.renderUI(`Timed out reaching ${raw} (14s). Host may be offline/suspended, or NAT/firewall blocked both direct UDP and TURN relay.`);
       }
     }, 14000);
@@ -9343,7 +9370,7 @@ const FL_P2P = {
             const st = pc.iceConnectionState;
             if (st === 'checking') this.renderUI(`Negotiating WebRTC route to ${raw}...`);
             else if (st === 'failed') {
-              this.clearTimers();
+              this.clearTimers(); this.connecting = false;
               this.renderUI(`WebRTC ICE failed reaching ${raw} — direct UDP and TURN relay blocked by firewall/NAT.`);
             }
           });
@@ -9352,17 +9379,28 @@ const FL_P2P = {
       conn.on('open', () => {
         if (this.conn !== conn) return;
         this.clearTimers();
+        this.connecting = false;
+        this.role = 'guest';
+        this.latestSnap = null;
+        this.guestHasPos = false;
         try { window.history.replaceState(null, '', '#room=' + raw); } catch (_) {}
         this.closeModal();
         document.getElementById('menu-overlay').style.display = 'none';
+        document.getElementById('pause-screen').style.display = 'none';
+        document.getElementById('death-screen').style.display = 'none';
+        document.getElementById('gameover-screen').style.display = 'none';
         document.getElementById('hud-root').style.display = 'block';
         document.getElementById('p2p-qcmd-bar').classList.add('visible');
         document.body.classList.add('in-match');
+        squad = []; playerMounted = null; playerBino = false; playerADS = false;
         buildMapWorld(selectedMapIdx); buildViewmodels(); buildSectorPills();
+        const sb = bases[4] || { x: 80, z: 0 };
+        playerPos.set(sb.x - 4, getTerrainHeight(sb.x - 4, sb.z - 4), sb.z - 4);
+        camera.position.set(playerPos.x, playerPos.y + EYE_H, playerPos.z);
         playerClass = 'assault'; playerSlot = 1; setViewmodelClass('assault');
         playerYaw = Math.PI / 2; playerPitch = 0;
         gameState = 'playing';
-        if (!isMobile) safeRequestPointerLock();
+        showCallout('Synced to host! Click screen to lock aim.');
         this.renderUI();
       });
       conn.on('data', msg => {
@@ -9375,9 +9413,14 @@ const FL_P2P = {
           this.guestTeam = msg.coop ? 1 : (msg.team === 1 ? 1 : 2);
           if (msg.mode) ModeSys.mode = msg.mode;
           if (typeof msg.btIdx === 'number') ModeSys.btSectorIdx = msg.btIdx;
+          if (msg.tk) { tickets.blue = msg.tk[0]; tickets.red = msg.tk[1]; }
           playerName = P2PExt.coop ? (getRosterNames(1)[1] || 'Blue Ally 2P') : (getRosterNames(2)[0] || 'Red Commander');
           playerYaw = P2PExt.coop ? -Math.PI / 2 : Math.PI / 2;
+          squad = []; this.guestHasPos = false;
           buildMapWorld(Number(msg.map) || 0); buildViewmodels(); buildSectorPills();
+          const sb = bases[P2PExt.coop ? 0 : 4] || { x: 0, z: 0 };
+          playerPos.set(sb.x - 4, getTerrainHeight(sb.x - 4, sb.z - 4), sb.z - 4);
+          camera.position.set(playerPos.x, playerPos.y + EYE_H, playerPos.z);
           this.renderUI();
         } else if (msg.type === 'SP_SNAP') {
           this.latestSnap = msg;
@@ -9423,6 +9466,7 @@ const FL_P2P = {
   },
   hostTick(now) {
     if (!this.conn || !this.conn.open || now - this.lastSnapTs < 66) return;
+    if (this.conn.dataChannel && this.conn.dataChannel.bufferedAmount > 65536) return;
     this.lastSnapTs = now;
     const g = guestCmd;
     const snap = {
@@ -9443,6 +9487,9 @@ const FL_P2P = {
     try { this.conn.send(snap); } catch (_) {}
   },
   guestTick(dt, now) {
+    if (this.guestFireCd > 0) this.guestFireCd -= dt;
+    if (playerFireCd > 0) playerFireCd -= dt;
+    playerRecoilKick = lerp(playerRecoilKick, 0, Math.min(1, dt * 14));
     // Stream input ~25 Hz
     if (this.conn && this.conn.open && now - this.lastInpTs > 40) {
       this.lastInpTs = now;
@@ -9453,7 +9500,28 @@ const FL_P2P = {
         this.guestPendingRl = false; this.guestPendingGr = false;
       } catch (_) {}
     }
+    // Always keep guest camera grounded & responsive even before the very first SP_SNAP arrives
+    this.guestEyeH = lerp(this.guestEyeH, playerCrouch ? CROUCH_H : EYE_H, Math.min(1, dt * 12));
     const snap = this.latestSnap;
+    if (snap && snap.g) {
+      if (!this.guestHasPos || Math.hypot(playerPos.x - snap.g[0], playerPos.z - snap.g[2]) > 18) {
+        playerPos.set(snap.g[0], snap.g[1], snap.g[2]);
+        this.guestHasPos = true;
+      } else {
+        playerPos.set(lerp(playerPos.x, snap.g[0], 0.35), lerp(playerPos.y, snap.g[1], 0.35), lerp(playerPos.z, snap.g[2], 0.35));
+      }
+      playerHp = snap.g[3]; playerMaxHp = snap.g[4]; playerAmmo = snap.g[5]; playerMaxAmmo = snap.g[6];
+    }
+    camera.position.set(playerPos.x, playerPos.y + this.guestEyeH, playerPos.z);
+    camera.rotation.set(playerPitch, playerYaw, 0, 'YXZ');
+    camera.fov = playerADS ? 54 : Settings.data.fov; camera.updateProjectionMatrix();
+    vmRoot.visible = !playerBino && !(playerADS && playerClass === 'sniper');
+    if (vmActive && vmActive.userData && vmActive.userData.hip) {
+      const targetPos = playerADS && vmActive.userData.ads ? vmActive.userData.ads : vmActive.userData.hip;
+      vmActive.position.lerp(new THREE.Vector3(targetPos.x + swayX, targetPos.y + swayY, targetPos.z + playerRecoilKick), Math.min(1, dt * 16));
+      swayX = lerp(swayX, 0, Math.min(1, dt * 10));
+      swayY = lerp(swayY, 0, Math.min(1, dt * 10));
+    }
     if (!snap) return;
     tickets.blue = snap.tk[0]; tickets.red = snap.tk[1];
     if (typeof snap.bt === 'number') ModeSys.btSectorIdx = snap.bt;
@@ -9463,15 +9531,6 @@ const FL_P2P = {
       bases[i].flagMat.color.setHex(bd[0] === 1 ? 0x3b82f6 : (bd[0] === 2 ? 0xef4444 : 0xe5e7eb));
       bases[i].flagMesh.position.y = bases[i].y + 4.4 + Math.abs(bd[1]) * 4.0;
     });
-    if (snap.g) {
-      playerPos.set(lerp(playerPos.x, snap.g[0], 0.35), lerp(playerPos.y, snap.g[1], 0.35), lerp(playerPos.z, snap.g[2], 0.35));
-      playerHp = snap.g[3]; playerMaxHp = snap.g[4]; playerAmmo = snap.g[5]; playerMaxAmmo = snap.g[6];
-    }
-    this.guestEyeH = lerp(this.guestEyeH, playerCrouch ? CROUCH_H : EYE_H, Math.min(1, dt * 12));
-    camera.position.set(playerPos.x, playerPos.y + this.guestEyeH, playerPos.z);
-    camera.rotation.set(playerPitch, playerYaw, 0, 'YXZ');
-    camera.fov = playerADS ? 54 : Settings.data.fov; camera.updateProjectionMatrix();
-    vmRoot.visible = true;
     // Sync mirror soldier meshes per team (allies + enemies + host commander)
     const desired = [...snap.u];
     if (snap.p1 && snap.p1[4]) desired.push([snap.p1[0], snap.p1[1], snap.p1[2], snap.p1[3], 1, 0, P2PExt.coop ? 1 : 0]);
@@ -9536,7 +9595,7 @@ const FL_P2P = {
     this.closing = true;
     this.clearTimers();
     if (this.peer) { try { this.peer.destroy(); } catch (_) {} }
-    this.peer = null; this.role = null; this.roomCode = null; this.conn = null; this.latestSnap = null; this.guestTeam = 2; this.peerOpen = false;
+    this.peer = null; this.role = null; this.roomCode = null; this.conn = null; this.latestSnap = null; this.guestTeam = 2; this.peerOpen = false; this.connecting = false; this.guestHasPos = false;
     this.guestMirrors = { soldiers: [], tanks: [], turrets: [], projs: [] };
     if (!silent) this.renderUI(msg || 'Disconnected from P2P room.');
   }
