@@ -7617,6 +7617,7 @@ function resetInput() {
   coaxHeld = false; mobBreathHeld = false; eKeyHeld = false; eHoldTime = 0; eMountTriggered = false;
   joyX = 0; joyY = 0;
 }
+window.addEventListener('blur', resetInput);
 
 window.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
@@ -7652,10 +7653,10 @@ window.addEventListener('keydown', e => {
   }
   if (gameState !== 'playing') return;
 
-  if (k === 'w' || k === 'ц' || code === 'ArrowUp') keys.w = true;
-  if (k === 's' || k === 'ы' || code === 'ArrowDown') keys.s = true;
-  if (k === 'a' || k === 'ф' || code === 'ArrowLeft') keys.a = true;
-  if (k === 'd' || k === 'в' || code === 'ArrowRight') keys.d = true;
+  if (k === 'w' || k === 'ц' || code === 'KeyW' || code === 'ArrowUp') keys.w = true;
+  if (k === 's' || k === 'ы' || code === 'KeyS' || code === 'ArrowDown') keys.s = true;
+  if (k === 'a' || k === 'ф' || code === 'KeyA' || code === 'ArrowLeft') keys.a = true;
+  if (k === 'd' || k === 'в' || code === 'KeyD' || code === 'ArrowRight') keys.d = true;
   if (k === 'shift' || code === 'ShiftLeft' || code === 'ShiftRight') keys.shift = true;
   if (code === 'ControlLeft' || code === 'ControlRight') {
     if (!playerMounted && !e.repeat) { playerStance = (playerStance === 2 ? 0 : 2); playerCrouch = playerStance >= 1; }
@@ -7693,7 +7694,7 @@ window.addEventListener('keydown', e => {
     else commandSquadRally();
   }
   if (k === 'q' || k === 'й') { if (FL_P2P.role !== 'guest') commandAlliedSectorPush(); }
-  if (k === 'z' || k === 'я') { if (FL_P2P.role !== 'guest') quickBuild('sandbag'); }
+  if ((k === 'z' && code !== 'KeyW') || k === 'я') { if (FL_P2P.role !== 'guest') quickBuild('sandbag'); }
   if (k === 'x' || k === 'ч') { if (FL_P2P.role !== 'guest') quickBuild('wire'); }
   if (k === 'c' || k === 'с') { if (!playerMounted && !e.repeat) { playerStance = (playerStance === 1 ? 0 : 1); playerCrouch = playerStance >= 1; } }
   if (k === 't' || k === 'е') { if (FL_P2P.role !== 'guest') quickBuild('trench'); }
@@ -7703,10 +7704,10 @@ window.addEventListener('keydown', e => {
 window.addEventListener('keyup', e => {
   const k = e.key.toLowerCase();
   const code = e.code;
-  if (k === 'w' || k === 'ц' || code === 'ArrowUp') keys.w = false;
-  if (k === 's' || k === 'ы' || code === 'ArrowDown') keys.s = false;
-  if (k === 'a' || k === 'ф' || code === 'ArrowLeft') keys.a = false;
-  if (k === 'd' || k === 'в' || code === 'ArrowRight') keys.d = false;
+  if (k === 'w' || k === 'ц' || code === 'KeyW' || code === 'ArrowUp') keys.w = false;
+  if (k === 's' || k === 'ы' || code === 'KeyS' || code === 'ArrowDown') keys.s = false;
+  if (k === 'a' || k === 'ф' || code === 'KeyA' || code === 'ArrowLeft') keys.a = false;
+  if (k === 'd' || k === 'в' || code === 'KeyD' || code === 'ArrowRight') keys.d = false;
   if (k === 'shift' || code === 'ShiftLeft' || code === 'ShiftRight') keys.shift = false;
   if (code === 'Space' || k === 'f' || k === 'а') coaxHeld = false;
   if (k === 'e' || k === 'у') {
