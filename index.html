@@ -1197,6 +1197,53 @@ z-index: 200;
       background: rgba(239, 68, 68, 0.2);
       color: #f87171;
     }
+    .dropdown-ver-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .build-date-pill {
+      font-size: 0.64rem;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: #64748b;
+      white-space: nowrap;
+    }
+    .dropdown-ver-item.selected .build-date-pill {
+      color: rgba(var(--accent-rgb), 0.9);
+    }
+    .archive-title-line {
+      flex-wrap: wrap;
+    }
+    .sheet-ver-text-col {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .sheet-ver-title {
+      font-weight: 800;
+      color: #fff;
+      word-break: break-word;
+    }
+    .sheet-ver-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 520px) {
+      .dropdown-ver-meta {
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 2px;
+      }
+      .archive-card {
+        flex-wrap: wrap;
+      }
+    }
 
     .hero-secondary-actions {
       display: flex;
@@ -6387,7 +6434,7 @@ color: var(--text-muted);
             <a class="gh-archive-row" href="https://mistervzryv-cmd.github.io/knice-studios/" target="_blank" rel="noopener noreferrer">
               <div class="gh-archive-meta">
                 <span class="gh-archive-title" id="ghArchCurrentTitle">v2.9.0+ — Current Live Hub</span>
-                <span class="gh-archive-sub">15 games • 122 builds • Hotkey Shield &amp; SVG Favicons</span>
+                <span class="gh-archive-sub">15 games • 123 builds • Hotkey Shield &amp; SVG Favicons</span>
               </div>
               <span class="gh-archive-badge current" id="ghArchCurrentBadge">Current</span>
             </a>
@@ -6766,7 +6813,7 @@ color: var(--text-muted);
                 <span class="passport-stat-lbl" id="telEnginesLbl">Mounted Games</span>
               </div>
               <div class="passport-stat-box">
-                <span class="passport-stat-num" id="telBuildsCount" style="color:#38bdf8">122</span>
+                <span class="passport-stat-num" id="telBuildsCount" style="color:#38bdf8">123</span>
                 <span class="passport-stat-lbl" id="telBuildsLbl">Playable Builds</span>
               </div>
               <div class="passport-stat-box">
@@ -6937,7 +6984,7 @@ color: var(--text-muted);
                 <span class="roadmap-badge completed" id="roadP2Badge">COMPLETED</span>
               </div>
               <p class="studio-timeline-desc" id="roadP2Desc">
-                Creation and master cut optimization of 15 complete games: Knice Bank 10.2, Frontline 1944 v4.1, Fracture of Empires, Hegemony v3, AETHERION, Ideal World 2026, Mega Evolution 3.0, Flight Sim 2.1, Ironbound RTS 2.1, DIAG-OS v1.0, OmniChess: Grand Wargame v1.0, Dead Reckoning: Strait Pilot v1.1, Archive 1989 v1.1, Orbital Foundry v1.1, and Frontline 1944: Spearhead v2.0.
+                Creation and master cut optimization of 15 complete games: Knice Bank v11.0.0, Frontline 1944 v4.2.0, Frontline 1944: Spearhead v3.1.2, Fracture of Empires v1.1.0, Hegemony v1.3.0, AETHERION v2.0.0, Ideal World 2026 v2.0.0, Mega Evolution v3.0.0, Flight Sim v2.1.0, Ironbound RTS v2.1.0, DIAG-OS v1.0.0, OmniChess v1.0.0, Dead Reckoning v1.1.0, Archive 1989 v1.1.0, and Orbital Foundry v1.1.0.
               </p>
             </div>
 
@@ -7460,22 +7507,23 @@ color: var(--text-muted);
         accentColor: '#38bdf8',
         accentRgb: '56, 189, 248',
         bgGradient: 'radial-gradient(ellipse at 80% 20%, rgba(56, 189, 248, 0.25) 0%, rgba(30, 64, 175, 0.16) 45%, #030712 85%)',
-        badge: '10.2.0 DEFINITIVE MASTER',
-        desc: 'Financial simulator: Ultimate 10.1.0 edition with complete macroeconomic ecosystem, Dark Pool OTC desk, Syndicate Whale market manipulation, leveraged futures, staking, and full bilingual RU/EN support.',
-        synopsis: 'The definitive 10.2.0 ultimate master release of high-stakes algorithmic capitalism. Navigate institutional Dark Pools, coordinate Syndicate Whale market squeezes, trade leveraged futures contracts, and utilize fixed-yield staking. Features comprehensive macroeconomic cycles, live candlestick books, floating forex, venture startup incubators, executive VIP Hammam suites, and complete bilingual RU/EN interface localization.',
-        tags: ['OTC Desk', 'Dark Pool', 'Whale Syndicate', 'Futures', 'Staking', '30 Versions'],
+        badge: 'v11.0.0 • ACTIVE MASTER',
+        desc: 'Financial sandbox v11.0.0: 7-tab grouped UI with sub-tabs, Orders 2.0 (SL/TP & DCA bots), true All-Time charts, Casino expansion, 5 Card Tiers + Insurance, Equities/ETFs, CBE Bonds, Business Staff synergy, Rival AI, 6 Story Events, multi-slot modes & PWA support.',
+        synopsis: 'Knice Bank v11.0.0 (Grand Update) overhauls the simulator with a grouped 7-tab interface and sub-tabs, non-blocking toasts and modals, a balanced starting hildeharoy balance (20), and true All-Time compacted market history. Master Orders 2.0 (Spot/Futures SL/TP, DCA bots, Avg. Entry & live PnL), expanded Casino games (Crash Rocket, Dice/Coinflip streaks, Knice Lottery), 5 Card Tiers with timed Insurance, Equities/ETFs & CBE Bonds, Business Staff (+20% synergy), active Rival AI defenses, 6 Story Events, multi-slot accounts (Normal, Ironman, Speedrun), 7-day streaks, daily quests, cashflow ledger, and full offline PWA support.',
+        tags: ['Orders 2.0', 'Casino', 'Equities', 'Bonds', 'Multi-Slot', 'PWA', '32 Versions'],
+        synopsisRu: 'Knice Bank v11.0.0 (Grand Update) — масштабное обновление финансового симулятора: сгруппированный интерфейс на 7 вкладок с подвкладками, неблокирующие тосты и модальные окна, стартовый баланс 20 hildeharoy и полная сжатая история рынков за всё время. Торгуйте через Orders 2.0 (SL/TP, DCA-боты, средняя цена входа и PnL), играйте в обновлённое казино (Crash Rocket, серии Dice/Coinflip, лотерея Knice), оформляйте 5 уровней карт и временную страховку, инвестируйте в акции/ETF и облигации CBE, нанимайте персонал (+20% синергии), отбивайте атаки ИИ-соперников, проходите 6 сюжетных событий и создавайте мульти-слот аккаунты (Обычный, Ironman, Speedrun) с 7-дневными сериями, квестами, книгой денежных потоков и поддержкой PWA.',
         requiresLandscape: false,
         techInfo: {
           engine: 'High-Frequency DOM Engine',
-          releaseState: 'Definitive Master v10.2',
+          releaseState: 'v11.0.0 Active Master',
           developer: 'Knice Banking Corp',
           input: 'Keyboard & Mouse'
         },
         specs: [
-          { icon: '🕶️', title: 'Dark Pool & OTC Desk', desc: 'Execute block trades off public order books without slippage, catering to sovereign wealth and institutional capital.' },
-          { icon: '🐋', title: 'Whale Syndicate Manipulation', desc: 'Coordinate market squeezes, trigger stop-loss cascades, and influence cross-currency liquidity.' },
-          { icon: '📈', title: 'Live Order Book & Futures', desc: 'Real-time liquidity simulator with limit orders, market depth ladder, and dynamic tick balancing.' },
-          { icon: '💎', title: 'VIP Hammam Luxury Suite', desc: 'Executive indulgence perks granting prestige multipliers and market insider rumors.' }
+          { icon: '📈', title: 'Orders 2.0 & True All-Time Charts', desc: 'Spot/Futures SL/TP triggers, automated DCA bots, Avg. Entry & live PnL tracking over compacted All-Time market history.' },
+          { icon: '🎰', title: 'Casino & 5 Card Tiers', desc: 'Crash Rocket, Dice/Coinflip win streaks, Knice Lottery, plus 5 banking card tiers paired with timed Insurance.' },
+          { icon: '🏦', title: 'Equities, CBE Bonds & Cashflow', desc: 'Stocks/ETFs, sovereign CBE Bonds, Business Staff (+20% synergy), Active Rival AI defenses, and a full cashflow ledger.' },
+          { icon: '🗂️', title: 'Multi-Slot Accounts & Story Events', desc: 'Normal, Ironman, and Speedrun save slots, 6 Story Events, 7-day streaks, daily quests, and installable PWA support.' }
         ],
         svg: `<svg viewBox="0 0 320 145" width="100%" height="100%">
           <rect width="320" height="145" fill="#0b1329"/>
@@ -7485,42 +7533,43 @@ color: var(--text-muted);
           <polyline points="20,110 50,105 80,115 120,70 160,85 200,45 240,65 280,30 300,38" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
           <polyline points="20,95 60,90 100,120 150,110 190,130 230,95 270,105 300,80" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="3,3"/>
           <rect x="210" y="15" width="100" height="20" rx="4" fill="rgba(56,189,248,0.2)"/>
-          <text x="218" y="29" fill="#38bdf8" font-size="9" font-weight="bold">10.2.0 FINAL</text>
+          <text x="218" y="29" fill="#38bdf8" font-size="9" font-weight="bold">v11.0.0 LIVE</text>
         </svg>`,
         defaultUrl: './knice-bank/',
-        defaultTitle: 'Knice Bank 10.2 (Definitive Master)',
+        defaultTitle: 'Knice Bank v11.0.0 (Grand Update)',
         versions: [
-          { url: './knice-bank/', label: '10.2.0 (Definitive Master — Full Ecosystem)', category: 'latest', badge: 'Active Master' },
-          { url: './knice-bank/Knice_Bank_10_1.html', label: '10.1 (Ultimate Final Master — Complete Ecosystem)', category: 'archive', badge: 'Stable' },
-          { url: './knice-bank/Knice_Bank_10_0.html', label: '10.0.0 (Grand Finale Milestone)', category: 'archive', badge: 'Final Milestone' },
-          { url: './knice-bank/Knice_Bank_9_0.html', label: '9.0.0 (OTC Desk, Whale Syndicate, Futures & Staking)', category: 'archive', badge: 'Stable' },
-          { url: './knice-bank/Knice_Bank_8_7_1.html', label: '8.7.1 (Forex, Hammam, Startups)', category: 'archive', badge: 'Legacy' },
-          { url: './knice-bank/Knice_Bank_8_8.html', label: '8.8.0 (Translations & Logic Test)', category: 'beta', badge: 'Unsuccessful Build' },
-          { url: './knice-bank/Knice_Bank_8_7_0.html', label: '8.7.0 (Macroeconomics & Bubbles)', category: 'archive' },
-          { url: './knice-bank/Knice_Bank_8_6_3.html', label: '8.6.3 (Candles & Order Book)', category: 'archive' },
-          { url: './knice-bank/Knice_Bank_8_6_2.html', label: '8.6.2 (Limit Orders)', category: 'archive' },
-          { url: './knice-bank/Knice_Bank_8_6_1.html', label: '8.6.1 (Tick Balancing)', category: 'archive' },
-          { url: './knice-bank/Knice_Bank_8_6.html', label: '8.6.0 (Economy 2.0)', category: 'archive' },
-          { url: './knice-bank/Knice_Bank_8_5_2.html', label: '8.5.2 (Hildeharoy & CBE)', category: 'archive' },
-          { url: './knice-bank/Knice_Bank_8_5_1.html', label: '8.5.1 (Early Candlesticks)', category: 'archive' },
-          { url: './knice-bank/Knice_Bank_8_5.html', label: '8.5.0 (Introduction of Hildeharoy)', category: 'archive' },
-          { url: './knice-bank/Knice_Bank_8_4_4.html', label: '8.4.4 (Classic Exchange)', category: 'archive' },
-          { url: './knice-bank/Knice_Bank_8_4_3.html', label: '8.4.3 (Background Autosaves)', category: 'archive' },
-          { url: './knice-bank/Knice_Bank_8_4_2.html', label: '8.4.2 (Red Theme & CBE)', category: 'archive' },
-          { url: './knice-bank/Knice_Bank_8_4.html', label: '8.4.0 (Exchange 2.0 Base)', category: 'archive' },
-          { url: './knice-bank/Knice_Bank_8_3.html', label: '8.3.0 (Streamer Mode & News)', category: 'archive' },
-          { url: './knice-bank/Knice_Bank_8_2.html', label: '8.2.0 (Red Theme & Terminal)', category: 'archive' },
-          { url: './knice-bank/Knice_Bank_8_0_final_fixed.html', label: '8.1.0 (8.0 Final Verified)', category: 'archive' },
-          { url: './knice-bank/Knice_Bank_8_0_complete.html', label: '8.0.0 (Dawn of 8.x)', category: 'archive' },
-          { url: './knice-bank/Knice_Bank_7_5_2_mobile_verified.html', label: '7.1 (Mobile Port)', category: 'archive' },
-          { url: './knice-bank/Knice_Bank_7_0.html', label: '7.0.0 (Retro UI 7.x)', category: 'archive' },
-          { url: './knice-bank/Knice_Bank_6_0.html', label: '6.0.0 (Market Mechanics 6.x)', category: 'archive' },
-          { url: './knice-bank/Knice_Bank_5_0.html', label: '5.0.0 (Classic CBE 5.x)', category: 'archive' },
-          { url: './knice-bank/Knice_Bank_4_0.html', label: '4.0.0 (UI 4.x)', category: 'archive' },
-          { url: './knice-bank/knice_bank_3_0.html', label: '3.0.0 (Early Archive)', category: 'archive' },
-          { url: './knice-bank/knicebank2.html', label: '2.0.0 (Early Prototype)', category: 'archive' },
-          { url: './knice-bank/knicebank1_5.html', label: '1.1.0 (Prototype 1.1)', category: 'archive' },
-          { url: './knice-bank/knicebank1.html', label: '1.0.0 (Original Release)', category: 'archive' }
+          { url: './knice-bank/', label: 'v11.0.0 — Grand Update (Orders 2.0, Casino, Equities, Bonds, Multi-Slot & PWA)', date: '2026-12-31', category: 'latest', badge: 'Active Master' },
+          { url: './knice-bank/Knice_Bank_10_2.html', label: 'v10.2.0 — Definitive Master (Dark Pool, Syndicate & Futures)', date: '2026-11-01', category: 'archive', badge: 'Stable' },
+          { url: './knice-bank/Knice_Bank_10_1.html', label: 'v10.1.0 — Complete Ecosystem Edition', date: '2026-10-30', category: 'archive', badge: 'Stable' },
+          { url: './knice-bank/Knice_Bank_10_0.html', label: 'v10.0.0 — Grand Finale Architecture Overhaul', date: '2026-10-31', category: 'archive', badge: 'Stable' },
+          { url: './knice-bank/Knice_Bank_9_0.html', label: 'v9.0.0 — OTC Desk, Whale Syndicate, Futures & Staking', date: '2026-10-30', category: 'archive', badge: 'Stable' },
+          { url: './knice-bank/Knice_Bank_8_8.html', label: 'v8.8.0 — Translations & Logic Test (Unsuccessful Build)', date: '2026-09-15', category: 'beta', badge: 'Beta' },
+          { url: './knice-bank/Knice_Bank_8_7_1.html', label: 'v8.7.1 — Forex, Hammam & Startups', date: '2026-09-14', category: 'archive', badge: 'Legacy' },
+          { url: './knice-bank/Knice_Bank_8_7_0.html', label: 'v8.7.0 — Macroeconomics & Market Bubbles', date: '2026-09-12', category: 'archive', badge: 'Legacy' },
+          { url: './knice-bank/Knice_Bank_8_6_3.html', label: 'v8.6.3 — Candles & Order Book', date: '2026-08-09', category: 'archive', badge: 'Legacy' },
+          { url: './knice-bank/Knice_Bank_8_6_2.html', label: 'v8.6.2 — Limit Orders', date: '2026-08-09', category: 'archive', badge: 'Legacy' },
+          { url: './knice-bank/Knice_Bank_8_6_1.html', label: 'v8.6.1 — Tick Balancing', date: '2026-08-09', category: 'archive', badge: 'Legacy' },
+          { url: './knice-bank/Knice_Bank_8_6.html', label: 'v8.6.0 — Economy 2.0', date: '2026-08-09', category: 'archive', badge: 'Legacy' },
+          { url: './knice-bank/Knice_Bank_8_5_2.html', label: 'v8.5.2 — Hildeharoy & CBE', date: '2026-08-09', category: 'archive', badge: 'Legacy' },
+          { url: './knice-bank/Knice_Bank_8_5_1.html', label: 'v8.5.1 — Early Candlesticks', date: '2026-08-09', category: 'archive', badge: 'Legacy' },
+          { url: './knice-bank/Knice_Bank_8_5.html', label: 'v8.5.0 — Introduction of Hildeharoy', date: '2026-08-09', category: 'archive', badge: 'Legacy' },
+          { url: './knice-bank/Knice_Bank_8_4_4.html', label: 'v8.4.4 — Classic Exchange', date: '2026-08-09', category: 'archive', badge: 'Legacy' },
+          { url: './knice-bank/Knice_Bank_8_4_3.html', label: 'v8.4.3 — Background Autosaves', date: '2026-08-09', category: 'archive', badge: 'Legacy' },
+          { url: './knice-bank/Knice_Bank_8_4_2.html', label: 'v8.4.2 — Red Theme & CBE', date: '2026-08-09', category: 'archive', badge: 'Legacy' },
+          { url: './knice-bank/Knice_Bank_8_4.html', label: 'v8.4.0 — Exchange 2.0 Base', date: '2026-08-09', category: 'archive', badge: 'Legacy' },
+          { url: './knice-bank/Knice_Bank_8_3.html', label: 'v8.3.0 — Streamer Mode & News', date: '2026-08-08', category: 'archive', badge: 'Legacy' },
+          { url: './knice-bank/Knice_Bank_8_2.html', label: 'v8.2.0 — Red Theme & Terminal', date: '2026-08-08', category: 'archive', badge: 'Legacy' },
+          { url: './knice-bank/Knice_Bank_8_0_final_fixed.html', label: 'v8.1.0 — 8.0 Final Verified', date: '2026-08-08', category: 'archive', badge: 'Legacy' },
+          { url: './knice-bank/Knice_Bank_8_0_complete.html', label: 'v8.0.0 — Dawn of 8.x Terminal', date: '2026-08-08', category: 'archive', badge: 'Legacy' },
+          { url: './knice-bank/Knice_Bank_7_5_2_mobile_verified.html', label: 'v7.1.0 — Mobile Port', date: '2026-08-07', category: 'archive', badge: 'Mobile' },
+          { url: './knice-bank/Knice_Bank_7_0.html', label: 'v7.0.0 — Retro UI 7.x', date: '2026-08-07', category: 'archive', badge: 'Legacy' },
+          { url: './knice-bank/Knice_Bank_6_0.html', label: 'v6.0.0 — Market Mechanics 6.x', date: '2026-08-07', category: 'archive', badge: 'Legacy' },
+          { url: './knice-bank/Knice_Bank_5_0.html', label: 'v5.0.0 — Classic CBE 5.x', date: '2026-08-07', category: 'archive', badge: 'Legacy' },
+          { url: './knice-bank/Knice_Bank_4_0.html', label: 'v4.0.0 — UI Overhaul 4.x', date: '2026-08-07', category: 'archive', badge: 'Legacy' },
+          { url: './knice-bank/knice_bank_3_0.html', label: 'v3.0.0 — Early Archive 3.x', date: '2026-08-07', category: 'archive', badge: 'Legacy' },
+          { url: './knice-bank/knicebank2.html', label: 'v2.0.0 — Early Prototype 2.0', date: '2026-08-07', category: 'archive', badge: 'Prototype' },
+          { url: './knice-bank/knicebank1_5.html', label: 'v1.1.0 — Prototype 1.1', date: '2026-08-07', category: 'archive', badge: 'Prototype' },
+          { url: './knice-bank/knicebank1.html', label: 'v1.0.0 — Original Release', date: '2026-08-07', category: 'archive', badge: 'Prototype' }
         ]
       },
       {
@@ -7534,14 +7583,14 @@ color: var(--text-muted);
         accentColor: '#f97316',
         accentRgb: '249, 115, 22',
         bgGradient: 'radial-gradient(ellipse at 75% 25%, rgba(249, 115, 22, 0.28) 0%, rgba(180, 83, 9, 0.16) 45%, #030712 85%)',
-        badge: 'v4.1 FINAL MASTER',
+        badge: 'v4.2.0 • ACTIVE MASTER',
         desc: 'Military 2D action: battles for 5 heights, tank combat, artillery support, class selection, and tactical RTS controls.',
         synopsis: 'Lead infantry detachments and heavy armored tank columns through intense frontline skirmishes. Conquer 5 entrenched tactical hilltops, coordinate off-map artillery barrages, deploy specialized weapon classes, and issue direct micro-orders in an authentic side-scrolling theater of war.',
         tags: ['Shooter', 'Tanks', 'Artillery', '2D Battlefield', '29 Versions'],
         requiresLandscape: true,
         techInfo: {
           engine: 'Canvas 2D Physics Vector Pipeline',
-          releaseState: 'Final Master v4.1',
+          releaseState: 'v4.2.0 Active Master',
           developer: 'Knice Armored Division',
           input: 'Mouse & Hotkeys'
         },
@@ -7565,37 +7614,37 @@ color: var(--text-muted);
           <polygon points="250,75 270,82 250,90" fill="#dc2626"/>
         </svg>`,
         defaultUrl: './frontline-1944/',
-        defaultTitle: 'Frontline 1944: Total War (v4.2 P2P)',
+        defaultTitle: 'Frontline 1944: Total War (v4.2.0)',
         versions: [
-          { url: './frontline-1944/', label: '4.2.0 (WebRTC P2P 1v1 Multiplayer, Mobile & EN)', category: 'latest', badge: 'Active Master' },
-          { url: './frontline-1944/frontline_4_1.html', label: '4.1.0 (Mobile Controls, Vision Gating & Full EN Localization)', category: 'archive', badge: 'Stable' },
-          { url: './frontline-1944/frontline_4_0.html', label: '4.0.0 (The Great Finish — Tactical War Master)', category: 'archive', badge: 'Stable' },
-          { url: './frontline-1944/frontline_3_4.html', label: '3.4 (Major Tactical Campaign & AI)', category: 'archive', badge: 'Stable' },
-          { url: './frontline-1944/frontline_3_3_3.html', label: '3.3.3 (AI Fortifications & Reinforcements)', category: 'archive' },
-          { url: './frontline-1944/frontline_3_3_2.html', label: '3.3.2 (Tactical Balance & Artillery Patch)', category: 'archive' },
-          { url: './frontline-1944/frontline_3_3_1.html', label: '3.3.1 (Combat Overhaul Beta)', category: 'beta', badge: 'Beta' },
-          { url: './frontline-1944/frontline_3_3.html', label: '3.3.0 (Tanks & Terrain Update)', category: 'archive' },
-          { url: './frontline-1944/frontline_3_2.html', label: '3.2.0 (Tactical RTS, Artillery, Tanks)', category: 'archive' },
-          { url: './frontline-1944/frontline_3_1.html', label: '3.1.0 (Bugfixes & Polish)', category: 'archive' },
-          { url: './frontline-1944/frontline_3_0.html', label: '3.0.0 (Huge Engine Update)', category: 'archive' },
-          { url: './frontline-1944/frontline_2_9.html', label: '2.9.0 (Late Beta 2.x)', category: 'archive' },
-          { url: './frontline-1944/frontline_2_8.html', label: '2.8.0', category: 'archive' },
-          { url: './frontline-1944/frontline_2_7.html', label: '2.7.0', category: 'archive' },
-          { url: './frontline-1944/frontline_2_6_1.html', label: '2.6.1', category: 'archive' },
-          { url: './frontline-1944/frontline_2_6.html', label: '2.6.0', category: 'archive' },
-          { url: './frontline-1944/frontline_2_5.html', label: '2.5.0', category: 'archive' },
-          { url: './frontline-1944/frontline_2_4.html', label: '2.4.0', category: 'archive' },
-          { url: './frontline-1944/frontline_2_3.html', label: '2.3.0', category: 'archive' },
-          { url: './frontline-1944/frontline_2_2.html', label: '2.2.0', category: 'archive' },
-          { url: './frontline-1944/frontline_2_1.html', label: '2.1.0', category: 'archive' },
-          { url: './frontline-1944/frontline_2_0.html', label: '2.0.0 (Frontline Reboot)', category: 'archive' },
-          { url: './frontline-1944/warfront_1_2.html', label: '1.2.0 (Early Base)', category: 'archive' },
-          { url: './frontline-1944/warfront_1_1.html', label: '1.1.0', category: 'archive' },
-          { url: './frontline-1944/warfront_1_0.html', label: '1.0.0 (World Map & Woods)', category: 'archive' },
-          { url: './frontline-1944/warfront_0_1.html', label: '0.1.0 (Basic Infantry Action)', category: 'archive' },
-          { url: './frontline-1944/warfront_prototype.html', label: 'Prototype (Auto-battler)', category: 'archive' },
-          { url: './frontline-1944/warfront_mobile_v2.html', label: 'Mobile Edition v2 (Tactical RTS Update)', category: 'archive', badge: 'Mobile' },
-          { url: './frontline-1944/warfront_mobile_v1.html', label: 'Mobile Edition v1 (Early Touch Port)', category: 'archive', badge: 'Mobile' }
+          { url: './frontline-1944/', label: 'v4.2.0 — WebRTC P2P 1v1, Mobile Controls & Full EN', date: '2026-12-30', category: 'latest', badge: 'Active Master' },
+          { url: './frontline-1944/frontline_4_1.html', label: 'v4.1.0 — Mobile Controls, Vision Gating & EN Localization', date: '2026-11-01', category: 'archive', badge: 'Stable' },
+          { url: './frontline-1944/frontline_4_0.html', label: 'v4.0.0 — The Great Finish Tactical War Overhaul', date: '2026-10-31', category: 'archive', badge: 'Stable' },
+          { url: './frontline-1944/frontline_3_4.html', label: 'v3.4.0 — Tactical Campaign & AI', date: '2026-10-31', category: 'archive', badge: 'Stable' },
+          { url: './frontline-1944/frontline_3_3_3.html', label: 'v3.3.3 — AI Fortifications & Reinforcements', date: '2026-09-16', category: 'archive', badge: 'Legacy' },
+          { url: './frontline-1944/frontline_3_3_2.html', label: 'v3.3.2 — Tactical Balance & Artillery Patch', date: '2026-09-16', category: 'archive', badge: 'Legacy' },
+          { url: './frontline-1944/frontline_3_3_1.html', label: 'v3.3.1 — Combat Overhaul Beta', date: '2026-09-15', category: 'beta', badge: 'Beta' },
+          { url: './frontline-1944/frontline_3_3.html', label: 'v3.3.0 — Tanks & Terrain Update', date: '2026-09-15', category: 'archive', badge: 'Legacy' },
+          { url: './frontline-1944/frontline_3_2.html', label: 'v3.2.0 — Tactical RTS, Artillery & Tanks', date: '2026-09-15', category: 'archive', badge: 'Legacy' },
+          { url: './frontline-1944/frontline_3_1.html', label: 'v3.1.0 — Bugfixes & Polish', date: '2026-09-15', category: 'archive', badge: 'Legacy' },
+          { url: './frontline-1944/frontline_3_0.html', label: 'v3.0.0 — Major Engine Overhaul', date: '2026-09-15', category: 'archive', badge: 'Legacy' },
+          { url: './frontline-1944/frontline_2_9.html', label: 'v2.9.0 — Late Beta 2.x', date: '2026-09-15', category: 'archive', badge: 'Legacy' },
+          { url: './frontline-1944/frontline_2_8.html', label: 'v2.8.0 — Campaign Iteration', date: '2026-09-15', category: 'archive', badge: 'Legacy' },
+          { url: './frontline-1944/frontline_2_7.html', label: 'v2.7.0 — Combat Iteration', date: '2026-09-15', category: 'archive', badge: 'Legacy' },
+          { url: './frontline-1944/frontline_2_6_1.html', label: 'v2.6.1 — Balance Hotfix', date: '2026-09-15', category: 'archive', badge: 'Legacy' },
+          { url: './frontline-1944/frontline_2_6.html', label: 'v2.6.0 — Mechanics Expansion', date: '2026-09-15', category: 'archive', badge: 'Legacy' },
+          { url: './frontline-1944/frontline_2_5.html', label: 'v2.5.0 — Battlefield Update', date: '2026-09-15', category: 'archive', badge: 'Legacy' },
+          { url: './frontline-1944/frontline_2_4.html', label: 'v2.4.0 — Unit Tuning', date: '2026-09-15', category: 'archive', badge: 'Legacy' },
+          { url: './frontline-1944/frontline_2_3.html', label: 'v2.3.0 — Squad Tactics', date: '2026-09-15', category: 'archive', badge: 'Legacy' },
+          { url: './frontline-1944/frontline_2_2.html', label: 'v2.2.0 — Early 2.x Update', date: '2026-09-15', category: 'archive', badge: 'Legacy' },
+          { url: './frontline-1944/frontline_2_1.html', label: 'v2.1.0 — Map & HUD Polish', date: '2026-09-15', category: 'archive', badge: 'Legacy' },
+          { url: './frontline-1944/frontline_2_0.html', label: 'v2.0.0 — Frontline Engine Reboot', date: '2026-09-15', category: 'archive', badge: 'Legacy' },
+          { url: './frontline-1944/warfront_1_2.html', label: 'v1.2.0 — Early Warfront Base', date: '2026-09-15', category: 'archive', badge: 'Legacy' },
+          { url: './frontline-1944/warfront_1_1.html', label: 'v1.1.0 — Early Warfront Iteration', date: '2026-09-15', category: 'archive', badge: 'Legacy' },
+          { url: './frontline-1944/warfront_1_0.html', label: 'v1.0.0 — World Map & Woods', date: '2026-09-15', category: 'archive', badge: 'Legacy' },
+          { url: './frontline-1944/warfront_0_1.html', label: 'v0.1.0 — Basic Infantry Action', date: '2026-09-15', category: 'archive', badge: 'Prototype' },
+          { url: './frontline-1944/warfront_prototype.html', label: 'v0.0.1 — Auto-Battler Prototype', date: '2026-09-15', category: 'archive', badge: 'Prototype' },
+          { url: './frontline-1944/warfront_mobile_v2.html', label: 'v2.0.0-mobile — Tactical RTS Touch Update', date: '2026-09-14', category: 'archive', badge: 'Mobile' },
+          { url: './frontline-1944/warfront_mobile_v1.html', label: 'v1.0.0-mobile — Early Touch Port', date: '2026-09-13', category: 'archive', badge: 'Mobile' }
         ]
       },
       {
@@ -7609,7 +7658,7 @@ color: var(--text-muted);
         accentColor: '#4ade80',
         accentRgb: '74, 222, 128',
         bgGradient: 'radial-gradient(ellipse at 74% 28%, rgba(74, 222, 128, 0.24) 0%, rgba(161, 130, 56, 0.16) 46%, #060b07 86%)',
-        badge: 'v3.1 HARDCORE • SPECTATE • 3D',
+        badge: 'v3.1.2 • ACTIVE MASTER',
         desc: 'Three.js r128 3D WW2 FPS v3.0: 5 classes (incl. Medic & Anti-Tank), 6 biome maps, Conquest/Breakthrough/Wave modes, Night weather, OBB bullets, PBR & bloom, Weapons/Camos/Medals, Medkit/Smoke/Molotov, Kill Cam, and PeerJS P2P Versus/Co-op.',
         synopsis: 'Drop onto six WW2 battlefields—Sawmill, Trench Line, Hill 104, Deep Forest, Desert, and Mountains—across Conquest, Breakthrough, and Wave modes (including Night weather) in Three.js r128 with procedural PBR, bloom, bullet decals, craters, and OBB hit detection. Play 5 classes (Assault, Gunner, Sniper, Medic, Anti-Tank) with Enlisted-style 4-soldier AI squad switching, tanks, turrets, radio call-ins, Medkit/Smoke/Molotov utility gear, Weapons/Camos/Medals Armory tabs, Damage Numbers & Kill Cam, and PeerJS P2P Versus or Co-op.',
         synopsisRu: 'Сражайтесь на шести полях боя Второй мировой — Лесопилка, Линия окопов, Высота 104, Густой лес, Пустыня и Горы — в режимах Захват, Прорыв и Волны (включая ночную погоду) на Three.js r128 с процедурным PBR, свечением, следами попаданий, воронками и OBB-физикой пуль. Доступны 5 классов (Штурмовик, Пулемётчик, Снайпер, Медик, Бронебойщик), отряд из 4 бойцов, танки, турели, бинокль, аптечка/дым/молотов, вкладки оружия, камуфляжа и медалей, киллкам и P2P Versus/Co-op.',
@@ -7617,7 +7666,7 @@ color: var(--text-muted);
         requiresLandscape: true,
         techInfo: {
           engine: 'Three.js r128 WebGL 3D FPS',
-          releaseState: 'Release v3.1.2',
+          releaseState: 'v3.1.2 Active Master',
           developer: 'Knice Tactical Labs',
           input: 'Keyboard, Mouse & Touch'
         },
@@ -7655,18 +7704,18 @@ color: var(--text-muted);
           <text x="187" y="23" fill="#dcfce7" font-family="monospace" font-size="8.6" font-weight="bold">SPEARHEAD 3D v3.1</text>
         </svg>`,
         defaultUrl: './frontline-spearhead/',
-        defaultTitle: 'Frontline 1944: Spearhead (v3.1.2 3D FPS)',
+        defaultTitle: 'Frontline 1944: Spearhead (v3.1.2)',
         versions: [
-          { url: './frontline-spearhead/', label: '3.1.2 (P2P Host Modal Close, Guest Ground Camera, Pause-Safe Snap Sync & Backpressure)', category: 'latest', badge: 'Active Master' },
-          { url: './frontline-spearhead/spearhead_3_1_1.html', label: '3.1.1 (P2P NAT STUN/TURN, Auto-Reconnect, Co-op Team Fix & SVG Favicon)', category: 'archive', badge: 'Stable' },
-          { url: './frontline-spearhead/spearhead_3_1_0.html', label: '3.1.0 (Hardcore Mode, Persistent Debris, Allied Spectator Cam & Death Menu)', category: 'archive', badge: 'Stable' },
-          { url: './frontline-spearhead/spearhead_3_0_1.html', label: '3.0.1 (AI Medic Revives, Smart Supply Crates, Crosshair Fix & Ctrl+W/S/R Shield)', category: 'archive', badge: 'Stable' },
-          { url: './frontline-spearhead/spearhead_3_0.html', label: '3.0.0 (5 Classes, Conquest/Breakthrough/Wave, Night, Weapons/Camos/Medals, Utility Gear, Kill Cam & P2P Co-op/Versus)', category: 'archive', badge: 'Stable' },
-          { url: './frontline-spearhead/spearhead_2_3_1.html', label: '2.3.1 (OBB Bullet Collision & Raycast Hit Detection Update)', category: 'archive', badge: 'Stable' },
-          { url: './frontline-spearhead/spearhead_2_3.html', label: '2.3.0 (Procedural PBR, Bloom, Bullet Decals, Craters, Ammo Reserves & Friendly Fire)', category: 'archive', badge: 'Stable' },
-          { url: './frontline-spearhead/spearhead_2_2.html', label: '2.2.0 (6 Maps, Shovel Digging, Prone, Airstrike/Paradrop & PeerJS P2P)', category: 'archive', badge: 'Stable' },
-          { url: './frontline-spearhead/spearhead_2_1.html', label: '2.1.0 (Deep Forest, Desert & Mountains Biomes + PeerJS P2P)', category: 'archive', badge: 'Stable' },
-          { url: './frontline-spearhead/spearhead_2_0.html', label: '2.0.0 (Initial Complete 3D FPS, 4-Soldier Squads & PeerJS P2P)', category: 'archive', badge: 'Stable' }
+          { url: './frontline-spearhead/', label: 'v3.1.2 — P2P Host Close, Ground Cam & Snap Backpressure', date: '2026-12-31', category: 'latest', badge: 'Active Master' },
+          { url: './frontline-spearhead/spearhead_3_1_1.html', label: 'v3.1.1 — NAT STUN/TURN, Reconnect, Co-op Fix & Favicon', date: '2026-12-31', category: 'archive', badge: 'Stable' },
+          { url: './frontline-spearhead/spearhead_3_1_0.html', label: 'v3.1.0 — Hardcore Mode, Debris, Spectator Cam & Death Menu', date: '2026-12-31', category: 'archive', badge: 'Stable' },
+          { url: './frontline-spearhead/spearhead_3_0_1.html', label: 'v3.0.1 — AI Medic Revives, Supply Crates & Hotkey Shield', date: '2026-12-31', category: 'archive', badge: 'Stable' },
+          { url: './frontline-spearhead/spearhead_3_0.html', label: 'v3.0.0 — 5 Classes, 3 Modes, Night, Camos, Kill Cam & P2P', date: '2026-12-31', category: 'archive', badge: 'Stable' },
+          { url: './frontline-spearhead/spearhead_2_3_1.html', label: 'v2.3.1 — OBB Bullet Collision & Raycast Hit Fix', date: '2026-12-31', category: 'archive', badge: 'Legacy' },
+          { url: './frontline-spearhead/spearhead_2_3.html', label: 'v2.3.0 — Procedural PBR, Bloom, Decals & Ammo Reserves', date: '2026-12-30', category: 'archive', badge: 'Legacy' },
+          { url: './frontline-spearhead/spearhead_2_2.html', label: 'v2.2.0 — 6 Maps, Shovel Digging, Prone & Air Support', date: '2026-12-30', category: 'archive', badge: 'Legacy' },
+          { url: './frontline-spearhead/spearhead_2_1.html', label: 'v2.1.0 — Deep Forest, Desert & Mountains Biomes', date: '2026-12-30', category: 'archive', badge: 'Legacy' },
+          { url: './frontline-spearhead/spearhead_2_0.html', label: 'v2.0.0 — Complete 3D FPS, 4-Soldier Squads & PeerJS P2P', date: '2026-12-30', category: 'archive', badge: 'Legacy' }
         ]
       },
       {
@@ -7680,14 +7729,14 @@ color: var(--text-muted);
         accentColor: '#f1c40f',
         accentRgb: '241, 196, 15',
         bgGradient: 'radial-gradient(ellipse at 80% 25%, rgba(241, 196, 15, 0.25) 0%, rgba(217, 119, 6, 0.15) 50%, #030712 85%)',
-        badge: 'FINAL MASTER',
+        badge: 'v1.1.0 • ACTIVE MASTER',
         desc: 'Historical 4X strategy on an authentic hexagonal world map. Imperial overextension, secession mechanics, cultural tier evolution, and research systems.',
         synopsis: 'Forge a glorious ancient civilization on a sprawling hexagonal globe. Manage logistical overextension, balance internal civil faction loyalty, formulate intricate diplomatic treaties, research bronze smithing, and steer cities through catastrophic secession crises.',
         tags: ['4X Strategy', 'Hex Map', 'Diplomacy', 'Tech Tree', 'Bronze Age'],
         requiresLandscape: true,
         techInfo: {
           engine: 'Hexagonal Planetary Math Matrix',
-          releaseState: 'Final Master',
+          releaseState: 'v1.1.0 Active Master',
           developer: 'Knice Antiquity Labs',
           input: 'Full Point & Click'
         },
@@ -7728,10 +7777,10 @@ color: var(--text-muted);
           <text x="214" y="28" fill="#f1c40f" font-size="9.5" font-weight="bold">BRONZE AGE 4X</text>
         </svg>`,
         defaultUrl: './fracture-of-empires/',
-        defaultTitle: 'Fracture of Empires (Final Master)',
+        defaultTitle: 'Fracture of Empires (v1.1.0)',
         versions: [
-          { url: './fracture-of-empires/', label: 'Final Master (The Great Finish — Complete 6-Tier Build)', category: 'latest', badge: 'Active Master' },
-          { url: './fracture-of-empires/fracture_pre_p2p.html', label: 'Pre-P2P Final Master (Single-Player 6-Tier Build)', category: 'archive', badge: 'Stable' }
+          { url: './fracture-of-empires/', label: 'v1.1.0 — Complete 6-Tier Build & WebRTC P2P', date: '2026-12-30', category: 'latest', badge: 'Active Master' },
+          { url: './fracture-of-empires/fracture_pre_p2p.html', label: 'v1.0.0 — Single-Player 6-Tier Build', date: '2026-11-01', category: 'archive', badge: 'Stable' }
         ]
       },
       {
@@ -7745,14 +7794,14 @@ color: var(--text-muted);
         accentColor: '#f59e0b',
         accentRgb: '245, 158, 11',
         bgGradient: 'radial-gradient(ellipse at 80% 20%, rgba(245, 158, 11, 0.28) 0%, rgba(180, 83, 9, 0.15) 50%, #030712 85%)',
-        badge: 'SANDS OF FATE v1.2',
+        badge: 'v1.3.0 • ACTIVE MASTER',
         desc: 'Turn-based 4X grand strategy across the Great Oasis Archipelago: caravan logistics, sandstorm attrition, tactical conquests, and high diplomacy.',
         synopsis: 'Rule the scorched expanses of the Great Oasis Archipelago. Command merchant caravans across shifting dunes, endure debilitating seasonal sandstorms, conquer desert citadels, and utilize touch-friendly pinch-zoom and radial command interfaces.',
         tags: ['Grand Strategy', 'Caravans', 'Desert 4X', 'Touch Ready', 'Voronoi Map'],
         requiresLandscape: true,
         techInfo: {
           engine: 'Polygonal Voronoi Graph System',
-          releaseState: 'Master v1.2',
+          releaseState: 'v1.3.0 Active Master',
           developer: 'Knice Oasis Works',
           input: 'Touch & Mouse Hybrid'
         },
@@ -7792,12 +7841,12 @@ color: var(--text-muted);
           <text x="190" y="28" fill="#f3c65f" font-size="9" font-weight="bold">SANDS OF FATE v1.2</text>
         </svg>`,
         defaultUrl: './hegemony-sands-of-fate/',
-        defaultTitle: 'Hegemony: Sands of Fate (v1.3 P2P)',
+        defaultTitle: 'Hegemony: Sands of Fate (v1.3.0)',
         versions: [
-          { url: './hegemony-sands-of-fate/', label: 'v1.3 (WebRTC P2P Turn-Handoff Multiplayer 2–4P)', category: 'latest', badge: 'Latest' },
-          { url: './hegemony-sands-of-fate/hegemony_v3.html', label: 'v1.2 (Touch, Radial Menu & Pinch-Zoom)', category: 'archive', badge: 'Stable' },
-          { url: './hegemony-sands-of-fate/hegemony_v2.html', label: 'v1.1 (Voronoi Map, Sandstorms & A* AI)', category: 'archive' },
-          { url: './hegemony-sands-of-fate/hegemony.html', label: 'v1.0 (Classic 8x8 Grid Map Base)', category: 'archive' }
+          { url: './hegemony-sands-of-fate/', label: 'v1.3.0 — WebRTC P2P Turn-Handoff Multiplayer (2–4P)', date: '2026-12-30', category: 'latest', badge: 'Active Master' },
+          { url: './hegemony-sands-of-fate/hegemony_v3.html', label: 'v1.2.0 — Touch, Radial Menu & Pinch-Zoom', date: '2026-10-15', category: 'archive', badge: 'Stable' },
+          { url: './hegemony-sands-of-fate/hegemony_v2.html', label: 'v1.1.0 — Voronoi Map, Sandstorms & A* AI', date: '2026-10-15', category: 'archive', badge: 'Legacy' },
+          { url: './hegemony-sands-of-fate/hegemony.html', label: 'v1.0.0 — Classic 8×8 Grid Map Base', date: '2026-10-15', category: 'archive', badge: 'Legacy' }
         ]
       },
       {
@@ -7811,14 +7860,14 @@ color: var(--text-muted);
         accentColor: '#00f0ff',
         accentRgb: '0, 240, 255',
         bgGradient: 'radial-gradient(ellipse at 80% 20%, rgba(0, 240, 255, 0.28) 0%, rgba(2, 132, 199, 0.16) 45%, #030712 85%)',
-        badge: 'FINAL MASTER',
+        badge: 'v2.0.0 • ACTIVE MASTER',
         desc: 'Full 3D grand strategy: procedural low-poly archipelago, orbital drop deployments, citadel capture, and tactical AI warfare on Three.js.',
         synopsis: 'Take the helm of high-command across a procedural 3D planetary archipelago rendered in Three.js. Direct orbital tactical drop capsules, seize ancient energy citadels, navigate hover rovers through volcanic archipelagos, and counter aggressive neural AI commander factions.',
         tags: ['Three.js 3D', 'Orbital Drops', 'Citadels', 'Procedural Islands', 'Bilingual RU/EN'],
         requiresLandscape: true,
         techInfo: {
           engine: 'Three.js WebGL Shader Pipeline',
-          releaseState: 'Final Edition v2.1',
+          releaseState: 'v2.0.0 Active Master',
           developer: 'Knice Cybernetic Labs',
           input: 'Orbit Camera & Hotkeys'
         },
@@ -7867,12 +7916,12 @@ color: var(--text-muted);
           <text x="184" y="28" fill="#00f0ff" font-size="9" font-weight="bold">3D GRAND STRATEGY</text>
         </svg>`,
         defaultUrl: './aetherion-nexus-command/',
-        defaultTitle: 'AETHERION: Nexus Command (Final Master)',
+        defaultTitle: 'AETHERION: Nexus Command (v2.0.0)',
         versions: [
-          { url: './aetherion-nexus-command/', label: '2.0.0 (Final Edition — Nexus Command Master)', category: 'latest', badge: 'Active Master' },
-          { url: './aetherion-nexus-command/aetherion_v3.html', label: '1.2.0 (RU/EN Switcher, Mobile & Polish)', category: 'archive', badge: 'Stable' },
-          { url: './aetherion-nexus-command/aetherion_v2.html', label: 'v1.1 (Mobile Touch, Orbit & Optimization)', category: 'archive' },
-          { url: './aetherion-nexus-command/aetherion.html', label: 'v1.0 (Original Three.js 3D Release)', category: 'archive' }
+          { url: './aetherion-nexus-command/', label: 'v2.0.0 — Nexus Command Final Edition', date: '2026-11-01', category: 'latest', badge: 'Active Master' },
+          { url: './aetherion-nexus-command/aetherion_v3.html', label: 'v1.2.0 — RU/EN Switcher, Mobile & Polish', date: '2026-10-17', category: 'archive', badge: 'Stable' },
+          { url: './aetherion-nexus-command/aetherion_v2.html', label: 'v1.1.0 — Mobile Touch, Orbit & Optimization', date: '2026-10-17', category: 'archive', badge: 'Legacy' },
+          { url: './aetherion-nexus-command/aetherion.html', label: 'v1.0.0 — Original Three.js 3D Release', date: '2026-10-17', category: 'archive', badge: 'Legacy' }
         ]
       },
       {
@@ -7886,14 +7935,14 @@ color: var(--text-muted);
         accentColor: '#3b82f6',
         accentRgb: '59, 130, 246',
         bgGradient: 'radial-gradient(ellipse at 80% 25%, rgba(59, 130, 246, 0.28) 0%, rgba(139, 92, 246, 0.16) 50%, #030712 85%)',
-        badge: '2026.2 FINAL MASTER',
+        badge: 'v2.0.0 • ACTIVE MASTER',
         desc: 'Turn-based geopolitical strategy on a Leaflet map. Divisions, pacts, diplomacy, and global conflicts.',
         synopsis: 'Step into the modern geopolitical arena on a live Leaflet world atlas. Issue diplomatic ultimata, coordinate international military pacts, redeploy mechanized corps along sovereign borders, and manipulate global sanction corridors.',
         tags: ['Geopolitics', 'Leaflet Map', 'Treaties', 'Global War', 'Alliances'],
         requiresLandscape: false,
         techInfo: {
           engine: 'Interactive Leaflet GIS Architecture',
-          releaseState: 'Final Master 2026.2',
+          releaseState: 'v2.0.0 Active Master',
           developer: 'Rasul Strategic Systems',
           input: 'Geographic Point & Click'
         },
@@ -7913,10 +7962,10 @@ color: var(--text-muted);
           <line x1="90" y1="57" x2="190" y2="69" stroke="#facc15" stroke-width="1.5" stroke-dasharray="3,3"/>
         </svg>`,
         defaultUrl: './ideal-world-2026/',
-        defaultTitle: 'Идеальный Мир 2026: The Great Finish',
+        defaultTitle: 'Ideal World 2026 (v2.0.0)',
         versions: [
-          { url: './ideal-world-2026/', label: '2026.2 (The Great Finish — Reactive AI & God Mode)', category: 'latest', badge: 'Active Master' },
-          { url: './ideal-world-2026/rasulworld.html', label: '2026.1 (Global Geopolitics Live)', category: 'archive', badge: 'Legacy' }
+          { url: './ideal-world-2026/', label: 'v2.0.0 — Reactive AI & God Mode Overhaul', date: '2026-11-01', category: 'latest', badge: 'Active Master' },
+          { url: './ideal-world-2026/rasulworld.html', label: 'v1.0.0 — Global Geopolitics Live', date: '2026-09-14', category: 'archive', badge: 'Legacy' }
         ]
       },
       {
@@ -7930,14 +7979,14 @@ color: var(--text-muted);
         accentColor: '#10b981',
         accentRgb: '16, 185, 129',
         bgGradient: 'radial-gradient(ellipse at 80% 25%, rgba(16, 185, 129, 0.28) 0%, rgba(6, 182, 212, 0.16) 45%, #030712 85%)',
-        badge: 'v3.0 DEFINITIVE',
+        badge: 'v3.0.0 • ACTIVE MASTER',
         desc: 'Microcosm evolutionary simulator: procedural skeleton, organic skin, mutations, and titan ascension phases.',
         synopsis: 'Cultivate and evolve primordial cellular organisms through a hazardous microbial ecosystem. Engineer procedural skeletal anatomy, synthesize bioluminescent skins, devour competing microorganisms, and guide mutations to ascend into a dominant titan apex predator.',
         tags: ['Evolution', 'Cellular Sandbox', 'Procedural Mesh', 'Genetic Mutation', '8 Builds'],
         requiresLandscape: false,
         techInfo: {
           engine: 'Verlet Physics & Procedural Skin Mesh',
-          releaseState: 'Definitive Master v3.0',
+          releaseState: 'v3.0.0 Active Master',
           developer: 'Knice Microcosm Studio',
           input: 'Fluid Mouse Steer'
         },
@@ -7962,16 +8011,16 @@ color: var(--text-muted);
           <path d="M148,77 Q145,100 160,110" fill="none" stroke="#6ee7b7" stroke-width="2"/>
         </svg>`,
         defaultUrl: './mega-evolution-spore/',
-        defaultTitle: 'Mega Evolution: Spore 3.0 (Definitive Edition)',
+        defaultTitle: 'Mega Evolution: Spore (v3.0.0)',
         versions: [
-          { url: './mega-evolution-spore/', label: '3.0.0 (Definitive Edition — Organism Evolution)', category: 'latest', badge: 'Active Master' },
-          { url: './mega-evolution-spore/megaevolution_2.1.html', label: '2.1 (Latest Master Build)', category: 'archive', badge: 'Stable' },
-          { url: './mega-evolution-spore/megaevolution_2.0.html', label: '2.0.0 (Titan Ascension)', category: 'archive' },
-          { url: './mega-evolution-spore/customevolution_1_1.html', label: '1.1.0 (Organic Skin Mesh)', category: 'archive' },
-          { url: './mega-evolution-spore/customevolution_1_0.html', label: '1.0.0 (Procedural Skeleton)', category: 'archive' },
-          { url: './mega-evolution-spore/customevolution_0_2.html', label: '0.2.0 (Mutation Matrix)', category: 'archive' },
-          { url: './mega-evolution-spore/customevolution_0_1.html', label: '0.1.0 (Primordial Soup Base)', category: 'archive' },
-          { url: './mega-evolution-spore/kletka_mobile.html', label: 'Mobile Edition (Kletka Touch Port)', category: 'archive', badge: 'Mobile' }
+          { url: './mega-evolution-spore/', label: 'v3.0.0 — Definitive Organism Evolution Overhaul', date: '2026-11-01', category: 'latest', badge: 'Active Master' },
+          { url: './mega-evolution-spore/megaevolution_2.1.html', label: 'v2.1.0 — Expanded Evolution Build', date: '2026-09-15', category: 'archive', badge: 'Stable' },
+          { url: './mega-evolution-spore/megaevolution_2.0.html', label: 'v2.0.0 — Titan Ascension', date: '2026-09-15', category: 'archive', badge: 'Legacy' },
+          { url: './mega-evolution-spore/customevolution_1_1.html', label: 'v1.1.0 — Organic Skin Mesh', date: '2026-09-15', category: 'archive', badge: 'Legacy' },
+          { url: './mega-evolution-spore/customevolution_1_0.html', label: 'v1.0.0 — Procedural Skeleton', date: '2026-09-15', category: 'archive', badge: 'Legacy' },
+          { url: './mega-evolution-spore/customevolution_0_2.html', label: 'v0.2.0 — Mutation Matrix', date: '2026-09-15', category: 'archive', badge: 'Prototype' },
+          { url: './mega-evolution-spore/customevolution_0_1.html', label: 'v0.1.0 — Primordial Soup Base', date: '2026-09-15', category: 'archive', badge: 'Prototype' },
+          { url: './mega-evolution-spore/kletka_mobile.html', label: 'v1.0.0-mobile — Kletka Touch Port', date: '2026-08-27', category: 'archive', badge: 'Mobile' }
         ]
       },
       {
@@ -7985,14 +8034,14 @@ color: var(--text-muted);
         accentColor: '#38bdf8',
         accentRgb: '56, 189, 248',
         bgGradient: 'radial-gradient(ellipse at 80% 25%, rgba(56, 189, 248, 0.28) 0%, rgba(2, 132, 199, 0.16) 45%, #030712 85%)',
-        badge: 'v2.1 FINAL MASTER',
+        badge: 'v2.1.0 • ACTIVE MASTER',
         desc: 'Three.js 3D flight simulator. Procedural landscape, stall physics, aerodynamics, and cockpit view.',
         synopsis: 'Experience authentic aerodynamic lift and thrust physics over procedurally generated mountainous terrain in Three.js. Master aircraft stall recovery, navigate responsive pitch and roll surfaces, and toggle between detailed cockpit instruments and exterior chase cams.',
         tags: ['Three.js 3D', 'Aero Physics', 'Cockpit HUD', 'Procedural Terrain', 'Stall Mechanics'],
         requiresLandscape: true,
         techInfo: {
           engine: 'Three.js Aerodynamic Lift Simulator',
-          releaseState: 'Final Edition v2.0',
+          releaseState: 'v2.1.0 Active Master',
           developer: 'Knice Aero Systems',
           input: 'Keyboard Flight Controls'
         },
@@ -8021,18 +8070,18 @@ color: var(--text-muted);
           <circle cx="160" cy="78" r="1.5" fill="#22d3ee"/>
         </svg>`,
         defaultUrl: './ideal-flight-simulator-3d/',
-        defaultTitle: 'Ideal 3D Flight Simulator 2.1 - Final Edition',
+        defaultTitle: '3D Flight Simulator (v2.1.0)',
         versions: [
-          { url: './ideal-flight-simulator-3d/', label: '2.1.0 (Continuous Ring Triggers & Plane-Aligned Chase Cam)', category: 'latest', badge: 'Active Master' },
-          { url: './ideal-flight-simulator-3d/flightsim_2_0.html', label: '2.0.0 (Final Edition — Advanced Flight Physics & Cockpit)', category: 'archive', badge: 'Stable' },
-          { url: './ideal-flight-simulator-3d/flightsim_1_6.html', label: '1.6 (Aerodynamics & Dual View Modes)', category: 'archive', badge: 'Stable' },
-          { url: './ideal-flight-simulator-3d/flightsim_1_5.html', label: '1.5.0 (Cockpit Instrumentation)', category: 'archive' },
-          { url: './ideal-flight-simulator-3d/flightsim_1_4.html', label: '1.4.0 (Terrain Generation)', category: 'archive' },
-          { url: './ideal-flight-simulator-3d/flightsim_1_3.html', label: '1.3.0 (Stall Physics)', category: 'archive' },
-          { url: './ideal-flight-simulator-3d/flightsim_1_2.html', label: '1.2.0 (Dual Cam)', category: 'archive' },
-          { url: './ideal-flight-simulator-3d/flightsim_1_1.html', label: '1.1.0 (Flight Surfaces)', category: 'archive' },
-          { url: './ideal-flight-simulator-3d/flightsim_1_0.html', label: '1.0.0 (First Release)', category: 'archive' },
-          { url: './ideal-flight-simulator-3d/flightsim_mobile.html', label: 'Mobile Edition (Touch Flight Controls)', category: 'archive', badge: 'Mobile' }
+          { url: './ideal-flight-simulator-3d/', label: 'v2.1.0 — Continuous Ring Triggers & Chase Cam', date: '2026-11-01', category: 'latest', badge: 'Active Master' },
+          { url: './ideal-flight-simulator-3d/flightsim_2_0.html', label: 'v2.0.0 — Advanced Flight Physics & Cockpit', date: '2026-10-31', category: 'archive', badge: 'Stable' },
+          { url: './ideal-flight-simulator-3d/flightsim_1_6.html', label: 'v1.6.0 — Aerodynamics & Dual View Modes', date: '2026-09-15', category: 'archive', badge: 'Stable' },
+          { url: './ideal-flight-simulator-3d/flightsim_1_5.html', label: 'v1.5.0 — Cockpit Instrumentation', date: '2026-09-14', category: 'archive', badge: 'Legacy' },
+          { url: './ideal-flight-simulator-3d/flightsim_1_4.html', label: 'v1.4.0 — Terrain Generation', date: '2026-09-15', category: 'archive', badge: 'Legacy' },
+          { url: './ideal-flight-simulator-3d/flightsim_1_3.html', label: 'v1.3.0 — Stall Physics', date: '2026-09-15', category: 'archive', badge: 'Legacy' },
+          { url: './ideal-flight-simulator-3d/flightsim_1_2.html', label: 'v1.2.0 — Dual Cam', date: '2026-09-15', category: 'archive', badge: 'Legacy' },
+          { url: './ideal-flight-simulator-3d/flightsim_1_1.html', label: 'v1.1.0 — Flight Surfaces', date: '2026-09-15', category: 'archive', badge: 'Legacy' },
+          { url: './ideal-flight-simulator-3d/flightsim_1_0.html', label: 'v1.0.0 — First Release', date: '2026-09-15', category: 'archive', badge: 'Legacy' },
+          { url: './ideal-flight-simulator-3d/flightsim_mobile.html', label: 'v1.0.0-mobile — Touch Flight Controls', date: '2026-09-14', category: 'archive', badge: 'Mobile' }
         ]
       },
       {
@@ -8046,14 +8095,14 @@ color: var(--text-muted);
         accentColor: '#22c55e',
         accentRgb: '34, 197, 94',
         bgGradient: 'radial-gradient(ellipse at 80% 25%, rgba(34, 197, 94, 0.28) 0%, rgba(21, 128, 61, 0.16) 45%, #030712 85%)',
-        badge: 'v2.1 FINAL MASTER',
+        badge: 'v2.1.0 • ACTIVE MASTER',
         desc: 'Classic real-time strategy: base building, worker logistics, combat mechanics, AI opponent, control groups, and tech upgrades.',
         synopsis: 'A tribute to golden-era RTS classics. Harvest lumber and gold veins, build town centers and barracks, manage worker supply chains, assign numbered control groups (Ctrl+1-9), and command warbands with optimized A* grid pathfinding against relentless AI aggression.',
         tags: ['RTS', 'A* Pathfinding', 'Base Building', 'AI Opponent', 'Control Groups', '12 Builds'],
         requiresLandscape: true,
         techInfo: {
           engine: 'HTML5 High-Performance Tilemap Grid',
-          releaseState: 'Final Master v2.1',
+          releaseState: 'v2.1.0 Active Master',
           developer: 'Ironbound Studio',
           input: 'Drag-Box & RTS Hotkeys'
         },
@@ -8081,22 +8130,22 @@ color: var(--text-muted);
           <text x="205" y="27" fill="#4ade80" font-size="9" font-weight="bold">HTML5 RTS v2.1</text>
         </svg>`,
         defaultUrl: './ironbound/',
-        defaultTitle: 'Ironbound RTS v2.1 - The Great Finish (Bilingual Edition)',
+        defaultTitle: 'Ironbound: Age of Conquest (v2.1.0)',
         versions: [
-          { url: './ironbound/', label: '2.1.0 (The Great Finish — Bilingual Master Edition)', category: 'latest', badge: 'Active Master' },
-          { url: './ironbound/rts_2_0.html', label: '2.0.0 (The Great Finish Reboot)', category: 'archive', badge: 'Stable' },
-          { url: './ironbound/rts_1_2.html', label: '1.2.0 (Mobile & PC Touch Hybrid Edition)', category: 'archive', badge: 'Legacy' },
-          { url: './ironbound/rts_1_1.html', label: '1.1.0 (Master Edition with Audio & Control Groups)', category: 'archive', badge: 'Stable' },
-          { url: './ironbound/rts_1_0.html', label: '1.0 (Master Edition — Audio, Groups, Polish)', category: 'archive', badge: 'Stable' },
-          { url: './ironbound/rts_0_11.html', label: '0.11 (Victory, Defeat & Balance)', category: 'archive' },
-          { url: './ironbound/rts_0_10.html', label: '0.10 (Farms & Expanded Economy)', category: 'archive' },
-          { url: './ironbound/rts_0_9.html', label: '0.9 (Construction System)', category: 'archive' },
-          { url: './ironbound/rts_step8_ai_monolith.html', label: '0.8 (Enemy AI & Attack Waves)', category: 'archive' },
-          { url: './ironbound/rts_step7_combat_monolith.html', label: '0.7 (Combat & Unit Targeting)', category: 'archive' },
-          { url: './ironbound/rts_step6_monolith.html', label: '0.6 (Barracks & Warriors)', category: 'archive' },
-          { url: './ironbound/rts0_5.html', label: '0.5 (Resource Gathering & Economy)', category: 'archive' },
-          { url: './ironbound/rts0_2.html', label: '0.2 (Camera & Zoom System)', category: 'archive' },
-          { url: './ironbound/rts0_1.html', label: '0.1 (Tilemap Prototype)', category: 'archive' }
+          { url: './ironbound/', label: 'v2.1.0 — Bilingual Master Edition', date: '2026-11-01', category: 'latest', badge: 'Active Master' },
+          { url: './ironbound/rts_2_0.html', label: 'v2.0.0 — The Great Finish Engine Reboot', date: '2026-10-31', category: 'archive', badge: 'Stable' },
+          { url: './ironbound/rts_1_2.html', label: 'v1.2.0 — Mobile & PC Touch Hybrid Edition', date: '2026-10-23', category: 'archive', badge: 'Legacy' },
+          { url: './ironbound/rts_1_1.html', label: 'v1.1.0 — Audio & Control Groups Update', date: '2026-10-09', category: 'archive', badge: 'Legacy' },
+          { url: './ironbound/rts_1_0.html', label: 'v1.0.0 — Initial Master Edition', date: '2026-10-03', category: 'archive', badge: 'Legacy' },
+          { url: './ironbound/rts_0_11.html', label: 'v0.11.0 — Victory, Defeat & Balance', date: '2026-10-03', category: 'archive', badge: 'Prototype' },
+          { url: './ironbound/rts_0_10.html', label: 'v0.10.0 — Farms & Expanded Economy', date: '2026-10-03', category: 'archive', badge: 'Prototype' },
+          { url: './ironbound/rts_0_9.html', label: 'v0.9.0 — Construction System', date: '2026-10-03', category: 'archive', badge: 'Prototype' },
+          { url: './ironbound/rts_step8_ai_monolith.html', label: 'v0.8.0 — Enemy AI & Attack Waves', date: '2026-10-03', category: 'archive', badge: 'Prototype' },
+          { url: './ironbound/rts_step7_combat_monolith.html', label: 'v0.7.0 — Combat & Unit Targeting', date: '2026-10-03', category: 'archive', badge: 'Prototype' },
+          { url: './ironbound/rts_step6_monolith.html', label: 'v0.6.0 — Barracks & Warriors', date: '2026-10-03', category: 'archive', badge: 'Prototype' },
+          { url: './ironbound/rts0_5.html', label: 'v0.5.0 — Resource Gathering & Economy', date: '2026-10-03', category: 'archive', badge: 'Prototype' },
+          { url: './ironbound/rts0_2.html', label: 'v0.2.0 — Camera & Zoom System', date: '2026-10-03', category: 'archive', badge: 'Prototype' },
+          { url: './ironbound/rts0_1.html', label: 'v0.1.0 — Tilemap Prototype', date: '2026-10-03', category: 'archive', badge: 'Prototype' }
         ]
       },
       {
@@ -8110,7 +8159,7 @@ color: var(--text-muted);
         accentColor: '#00f0ff',
         accentRgb: '0, 240, 255',
         bgGradient: 'radial-gradient(ellipse at 80% 20%, rgba(0, 240, 255, 0.25) 0%, rgba(13, 148, 136, 0.16) 45%, #030712 85%)',
-        badge: 'v1.0 MASTER CUT',
+        badge: 'v1.0.0 • ACTIVE MASTER',
         desc: 'Gritty cyberpunk terminal simulation: diagnose broken telemetry nodes, trace circuit schematics, replace burned ICs, and patch embedded firmware.',
         synopsis: 'Step into the boots of an emergency field engineer in a gritty cyberpunk terminal. Troubleshoot failing telemetry nodes, trace circuit schematics, replace burned components, and compile diagnostic firmware patches in real time across hostile deployment zones.',
         synopsisRu: 'Станьте полевым инженером аварийной службы в киберпанк-терминале. Устраняйте неполадки узлов телеметрии, диагностируйте схемы печатных плат, заменяйте сгоревшие компоненты и компилируйте патчи прошивки в реальном времени.',
@@ -8118,7 +8167,7 @@ color: var(--text-muted);
         requiresLandscape: false,
         techInfo: {
           engine: 'DOM / SVG / Canvas 2D',
-          releaseState: 'Active Master v1.0',
+          releaseState: 'v1.0.0 Active Master',
           developer: 'Knice Studios Cybernetics',
           input: 'Mouse & Terminal'
         },
@@ -8149,9 +8198,9 @@ color: var(--text-muted);
           <text x="190" y="25" fill="#00f0ff" font-size="9" font-weight="bold">DIAG-OS v1.0</text>
         </svg>`,
         defaultUrl: './diag-os/',
-        defaultTitle: 'DIAG-OS v1.0 (Embedded OS & Electronics Repair)',
+        defaultTitle: 'DIAG-OS: Embedded Repair Sim (v1.0.0)',
         versions: [
-          { url: './diag-os/', label: '1.0.0 (Field Ops, Node Graphs & Firmware Patching)', category: 'latest', badge: 'Active Master' }
+          { url: './diag-os/', label: 'v1.0.0 — Field Ops, Node Graphs & Firmware Patching', date: '2026-11-29', category: 'latest', badge: 'Active Master' }
         ]
       },
       {
@@ -8165,7 +8214,7 @@ color: var(--text-muted);
         accentColor: '#a855f7',
         accentRgb: '168, 85, 247',
         bgGradient: 'radial-gradient(ellipse at 80% 20%, rgba(168, 85, 247, 0.28) 0%, rgba(56, 189, 248, 0.16) 45%, #030712 85%)',
-        badge: 'v1.0 GRAND MASTER',
+        badge: 'v1.0.0 • ACTIVE MASTER',
         desc: 'Modular 2–12 player tactical chess wargame engine: 40 piece types, BFS supply lines, national doctrines, terrain, fog of war, P2P multiplayer, and 2500 Elo AI.',
         synopsis: 'Command armies across 16 board geometries from Classic 8×8, Tamerlane Citadels, Shogi, and Xiangqi to 8-sector Octagonal Stars and 12-player Super Circular arenas. Manage BFS supply lines, SP logistics, tactical orders, diplomacy pacts, Fog of War, and challenge bots up to 2500 Elo or play P2P online.',
         synopsisRu: 'Командуйте армиями на 16 типах досок — от классики 8×8, шахмат Тамерлана, Сёги и Сянци до восьмиугольной звезды и супер-кольцевых арен на 12 игроков. Управляйте линиями снабжения BFS, логистикой ОП, тактическими приказами, дипломатией, туманом войны и сражайтесь против ботов до 2500 Эло или по сети P2P.',
@@ -8173,7 +8222,7 @@ color: var(--text-muted);
         requiresLandscape: false,
         techInfo: {
           engine: '60 FPS HiDPI Canvas 2D Engine',
-          releaseState: 'Grand Master v1.0',
+          releaseState: 'v1.0.0 Active Master',
           developer: 'Knice Strategic Labs',
           input: 'Mouse, Touch & Hotkeys'
         },
@@ -8227,9 +8276,9 @@ color: var(--text-muted);
           <text x="193" y="24" fill="#e9d5ff" font-family="monospace" font-size="9" font-weight="bold">OMNICHESS v1.0</text>
         </svg>`,
         defaultUrl: './omnichess/',
-        defaultTitle: 'OmniChess: Grand Wargame (v1.0 Master)',
+        defaultTitle: 'OmniChess: Grand Wargame (v1.0.0)',
         versions: [
-          { url: './omnichess/', label: '1.0.0 (Grand Wargame Master — 16 Boards, 40 Units & P2P)', category: 'latest', badge: 'Active Master' }
+          { url: './omnichess/', label: 'v1.0.0 — 16 Boards, 40 Units & PeerJS P2P', date: '2026-12-04', category: 'latest', badge: 'Active Master' }
         ]
       },
       {
@@ -8243,7 +8292,7 @@ color: var(--text-muted);
         accentColor: '#22d3ee',
         accentRgb: '34, 211, 238',
         bgGradient: 'radial-gradient(ellipse at 75% 25%, rgba(34, 211, 238, 0.24) 0%, rgba(15, 118, 110, 0.16) 45%, #020810 85%)',
-        badge: 'v1.1 VECTOR MASTER',
+        badge: 'v1.1.0 • ACTIVE MASTER',
         desc: 'Zero-dependency HTML5 Canvas radar & maritime piloting sim: navigate 5 treacherous straits using active sonar, foghorn signals, drift compensation, and hull damage control.',
         synopsis: 'Take the helm of three vessels (Kestrel, Boreal, Leviathan) across 5 real-world maritime chokepoints—The Bosphorus, Gibraltar, Hormuz, Øresund Narrows, and Magellan Passage. Read fading radar sweeps, ping active sonar to reveal submerged reefs and sea mines, sound the foghorn to yield traffic, manage current drift, and earn all 15 campaign stars.',
         synopsisRu: 'Встаньте за штурвал трёх судов (Kestrel, Boreal, Leviathan) и проведите их через 5 опаснейших проливов: Босфор, Гибралтар, Ормузский пролив, Эресунн и Магелланов пролив. Читайте затухающую развёртку радара, включайте активный сонар для обнаружения рифов и мин, подавайте сигналы горном и зарабатывайте 15 звёзд кампании.',
@@ -8251,7 +8300,7 @@ color: var(--text-muted);
         requiresLandscape: false,
         techInfo: {
           engine: 'All-Vector HTML5 Canvas 2D',
-          releaseState: 'Release v1.1',
+          releaseState: 'v1.1.0 Active Master',
           developer: 'Knice Maritime Labs',
           input: 'Keyboard, Touch & Helm'
         },
@@ -8293,10 +8342,10 @@ color: var(--text-muted);
           <text x="184" y="23" fill="#cffafe" font-family="monospace" font-size="8.6" font-weight="bold">DEAD RECKONING v1.1</text>
         </svg>`,
         defaultUrl: './dead-reckoning/',
-        defaultTitle: 'Dead Reckoning: Strait Pilot (v1.1)',
+        defaultTitle: 'Dead Reckoning: Strait Pilot (v1.1.0)',
         versions: [
-          { url: './dead-reckoning/', label: '1.1.0 (Mobile Safe-Area, Touch Polish & Vector Radar)', category: 'latest', badge: 'Active Master' },
-          { url: './dead-reckoning/dead_reckoning_1_0.html', label: '1.0.0 (Initial Release — All-Vector Radar, 5 Straits & 3 Vessels)', category: 'archive', badge: 'Stable' }
+          { url: './dead-reckoning/', label: 'v1.1.0 — Mobile Safe-Area, Touch Polish & Vector Radar', date: '2026-12-29', category: 'latest', badge: 'Active Master' },
+          { url: './dead-reckoning/dead_reckoning_1_0.html', label: 'v1.0.0 — All-Vector Radar, 5 Straits & 3 Vessels', date: '2026-12-27', category: 'archive', badge: 'Stable' }
         ]
       },
       {
@@ -8310,7 +8359,7 @@ color: var(--text-muted);
         accentColor: '#f59e0b',
         accentRgb: '245, 158, 11',
         bgGradient: 'radial-gradient(ellipse at 70% 25%, rgba(245, 158, 11, 0.22) 0%, rgba(120, 53, 15, 0.16) 45%, #0c0905 85%)',
-        badge: 'v1.1 RESTRICTED',
+        badge: 'v1.1.0 • ACTIVE MASTER',
         desc: 'Cold War borderland audit & SVG document-puzzle game: cross-reference courier survey maps, transit telegrams, and cipher seals across 5 escalating shifts in October 1989.',
         synopsis: 'Report to Sector 7 of the Central Cartographic Bureau for the Valen–Ostrov borderland audit (Oct 12–16, 1989). Cross-examine incoming Border Survey Maps, Transit Telegrams, and Official Seal Slips against your Reference Atlas and Bureau Directives. Pin contradictions in Inspect Mode for bonuses, approve valid dossiers, deny clerical errors, and flag espionage forgeries.',
         synopsisRu: 'Приступайте к службе в Секторе 7 Центрального картографического бюро для аудита границы Вален–Остров (12–16 октября 1989 г.). Сверяйте поступающие карты, транзитные телеграммы и печати с официальным атласом и директивами. Выявляйте расхождения в режиме инспекции, утверждайте верные документы, отклоняйте ошибки и помечайте подделки.',
@@ -8318,7 +8367,7 @@ color: var(--text-muted);
         requiresLandscape: false,
         techInfo: {
           engine: 'Procedural SVG & DOM Desk Engine',
-          releaseState: 'Release v1.1',
+          releaseState: 'v1.1.0 Active Master',
           developer: 'Knice Narrative Labs',
           input: 'Mouse, Touch & Hotkeys'
         },
@@ -8354,10 +8403,10 @@ color: var(--text-muted);
           <text x="200" y="23" fill="#fde68a" font-family="monospace" font-size="9" font-weight="bold">ARCHIVE 1989 v1.1</text>
         </svg>`,
         defaultUrl: './archive-1989/',
-        defaultTitle: 'Archive 1989 (v1.1)',
+        defaultTitle: 'Archive 1989 (v1.1.0)',
         versions: [
-          { url: './archive-1989/', label: '1.1.0 (Mobile Touch UX, Toast Citations & SVG Atlas)', category: 'latest', badge: 'Active Master' },
-          { url: './archive-1989/archive_1989_1_0.html', label: '1.0.0 (Initial Release — 5 Shifts, SVG Atlas & Inspection Audit)', category: 'archive', badge: 'Stable' }
+          { url: './archive-1989/', label: 'v1.1.0 — Mobile Touch UX, Toast Citations & SVG Atlas', date: '2026-12-29', category: 'latest', badge: 'Active Master' },
+          { url: './archive-1989/archive_1989_1_0.html', label: 'v1.0.0 — 5 Shifts, SVG Atlas & Inspection Audit', date: '2026-12-27', category: 'archive', badge: 'Stable' }
         ]
       },
       {
@@ -8371,7 +8420,7 @@ color: var(--text-muted);
         accentColor: '#38bdf8',
         accentRgb: '56, 189, 248',
         bgGradient: 'radial-gradient(ellipse at 72% 24%, rgba(56, 189, 248, 0.25) 0%, rgba(30, 58, 138, 0.2) 48%, #02040a 86%)',
-        badge: 'v1.1 WEBGL 6-DOF',
+        badge: 'v1.1.0 • ACTIVE MASTER',
         desc: 'Three.js 6-DOF zero-G orbital docking & station assembly simulator: align optical crosshairs, fire RCS thrusters, grapple modules, and assemble 5 low-orbit stations.',
         synopsis: 'Pilot an orbital tug in full six degrees of freedom using Three.js WebGL. Manage RCS propellant and hull integrity across 5 precision assembly missions—Low-Orbit Relay, Fuel Depot Alpha, Research Outpost, Shadow Side Salvage, and Foundry Grand Assembly—switching between Nose Optical Dock Cam and Chase Cam while holding relative docking speed below 0.90 m/s.',
         synopsisRu: 'Управляйте орбитальным буксиром с 6 степенями свободы на движке Three.js WebGL. Контролируйте запас топлива RCS и прочность корпуса в 5 миссиях по сборке станций: Low-Orbit Relay, Fuel Depot Alpha, Research Outpost, Shadow Side Salvage и Foundry Grand Assembly. Переключайтесь между оптической камерой стыковки и внешней камерой и держите скорость сближения ниже 0.90 м/с.',
@@ -8379,7 +8428,7 @@ color: var(--text-muted);
         requiresLandscape: false,
         techInfo: {
           engine: 'Three.js r170 WebGL 6-DOF',
-          releaseState: 'Release v1.1',
+          releaseState: 'v1.1.0 Active Master',
           developer: 'Knice Aerospace Labs',
           input: 'Keyboard, Mouse & Touch'
         },
@@ -8420,10 +8469,10 @@ color: var(--text-muted);
           <text x="184" y="23" fill="#e0f2fe" font-family="monospace" font-size="8.6" font-weight="bold">ORBITAL FOUNDRY v1.1</text>
         </svg>`,
         defaultUrl: './orbital-foundry/',
-        defaultTitle: 'Orbital Foundry (v1.1)',
+        defaultTitle: 'Orbital Foundry (v1.1.0)',
         versions: [
-          { url: './orbital-foundry/', label: '1.1.0 (Mobile Viewport, Touch Controls & 6-DOF Docking)', category: 'latest', badge: 'Active Master' },
-          { url: './orbital-foundry/orbital_foundry_1_0.html', label: '1.0.0 (Initial Release — Three.js 6-DOF Docking & 5 Missions)', category: 'archive', badge: 'Stable' }
+          { url: './orbital-foundry/', label: 'v1.1.0 — Mobile Viewport, Touch Controls & 6-DOF Docking', date: '2026-12-29', category: 'latest', badge: 'Active Master' },
+          { url: './orbital-foundry/orbital_foundry_1_0.html', label: 'v1.0.0 — Three.js 6-DOF Docking & 5 Missions', date: '2026-12-27', category: 'archive', badge: 'Stable' }
         ]
       }
     ];
@@ -8551,8 +8600,9 @@ color: var(--text-muted);
         } else if (raw === folder + '/index.html') {
           gd.selectedVersionUrl = './' + folder + '/';
         }
-        if (gd.selectedVersionUrl === g.defaultUrl && g.versions[0] && String(gd.selectedVersionLabel || '').startsWith('1.0.0') && g.versions[0].label.startsWith('1.1.0')) {
-          gd.selectedVersionLabel = g.versions[0].label;
+        const canonicalVer = g.versions.find(v => v.url === gd.selectedVersionUrl);
+        if (canonicalVer && gd.selectedVersionLabel !== canonicalVer.label) {
+          gd.selectedVersionLabel = canonicalVer.label;
         }
       });
 
@@ -9474,16 +9524,16 @@ color: var(--text-muted);
 
     function renderArchiveTab(game) {
       const stream = document.getElementById('archiveStream');
-      const gData = launcherState.games[game.id];
 
       stream.innerHTML = game.versions.map((ver, idx) => `
         <div class="archive-card">
           <div class="archive-left">
             <div class="archive-title-line">
               <span>${idx === 0 ? '⚡' : '📦'} <b>${ver.label}</b></span>
+              ${ver.date ? `<span class="build-date-pill">${ver.date}</span>` : ''}
               ${ver.badge ? `<span class="dropdown-ver-tag" style="background:rgba(var(--accent-rgb),0.2); color:var(--accent-color)">${ver.badge}</span>` : ''}
             </div>
-            <span class="archive-notes">${getBuildNote(game.id, ver.label)}</span>
+            <span class="archive-notes">${getBuildNote(game.id, ver.label, ver.badge)}</span>
           </div>
           <a class="btn-archive-launch" href="${ver.url}" onclick="return chooseSpecificBuild(event, '${ver.url}', '${ver.label.replace(/'/g, '\\\'')}')">
             <span>▶ LAUNCH BUILD</span>
@@ -9492,11 +9542,15 @@ color: var(--text-muted);
       `).join('');
     }
 
-    function getBuildNote(gameId, label) {
-      if (label.includes('Stable') || label.includes('Latest')) return 'Verified production build with optimal frame pacing and balance.';
-      if (label.includes('Unsuccessful') || label.includes('Beta')) return 'Experimental development branch with modified game rules.';
-      if (label.includes('Prototype')) return 'Earliest historical prototype sandbox release.';
-      return 'Archived milestone build preserved for regression testing.';
+    function getBuildNote(gameId, label, badge = '') {
+      const b = String(badge || '');
+      const l = String(label || '');
+      if (b === 'Active Master') return 'Current flagship production build with the latest features and fixes.';
+      if (b === 'Stable' || l.includes('Stable')) return 'Verified production milestone build preserved for rollback and comparison.';
+      if (b === 'Mobile' || l.includes('-mobile') || l.includes('Mobile Port')) return 'Touch-first mobile port with adapted controls and viewport scaling.';
+      if (b === 'Beta' || l.includes('Unsuccessful') || l.includes('Beta')) return 'Experimental development branch with modified or incomplete rules.';
+      if (b === 'Prototype' || l.includes('Prototype')) return 'Early historical prototype preserved from initial engine development.';
+      return 'Archived legacy milestone preserved for playable history and regression testing.';
     }
 
     function renderTrophiesTab() {
@@ -9696,11 +9750,22 @@ color: var(--text-muted);
       labelSpan.textContent = ver.label;
       item.appendChild(labelSpan);
 
-      if (ver.badge) {
-        const badgeSpan = document.createElement('span');
-        badgeSpan.className = 'dropdown-ver-tag';
-        badgeSpan.textContent = ver.badge;
-        item.appendChild(badgeSpan);
+      if (ver.date || ver.badge) {
+        const meta = document.createElement('span');
+        meta.className = 'dropdown-ver-meta';
+        if (ver.date) {
+          const dateSpan = document.createElement('span');
+          dateSpan.className = 'build-date-pill';
+          dateSpan.textContent = ver.date;
+          meta.appendChild(dateSpan);
+        }
+        if (ver.badge) {
+          const badgeSpan = document.createElement('span');
+          badgeSpan.className = 'dropdown-ver-tag';
+          badgeSpan.textContent = ver.badge;
+          meta.appendChild(badgeSpan);
+        }
+        item.appendChild(meta);
       }
 
       return item;
@@ -9795,17 +9860,26 @@ color: var(--text-muted);
       };
 
       const textCol = document.createElement('div');
+      textCol.className = 'sheet-ver-text-col';
       const labelDiv = document.createElement('div');
-      labelDiv.style.fontWeight = '800';
-      labelDiv.style.color = '#fff';
+      labelDiv.className = 'sheet-ver-title';
       labelDiv.textContent = ver.label;
       textCol.appendChild(labelDiv);
 
-      const noteDiv = document.createElement('div');
+      const metaRow = document.createElement('div');
+      metaRow.className = 'sheet-ver-meta-row';
+      if (ver.date) {
+        const dateSpan = document.createElement('span');
+        dateSpan.className = 'build-date-pill';
+        dateSpan.textContent = ver.date;
+        metaRow.appendChild(dateSpan);
+      }
+      const noteDiv = document.createElement('span');
       noteDiv.style.fontSize = '0.7rem';
       noteDiv.style.color = '#94a3b8';
-      noteDiv.textContent = getBuildNote(gameId, ver.label);
-      textCol.appendChild(noteDiv);
+      noteDiv.textContent = getBuildNote(gameId, ver.label, ver.badge);
+      metaRow.appendChild(noteDiv);
+      textCol.appendChild(metaRow);
 
       item.appendChild(textCol);
 
@@ -10469,91 +10543,91 @@ color: var(--text-muted);
        ========================================================================== */
     function launchAetherionLatest() {
       switchGame('aetherion');
-      selectVersion('./aetherion-nexus-command/', 'AETHERION: Nexus Command (Final Master)');
+      selectVersion('./aetherion-nexus-command/', 'v2.0.0 — Nexus Command Final Edition');
       launchActiveGame();
     }
 
     function launchAncient4X() {
       switchGame('ancient4x');
-      selectVersion('./fracture-of-empires/', 'Fracture of Empires (Final Master)');
+      selectVersion('./fracture-of-empires/', 'v1.1.0 — Complete 6-Tier Build & WebRTC P2P');
       launchActiveGame();
     }
 
     function launchHegemonyLatest() {
       switchGame('hegemony');
-      selectVersion('./hegemony-sands-of-fate/', 'Hegemony: Sands of Fate (v1.3 P2P)');
+      selectVersion('./hegemony-sands-of-fate/', 'v1.3.0 — WebRTC P2P Turn-Handoff Multiplayer (2–4P)');
       launchActiveGame();
     }
 
     function launchBankLatest() {
       switchGame('bank');
-      selectVersion('./knice-bank/', 'Knice Bank 10.2 (Definitive Master)');
+      selectVersion('./knice-bank/', 'v11.0.0 — Grand Update (Orders 2.0, Casino, Equities, Bonds, Multi-Slot & PWA)');
       launchActiveGame();
     }
 
     function launchFrontlineLatest() {
       switchGame('frontline');
-      selectVersion('./frontline-1944/', 'Frontline 1944: Total War (v4.2 P2P)');
+      selectVersion('./frontline-1944/', 'v4.2.0 — WebRTC P2P 1v1, Mobile Controls & Full EN');
       launchActiveGame();
     }
 
     function launchMegaLatest() {
       switchGame('mega');
-      selectVersion('./mega-evolution-spore/', 'Mega Evolution: Spore 3.0 (Definitive Edition)');
+      selectVersion('./mega-evolution-spore/', 'v3.0.0 — Definitive Organism Evolution Overhaul');
       launchActiveGame();
     }
 
     function launchFlightLatest() {
       switchGame('flight');
-      selectVersion('./ideal-flight-simulator-3d/', 'Ideal 3D Flight Simulator 2.1 - Final Edition');
+      selectVersion('./ideal-flight-simulator-3d/', 'v2.1.0 — Continuous Ring Triggers & Chase Cam');
       launchActiveGame();
     }
 
     function launchRtsLatest() {
       switchGame('rts');
-      selectVersion('./ironbound/', 'Ironbound RTS v2.1 - The Great Finish (Bilingual Edition)');
+      selectVersion('./ironbound/', 'v2.1.0 — Bilingual Master Edition');
       launchActiveGame();
     }
 
     function launchIdealWorldLatest() {
       switchGame('rasulworld');
-      selectVersion('./ideal-world-2026/', 'Идеальный Мир 2026: The Great Finish');
+      selectVersion('./ideal-world-2026/', 'v2.0.0 — Reactive AI & God Mode Overhaul');
       launchActiveGame();
     }
 
     function launchDiagOsLatest() {
       switchGame('diag-os');
-      selectVersion('./diag-os/', 'DIAG-OS v1.0 (Embedded OS & Electronics Repair)');
+      selectVersion('./diag-os/', 'v1.0.0 — Field Ops, Node Graphs & Firmware Patching');
       launchActiveGame();
     }
 
     function launchOmniChessLatest() {
       switchGame('omnichess');
-      selectVersion('./omnichess/', 'OmniChess: Grand Wargame (v1.0 Master)');
+      selectVersion('./omnichess/', 'v1.0.0 — 16 Boards, 40 Units & PeerJS P2P');
       launchActiveGame();
     }
 
     function launchDeadReckoningLatest() {
       switchGame('dead-reckoning');
-      selectVersion('./dead-reckoning/', 'Dead Reckoning: Strait Pilot (v1.1)');
+      selectVersion('./dead-reckoning/', 'v1.1.0 — Mobile Safe-Area, Touch Polish & Vector Radar');
       launchActiveGame();
     }
 
     function launchArchive1989Latest() {
       switchGame('archive-1989');
-      selectVersion('./archive-1989/', 'Archive 1989 (v1.1)');
+      selectVersion('./archive-1989/', 'v1.1.0 — Mobile Touch UX, Toast Citations & SVG Atlas');
       launchActiveGame();
     }
 
     function launchSpearheadLatest() {
       switchGame('spearhead');
-      selectVersion('./frontline-spearhead/', 'Frontline 1944: Spearhead (3D FPS)');
+      selectVersion('./frontline-spearhead/', 'v3.1.2 — P2P Host Close, Ground Cam & Snap Backpressure');
       launchActiveGame();
     }
 
     function launchOrbitalFoundryLatest() {
       switchGame('orbital-foundry');
-      selectVersion('./orbital-foundry/', 'Orbital Foundry (v1.1)');
+      selectVersion('./orbital-foundry/', 'v1.1.0 — Mobile Viewport, Touch Controls & 6-DOF Docking');
       launchActiveGame();
     }
 
@@ -10774,7 +10848,7 @@ color: var(--text-muted);
         studio_road_p1_t: 'Phase 1: Core Foundation & Sandbox Runtime',
         studio_road_p1_d: 'Single-page client architecture, isolated iframe sandboxing, procedural Web Audio SFX engine, localStorage persistence, and Commander Dossier passport.',
         studio_road_p2_t: 'Phase 2: "The Great Finish" & 15 Game Engines',
-        studio_road_p2_d: 'Creation and master cut optimization of 15 complete games: Knice Bank 10.2, Frontline 1944 v4.1, Fracture of Empires, Hegemony v3, AETHERION, Ideal World 2026, Mega Evolution 3.0, Flight Sim 2.1, Ironbound RTS 2.1, DIAG-OS v1.0, OmniChess: Grand Wargame v1.0, Dead Reckoning: Strait Pilot v1.1, Archive 1989 v1.1, Orbital Foundry v1.1, and Frontline 1944: Spearhead v2.0.',
+        studio_road_p2_d: 'Creation and master cut optimization of 15 complete games: Knice Bank v11.0.0, Frontline 1944 v4.2.0, Frontline 1944: Spearhead v3.1.2, Fracture of Empires v1.1.0, Hegemony v1.3.0, AETHERION v2.0.0, Ideal World 2026 v2.0.0, Mega Evolution v3.0.0, Flight Sim v2.1.0, Ironbound RTS v2.1.0, DIAG-OS v1.0.0, OmniChess v1.0.0, Dead Reckoning v1.1.0, Archive 1989 v1.1.0, and Orbital Foundry v1.1.0.',
         studio_road_p3_t: 'Phase 3: Touch Ergonomics & Power Efficiency',
         studio_road_p3_d: 'Ultra-responsive mobile layout, bottom-sheet version selectors, battery saver eco mode, dynamic neon glow accent lock, and surveillance snapshot gallery.',
         studio_road_p4_t: 'Phase 4: Knicepedia Deep-Linking & WASM Kernel',
@@ -10997,7 +11071,7 @@ color: var(--text-muted);
         studio_road_p1_t: 'Этап 1: Базовая архитектура и среда исполнения',
         studio_road_p1_d: 'Архитектура одностраничного клиента, изолированные iframe-песочницы, процедурные звуки Web Audio, локальные сохранения и Досье Командующего.',
         studio_road_p2_t: 'Этап 2: Релиз "The Great Finish" и 15 движков',
-        studio_road_p2_d: 'Создание и финализация 15 полноценных игр: Knice Bank 10.2, Frontline 1944 v4.1, Fracture of Empires, Hegemony v3, AETHERION, Ideal World 2026, Mega Evolution 3.0, Flight Sim 2.1, Ironbound RTS 2.1, DIAG-OS v1.0, OmniChess: Grand Wargame v1.0, Dead Reckoning: Strait Pilot v1.1, Archive 1989 v1.1 Orbital Foundry v1.1 и Frontline 1944: Spearhead v2.0.',
+        studio_road_p2_d: 'Создание и финализация 15 полноценных игр: Knice Bank v11.0.0, Frontline 1944 v4.2.0, Frontline 1944: Spearhead v3.1.2, Fracture of Empires v1.1.0, Hegemony v1.3.0, AETHERION v2.0.0, Ideal World 2026 v2.0.0, Mega Evolution v3.0.0, Flight Sim v2.1.0, Ironbound RTS v2.1.0, DIAG-OS v1.0.0, OmniChess v1.0.0, Dead Reckoning v1.1.0, Archive 1989 v1.1.0 и Orbital Foundry v1.1.0.',
         studio_road_p3_t: 'Этап 3: Мобильная эргономика и энергосбережение',
         studio_road_p3_d: 'Адаптивный мобильный макет, шторка выбора версий, режим энергосбережения Eco Mode, фиксация неонового свечения и галерея скриншотов.',
         studio_road_p4_t: 'Этап 4: Интеграция Knicepedia и ядро WebAssembly',
