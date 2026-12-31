@@ -182,7 +182,7 @@
     /* ---- MODALS ---- */
     .modal-overlay {
       display: none; position: fixed; inset: 0; z-index: 300;
-      background: rgba(5, 8, 6, 0.85); backdrop-filter: blur(8px);
+      background: rgba(5, 8, 6, 0.90);
       justify-content: center; align-items: center; padding: 16px;
     }
     .modal-card {
@@ -444,7 +444,7 @@
     /* Pause / Pointer lock resume / Death / End screens */
     .state-screen {
       display: none; position: fixed; inset: 0; z-index: 160;
-      background: rgba(6, 10, 8, 0.80); backdrop-filter: blur(6px);
+      background: rgba(6, 10, 8, 0.86);
       flex-direction: column; justify-content: center; align-items: center;
       text-align: center; padding: 20px; gap: 12px;
     }
@@ -454,6 +454,16 @@
       padding: 12px 20px; font-size: 13px; color: #d1e0d3; line-height: 1.6; max-width: 480px;
     }
     #death-screen { background: rgba(70, 10, 10, 0.56); }
+    #death-screen.spectating {
+      background: transparent; justify-content: space-between;
+      padding: 64px 20px 24px; pointer-events: none;
+    }
+    #death-screen.spectating h1 { font-size: clamp(18px, 2.8vw, 26px); letter-spacing: 2px; text-shadow: 0 2px 10px rgba(0,0,0,0.95); }
+    #death-screen.spectating .state-summary { background: rgba(8,12,9,0.78); padding: 7px 14px; font-size: 12px; }
+    #death-screen.spectating .menu-actions { pointer-events: auto; }
+    body.hardcore-spectating #crosshair, body.hardcore-spectating #build-strip,
+    body.hardcore-spectating #vitals-card, body.hardcore-spectating #hitmarker { display: none !important; }
+    .opt-btn.active-red { background: rgba(239,68,68,0.28); border-color: #ef4444; color: #fecaca; }
     .squad-switch-list { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 580px; }
     .switch-btn {
       background: rgba(16, 28, 19, 0.94); border: 1.5px solid var(--green); color: #fff;
@@ -666,7 +676,7 @@
     /* Portrait-mode mobile rotate prompt */
     #rotate-overlay {
       display: none; position: fixed; inset: 0; z-index: 300;
-      background: rgba(8,12,9,0.94); backdrop-filter: blur(8px);
+      background: rgba(8,12,9,0.95);
       align-items: center; justify-content: center; flex-direction: column;
       text-align: center; padding: 24px; gap: 14px; color: #f8fafc;
     }
@@ -791,6 +801,7 @@
         <button type="button" class="opt-btn active" data-tk="320" id="btn-tk-320">320</button>
         <button type="button" class="opt-btn" data-tk="500" id="btn-tk-500">500</button>
       </span>
+      <button type="button" class="opt-btn" id="btn-hardcore" style="margin-left:8px">HARDCORE: OFF</button>
     </div>
 
     <div class="option-row">
@@ -941,6 +952,10 @@
     <div class="setting-row">
       <label id="lbl-set-killcam">Killcam Slow-Mo Pan</label>
       <button type="button" class="opt-btn active-green" id="btn-set-killcam" style="min-width:74px">ON</button>
+    </div>
+    <div class="setting-row">
+      <label id="lbl-set-persist">Keep Corpses, Fragments, Casings &amp; Marks</label>
+      <button type="button" class="opt-btn" id="btn-set-persist" style="min-width:74px">OFF</button>
     </div>
     <div class="setting-row" style="justify-content:space-between;border-color:#5a2626">
       <label id="lbl-set-reset" style="color:#fca5a5">Reset Saved Progress</label>
@@ -1217,6 +1232,11 @@
   <div class="menu-actions">
     <button type="button" class="btn-primary" id="btn-respawn-now">RESPAWN SQUAD (4s)</button>
   </div>
+  <div class="menu-actions" id="spec-controls" style="display:none">
+    <button type="button" class="btn-secondary" id="btn-spec-prev">← PREV ALLY</button>
+    <button type="button" class="btn-primary" id="btn-spec-next">NEXT ALLY →</button>
+    <button type="button" class="btn-secondary" id="btn-death-menu">MAIN MENU</button>
+  </div>
 </div>
 
 <!-- Match End Screen -->
@@ -1365,6 +1385,10 @@ const I18N = {
     sizeLabel: 'SIZE:', tkLabel: 'TICKETS:',
     armTabs: { upgrades: 'UPGRADES', weapons: 'WEAPONS', camos: 'CAMOS', medals: 'MEDALS' },
     setDmgNums: 'Floating Damage Numbers', setKillcam: 'Killcam Slow-Mo Pan',
+    setPersist: 'Keep Corpses, Fragments, Casings & Marks',
+    hardcoreOff: 'HARDCORE: OFF', hardcoreOn: 'HARDCORE: ON',
+    hcTitle: 'ELIMINATED — HARDCORE', hcSpecSub: 'Spectating: {n} ({c}) • {hp}% HP • Blue alive: {a}',
+    hcAllDown: 'No surviving allies remain...', hcPrev: '← PREV ALLY', hcNext: 'NEXT ALLY →', hcNoRespawn: 'NO RESPAWN',
     p2pVersus: '1v1 VERSUS', p2pCoop: 'CO-OP (2P vs AI)',
     slot3: '3: AT', medLbl: 'Med', smkLbl: 'Smoke', molLbl: 'Molotov', melLbl: 'Bash', spotLbl: 'Ping',
     reviveHold: 'Press [H] Revive {n}!', revivedMsg: 'Squadmate revived! (+60 XP)', bandagedMsg: 'Bandaged (+42 HP)',
@@ -1516,6 +1540,10 @@ const I18N = {
     sizeLabel: 'РАЗМЕР:', tkLabel: 'ТИКЕТЫ:',
     armTabs: { upgrades: 'УЛУЧШЕНИЯ', weapons: 'ОРУЖИЕ', camos: 'КАМУФЛЯЖ', medals: 'МЕДАЛИ' },
     setDmgNums: 'Цифры урона', setKillcam: 'Киллкам (слоу-мо)',
+    setPersist: 'Оставлять тела, осколки, гильзы и следы',
+    hardcoreOff: 'ХАРДКОР: ВЫКЛ', hardcoreOn: 'ХАРДКОР: ВКЛ',
+    hcTitle: 'ВЫБЫЛИ — ХАРДКОР', hcSpecSub: 'Наблюдение: {n} ({c}) • {hp}% HP • В строю: {a}',
+    hcAllDown: 'Выживших союзников не осталось...', hcPrev: '← ПРЕД. БОЕЦ', hcNext: 'СЛЕД. БОЕЦ →', hcNoRespawn: 'БЕЗ ВОЗРОЖДЕНИЯ',
     p2pVersus: '1v1 БОЙ', p2pCoop: 'КООП (2И vs ИИ)',
     slot3: '3: ПТ', medLbl: 'Бинт', smkLbl: 'Дым', molLbl: 'Молотов', melLbl: 'Удар', spotLbl: 'Метка',
     reviveHold: 'Нажми [H] Поднять {n}!', revivedMsg: 'Боец спасён! (+60 XP)', bandagedMsg: 'Перевязка (+42 HP)',
@@ -1802,6 +1830,9 @@ const ModeSys = {
   mode: 'conquest', // 'conquest' | 'breakthrough' | 'wave'
   matchSize: 20, // 12 | 20 | 32 (auto-set to 12 for touch devices on Boot)
   startTickets: 320, // 180 | 320 | 500
+  hardcore: false,
+  spectateIdx: 0,
+  spectateTarget: null,
   waveNum: 1,
   waveTimer: 0,
   waveKillsLeft: 0,
@@ -1811,6 +1842,8 @@ const ModeSys = {
     this.waveTimer = 4.0;
     this.waveKillsLeft = 10;
     this.btSectorIdx = 1;
+    this.spectateIdx = 0;
+    this.spectateTarget = null;
   },
   applyInitialBases() {
     if (this.mode === 'breakthrough') {
@@ -1824,7 +1857,7 @@ const ModeSys = {
 
 const Settings = {
   key: 'frontline_spearhead_settings',
-  data: { sens: 1.0, vol: 0.85, fov: 75, gfx: 'med', ff: false, ammoEnd: false, dmgNums: true, killcam: true },
+  data: { sens: 1.0, vol: 0.85, fov: 75, gfx: 'med', ff: false, ammoEnd: false, dmgNums: true, killcam: true, persistDebris: false },
   load() {
     try {
       const raw = localStorage.getItem(this.key);
@@ -1837,10 +1870,11 @@ const Settings = {
     } catch (_) {}
     this.syncUI();
   },
-  save() {
+  save(rebuildGfx = false) {
     try { localStorage.setItem(this.key, JSON.stringify(this.data)); } catch (_) {}
     this.syncUI();
-    applyGraphicsQuality();
+    if (rebuildGfx) applyGraphicsQuality();
+    if (!this.data.persistDebris && typeof trimDebrisToCaps === 'function') trimDebrisToCaps();
     if (AudioFX.masterGain && AudioFX.ctx) {
       AudioFX.masterGain.gain.setValueAtTime(AudioFX.muted ? 0 : this.data.vol, AudioFX.ctx.currentTime);
     }
@@ -1864,6 +1898,8 @@ const Settings = {
     if (dnBtn) { dnBtn.textContent = this.data.dmgNums ? tr.optOn : tr.optOff; dnBtn.classList.toggle('active-green', !!this.data.dmgNums); }
     const kcBtn = document.getElementById('btn-set-killcam');
     if (kcBtn) { kcBtn.textContent = this.data.killcam ? tr.optOn : tr.optOff; kcBtn.classList.toggle('active-green', !!this.data.killcam); }
+    const pdBtn = document.getElementById('btn-set-persist');
+    if (pdBtn) { pdBtn.textContent = this.data.persistDebris ? tr.optOn : tr.optOff; pdBtn.classList.toggle('active-green', !!this.data.persistDebris); }
   }
 };
 const GFX_CAPS = {
@@ -2923,6 +2959,7 @@ let binoMarker = null;
 let tanks = [];
 let turrets = [];
 let flyingTurrets = [];
+let persistedDebris = [];
 let projectiles = [];    // physical grenades, cannon shells, mortar shells
 let bullets = [];        // fast swept ballistic bullets (damage triggers strictly on contact!)
 let tracers = [];
@@ -4466,9 +4503,26 @@ function damageSandbag(sb, dmg) {
   }
 }
 
+function trimDebrisToCaps() {
+  const gCap = GFX_CAPS[Settings.data.gfx] || GFX_CAPS.med;
+  while (persistedDebris.length > 0) { safeRemove(worldGroup, persistedDebris.shift()); }
+  while (casings.length > gCap.casings) { safeRemove(worldGroup, casings[0].mesh); casings.shift(); }
+  while (craters.length > gCap.craters) { safeRemove(worldGroup, craters[0].mesh); craters.shift(); }
+  while (bulletDecals.length > gCap.decals) {
+    const old = bulletDecals.shift();
+    if (old && old.parent) old.parent.remove(old);
+  }
+  while (flyingTurrets.length > 8) { safeRemove(worldGroup, flyingTurrets[0].mesh); flyingTurrets.shift(); }
+  for (let i = soldiers.length - 1; i >= 0; i--) {
+    if (!soldiers[i].alive && !soldiers[i].downed && soldiers[i].deathT > 5.5) {
+      safeRemove(worldGroup, soldiers[i].group); soldiers.splice(i, 1);
+    }
+  }
+}
+
 function spawnShellCasing(pos, rightVec, isHeavy = false) {
-  const cap = (GFX_CAPS[Settings.data.gfx] || GFX_CAPS.med).casings;
-  if (casings.length >= cap) { safeRemove(worldGroup, casings[0].mesh); casings.shift(); }
+  const cap = Settings.data.persistDebris ? 320 : (GFX_CAPS[Settings.data.gfx] || GFX_CAPS.med).casings;
+  while (casings.length >= cap) { safeRemove(worldGroup, casings[0].mesh); casings.shift(); }
   const m = new THREE.Mesh(GEO.cyl, MAT.brass);
   m.scale.set(isHeavy ? 0.035 : 0.022, isHeavy ? 0.12 : 0.065, isHeavy ? 0.035 : 0.022);
   m.position.copy(pos);
@@ -4568,9 +4622,10 @@ function spawnCraterDecal(x, z, r, permanent = false) {
   d.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n);
   worldGroup.add(d);
   const gCap = GFX_CAPS[Settings.data.gfx] || GFX_CAPS.med;
+  const craterCap = Settings.data.persistDebris ? 220 : gCap.craters;
   if (!permanent) {
     craters.push({ x, z, r, mesh: d });
-    while (craters.length > gCap.craters) { safeRemove(worldGroup, craters[0].mesh); craters.shift(); }
+    while (craters.length > craterCap) { safeRemove(worldGroup, craters[0].mesh); craters.shift(); }
   }
 }
 
@@ -4592,7 +4647,8 @@ function spawnSupplyCrate(x, z, permanent = false) {
 
 function spawnBulletDecal(x, y, z, nx, ny, nz, kind = 'wall', attachObj = null) {
   const gCap = GFX_CAPS[Settings.data.gfx] || GFX_CAPS.med;
-  while (bulletDecals.length >= gCap.decals) {
+  const decalCap = Settings.data.persistDebris ? 450 : gCap.decals;
+  while (bulletDecals.length >= decalCap) {
     const old = bulletDecals.shift();
     if (old && old.parent) old.parent.remove(old);
   }
@@ -5090,11 +5146,15 @@ function spawnSoldier(x, z, team, classType, isSquad = false, name = null) {
   parts.group.position.set(x, y, z);
   worldGroup.add(parts.group);
   const tr = T();
+  const resMult = classType === 'sniper' ? 5 : (classType === 'gunner' ? 3 : 4);
   const s = {
     x, y, z, yaw: team === 1 ? Math.PI / 2 : -Math.PI / 2,
     team, classType, isSquad, isCmd: false,
     name: name || getRosterNames(team)[Math.floor(Math.random() * getRosterNames(team).length)],
     hp: cfg.hp, maxHp: cfg.hp, ammo: cfg.mag, maxAmmo: cfg.mag,
+    reserve: cfg.mag * resMult, maxReserve: cfg.mag * resMult,
+    grenades: cfg.grenades || 1, maxGrenades: cfg.grenades || 1,
+    bandages: cfg.bandages || 2, maxBandages: cfg.bandages || 2,
     speed: cfg.speed * 0.72,
     fireCd: 0.2 + Math.random() * 0.5,
     reloadT: 0, suppressT: 0, staggerT: 0, grenadeCd: 6 + Math.random() * 8,
@@ -6268,9 +6328,21 @@ function updateSoldiers(dt) {
       s.deathT += dt;
       s.group.rotation.x = lerp(s.group.rotation.x, -Math.PI / 2, Math.min(1, dt * 8));
       s.group.position.y = lerp(s.group.position.y, s.y + 0.14, Math.min(1, dt * 6));
-      if (s.deathT > 5.5) {
+      if (!Settings.data.persistDebris && s.deathT > 5.5) {
         safeRemove(worldGroup, s.group);
         soldiers.splice(i, 1);
+      } else if (Settings.data.persistDebris) {
+        let deadCnt = 0; let oldestIdx = -1; let oldestT = -1;
+        for (let k = 0; k < soldiers.length; k++) {
+          if (!soldiers[k].alive && !soldiers[k].downed) {
+            deadCnt++;
+            if (soldiers[k].deathT > oldestT) { oldestT = soldiers[k].deathT; oldestIdx = k; }
+          }
+        }
+        if (deadCnt > 80 && oldestIdx === i) {
+          safeRemove(worldGroup, s.group);
+          soldiers.splice(i, 1);
+        }
       }
       continue;
     }
@@ -6280,7 +6352,17 @@ function updateSoldiers(dt) {
     if (s.suppressT > 0) s.suppressT -= dt;
     if (s.staggerT > 0) s.staggerT -= dt;
     if (s.grenadeCd > 0) s.grenadeCd -= dt;
-    if (s.reloadT > 0) { s.reloadT -= dt; if (s.reloadT <= 0) s.ammo = s.maxAmmo; }
+    if (s.reloadT > 0) {
+      s.reloadT -= dt;
+      if (s.reloadT <= 0) {
+        if (Settings.data.ammoEnd) {
+          const take = Math.min(s.maxAmmo - s.ammo, s.reserve);
+          s.ammo += take; s.reserve -= take;
+        } else {
+          s.ammo = s.maxAmmo;
+        }
+      }
+    }
     if (s.fireCd > 0) s.fireCd -= dt;
     s.aiTimer -= dt;
 
@@ -6412,12 +6494,13 @@ function updateSoldiers(dt) {
     }
 
     // Occasional tactical AI grenade at entrenched enemies / clusters (heavily capped!)
-    if (target && s.grenadeCd <= 0 && aiGrenadeGlobalCd <= 0 && s.classType === 'assault') {
+    if (target && s.grenadeCd <= 0 && aiGrenadeGlobalCd <= 0 && s.classType === 'assault' && s.grenades > 0) {
       const tDistG = Math.hypot(target.x - s.x, target.z - s.z);
       if (tDistG > 11 && tDistG < 27) {
         const nearCluster = soldiers.filter(e => e.alive && e.team !== s.team && Math.hypot(e.x - target.x, e.z - target.z) < 7.5).length;
         const entrenched = getTerrainInfo(target.x, target.z).trenchFactor > 0.4 || targetIsPlayer && playerEntrenched;
         if (nearCluster >= 2 || entrenched) {
+          s.grenades--;
           s.grenadeCd = 22 + Math.random() * 12;
           aiGrenadeGlobalCd = 8.5;
           const dxG = target.x - s.x, dzG = target.z - s.z, dG = Math.hypot(dxG, dzG) || 1;
@@ -6434,7 +6517,7 @@ function updateSoldiers(dt) {
       const blocked = segmentBlockedByTerrainOrCover(s.x, s.y + 1.35, s.z, target.x, target.y + 1.2, target.z, false);
       if (!blocked && s.fireCd <= 0 && s.reloadT <= 0 && Math.abs(normAngle(wantYaw - s.yaw)) < 0.35) {
         if (s.ammo <= 0) {
-          s.reloadT = CLASS_CFG[s.classType].reload * 1.1;
+          if (!Settings.data.ammoEnd || s.reserve > 0) s.reloadT = CLASS_CFG[s.classType].reload * 1.1;
         } else {
           const cfg = CLASS_CFG[s.classType];
           const acc = (s.team === 2 ? diff.aiAcc : diff.aiAcc * 0.92) * (s.suppressT > 0 ? 1.8 : 1.0);
@@ -6649,9 +6732,12 @@ function updateTanksAndTurrets(dt) {
   }
 
   // Detached flying turrets after tank cook-off
+  if (Settings.data.persistDebris) {
+    while (flyingTurrets.length > 24) { safeRemove(worldGroup, flyingTurrets[0].mesh); flyingTurrets.shift(); }
+  }
   for (let i = flyingTurrets.length - 1; i >= 0; i--) {
     const ft = flyingTurrets[i];
-    ft.life -= dt;
+    if (!Settings.data.persistDebris || !ft.settled) ft.life -= dt;
     if (!ft.settled) {
       ft.vy -= 22 * dt;
       ft.mesh.position.x += ft.vx * dt;
@@ -6666,7 +6752,7 @@ function updateTanksAndTurrets(dt) {
         else ft.settled = true;
       }
     }
-    if (ft.life <= 0) { safeRemove(worldGroup, ft.mesh); flyingTurrets.splice(i, 1); }
+    if (!Settings.data.persistDebris && ft.life <= 0) { safeRemove(worldGroup, ft.mesh); flyingTurrets.splice(i, 1); }
   }
 }
 
@@ -6765,7 +6851,15 @@ function updateProjectilesAndFX(dt) {
       pt.mesh.position.x += pt.vx * dt; pt.mesh.position.y += pt.vy * dt; pt.mesh.position.z += pt.vz * dt;
       pt.mesh.rotation.x += dt * 7; pt.mesh.rotation.z += dt * 5;
       const gy = getTerrainHeight(pt.mesh.position.x, pt.mesh.position.z);
-      if (pt.mesh.position.y < gy) { pt.mesh.position.y = gy; pt.vy *= -0.3; pt.vx *= 0.5; pt.vz *= 0.5; }
+      if (pt.mesh.position.y < gy) {
+        pt.mesh.position.y = gy; pt.vy *= -0.3; pt.vx *= 0.5; pt.vz *= 0.5;
+        if (Settings.data.persistDebris && Math.abs(pt.vy) < 1.2 && Math.hypot(pt.vx, pt.vz) < 0.8) {
+          persistedDebris.push(pt.mesh);
+          while (persistedDebris.length > 180) { safeRemove(worldGroup, persistedDebris.shift()); }
+          particles.splice(i, 1);
+          continue;
+        }
+      }
     } else if (pt.kind === 'ring') {
       const sc = pt.scale + pt.grow * u;
       pt.mesh.scale.set(sc, sc, sc);
@@ -6777,6 +6871,13 @@ function updateProjectilesAndFX(dt) {
       if (pt.kind === 'smoke') pt.mesh.rotation.y += dt * 0.6;
     }
     if (pt.life <= 0) {
+      if (pt.kind === 'debris' && Settings.data.persistDebris) {
+        pt.mesh.position.y = getTerrainHeight(pt.mesh.position.x, pt.mesh.position.z);
+        persistedDebris.push(pt.mesh);
+        while (persistedDebris.length > 180) { safeRemove(worldGroup, persistedDebris.shift()); }
+        particles.splice(i, 1);
+        continue;
+      }
       if (pt.kind === 'ring' && pt.mesh.material) pt.mesh.material.dispose();
       safeRemove(worldGroup, pt.mesh); particles.splice(i, 1);
     }
@@ -6859,12 +6960,39 @@ function updateProjectilesAndFX(dt) {
         c.active = false; c.mesh.visible = false; c.respawnT = 20;
       }
     }
+    // AI soldiers (both sides) have the same supply crate privileges & skip crates when full!
+    if (c.active) {
+      for (let j = 0; j < soldiers.length; j++) {
+        const s = soldiers[j];
+        if (!s.alive || s.downed || s.aboard || s.isCmd) continue;
+        if (Math.hypot(s.x - c.x, s.z - c.z) >= 2.2) continue;
+        const sNeedAmmoRes = Settings.data.ammoEnd && s.reserve < s.maxReserve;
+        const sNeedCrate = (
+          s.hp < s.maxHp ||
+          s.ammo < s.maxAmmo ||
+          sNeedAmmoRes ||
+          s.grenades < s.maxGrenades ||
+          s.bandages < s.maxBandages
+        );
+        if (!sNeedCrate) continue;
+        s.hp = Math.min(s.maxHp, s.hp + 45);
+        s.ammo = s.maxAmmo;
+        s.reserve = s.maxReserve;
+        s.reloadT = 0;
+        s.grenades = Math.min(s.maxGrenades, s.grenades + 1);
+        s.bandages = Math.min(s.maxBandages, s.bandages + 2);
+        spawnParticle(c.x, c.y + 0.7, c.z, (Math.random() - 0.5) * 2, 2.2, (Math.random() - 0.5) * 2, 0.14, 0.45, MAT.squadStripe, 'spark');
+        if (Math.hypot(c.x - playerPos.x, c.z - playerPos.z) < 26) AudioFX.play('hit');
+        c.active = false; c.mesh.visible = false; c.respawnT = 20;
+        break;
+      }
+    }
   }
 
   // Brass shell casings physics
   for (let i = casings.length - 1; i >= 0; i--) {
     const cs = casings[i];
-    cs.life -= dt;
+    if (!Settings.data.persistDebris || !cs.settled) cs.life -= dt;
     if (!cs.settled) {
       cs.vy -= 18 * dt;
       cs.mesh.position.x += cs.vx * dt;
@@ -6880,7 +7008,7 @@ function updateProjectilesAndFX(dt) {
         } else { cs.settled = true; cs.mesh.rotation.set(0, cs.mesh.rotation.y, Math.PI / 2); }
       }
     }
-    if (cs.life <= 0) { safeRemove(worldGroup, cs.mesh); casings.splice(i, 1); }
+    if (!Settings.data.persistDebris && cs.life <= 0) { safeRemove(worldGroup, cs.mesh); casings.splice(i, 1); }
   }
 
   // 3D Artillery warning markers (red flare + pulsing ring)
@@ -7124,7 +7252,7 @@ function updateConquest(dt) {
     } else {
       wpEl.style.display = 'none';
       if (waveActive) {
-        if (liveBlue < teamCap && blueB > 0 && tickets.blue > 0) {
+        if (liveBlue < teamCap && blueB > 0 && tickets.blue > 0 && !(ModeSys.hardcore && gameState === 'dead')) {
           const own = bases.filter(b => b.owner === 1);
           const sb = own[Math.floor(Math.random() * own.length)];
           spawnSoldier(sb.x + (Math.random() - 0.5) * 10, sb.z + (Math.random() - 0.5) * 10, 1, classes[Math.floor(Math.random() * 6)], false);
@@ -7171,7 +7299,7 @@ function updateConquest(dt) {
     if (endDelayT <= 0 && gameState !== 'gameover') {
       if (blueB === 5 || (tickets.red <= 0 && liveRed === 0)) {
         beginMatchEnd(true);
-      } else if (redB === 5 || (tickets.blue <= 0 && gameState === 'dead' && !squad.some(s => s.alive))) {
+      } else if (redB === 5 || (tickets.blue <= 0 && gameState === 'dead' && !squad.some(s => s.alive) && !ModeSys.hardcore) || (ModeSys.hardcore && gameState === 'dead' && liveBlue === 0)) {
         beginMatchEnd(false);
       }
     }
@@ -7502,6 +7630,11 @@ window.addEventListener('keydown', e => {
   }
 
   if (gameState === 'dead') {
+    if (ModeSys.hardcore) {
+      if (code === 'ArrowLeft' || k === 'a' || k === 'ф') cycleSpectate(-1);
+      else if (code === 'ArrowRight' || k === 'd' || k === 'в' || code === 'Space') { e.preventDefault(); cycleSpectate(1); }
+      return;
+    }
     if (code === 'Space' || k === 'f' || k === 'а') {
       const alive = squad.find(s => s.alive);
       if (alive) switchToSquadmate(alive);
@@ -8098,7 +8231,7 @@ function clearWorld() {
   while (worldGroup.children.length > 0) worldGroup.remove(worldGroup.children[0]);
   bases = []; trees = []; structures = []; bulletBoxes = []; sandbags = []; wires = []; mines = [];
   craters = []; bulletDecals = []; smokeZones = []; supplies = []; soldiers = []; squad = [];
-  tanks = []; turrets = []; flyingTurrets = []; projectiles = []; bullets = []; tracers = [];
+  tanks = []; turrets = []; flyingTurrets = []; persistedDebris = []; projectiles = []; bullets = []; tracers = [];
   particles = []; killfeed = []; dmgIndicators = [];
   casings = []; planes = []; artyMarkers = []; recentExplosions = [];
   dugTrenches = []; destroyedTrenches = []; liveCraters = []; airstrikes = []; paradrops = [];
@@ -8213,6 +8346,8 @@ function startMatch() {
   document.getElementById('menu-overlay').style.display = 'none';
   document.getElementById('pause-screen').style.display = 'none';
   document.getElementById('death-screen').style.display = 'none';
+  document.getElementById('death-screen').classList.remove('spectating');
+  document.body.classList.remove('hardcore-spectating');
   document.getElementById('gameover-screen').style.display = 'none';
   document.getElementById('hud-root').style.display = 'block';
   document.body.classList.add('in-match');
@@ -8251,7 +8386,9 @@ function returnToMenu() {
   if (document.pointerLockElement === canvas && document.exitPointerLock) document.exitPointerLock();
   resetInput();
   gameState = 'menu';
-  document.body.classList.remove('in-match', 'in-vehicle');
+  document.body.classList.remove('in-match', 'in-vehicle', 'hardcore-spectating');
+  ModeSys.spectateTarget = null; ModeSys.spectateIdx = 0;
+  document.getElementById('death-screen').classList.remove('spectating');
   document.getElementById('hud-root').style.display = 'none';
   document.getElementById('wave-pill').style.display = 'none';
   document.getElementById('p2p-qcmd-bar').classList.remove('visible');
@@ -8266,6 +8403,22 @@ function returnToMenu() {
   Profile.syncUI();
 }
 
+function getLivingBlueAllies() {
+  const sq = squad.filter(s => s.alive && s.team === 1);
+  const rest = soldiers.filter(s => s.alive && s.team === 1 && !s.isSquad);
+  return sq.concat(rest);
+}
+
+function cycleSpectate(dir = 1) {
+  const allies = getLivingBlueAllies();
+  if (allies.length === 0) { ModeSys.spectateTarget = null; return null; }
+  const curIdx = allies.indexOf(ModeSys.spectateTarget);
+  if (curIdx >= 0) ModeSys.spectateIdx = (curIdx + dir + allies.length) % allies.length;
+  else ModeSys.spectateIdx = ((ModeSys.spectateIdx % allies.length) + allies.length) % allies.length;
+  ModeSys.spectateTarget = allies[ModeSys.spectateIdx];
+  return ModeSys.spectateTarget;
+}
+
 function onPlayerDeath() {
   matchStats.deaths++;
   tickets.blue = Math.max(0, tickets.blue - 1);
@@ -8275,10 +8428,46 @@ function onPlayerDeath() {
   gameState = 'dead';
   respawnCountdown = 4.0;
 
+  const ds = document.getElementById('death-screen');
   const list = document.getElementById('squad-switch-list');
-  const living = squad.filter(s => s.alive);
+  const spawnMapEl = document.getElementById('spawn-map');
+  const respBtn = document.getElementById('btn-respawn-now');
+  const specCtrls = document.getElementById('spec-controls');
   const tr = T();
 
+  if (ModeSys.hardcore) {
+    ds.classList.add('spectating');
+    document.body.classList.add('hardcore-spectating');
+    document.getElementById('txt-death-title').textContent = tr.hcTitle;
+    spawnMapEl.style.display = 'none';
+    list.style.display = 'none';
+    respBtn.style.display = 'none';
+    specCtrls.style.display = 'flex';
+    const allies = getLivingBlueAllies();
+    ModeSys.spectateIdx = 0;
+    ModeSys.spectateTarget = allies[0] || null;
+    if (ModeSys.spectateTarget) {
+      const s = ModeSys.spectateTarget;
+      document.getElementById('death-subtitle').textContent = tr.hcSpecSub
+        .replace('{n}', s.name).replace('{c}', tr.classes[s.classType].name)
+        .replace('{hp}', Math.round((s.hp / s.maxHp) * 100)).replace('{a}', allies.length);
+    } else {
+      document.getElementById('death-subtitle').textContent = tr.hcAllDown;
+      if (endDelayT <= 0) beginMatchEnd(false);
+    }
+    ds.style.display = 'flex';
+    return;
+  }
+
+  ds.classList.remove('spectating');
+  document.body.classList.remove('hardcore-spectating');
+  document.getElementById('txt-death-title').textContent = tr.deathTitle;
+  spawnMapEl.style.display = 'block';
+  list.style.display = 'flex';
+  respBtn.style.display = 'inline-block';
+  specCtrls.style.display = 'none';
+
+  const living = squad.filter(s => s.alive);
   document.getElementById('death-subtitle').textContent = living.length > 0 ? tr.deathSwitchSub : tr.deathWaitSub;
   list.innerHTML = '';
   living.forEach(s => {
@@ -8291,11 +8480,11 @@ function onPlayerDeath() {
   });
 
   SpotSys.drawSpawnMap();
-  document.getElementById('death-screen').style.display = 'flex';
+  ds.style.display = 'flex';
 }
 
 function switchToSquadmate(s) {
-  if (!s || !s.alive) return;
+  if (ModeSys.hardcore || !s || !s.alive) return;
   const cfg = CLASS_CFG[s.classType];
   playerClass = s.classType;
   playerName = s.name;
@@ -8329,6 +8518,7 @@ function switchToSquadmate(s) {
 }
 
 function respawnFreshSquad() {
+  if (ModeSys.hardcore) return;
   if (tickets.blue <= 0) { beginMatchEnd(false); return; }
   const own = bases.filter(b => b.owner === 1);
   if (own.length === 0) { beginMatchEnd(false); return; }
@@ -8382,6 +8572,8 @@ function finalizeMatchEnd() {
     `<div class="reward-row"><span style="color:#4ade80">+${rw.expGain} ${tr.xp}</span><span style="color:#38bdf8">+${rw.crGain} 💰 ${tr.sbCr}</span></div>` +
     `<div style="font-size:11px;color:var(--gold);margin-top:6px;font-weight:800">${Profile.rankTitle()}</div>`;
   document.getElementById('death-screen').style.display = 'none';
+  document.getElementById('death-screen').classList.remove('spectating');
+  document.body.classList.remove('hardcore-spectating');
   document.getElementById('gameover-screen').style.display = 'flex';
   try {
     if (window.parent && window.parent !== window) {
@@ -8420,6 +8612,12 @@ function applyLanguage(l) {
   document.getElementById('tab-arm-medal').textContent = tr.armTabs.medals;
   document.getElementById('lbl-set-dmgnums').textContent = tr.setDmgNums;
   document.getElementById('lbl-set-killcam').textContent = tr.setKillcam;
+  document.getElementById('lbl-set-persist').textContent = tr.setPersist;
+  const hcBtn = document.getElementById('btn-hardcore');
+  if (hcBtn) { hcBtn.textContent = ModeSys.hardcore ? tr.hardcoreOn : tr.hardcoreOff; hcBtn.classList.toggle('active-red', ModeSys.hardcore); }
+  document.getElementById('btn-spec-prev').textContent = tr.hcPrev;
+  document.getElementById('btn-spec-next').textContent = tr.hcNext;
+  document.getElementById('btn-death-menu').textContent = tr.mainMenu;
   document.getElementById('btn-p2p-versus').textContent = tr.p2pVersus;
   document.getElementById('btn-p2p-coop').textContent = tr.p2pCoop;
   document.getElementById('slot-3').textContent = tr.slot3;
@@ -8494,7 +8692,7 @@ function applyLanguage(l) {
   document.getElementById('btn-resume').textContent = tr.resume;
   document.getElementById('btn-pause-restart').textContent = tr.restart;
   document.getElementById('btn-pause-menu').textContent = tr.mainMenu;
-  document.getElementById('txt-death-title').textContent = tr.deathTitle;
+  document.getElementById('txt-death-title').textContent = (ModeSys.hardcore && gameState === 'dead') ? tr.hcTitle : tr.deathTitle;
   document.getElementById('btn-end-restart').textContent = tr.playAgain;
   document.getElementById('btn-end-menu').textContent = tr.mainMenu;
   document.getElementById('hud-map-label').textContent = tr.maps[selectedMapIdx];
@@ -8613,8 +8811,19 @@ document.getElementById('btn-p2p-leave').addEventListener('click', () => FL_P2P.
 document.querySelectorAll('.arm-tab').forEach(btn => {
   btn.addEventListener('click', () => { MetaSys.tab = btn.dataset.armtab; renderArmory(); AudioFX.play('ui'); });
 });
-document.getElementById('btn-set-dmgnums').addEventListener('click', () => { Settings.data.dmgNums = !Settings.data.dmgNums; Settings.save(); AudioFX.play('ui'); });
-document.getElementById('btn-set-killcam').addEventListener('click', () => { Settings.data.killcam = !Settings.data.killcam; Settings.save(); AudioFX.play('ui'); });
+document.getElementById('btn-set-dmgnums').addEventListener('click', () => { Settings.data.dmgNums = !Settings.data.dmgNums; Settings.save(false); AudioFX.play('ui'); });
+document.getElementById('btn-set-killcam').addEventListener('click', () => { Settings.data.killcam = !Settings.data.killcam; Settings.save(false); AudioFX.play('ui'); });
+document.getElementById('btn-set-persist').addEventListener('click', () => { Settings.data.persistDebris = !Settings.data.persistDebris; Settings.save(false); AudioFX.play('ui'); });
+document.getElementById('btn-hardcore').addEventListener('click', () => {
+  AudioFX.init(); AudioFX.play('ui');
+  ModeSys.hardcore = !ModeSys.hardcore;
+  const hcBtn = document.getElementById('btn-hardcore');
+  hcBtn.textContent = ModeSys.hardcore ? T().hardcoreOn : T().hardcoreOff;
+  hcBtn.classList.toggle('active-red', ModeSys.hardcore);
+});
+document.getElementById('btn-spec-prev').addEventListener('click', () => { AudioFX.play('ui'); cycleSpectate(-1); });
+document.getElementById('btn-spec-next').addEventListener('click', () => { AudioFX.play('ui'); cycleSpectate(1); });
+document.getElementById('btn-death-menu').addEventListener('click', () => { AudioFX.play('ui'); returnToMenu(); });
 document.getElementById('btn-p2p-versus').addEventListener('click', () => { P2PExt.coop = false; document.getElementById('btn-p2p-versus').classList.add('active-green'); document.getElementById('btn-p2p-coop').classList.remove('active-green'); });
 document.getElementById('btn-p2p-coop').addEventListener('click', () => { P2PExt.coop = true; document.getElementById('btn-p2p-coop').classList.add('active-green'); document.getElementById('btn-p2p-versus').classList.remove('active-green'); });
 document.getElementById('qcmd-atk').addEventListener('click', () => P2PExt.sendQuickCmd(0));
@@ -8626,7 +8835,7 @@ document.getElementById('chip-mol').addEventListener('click', () => ATSys.throwM
 document.getElementById('chip-mel').addEventListener('click', () => ATSys.doMelee());
 document.getElementById('chip-spot').addEventListener('click', () => SpotSys.pingFromCrosshair());
 document.getElementById('spawn-map').addEventListener('click', e => {
-  if (gameState !== 'dead' || tickets.blue <= 0) return;
+  if (ModeSys.hardcore || gameState !== 'dead' || tickets.blue <= 0) return;
   const r = e.currentTarget.getBoundingClientRect();
   const mx = (e.clientX - r.left) * (e.currentTarget.width / r.width);
   const my = (e.clientY - r.top) * (e.currentTarget.height / r.height);
@@ -8658,15 +8867,18 @@ document.querySelectorAll('[data-faction]').forEach(btn => {
   });
 });
 
-// Settings controls
-document.getElementById('set-sens').addEventListener('input', e => { Settings.data.sens = Number(e.target.value); Settings.save(); });
-document.getElementById('set-vol').addEventListener('input', e => { Settings.data.vol = Number(e.target.value); Settings.save(); });
-document.getElementById('set-fov').addEventListener('input', e => { Settings.data.fov = Number(e.target.value); Settings.save(); });
+// Settings controls (only rebuild WebGL/Bloom targets when gfx tier actually changes!)
+document.getElementById('set-sens').addEventListener('input', e => { Settings.data.sens = Number(e.target.value); Settings.save(false); });
+document.getElementById('set-vol').addEventListener('input', e => { Settings.data.vol = Number(e.target.value); Settings.save(false); });
+document.getElementById('set-fov').addEventListener('input', e => { Settings.data.fov = Number(e.target.value); Settings.save(false); });
 ['low', 'med', 'high'].forEach(g => {
-  document.getElementById('btn-gfx-' + g).addEventListener('click', () => { Settings.data.gfx = g; Settings.save(); AudioFX.play('ui'); });
+  document.getElementById('btn-gfx-' + g).addEventListener('click', () => {
+    const changed = Settings.data.gfx !== g;
+    Settings.data.gfx = g; Settings.save(changed); AudioFX.play('ui');
+  });
 });
-document.getElementById('btn-set-ff').addEventListener('click', () => { Settings.data.ff = !Settings.data.ff; Settings.save(); AudioFX.play('ui'); });
-document.getElementById('btn-set-ammo-end').addEventListener('click', () => { Settings.data.ammoEnd = !Settings.data.ammoEnd; Settings.save(); AudioFX.play('ui'); });
+document.getElementById('btn-set-ff').addEventListener('click', () => { Settings.data.ff = !Settings.data.ff; Settings.save(false); AudioFX.play('ui'); });
+document.getElementById('btn-set-ammo-end').addEventListener('click', () => { Settings.data.ammoEnd = !Settings.data.ammoEnd; Settings.save(false); AudioFX.play('ui'); });
 document.getElementById('btn-rot-dismiss').addEventListener('click', () => { document.body.classList.add('rotate-dismissed'); AudioFX.play('ui'); });
 let resetArmed = false, resetArmT = null;
 document.getElementById('btn-reset-prog').addEventListener('click', e => {
@@ -8697,7 +8909,7 @@ document.getElementById('btn-pause-restart').addEventListener('click', startMatc
 document.getElementById('btn-pause-menu').addEventListener('click', returnToMenu);
 document.getElementById('btn-end-restart').addEventListener('click', startMatch);
 document.getElementById('btn-end-menu').addEventListener('click', returnToMenu);
-document.getElementById('btn-respawn-now').addEventListener('click', () => { if (respawnCountdown <= 0) respawnFreshSquad(); });
+document.getElementById('btn-respawn-now').addEventListener('click', () => { if (!ModeSys.hardcore && respawnCountdown <= 0) respawnFreshSquad(); });
 document.getElementById('bino-fire-arty').addEventListener('click', () => callBinocularSupport('artillery'));
 document.getElementById('bino-fire-air').addEventListener('click', () => callBinocularSupport('airstrike'));
 document.getElementById('bino-fire-para').addEventListener('click', () => callBinocularSupport('paradrop'));
@@ -8791,24 +9003,61 @@ function animate(now) {
       }
     }
   } else if (gameState === 'dead') {
-    // Slow-drift camera over fallen spot while player selects surviving squadmate
-    respawnCountdown = Math.max(0, respawnCountdown - dt);
-    const btn = document.getElementById('btn-respawn-now');
-    btn.textContent = tickets.blue <= 0 ? T().noReserves : (respawnCountdown > 0 ? T().respawnIn.replace('{s}', Math.ceil(respawnCountdown)) : T().respawnBtn);
-    btn.disabled = respawnCountdown > 0 && tickets.blue > 0;
-    document.querySelectorAll('#squad-switch-list .switch-btn').forEach(b => {
-      const sq = squad[Number(b.dataset.sqId)];
-      if (!sq || !sq.alive) { b.disabled = true; b.style.opacity = '0.35'; b.style.pointerEvents = 'none'; }
-    });
-    const kcDist = Settings.data.killcam ? 3.5 : 5;
-    camera.position.lerp(new THREE.Vector3(playerPos.x + kcDist, playerPos.y + (Settings.data.killcam ? 5.2 : 7.5), playerPos.z + kcDist), dt * 1.6);
-    camera.lookAt(playerPos.x, playerPos.y + 1, playerPos.z);
-    updateSoldiers(dt);
-    updateTanksAndTurrets(dt);
-    updateProjectilesAndFX(dt);
-    MedicSys.update(dt); ATSys.update(dt); DestructSys.update(dt); SpotSys.update(dt); AmbienceSys.update(dt);
-    updateConquest(dt);
+    const simDt = endDelayT > 0 ? dt * 0.32 : dt;
+    if (ModeSys.hardcore) {
+      // Hardcore 1-life spectator mode: follow living allied soldiers until Victory or all fall
+      const allies = getLivingBlueAllies();
+      if (!ModeSys.spectateTarget || !ModeSys.spectateTarget.alive) {
+        ModeSys.spectateTarget = allies.length > 0 ? allies[0] : null;
+        ModeSys.spectateIdx = 0;
+      }
+      const tr = T();
+      if (ModeSys.spectateTarget) {
+        const s = ModeSys.spectateTarget;
+        document.getElementById('death-subtitle').textContent = tr.hcSpecSub
+          .replace('{n}', s.name).replace('{c}', tr.classes[s.classType].name)
+          .replace('{hp}', Math.round((s.hp / s.maxHp) * 100)).replace('{a}', allies.length);
+        const fx = Math.sin(s.yaw), fz = Math.cos(s.yaw);
+        const camX = clamp(s.x - fx * 5.2, -HALF_W + 2, HALF_W - 2);
+        const camZ = clamp(s.z - fz * 5.2, -HALF_D + 2, HALF_D - 2);
+        const camY = Math.max(getTerrainHeight(camX, camZ) + 1.15, s.y + 2.75);
+        camera.position.lerp(new THREE.Vector3(camX, camY, camZ), Math.min(1, dt * 5.0));
+        camera.lookAt(s.x + fx * 6.0, s.y + 1.45, s.z + fz * 6.0);
+        currentFov = lerp(currentFov, Settings.data.fov, Math.min(1, dt * 6));
+        camera.fov = currentFov; camera.updateProjectionMatrix();
+        playerPos.set(s.x, s.y, s.z);
+      } else {
+        document.getElementById('death-subtitle').textContent = tr.hcAllDown;
+        camera.position.lerp(new THREE.Vector3(playerPos.x + 5, playerPos.y + 7.5, playerPos.z + 5), dt * 1.6);
+        camera.lookAt(playerPos.x, playerPos.y + 1, playerPos.z);
+        if (endDelayT <= 0) beginMatchEnd(false);
+      }
+      const btn = document.getElementById('btn-respawn-now');
+      btn.textContent = tr.hcNoRespawn; btn.disabled = true;
+    } else {
+      // Slow-drift camera over fallen spot while player selects surviving squadmate
+      respawnCountdown = Math.max(0, respawnCountdown - dt);
+      const btn = document.getElementById('btn-respawn-now');
+      btn.textContent = tickets.blue <= 0 ? T().noReserves : (respawnCountdown > 0 ? T().respawnIn.replace('{s}', Math.ceil(respawnCountdown)) : T().respawnBtn);
+      btn.disabled = respawnCountdown > 0 && tickets.blue > 0;
+      document.querySelectorAll('#squad-switch-list .switch-btn').forEach(b => {
+        const sq = squad[Number(b.dataset.sqId)];
+        if (!sq || !sq.alive) { b.disabled = true; b.style.opacity = '0.35'; b.style.pointerEvents = 'none'; }
+      });
+      const kcDist = Settings.data.killcam ? 3.5 : 5;
+      camera.position.lerp(new THREE.Vector3(playerPos.x + kcDist, playerPos.y + (Settings.data.killcam ? 5.2 : 7.5), playerPos.z + kcDist), dt * 1.6);
+      camera.lookAt(playerPos.x, playerPos.y + 1, playerPos.z);
+    }
+    updateSoldiers(simDt);
+    updateTanksAndTurrets(simDt);
+    updateProjectilesAndFX(simDt);
+    MedicSys.update(simDt); ATSys.update(simDt); DestructSys.update(simDt); SpotSys.update(simDt); AmbienceSys.update(simDt);
+    updateConquest(simDt);
     updateHUD(dt);
+    if (endDelayT > 0) {
+      endDelayT -= dt;
+      if (endDelayT <= 0) finalizeMatchEnd();
+    }
   }
 
   // Two-pass render: EffectComposer + selective HDR UnrealBloom on med/high, direct renderer fallback on low/CDN miss
