@@ -3051,7 +3051,7 @@ const MedicSys = {
     const m2 = new THREE.Mesh(GEO.box, MAT.redStripe); m2.scale.set(0.14, 0.45, 0.14); cross.add(m2);
     cross.position.set(s.x, s.y + 1.85, s.z);
     worldGroup.add(cross);
-    this.downed.push({ soldier: s, timer: 16.0, marker: cross });
+    this.downed.push({ soldier: s, timer: 16.0, marker: cross, rescuer: null, aiReviveT: 0 });
     if (gameState === 'playing') {
       showCallout(T().downedWarn.replace('{n}', s.name));
       AmbienceSys.radioSay('down');
@@ -3102,6 +3102,7 @@ const MedicSys = {
       d.marker.rotation.y = t;
       d.marker.position.y = d.soldier.y + 1.85 + Math.sin(t * 2) * 0.18;
       if (d.timer <= 0 || !d.soldier.alive) {
+        if (d.rescuer && d.rescuer.state === 'revive') d.rescuer.state = 'advance';
         safeRemove(worldGroup, d.marker);
         d.soldier.downed = false;
         d.soldier.alive = false;
@@ -3110,6 +3111,42 @@ const MedicSys = {
         tickets.blue = Math.max(0, tickets.blue - 1);
         addKillfeed(T().red || 'ENEMY', d.soldier.name, '#f87171');
         this.downed.splice(i, 1);
+        continue;
+      }
+      // Friendly AI soldiers (preferring Medics) run over to revive downed teammates!
+      if (!d.rescuer || !d.rescuer.alive || d.rescuer.downed || d.rescuer.aboard) {
+        let best = null, bestScore = 24;
+        for (let j = 0; j < soldiers.length; j++) {
+          const s = soldiers[j];
+          if (!s.alive || s.downed || s.aboard || s.isCmd || s.team !== 1 || s === d.soldier) continue;
+          const dist = Math.hypot(s.x - d.soldier.x, s.z - d.soldier.z);
+          const score = dist - (s.classType === 'medic' ? 10 : 0);
+          if (dist < 22 && score < bestScore) { bestScore = score; best = s; }
+        }
+        d.rescuer = best;
+        d.aiReviveT = 0;
+      }
+      if (d.rescuer) {
+        d.rescuer.goalX = d.soldier.x;
+        d.rescuer.goalZ = d.soldier.z;
+        d.rescuer.state = 'revive';
+        const rd = Math.hypot(d.rescuer.x - d.soldier.x, d.rescuer.z - d.soldier.z);
+        if (rd < 2.8) {
+          d.aiReviveT += dt;
+          const needT = d.rescuer.classType === 'medic' ? 0.9 : 1.9;
+          if (d.aiReviveT >= needT) {
+            const s = d.soldier;
+            if (d.rescuer && d.rescuer.state === 'revive') d.rescuer.state = 'advance';
+            s.downed = false; s.alive = true; s.hp = Math.round(s.maxHp * 0.68);
+            s.group.rotation.x = 0;
+            safeRemove(worldGroup, d.marker);
+            for (let k = 0; k < 5; k++) spawnParticle(s.x, s.y + 1.0, s.z, (Math.random() - 0.5) * 3, 2.5, (Math.random() - 0.5) * 3, 0.14, 0.5, MAT.squadStripe, 'spark');
+            AudioFX.play('hit');
+            addKillfeed(d.rescuer.name, s.name + ' (+H)', '#4ade80');
+            if (gameState === 'playing') showCallout(`${d.rescuer.name} → ${s.name}`);
+            this.downed.splice(i, 1);
+          }
+        }
       }
     }
   }
@@ -6271,7 +6308,7 @@ function updateSoldiers(dt) {
     }
 
     // Decide navigation goal
-    if (s.aiTimer <= 0) {
+    if (s.aiTimer <= 0 && s.state !== 'revive') {
       s.aiTimer = 0.8 + Math.random() * 0.9;
       if (s.isSquad && gameState === 'playing') {
         const idx = Math.max(0, squad.indexOf(s));
@@ -6784,23 +6821,43 @@ function updateProjectilesAndFX(dt) {
     c.mesh.rotation.y = nowS * 0.5;
     c.mesh.position.y = c.y + 0.42 + Math.sin(nowS + i) * 0.1;
     if (gameState === 'playing' && !playerMounted && Math.hypot(playerPos.x - c.x, playerPos.z - c.z) < 2.2) {
-      playerHp = Math.min(playerMaxHp, playerHp + 45);
-      playerAmmo = playerMaxAmmo;
-      pistolAmmo = pistolMaxAmmo;
-      resetPlayerReserves(playerClass);
-      playerGrenades = Math.min(CLASS_CFG[playerClass].grenades + Profile.upg('extraGrenade') + 2, playerGrenades + 1);
-      MedicSys.bandages = Math.min(MedicSys.maxBandages, MedicSys.bandages + 2);
-      ATSys.rockets = Math.min(5, ATSys.rockets + 2);
-      ATSys.smokeCount = Math.min(3, ATSys.smokeCount + 1);
-      ATSys.molotovCount = Math.min(3, ATSys.molotovCount + 1);
-      playerBuild.sandbag = Math.min(6, playerBuild.sandbag + 2);
-      playerBuild.wire = Math.min(5, playerBuild.wire + 1);
-      playerBuild.mine = Math.min(5, playerBuild.mine + 1);
-      playerBuild.trench = Math.min(8, (playerBuild.trench || 0) + 2);
-      updateBuildUI();
-      showCallout(T().supplyPickup);
-      AudioFX.play('hit');
-      c.active = false; c.mesh.visible = false; c.respawnT = 20;
+      const maxGren = CLASS_CFG[playerClass].grenades + Profile.upg('extraGrenade') + 2;
+      const resMult = playerClass === 'sniper' ? 5 : (playerClass === 'gunner' ? 3 : 4);
+      const needAmmoRes = Settings.data.ammoEnd && (playerReserve < playerMaxAmmo * resMult || pistolReserve < pistolMaxAmmo * 4);
+      const needCrate = (
+        playerHp < playerMaxHp ||
+        playerAmmo < playerMaxAmmo ||
+        pistolAmmo < pistolMaxAmmo ||
+        needAmmoRes ||
+        playerGrenades < maxGren ||
+        MedicSys.bandages < MedicSys.maxBandages ||
+        ATSys.rockets < 5 ||
+        ATSys.smokeCount < 3 ||
+        ATSys.molotovCount < 3 ||
+        playerBuild.sandbag < 6 ||
+        playerBuild.wire < 5 ||
+        playerBuild.mine < 5 ||
+        (playerBuild.trench || 0) < 8
+      );
+      if (needCrate) {
+        playerHp = Math.min(playerMaxHp, playerHp + 45);
+        playerAmmo = playerMaxAmmo;
+        pistolAmmo = pistolMaxAmmo;
+        resetPlayerReserves(playerClass);
+        playerGrenades = Math.min(maxGren, playerGrenades + 1);
+        MedicSys.bandages = Math.min(MedicSys.maxBandages, MedicSys.bandages + 2);
+        ATSys.rockets = Math.min(5, ATSys.rockets + 2);
+        ATSys.smokeCount = Math.min(3, ATSys.smokeCount + 1);
+        ATSys.molotovCount = Math.min(3, ATSys.molotovCount + 1);
+        playerBuild.sandbag = Math.min(6, playerBuild.sandbag + 2);
+        playerBuild.wire = Math.min(5, playerBuild.wire + 1);
+        playerBuild.mine = Math.min(5, playerBuild.mine + 1);
+        playerBuild.trench = Math.min(8, (playerBuild.trench || 0) + 2);
+        updateBuildUI();
+        showCallout(T().supplyPickup);
+        AudioFX.play('hit');
+        c.active = false; c.mesh.visible = false; c.respawnT = 20;
+      }
     }
   }
 
@@ -7429,7 +7486,8 @@ window.addEventListener('keydown', e => {
   const code = e.code;
   if (gameState === 'playing') {
     if (code === 'Space' || code === 'Tab' || code === 'ArrowUp' || code === 'ArrowDown' || code === 'ControlLeft' || code === 'ControlRight') e.preventDefault();
-    if ((e.ctrlKey || e.metaKey) && ['w','s','d','g','r','p','a','f','h','t','b','q','c','v','x','z','e','ц','ы','в','п','к','з','ф','а','р','е','и','й','с','м','ч','я','у','1','2','3','4','5','6','7','8','9'].includes(k)) {
+    const isHardReload = ((k === 'r' || code === 'KeyR') && e.shiftKey);
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !isHardReload && (['KeyW','KeyS','KeyD','KeyG','KeyR','KeyP','KeyF','KeyH','KeyT','KeyB','KeyQ','KeyE'].includes(code) || ['w','s','d','g','r','p','f','h','t','b','q','e','ц','ы','в','п','к','з','а','р','е','и','й','у','1','2','3','4','5','6','7','8','9'].includes(k))) {
       e.preventDefault();
     }
   }
@@ -7734,10 +7792,11 @@ function updateHUD(dt) {
   const ch = document.getElementById('crosshair');
   ch.style.display = (gameState === 'playing' && !playerBino && !(playerADS && (playerClass === 'sniper' || playerMounted))) ? 'block' : 'none';
   const chGap = playerADS ? 2 : Math.round(5 + playerRecoilKick * 120 + (playerSuppressT > 0 ? 5 : 0));
-  document.getElementById('ch-t').style.transform = `translateY(-${chGap - 5}px)`;
-  document.getElementById('ch-b').style.transform = `translateY(${chGap - 5}px)`;
-  document.getElementById('ch-l').style.transform = `translateX(-${chGap - 5}px)`;
-  document.getElementById('ch-r').style.transform = `translateX(${chGap - 5}px)`;
+  const chOff = chGap - 5;
+  document.getElementById('ch-t').style.transform = `translateY(${-chOff}px)`;
+  document.getElementById('ch-b').style.transform = `translateY(${chOff}px)`;
+  document.getElementById('ch-l').style.transform = `translateX(${-chOff}px)`;
+  document.getElementById('ch-r').style.transform = `translateX(${chOff}px)`;
 
   const isSniperScopedUI = (gameState === 'playing' && playerADS && !playerMounted && !playerBino && playerSlot === 1 && playerClass === 'sniper');
   document.getElementById('sniper-scope').style.display = isSniperScopedUI ? 'block' : 'none';
