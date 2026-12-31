@@ -5282,6 +5282,237 @@ color: var(--text-muted);
       padding: 4px 10px; border-radius: 999px; background: rgba(34, 197, 94, 0.14);
       border: 1px solid rgba(34, 197, 94, 0.35); color: #86efac; margin-top: 6px;
     }
+  
+    /* ==========================================================================
+       MOBILE HEADER OVERFLOW FIX & MORE MENU
+       ========================================================================== */
+    .btn-header-mobile-more {
+      display: none;
+      min-width: 34px;
+      padding: 4px 8px;
+      justify-content: center;
+      font-size: 1.05rem;
+      line-height: 1;
+    }
+    .mobile-header-more-menu {
+      position: fixed;
+      top: calc(var(--header-height) + env(safe-area-inset-top, 0px) + 6px);
+      right: 8px;
+      z-index: 260;
+      width: min(240px, calc(100vw - 16px));
+      background: #0b1120;
+      border: 1px solid rgba(var(--accent-rgb), 0.35);
+      border-radius: 12px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72);
+      padding: 6px;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .mobile-header-more-menu.open {
+      display: flex;
+    }
+    .mobile-more-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #e2e8f0;
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-decoration: none;
+      text-align: left;
+      cursor: pointer;
+    }
+    .mobile-more-item:hover,
+    .mobile-more-item:active {
+      background: rgba(var(--accent-rgb), 0.16);
+      color: #fff;
+    }
+    .gh-archive-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .gh-archive-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 0.78rem;
+    }
+    .gh-archive-row:hover {
+      border-color: rgba(var(--accent-rgb), 0.55);
+      background: rgba(30, 41, 59, 0.85);
+    }
+    .gh-archive-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .gh-archive-title {
+      font-weight: 700;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .gh-archive-sub {
+      font-size: 0.69rem;
+      color: #94a3b8;
+    }
+    .gh-archive-badge {
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 99px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #cbd5e1;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .gh-archive-badge.current {
+      color: #4ade80;
+      border-color: rgba(74, 222, 128, 0.45);
+      background: rgba(34, 197, 94, 0.12);
+    }
+    .gh-archive-badge.legacy {
+      color: #fbbf24;
+      border-color: rgba(251, 191, 36, 0.4);
+      background: rgba(245, 158, 11, 0.12);
+    }
+
+    @media (max-width: 900px) {
+      #topHeader {
+        width: 100%;
+        max-width: 100vw;
+        box-sizing: border-box;
+        padding: 0 8px;
+        gap: 6px;
+        overflow: visible;
+      }
+      .header-left {
+        gap: 6px;
+        flex-shrink: 0;
+        min-width: 0;
+      }
+      .btn-mobile-menu {
+        width: 36px;
+        height: 36px;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+      }
+      .brand-logo-icon {
+        width: 28px;
+        height: 28px;
+      }
+      .brand-title {
+        font-size: 0.82rem;
+        white-space: nowrap;
+      }
+      .header-center {
+        min-width: 0;
+        gap: 6px;
+        flex-shrink: 1;
+      }
+      .header-right {
+        gap: 4px;
+        flex: 0 1 auto;
+        min-width: 0;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+      }
+      .header-right::-webkit-scrollbar {
+        display: none;
+      }
+      .header-pill-btn {
+        min-height: 36px;
+        padding: 4px 8px;
+        font-size: 0.72rem;
+        flex-shrink: 0;
+      }
+      /* Collapse secondary icons into compact mobile More menu */
+      #btnHeaderCmdPalette,
+      #btnHeaderPatchNotes,
+      #btnHeaderP2PLobby,
+      #btnHeaderMods,
+      #btnHeaderBugReport,
+      #btnHeaderStudioHub,
+      #btnHeaderDiscord,
+      .header-right > button[title="Achievements"] {
+        display: none !important;
+      }
+      .btn-header-mobile-more {
+        display: inline-flex !important;
+        align-items: center;
+      }
+      /* Keep Account & Profile permanently visible and unclipped */
+      #btnHeaderCloudAuth,
+      .profile-pill {
+        flex-shrink: 0;
+      }
+      #btnHeaderCloudAuth {
+        min-width: 36px;
+        padding: 4px 7px !important;
+        justify-content: center;
+      }
+      .profile-pill {
+        width: 36px;
+        height: 36px;
+        min-height: 36px;
+        padding: 2px;
+        justify-content: center;
+      }
+      .profile-avatar {
+        width: 28px;
+        height: 28px;
+        font-size: 0.9rem;
+      }
+    }
+    @media (max-width: 640px) {
+      #digitalClock,
+      #sfxLabel {
+        display: none !important;
+      }
+      #btnSfxToggle {
+        min-width: 34px;
+        padding: 4px 7px;
+        justify-content: center;
+      }
+    }
+    @media (max-width: 520px) {
+      .brand-text,
+      .battery-indicator-pill {
+        display: none !important;
+      }
+    }
+    @media (max-width: 480px) {
+      #digitalClock,
+      #batteryIndicatorPill,
+      .brand-text {
+        display: none !important;
+      }
+      .header-center {
+        display: none !important;
+      }
+      .in-game-indicator-pill {
+        display: none;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -5411,6 +5642,11 @@ color: var(--text-muted);
           <span class="header-info-glyph">ℹ</span>
         </button>
 
+        <!-- Mobile Overflow Menu Trigger (<= 900px) -->
+        <button type="button" class="header-pill-btn btn-header-mobile-more" id="btnHeaderMobileMore" onclick="toggleMobileHeaderMoreMenu(event)" aria-label="More menu" aria-expanded="false" aria-controls="mobileHeaderMoreMenu" title="More">
+          <span>⋯</span>
+        </button>
+
         <!-- Cloud Account & Sync Trigger -->
         <button class="header-pill-btn cloud-header-btn" id="btnHeaderCloudAuth" onclick="openAuthModal()" onmouseenter="SoundFX.playHover()" title="Sign In / Cloud Sync">
           <span class="cloud-header-avatar" id="headerCloudAvatar">☁️</span>
@@ -5435,6 +5671,18 @@ color: var(--text-muted);
         </div>
       </div>
     </header>
+
+    <!-- Mobile Header Overflow Menu (<= 900px) -->
+    <div class="mobile-header-more-menu" id="mobileHeaderMoreMenu" role="menu" aria-hidden="true">
+      <button type="button" class="mobile-more-item" role="menuitem" onclick="closeMobileHeaderMoreMenu(); openPassportModal();"><span>🏆</span><span id="mobMoreTrophies">Achievements &amp; Dossier</span></button>
+      <button type="button" class="mobile-more-item" role="menuitem" onclick="closeMobileHeaderMoreMenu(); openCommandPalette();"><span>⌘K</span><span id="mobMoreCmd">Command Palette</span></button>
+      <button type="button" class="mobile-more-item" role="menuitem" onclick="closeMobileHeaderMoreMenu(); openPatchNotesModal();"><span>📰</span><span id="mobMorePatch">What's New</span></button>
+      <button type="button" class="mobile-more-item" role="menuitem" onclick="closeMobileHeaderMoreMenu(); openP2PLobbyModal();"><span>⚔️</span><span id="mobMoreP2P">P2P Lobby</span></button>
+      <button type="button" class="mobile-more-item" role="menuitem" onclick="closeMobileHeaderMoreMenu(); openModsModal();"><span>🧩</span><span id="mobMoreMods">Mods &amp; Packs</span></button>
+      <button type="button" class="mobile-more-item" role="menuitem" onclick="closeMobileHeaderMoreMenu(); openBugReportModal();"><span>🐞</span><span id="mobMoreBug">Bug Report</span></button>
+      <button type="button" class="mobile-more-item" role="menuitem" onclick="closeMobileHeaderMoreMenu(); openStudioHubModal();"><span>ℹ</span><span id="mobMoreStudio">Studio Hub</span></button>
+      <a class="mobile-more-item" role="menuitem" href="https://discord.gg/RrueHjb9zA" target="_blank" rel="noopener noreferrer" onclick="closeMobileHeaderMoreMenu();"><span>💬</span><span id="mobMoreDiscord">Official Discord</span></a>
+    </div>
 
     <!-- Sidebar Drawer Backdrop (Mobile) -->
     <div id="sidebarDrawerBackdrop" onclick="toggleSidebarDrawer(false)"></div>
@@ -6121,6 +6369,59 @@ color: var(--text-muted);
             <button type="button" class="ks-dc-theme-btn active" data-theme="cyber" onclick="setHubTheme('cyber')" id="btnThemeCyber">Cyber Dark</button>
             <button type="button" class="ks-dc-theme-btn" data-theme="gold" onclick="setHubTheme('gold')" id="btnThemeGold">Gold Terminal</button>
             <button type="button" class="ks-dc-theme-btn" data-theme="minimal" onclick="setHubTheme('minimal')" id="btnThemeMinimal">Classic Minimal</button>
+          </div>
+        </div>
+
+        <!-- GameHub Version Archive (Verified GitHub Milestones) -->
+        <div class="accent-lock-section" id="gamehubArchiveSection" style="margin-top:12px;">
+          <span class="passport-section-title" id="gamehubArchiveTitle">GameHub Version Archive</span>
+          <div class="gh-archive-list">
+            <a class="gh-archive-row" href="https://mistervzryv-cmd.github.io/knice-studios/" target="_blank" rel="noopener noreferrer">
+              <div class="gh-archive-meta">
+                <span class="gh-archive-title" id="ghArchCurrentTitle">v2.9.0+ — Current Live Hub</span>
+                <span class="gh-archive-sub">15 games • 122 builds • Hotkey Shield &amp; SVG Favicons</span>
+              </div>
+              <span class="gh-archive-badge current" id="ghArchCurrentBadge">Current</span>
+            </a>
+            <a class="gh-archive-row" href="https://github.com/mistervzryv-cmd/knice-studios/commit/23ec5f82f45d9647d3b76e148b22d19f31a8c41a" target="_blank" rel="noopener noreferrer">
+              <div class="gh-archive-meta">
+                <span class="gh-archive-title">v2.8.0 — PeerJS P2P Suite</span>
+                <span class="gh-archive-sub">2026-12-30 • GitHub commit 23ec5f82</span>
+              </div>
+              <span class="gh-archive-badge">GitHub ↗</span>
+            </a>
+            <a class="gh-archive-row" href="https://github.com/mistervzryv-cmd/knice-studios/commit/c440a46f2b4c053905ba9d58f62d4e2ba8f17b02" target="_blank" rel="noopener noreferrer">
+              <div class="gh-archive-meta">
+                <span class="gh-archive-title">v2.7.0 — Phases 4 &amp; 5 (E2EE, P2P Lobby &amp; Mods)</span>
+                <span class="gh-archive-sub">2026-12-30 • GitHub commit c440a46f</span>
+              </div>
+              <span class="gh-archive-badge">GitHub ↗</span>
+            </a>
+            <a class="gh-archive-row" href="https://github.com/mistervzryv-cmd/knice-studios/commit/5e7ecf4bbd29a6f9c67086aabae688835625221d" target="_blank" rel="noopener noreferrer">
+              <div class="gh-archive-meta">
+                <span class="gh-archive-title">v2.6.0 — Desktop Client, PWA &amp; Leaderboards</span>
+                <span class="gh-archive-sub">2026-12-29 • GitHub commit 5e7ecf4b</span>
+              </div>
+              <span class="gh-archive-badge">GitHub ↗</span>
+            </a>
+            <a class="gh-archive-row" href="https://github.com/mistervzryv-cmd/knice-studios/commit/00dfac2a939ac537d3c3fd5472edb966482a0f53" target="_blank" rel="noopener noreferrer">
+              <div class="gh-archive-meta">
+                <span class="gh-archive-title">v2.0 — Subfolder URLs Reorganization</span>
+                <span class="gh-archive-sub">2026-12-27 • GitHub commit 00dfac2a</span>
+              </div>
+              <span class="gh-archive-badge">GitHub ↗</span>
+            </a>
+            <a class="gh-archive-row" href="https://github.com/mistervzryv-cmd/knice-studios/commit/996e73b3b085275e6d4e9b5ac28910f71412f6d6" target="_blank" rel="noopener noreferrer">
+              <div class="gh-archive-meta">
+                <span class="gh-archive-title">v1.0 — Legacy gamehub.html Upload</span>
+                <span class="gh-archive-sub" id="ghArchLegacySub">2026-09-12 • Older localStorage schema (read-only GitHub snapshot)</span>
+              </div>
+              <span class="gh-archive-badge legacy" id="ghArchLegacyBadge">Legacy ↗</span>
+            </a>
+          </div>
+          <div style="margin-top:8px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:0.7rem; color:#94a3b8;">
+            <span id="gamehubArchiveNote">External GitHub snapshots open in a new tab and never overwrite knice_launcher_data_v2.</span>
+            <a href="https://github.com/mistervzryv-cmd/knice-studios/commits/main/index.html" target="_blank" rel="noopener noreferrer" style="color:var(--accent-color); text-decoration:none; font-weight:700;" id="gamehubArchiveAllLink">Full History ↗</a>
           </div>
         </div>
         </div><!-- /passportOverviewPanel -->
@@ -8258,7 +8559,134 @@ color: var(--text-muted);
     let simulatedFpsInterval = null;
     let isGameMinimized = false;
 
-    function recordGameLaunch(game, targetUrl) {
+
+    /* Active Session Tracking (works for both Direct Launch & Overlay) */
+    const ACTIVE_SESSION_KEY = 'knice_active_session';
+    const MAX_PENDING_SESSION_SECONDS = 4 * 3600; // cap at 4 hours to avoid idle/clock spikes
+    let lastOverlaySaveTs = 0;
+
+    function toggleMobileHeaderMoreMenu(event) {
+      if (event) event.stopPropagation();
+      SoundFX.playSelect();
+      const menu = document.getElementById('mobileHeaderMoreMenu');
+      const btn = document.getElementById('btnHeaderMobileMore');
+      if (!menu) return;
+      const open = !menu.classList.contains('open');
+      menu.classList.toggle('open', open);
+      menu.setAttribute('aria-hidden', open ? 'false' : 'true');
+      if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    function closeMobileHeaderMoreMenu() {
+      const menu = document.getElementById('mobileHeaderMoreMenu');
+      const btn = document.getElementById('btnHeaderMobileMore');
+      if (menu && menu.classList.contains('open')) {
+        menu.classList.remove('open');
+        menu.setAttribute('aria-hidden', 'true');
+      }
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('mobileHeaderMoreMenu');
+      const btn = document.getElementById('btnHeaderMobileMore');
+      if (!menu || !menu.classList.contains('open')) return;
+      if (!menu.contains(e.target) && (!btn || !btn.contains(e.target))) {
+        closeMobileHeaderMoreMenu();
+      }
+    });
+
+    function savePendingActiveSession(gameId, targetUrl, mode) {
+      try {
+        localStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify({
+          gameId: String(gameId),
+          startTs: Date.now(),
+          url: targetUrl || '',
+          mode: mode || 'direct'
+        }));
+      } catch (_) {}
+    }
+
+    function clearPendingActiveSession() {
+      try { localStorage.removeItem(ACTIVE_SESSION_KEY); } catch (_) {}
+    }
+
+    function awardPlaytimeAndXp(gameId, elapsedSec) {
+      const safeSec = Math.max(0, Math.min(MAX_PENDING_SESSION_SECONDS, Math.floor(Number(elapsedSec) || 0)));
+      if (safeSec <= 0) return { addedSec: 0, xpGain: 0 };
+      const game = GAMES.find(g => g.id === gameId);
+      if (!game) return { addedSec: 0, xpGain: 0 };
+
+      if (!launcherState.games[gameId]) {
+        launcherState.games[gameId] = {
+          playtimeSeconds: 0,
+          lastPlayedTimestamp: Date.now(),
+          launchCount: 1,
+          selectedVersionUrl: game.defaultUrl,
+          selectedVersionLabel: game.versions[0]?.label || game.defaultTitle
+        };
+      }
+      launcherState.games[gameId].playtimeSeconds = (launcherState.games[gameId].playtimeSeconds || 0) + safeSec;
+      launcherState.games[gameId].lastPlayedTimestamp = Date.now();
+
+      const xpGain = Math.max(1, Math.min(600, Math.floor(safeSec / 3)));
+      launcherState.commanderXp = Math.max(0, Number(launcherState.commanderXp) || 0) + xpGain;
+
+      const totalSec = getTotalPlaytimeSeconds();
+      if (totalSec >= 600) unlockAchievement('veteran');
+      if (totalSec >= 1800) unlockAchievement('centurion');
+      if (typeof tickDailyMissionProgress === 'function') {
+        tickDailyMissionProgress(gameId, safeSec);
+      }
+      return { addedSec: safeSec, xpGain };
+    }
+
+    function settlePendingActiveSession(opts = {}) {
+      let raw = null;
+      try { raw = localStorage.getItem(ACTIVE_SESSION_KEY); } catch (_) { return false; }
+      if (!raw) return false;
+      clearPendingActiveSession();
+
+      let sess = null;
+      try { sess = JSON.parse(raw); } catch (_) { return false; }
+      if (!sess || !sess.gameId || !sess.startTs) return false;
+
+      const elapsedSec = Math.floor((Date.now() - Number(sess.startTs)) / 1000);
+      if (!Number.isFinite(elapsedSec) || elapsedSec < 1) return false;
+
+      const { addedSec, xpGain } = awardPlaytimeAndXp(sess.gameId, elapsedSec);
+      if (addedSec <= 0) return false;
+
+      saveState();
+      if (!opts.silent) {
+        updateHeroStatsDisplay();
+        updateSystemBarPlaytime();
+        updateHeaderTrophyCount();
+        renderLibraryList();
+        renderPassportStats();
+        if (typeof renderDailyMission === 'function') renderDailyMission();
+        if (typeof renderResumeBanner === 'function') renderResumeBanner();
+        if (addedSec >= 5) {
+          const g = GAMES.find(x => x.id === sess.gameId);
+          const mins = Math.floor(addedSec / 60);
+          const secs = addedSec % 60;
+          const dur = mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
+          const isRu = launcherState.lang === 'ru';
+          showToast(
+            '⏱️',
+            (isRu ? 'Сессия сохранена: ' : 'Session Logged: ') + (g ? g.shortName : sess.gameId),
+            `+${dur} • +${xpGain} XP`
+          );
+        }
+      }
+      return true;
+    }
+
+    window.addEventListener('pageshow', () => {
+      if (!currentRunningGame) settlePendingActiveSession();
+    });
+
+    function recordGameLaunch(game, targetUrl, mode = 'direct', trackPending = true) {
       if (!game) return;
       const gData = launcherState.games[game.id];
       SoundFX.playLaunch();
@@ -8287,6 +8715,9 @@ color: var(--text-muted);
         gData.launchCount = (gData.launchCount || 0) + 1;
         gData.lastPlayedTimestamp = Date.now();
       }
+      if (trackPending) {
+        savePendingActiveSession(game.id, targetUrl, mode);
+      }
       saveState();
       checkStrategistAchievement();
     }
@@ -8298,9 +8729,10 @@ color: var(--text-muted);
       const gData = launcherState.games[game.id];
       const targetUrl = (gData && gData.selectedVersionUrl) || game.defaultUrl;
 
-      recordGameLaunch(game, targetUrl);
+      const opensNewTab = Boolean(event && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button === 1));
+      recordGameLaunch(game, targetUrl, 'direct', !opensNewTab);
 
-      if (event && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button === 1)) {
+      if (opensNewTab) {
         return true;
       }
       if (event) event.preventDefault();
@@ -8315,7 +8747,7 @@ color: var(--text-muted);
       const gData = launcherState.games[game.id];
       const targetUrl = (gData && gData.selectedVersionUrl) || game.defaultUrl;
       const targetLabel = (gData && gData.selectedVersionLabel) || game.defaultTitle;
-      recordGameLaunch(game, targetUrl);
+      recordGameLaunch(game, targetUrl, 'overlay', true);
       checkOrientationRequirements(game);
       runBootSequence(game, targetLabel, () => {
         executeGameFrame(targetUrl, `${game.title} — ${targetLabel}`, game.icon, game.id);
@@ -8416,6 +8848,8 @@ color: var(--text-muted);
     function executeGameFrame(url, title, icon, gameId) {
       currentRunningGame = { url, title, icon, gameId };
       currentSessionStartTime = Date.now();
+      lastOverlaySaveTs = currentSessionStartTime;
+      savePendingActiveSession(gameId, url, 'overlay');
       isGameMinimized = false;
 
       const viewport = document.getElementById('inGameViewport');
@@ -8462,9 +8896,14 @@ color: var(--text-muted);
           tickDailyMissionProgress(gameId, 1);
         }
 
+        if (Date.now() - lastOverlaySaveTs >= 15000) {
+          lastOverlaySaveTs = Date.now();
+          savePendingActiveSession(gameId, url, 'overlay');
+          saveState();
+        }
+
         updateHeroStatsDisplay();
         updateSystemBarPlaytime();
-      initBottomSheetPullGesture();
       }, 1000);
 
       if (simulatedFpsInterval) clearInterval(simulatedFpsInterval);
@@ -8522,6 +8961,13 @@ color: var(--text-muted);
 
       if (sessionTimerInterval) clearInterval(sessionTimerInterval);
       if (simulatedFpsInterval) clearInterval(simulatedFpsInterval);
+      if (currentRunningGame && currentSessionStartTime > 0) {
+        const ovElapsed = Math.floor((Date.now() - currentSessionStartTime) / 1000);
+        if (ovElapsed >= 3) {
+          launcherState.commanderXp = Math.max(0, Number(launcherState.commanderXp) || 0) + Math.max(1, Math.min(600, Math.floor(ovElapsed / 3)));
+        }
+      }
+      clearPendingActiveSession();
 
       frame.src = 'about:blank';
       setInGameHudOpen(false);
@@ -8601,6 +9047,7 @@ color: var(--text-muted);
           closeVersionDropdown();
           closeVersionBottomSheet();
           toggleSidebarDrawer(false);
+          if (typeof closeMobileHeaderMoreMenu === 'function') closeMobileHeaderMoreMenu();
           return;
         }
 
@@ -10160,6 +10607,8 @@ color: var(--text-muted);
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') {
         saveSessionTelemetry();
+      } else if (document.visibilityState === 'visible' && !currentRunningGame) {
+        settlePendingActiveSession();
       }
     });
     window.addEventListener('pagehide', saveSessionTelemetry);
@@ -10393,7 +10842,14 @@ color: var(--text-muted);
         dc_lb_level: 'Highest Level',
         dc_lb_playtime: 'Total Playtime',
         dc_lb_ach: 'Achievements',
-        dc_cmd_ph: 'Type a game, version, or action (eco, ru, en, discord, ai, backup)...'
+        dc_cmd_ph: 'Type a game, version, or action (eco, ru, en, discord, ai, backup)...',
+        gh_arch_title: 'GameHub Version Archive',
+        gh_arch_current_t: 'v2.9.0+ — Current Live Hub',
+        gh_arch_current_b: 'Current',
+        gh_arch_legacy_sub: '2026-09-12 • Older localStorage schema (read-only GitHub snapshot)',
+        gh_arch_legacy_b: 'Legacy ↗',
+        gh_arch_note: 'External GitHub snapshots open in a new tab and never overwrite knice_launcher_data_v2.',
+        gh_arch_all: 'Full History ↗'
       },
       ru: {
         system_online: 'СИСТЕМА ОНЛАЙН',
@@ -10609,7 +11065,14 @@ color: var(--text-muted);
         dc_lb_level: 'Макс. уровень',
         dc_lb_playtime: 'Время в играх',
         dc_lb_ach: 'Достижения',
-        dc_cmd_ph: 'Введите игру, версию или команду (eco, ru, en, discord, ai, backup)...'
+        dc_cmd_ph: 'Введите игру, версию или команду (eco, ru, en, discord, ai, backup)...',
+        gh_arch_title: 'Архив версий GameHub',
+        gh_arch_current_t: 'v2.9.0+ — Текущая версия',
+        gh_arch_current_b: 'Текущая',
+        gh_arch_legacy_sub: '2026-09-12 • Старая схема localStorage (снимок на GitHub)',
+        gh_arch_legacy_b: 'Архив ↗',
+        gh_arch_note: 'Снимки на GitHub открываются в новой вкладке и не перезаписывают knice_launcher_data_v2.',
+        gh_arch_all: 'Вся история ↗'
       }
     };
 
@@ -10832,6 +11295,27 @@ color: var(--text-muted);
       if (sPrivBody) sPrivBody.innerHTML = t('studio_privacy_d');
       const sFbTa = document.getElementById('studioFeedbackText');
       if (sFbTa) sFbTa.placeholder = t('studio_msg_ph');
+      const ghMap = {
+        gamehubArchiveTitle: 'gh_arch_title',
+        ghArchCurrentTitle: 'gh_arch_current_t',
+        ghArchCurrentBadge: 'gh_arch_current_b',
+        ghArchLegacySub: 'gh_arch_legacy_sub',
+        ghArchLegacyBadge: 'gh_arch_legacy_b',
+        gamehubArchiveNote: 'gh_arch_note',
+        gamehubArchiveAllLink: 'gh_arch_all'
+      };
+      Object.entries(ghMap).forEach(([id, key]) => { const el = document.getElementById(id); if (el) el.textContent = t(key); });
+      const mobMap = {
+        mobMoreTrophies: isRu ? 'Достижения и досье' : 'Achievements & Dossier',
+        mobMoreCmd: isRu ? 'Палитра команд' : 'Command Palette',
+        mobMorePatch: isRu ? 'Что нового' : "What's New",
+        mobMoreP2P: isRu ? 'P2P лобби' : 'P2P Lobby',
+        mobMoreMods: isRu ? 'Моды и паки' : 'Mods & Packs',
+        mobMoreBug: isRu ? 'Сообщить о баге' : 'Bug Report',
+        mobMoreStudio: isRu ? 'О студии' : 'Studio Hub',
+        mobMoreDiscord: isRu ? 'Официальный Discord' : 'Official Discord'
+      };
+      Object.entries(mobMap).forEach(([id, txt]) => { const el = document.getElementById(id); if (el) el.textContent = txt; });
 
       // Auth & Cloud Sync localization wiring
       const cloudTextMap = {
@@ -11480,6 +11964,7 @@ color: var(--text-muted);
        ========================================================================== */
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
+      settlePendingActiveSession({ silent: true });
       startDigitalClock();
       initBatteryMonitor();
       handleStartupDeepLink();
