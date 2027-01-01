@@ -1,7 +1,7 @@
 {
   "name": "Knice Studios GameHub",
   "short_name": "Knice Hub",
-  "description": "Independent browser game launcher hosting 14 Knice Studios sandboxes, strategies, simulations, and puzzles with KniceAI.",
+  "description": "Independent browser game launcher hosting 15 Knice Studios sandboxes, strategies, simulations, and puzzles with KniceAI.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
@@ -10,13 +10,19 @@
   "theme_color": "#030712",
   "icons": [
     {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
       "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png",
+      "src": "./icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

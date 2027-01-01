@@ -1,7 +1,9 @@
-const CACHE_NAME = 'knice-gamehub-shell-v2';
+const CACHE_NAME = 'knice-gamehub-shell-v3';
 const SHELL_ASSETS = [
   './manifest.json',
-  './icon-512.png'
+  './icon-192.png',
+  './icon-512.png',
+  './icon-maskable-512.png'
 ];
 
 self.addEventListener('install', (event) => {
