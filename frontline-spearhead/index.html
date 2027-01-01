@@ -636,6 +636,29 @@
       background: rgba(240,192,90,0.16); border: 1.5px solid var(--gold); color: var(--gold);
       font-size: 11px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase;
     }
+    /* v3.2 UI additions */
+    #streak-bar { display:none; position:fixed; bottom:112px; right:12px; z-index:48; flex-direction:column; gap:4px; pointer-events:auto; }
+    #streak-bar.visible { display:flex; }
+    .streak-btn { background:rgba(16,24,18,0.92); border:1.5px solid var(--gold); color:#fef08a; padding:4px 9px; border-radius:6px; font:800 10px sans-serif; cursor:pointer; }
+    .streak-btn:hover { background:rgba(240,192,90,0.28); }
+    #radio-wheel { display:none; position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:210; background:rgba(12,18,14,0.94); border:1.5px solid var(--gold); border-radius:12px; padding:10px; gap:6px; grid-template-columns:repeat(3,1fr); pointer-events:auto; }
+    #radio-wheel.visible { display:grid; }
+    .rw-btn { background:#1e2922; border:1px solid #4ade80; color:#dcfce7; padding:8px 10px; border-radius:7px; font:800 10.5px sans-serif; cursor:pointer; white-space:nowrap; }
+    .rw-btn:hover { background:#2a4532; }
+    .lb-table { width:100%; border-collapse:collapse; margin-top:8px; font-size:10.5px; text-align:left; }
+    .lb-table th { color:var(--gold); border-bottom:1px solid #354738; padding:3px 5px; font-weight:800; }
+    .lb-table td { padding:3px 5px; border-bottom:1px solid rgba(255,255,255,0.06); }
+    .lb-table tr.lb-you { background:rgba(74,222,128,0.14); font-weight:800; }
+    .kb-grid { display:grid; grid-template-columns:1fr 1fr; gap:5px; width:100%; margin-top:6px; }
+    .kb-row { display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.03); border:1px solid #2b3b2e; border-radius:5px; padding:4px 7px; font-size:10.5px; }
+    .kb-btn { background:#1b261d; border:1px solid var(--gold); color:#fde047; font:800 10px monospace; padding:2px 6px; border-radius:4px; cursor:pointer; min-width:52px; }
+    .kb-btn.listening { background:#7f1d1d; border-color:#ef4444; color:#fff; }
+    .p2p-lobby { background:rgba(0,0,0,0.34); border:1px solid #2c4030; border-radius:7px; padding:8px; margin-bottom:8px; font-size:11px; }
+    .p2p-lobby-row { display:flex; justify-content:space-between; align-items:center; padding:3px 0; border-bottom:1px solid rgba(255,255,255,0.06); }
+    .p2p-turn-box { display:flex; flex-direction:column; gap:4px; background:rgba(0,0,0,0.28); border:1px solid #2a3a2e; border-radius:6px; padding:7px; margin-top:6px; }
+    .p2p-turn-box input { background:#0d140f; border:1px solid #354738; color:#e6eee7; padding:4px 7px; border-radius:4px; font-size:11px; }
+    .chal-bar { height:5px; background:#1c251e; border-radius:3px; overflow:hidden; margin-top:4px; }
+    .chal-bar > div { height:100%; background:#4ade80; }
     .sb-cell { background: rgba(255,255,255,0.045); border: 1px solid #2f4032; border-radius: 6px; padding: 7px 5px; }
     .sb-cell small { display: block; font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.7px; }
     .sb-cell b { font-size: 15px; color: #fff; }
@@ -814,9 +837,11 @@
       <button type="button" class="opt-btn active-blue" data-map="0" id="btn-map-0">SAWMILL</button>
       <button type="button" class="opt-btn" data-map="1" id="btn-map-1">TRENCH LINE</button>
       <button type="button" class="opt-btn" data-map="2" id="btn-map-2">HILL 104</button>
-      <button type="button" class="opt-btn" data-map="3" id="btn-map-3">DEEP FOREST</button>
-      <button type="button" class="opt-btn" data-map="4" id="btn-map-4">DESERT</button>
-      <button type="button" class="opt-btn" data-map="5" id="btn-map-5">MOUNTAINS</button>
+      <button type="button" class="opt-btn" data-map="3" id="btn-map-3">HÜRTGEN WOODS</button>
+      <button type="button" class="opt-btn" data-map="4" id="btn-map-4">KASSERINE PASS</button>
+      <button type="button" class="opt-btn" data-map="5" id="btn-map-5">ALPINE PASS</button>
+      <button type="button" class="opt-btn" data-map="6" id="btn-map-6">RUINED VILLAGE</button>
+      <button type="button" class="opt-btn" data-map="7" id="btn-map-7">BEACH LANDING</button>
     </div>
 
     <div class="option-row">
@@ -847,10 +872,28 @@
     <div class="menu-actions">
       <button type="button" class="btn-primary" id="btn-deploy">DEPLOY</button>
       <button type="button" class="btn-secondary" id="btn-open-armory">ARMORY</button>
+      <button type="button" class="btn-secondary" id="btn-open-custom">CUSTOM</button>
       <button type="button" class="btn-secondary" id="btn-open-settings">SETTINGS</button>
-      <button type="button" class="btn-secondary" id="btn-open-p2p" style="border-color:#4ade80;color:#86efac;">P2P 1v1</button>
+      <button type="button" class="btn-secondary" id="btn-open-p2p" style="border-color:#4ade80;color:#86efac;">P2P SQUAD</button>
       <button type="button" class="btn-secondary" id="btn-manual">MANUAL</button>
     </div>
+  </div>
+</div>
+
+<!-- Custom Match Builder Modal -->
+<div class="modal-overlay" id="custom-modal">
+  <div class="modal-card" style="max-width:460px">
+    <div class="modal-head">
+      <h2 id="txt-cm-title">CUSTOM MATCH BUILDER</h2>
+      <button type="button" class="util-btn" id="btn-close-custom">✕</button>
+    </div>
+    <div class="setting-row"><label id="lbl-cm-veh">Vehicles (Tanks &amp; Carriers)</label><button type="button" class="opt-btn active-green" id="btn-cm-veh" style="min-width:74px">ON</button></div>
+    <div class="setting-row"><label id="lbl-cm-sniper">Sniper Only Mode</label><button type="button" class="opt-btn" id="btn-cm-sniper" style="min-width:74px">OFF</button></div>
+    <div class="setting-row"><label id="lbl-cm-radio">Radio Call-Ins (B)</label><button type="button" class="opt-btn active-green" id="btn-cm-radio" style="min-width:74px">ON</button></div>
+    <div class="setting-row"><label id="lbl-cm-dynwx">Dynamic Weather Shifts</label><button type="button" class="opt-btn" id="btn-cm-dynwx" style="min-width:74px">OFF</button></div>
+    <div class="setting-row"><label id="lbl-cm-bleed">Ticket Bleed Speed</label><button type="button" class="opt-btn active-blue" id="btn-cm-bleed" style="min-width:74px">1×</button></div>
+    <div class="setting-row"><label id="lbl-cm-bdiff">Blue AI Skill</label><button type="button" class="opt-btn active-blue" id="btn-cm-bdiff" style="min-width:96px">SOLDIER</button></div>
+    <div class="setting-row"><label id="lbl-cm-rdiff">Red AI Skill</label><button type="button" class="opt-btn active-blue" id="btn-cm-rdiff" style="min-width:96px">SOLDIER</button></div>
   </div>
 </div>
 
@@ -902,13 +945,17 @@
     <div class="arm-tabs">
       <button type="button" class="arm-tab active" data-armtab="upgrades" id="tab-arm-upg">UPGRADES</button>
       <button type="button" class="arm-tab" data-armtab="weapons" id="tab-arm-wpn">WEAPONS</button>
+      <button type="button" class="arm-tab" data-armtab="attach" id="tab-arm-attach">LOADOUT</button>
       <button type="button" class="arm-tab" data-armtab="camos" id="tab-arm-camo">CAMOS</button>
       <button type="button" class="arm-tab" data-armtab="medals" id="tab-arm-medal">MEDALS</button>
+      <button type="button" class="arm-tab" data-armtab="chal" id="tab-arm-chal">CHALLENGES</button>
     </div>
     <div class="upgrade-list" id="upgrade-list"></div>
     <div class="upgrade-list" id="weapons-list" style="display:none"></div>
+    <div class="upgrade-list" id="attach-list" style="display:none"></div>
     <div class="upgrade-list" id="camos-list" style="display:none"></div>
     <div class="medal-grid" id="medals-list" style="display:none"></div>
+    <div class="upgrade-list" id="challenges-list" style="display:none"></div>
   </div>
 </div>
 
@@ -966,6 +1013,13 @@
       <label id="lbl-set-hitsound">Hit / Kill Confirm Chime</label>
       <button type="button" class="opt-btn active-green" id="btn-set-hitsound" style="min-width:74px">ON</button>
     </div>
+    <div class="setting-row" style="flex-direction:column;align-items:stretch;gap:4px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <label id="lbl-kb-title" style="font-weight:800;color:var(--gold)">KEYBINDS (Click to Rebind)</label>
+        <button type="button" class="opt-btn" id="btn-kb-reset" style="padding:2px 8px;font-size:10px">RESET</button>
+      </div>
+      <div class="kb-grid" id="kb-list"></div>
+    </div>
     <div class="setting-row" style="justify-content:space-between;border-color:#5a2626">
       <label id="lbl-set-reset" style="color:#fca5a5">Reset Saved Progress</label>
       <button type="button" class="btn-secondary" id="btn-reset-prog" style="padding:6px 12px;border-color:#ef4444;color:#fca5a5">RESET</button>
@@ -997,6 +1051,28 @@
       <button type="button" class="btn-secondary" id="btn-p2p-copy" style="display:none;padding:6px 12px">COPY INVITE URL</button>
       <button type="button" class="btn-secondary" id="btn-p2p-leave" style="display:none;padding:6px 12px;color:#fca5a5;border-color:#ef4444">LEAVE</button>
     </div>
+    <div class="p2p-lobby" id="fl-p2p-lobby" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+        <strong style="color:var(--gold)" id="lbl-p2p-lobby">SQUAD LOBBY (up to 4P)</strong>
+        <select id="fl-p2p-cls" style="background:#0d140f;color:#e6eee7;border:1px solid #354738;border-radius:4px;padding:2px 5px;font-size:10.5px">
+          <option value="assault">Assault</option><option value="gunner">Gunner</option><option value="sniper">Sniper</option><option value="medic">Medic</option><option value="at">Anti-Tank</option>
+        </select>
+      </div>
+      <div id="fl-p2p-roster"></div>
+      <div style="display:flex;gap:6px;margin-top:6px">
+        <button type="button" class="opt-btn" id="btn-p2p-ready" style="flex:1">READY</button>
+        <button type="button" class="btn-primary" id="btn-p2p-start" style="flex:1;padding:6px 10px;font-size:11px;display:none">START MATCH</button>
+      </div>
+    </div>
+    <details style="margin-top:6px;font-size:10.5px;color:var(--muted)">
+      <summary style="cursor:pointer;color:#7dd3fc" id="lbl-p2p-turn">Custom TURN Server (Optional — Metered.ca)</summary>
+      <div class="p2p-turn-box">
+        <input id="fl-p2p-turn-url" placeholder="turn:global.relay.metered.ca:443" />
+        <input id="fl-p2p-turn-user" placeholder="Username" />
+        <input id="fl-p2p-turn-cred" placeholder="Credential / Password" type="password" />
+        <button type="button" class="opt-btn" id="btn-p2p-turn-save">SAVE TURN</button>
+      </div>
+    </details>
     <p id="txt-p2p-note" style="font-size:11px;color:var(--muted);line-height:1.45">Host-authoritative 3D WebRTC sync via PeerJS. Host runs full physics, AI squads, tanks, and projectiles; Guest controls the Red Commander in 3D with live snapshot mirroring.</p>
   </div>
 </div>
@@ -1011,6 +1087,21 @@
     <button type="button" class="opt-btn" id="qcmd-atk" style="padding:3px 7px;font-size:9.5px">[7] ATK</button>
     <button type="button" class="opt-btn" id="qcmd-def" style="padding:3px 7px;font-size:9.5px">[8] DEF</button>
     <button type="button" class="opt-btn" id="qcmd-at" style="padding:3px 7px;font-size:9.5px">[9] AT</button>
+    <button type="button" class="opt-btn" id="qcmd-med" style="padding:3px 7px;font-size:9.5px">[0] MED</button>
+    <button type="button" class="opt-btn" id="qcmd-wheel" style="padding:3px 7px;font-size:9.5px">[Y] 📻</button>
+  </div>
+  <div id="streak-bar">
+    <button type="button" class="streak-btn" id="streak-ammo" style="display:none">[J] 📦 AMMO DROP</button>
+    <button type="button" class="streak-btn" id="streak-recon" style="display:none">[K] 📡 RECON FLARE</button>
+    <button type="button" class="streak-btn" id="streak-tank" style="display:none">[L] 🛡️ TANK DROP</button>
+  </div>
+  <div id="radio-wheel">
+    <button type="button" class="rw-btn" id="rw-0">⚔ ATTACK</button>
+    <button type="button" class="rw-btn" id="rw-1">🛡 DEFEND</button>
+    <button type="button" class="rw-btn" id="rw-2">💥 NEED AT</button>
+    <button type="button" class="rw-btn" id="rw-3">✚ NEED MEDIC</button>
+    <button type="button" class="rw-btn" id="rw-4">↪ FLANK</button>
+    <button type="button" class="rw-btn" id="rw-5">🧱 COVER ME</button>
   </div>
   <div id="obj-markers"></div>
   <!-- Radar -->
@@ -1242,6 +1333,7 @@
   </div>
   <div class="menu-actions" id="spec-controls" style="display:none">
     <button type="button" class="btn-secondary" id="btn-spec-prev">← PREV ALLY</button>
+    <button type="button" class="btn-secondary" id="btn-spec-cam">CAM: 3RD [C]</button>
     <button type="button" class="btn-primary" id="btn-spec-next">NEXT ALLY →</button>
     <button type="button" class="btn-secondary" id="btn-death-menu">MAIN MENU</button>
   </div>
@@ -1306,7 +1398,7 @@ const I18N = {
     langLabel: 'LANGUAGE:',
     deploy: 'DEPLOY',
     manual: 'FIELD MANUAL',
-    maps: ['SAWMILL', 'TRENCH LINE', 'HILL 104', 'DEEP FOREST', 'DESERT', 'MOUNTAINS'],
+    maps: ['SAWMILL', 'TRENCH LINE', 'HILL 104', 'HÜRTGEN WOODS', 'KASSERINE PASS', 'ALPINE PASS', 'RUINED VILLAGE', 'BEACH LANDING'],
     diffs: { easy: 'RECRUIT', normal: 'SOLDIER', hard: 'VETERAN' },
     classes: {
       assault: { name: 'ASSAULT', wpn: 'MP-40 SMG', desc: 'Fast movement, 3 grenades, rapid close-quarters fire, +50% capture speed.', stats: 'HP 100 • MAG 32 • 3 GREN' },
@@ -1319,9 +1411,11 @@ const I18N = {
       ['Sawmill Depot', 'Brook Ford', 'Main Sawmill', 'Timber Yard', 'East Redoubt'],
       ['West Reserve', 'Allied Trench', "No Man's Land", 'Axis Trench', 'East Reserve'],
       ['Approach Base', 'North Slope', 'Hill 104 Bunker', 'South Ridge', 'East Staging'],
-      ['West Clearing', 'Pine Crossing', 'Heartwood', 'Timber Trail', 'East Glade'],
-      ['West Oasis', 'Supply Outpost', 'Sunken Ruins', 'Dune Pass', 'East Fortress'],
-      ['West Base Camp', 'North Pass', 'Peak 210', 'Ridge Post', 'East Outpost']
+      ['West Trail', 'Log Crossing', 'Ravine Heart', 'Pine Ridge', 'East Clearing'],
+      ['West Oasis', 'Supply Depot', 'Sunken Ruins', 'Kasserine Ridge', 'East Fort'],
+      ['West Base Camp', 'North Switchback', 'Peak 210', 'Ridge Bunker', 'East Outpost'],
+      ['West Gate', 'Market Square', 'Town Hall', 'Church Alley', 'East Bridge'],
+      ['Landing Beach', 'Sea Wall', 'Cliff Bunker', 'Orchard Ridge', 'Battery HQ']
     ],
     ranks: ['Recruit', 'Private', 'Corporal', 'Sergeant', 'Lieutenant', 'Captain', 'Major', 'Colonel', 'General'],
     rankWord: 'Rank',
@@ -1390,7 +1484,7 @@ const I18N = {
     weathers: { overcast: 'OVERCAST', dusk: 'DUSK', rain: 'RAIN', snow: 'SNOW', night: 'NIGHT' },
     modeLabel: 'MODE:', modes: { conquest: 'CONQUEST', breakthrough: 'BREAKTHROUGH', wave: 'WAVE DEFENSE' },
     sizeLabel: 'SIZE:', tkLabel: 'TICKETS:',
-    armTabs: { upgrades: 'UPGRADES', weapons: 'WEAPONS', camos: 'CAMOS', medals: 'MEDALS' },
+    armTabs: { upgrades: 'UPGRADES', weapons: 'WEAPONS', attach: 'LOADOUT', camos: 'CAMOS', medals: 'MEDALS', chal: 'CHALLENGES' },
     setDmgNums: 'Floating Damage Numbers', setKillcam: 'Killcam Slow-Mo Pan',
     setPersist: 'Keep Corpses, Fragments, Casings & Marks',
     setHitSound: 'Hit / Kill Confirm Chime',
@@ -1405,7 +1499,7 @@ const I18N = {
     ammoRackMsg: 'AMMO RACK COOK-OFF!', carrierMount: '[E] Squad Half-Track (carries squad)', aaMount: '[E] AA Flak Gun',
     mortarMount: '[E] Mortar Emplacement', houseDestroyed: 'Building collapsed!', waveCleared: 'WAVE {w} CLEARED! +{c} cr',
     medalEarned: '🏅 MEDAL: {m} (+{c} cr)', equipBtn: 'EQUIP', equippedBtn: 'EQUIPPED',
-    qcmds: ['ATTACK!', 'DEFEND!', 'NEED AT!'],
+    qcmds: ['ATTACK!', 'DEFEND!', 'NEED AT!', 'NEED MEDIC!', 'FLANK!', 'COVER ME!'],
     medalsCfg: {
       firstBlood: { name: 'First Blood', desc: 'Score 1 career kill (+80 cr)' },
       tankBuster: { name: 'Tank Buster', desc: 'Destroy 3 vehicles (+180 cr)' },
@@ -1452,7 +1546,28 @@ const I18N = {
     coaxHint: '[LMB] Cannon • [F/Space] Coax MG • [RMB] Optic • [E] Exit',
     sbKills: 'Kills', sbHs: 'Headshots', sbDeaths: 'Deaths', sbKd: 'K/D', sbCaps: 'Captures', sbVeh: 'Vehicles', sbCr: 'Credits',
     sbLongest: 'Longest Shot', sbRevives: 'Revives',
-    mvpMedic: 'Combat Medic', mvpTank: 'Tank Hunter', mvpSniper: 'Sharpshooter', mvpFrontline: 'Frontline MVP'
+    mvpMedic: 'Combat Medic', mvpTank: 'Tank Hunter', mvpSniper: 'Sharpshooter', mvpFrontline: 'Frontline MVP',
+    customBtn: 'CUSTOM', cmTitle: 'CUSTOM MATCH BUILDER', cmVeh: 'Vehicles (Tanks & Carriers)', cmSniper: 'Sniper Only Mode',
+    cmRadio: 'Radio Call-Ins (B)', cmDynWx: 'Dynamic Weather Shifts', cmBleed: 'Ticket Bleed Speed', cmBdiff: 'Blue AI Skill', cmRdiff: 'Red AI Skill',
+    kbTitle: 'KEYBINDS (Click to Rebind)', kbPress: 'PRESS KEY...',
+    p2pLobby: 'SQUAD LOBBY (up to 4P)', p2pReady: 'READY', p2pNotReady: 'NOT READY', p2pStart: 'START MATCH', p2pTurn: 'Custom TURN Server (Optional — Metered.ca)', p2pTurnSaved: 'TURN server saved!',
+    specCam: 'CAM: {m} [C]', demoObjMsg: 'DEMOLITION TARGET DESTROYED! +250 cr',
+    attachCfg: {
+      none:       { name: 'Standard Issue', desc: 'Balanced factory rifle/SMG setup.' },
+      bayonet:    { name: 'Steel Bayonet', desc: '+45% melee bash damage & reach (adds blade under barrel).' },
+      drum:       { name: 'Extended Drum Mag', desc: '+35% mag size, slightly slower reload (adds drum mag).' },
+      optic:      { name: 'Combat Optic', desc: '+25% ADS tightness & sharper zoom (adds mounted optic).' },
+      suppressor: { name: 'Flash Suppressor', desc: '-30% recoil kick & quiet flash (adds barrel tube).' }
+    },
+    chalCfg: {
+      hcDesert:    { name: 'Kasserine Veteran', desc: 'Win a match on Kasserine Pass with Hardcore ON (+350 cr)' },
+      tankDouble:  { name: 'Armor Breaker', desc: 'Destroy 2 vehicles in one match (+280 cr)' },
+      headhunter:  { name: 'Headhunter', desc: 'Score 10 career headshots (+240 cr)' },
+      newFronts:   { name: 'New Frontlines', desc: 'Win on Ruined Village or Beach Landing (+260 cr)' }
+    },
+    lbName: 'Soldier', lbTeam: 'Side', lbScore: 'Score',
+    streakAmmo: '[J] 📦 AMMO DROP', streakRecon: '[K] 📡 RECON FLARE', streakTank: '[L] 🛡️ TANK DROP',
+    reconActive: 'RECON FLARE — Enemies revealed (18s)!', tankDropped: 'HEAVY TANK REINFORCEMENT ARRIVED!'
   },
   ru: {
     pageTitle: 'Frontline 1944: Остриё атаки',
@@ -1465,7 +1580,7 @@ const I18N = {
     langLabel: 'ЯЗЫК:',
     deploy: 'В БОЙ',
     manual: 'УСТАВ',
-    maps: ['ЛЕСОПИЛКА', 'ЛИНИЯ ОКОПОВ', 'ВЫСОТА 104', 'ГУСТОЙ ЛЕС', 'ПУСТЫНЯ', 'ГОРЫ'],
+    maps: ['ЛЕСОПИЛКА', 'ЛИНИЯ ОКОПОВ', 'ВЫСОТА 104', 'ХЮРТГЕНСКИЙ ЛЕС', 'ПЕРЕВАЛ КАССЕРИН', 'АЛЬПИЙСКИЙ ПЕРЕВАЛ', 'РУИНЫ ДЕРЕВНИ', 'ВЫСАДКА НА БЕРЕГ'],
     diffs: { easy: 'НОВОБРАНЕЦ', normal: 'РЯДОВОЙ', hard: 'ВЕТЕРАН' },
     classes: {
       assault: { name: 'ШТУРМОВИК', wpn: 'ПП MP-40', desc: 'Быстрый бег, 3 гранаты, высокий темп огня, захват точек +50%.', stats: 'HP 100 • МАГ 32 • 3 ГРАН' },
@@ -1478,9 +1593,11 @@ const I18N = {
       ['Склад', 'Брод у ручья', 'Лесопилка', 'Лесной двор', 'Вост. редут'],
       ['Зап. резерв', 'Окопы Альянса', 'Нейтральная полоса', 'Окопы Врага', 'Вост. резерв'],
       ['Плацдарм', 'Сев. склон', 'ДОТ Высота 104', 'Юж. гребень', 'Вост. рубеж'],
-      ['Западная поляна', 'Сосновый брод', 'Сердце леса', 'Лесная тропа', 'Восточная поляна'],
-      ['Западный оазис', 'Склад снабжения', 'Занесённые руины', 'Дюнный перевал', 'Вост. крепость'],
-      ['Западный лагерь', 'Северный перевал', 'Пик 210', 'Пост на хребте', 'Восточный форпост']
+      ['Западная тропа', 'Лесной брод', 'Сердце оврага', 'Сосновый хребет', 'Восточная поляна'],
+      ['Западный оазис', 'Склад снабжения', 'Занесённые руины', 'Хребет Кассерин', 'Восточный форт'],
+      ['Западный лагерь', 'Северный серпантин', 'Пик 210', 'ДОТ на хребте', 'Восточный форпост'],
+      ['Зап. ворота', 'Рыночная площадь', 'Ратуша', 'Церковный двор', 'Восточный мост'],
+      ['Пляж высадки', 'Морская стена', 'Утёсный ДОТ', 'Гребень сада', 'Штаб батареи']
     ],
     ranks: ['Новобранец', 'Рядовой', 'Капрал', 'Сержант', 'Лейтенант', 'Капитан', 'Майор', 'Полковник', 'Генерал'],
     rankWord: 'Ранг',
@@ -1549,7 +1666,7 @@ const I18N = {
     weathers: { overcast: 'ПАСМУРНО', dusk: 'ЗАКАТ', rain: 'ДОЖДЬ', snow: 'СНЕГ', night: 'НОЧЬ' },
     modeLabel: 'РЕЖИМ:', modes: { conquest: 'ЗАХВАТ', breakthrough: 'ПРОРЫВ', wave: 'ОБОРОНА ВОЛН' },
     sizeLabel: 'РАЗМЕР:', tkLabel: 'ТИКЕТЫ:',
-    armTabs: { upgrades: 'УЛУЧШЕНИЯ', weapons: 'ОРУЖИЕ', camos: 'КАМУФЛЯЖ', medals: 'МЕДАЛИ' },
+    armTabs: { upgrades: 'УЛУЧШЕНИЯ', weapons: 'ОРУЖИЕ', attach: 'ОБВЕСЫ', camos: 'КАМУФЛЯЖ', medals: 'МЕДАЛИ', chal: 'ЗАДАНИЯ' },
     setDmgNums: 'Цифры урона', setKillcam: 'Киллкам (слоу-мо)',
     setPersist: 'Оставлять тела, осколки, гильзы и следы',
     setHitSound: 'Звук попадания и фрага',
@@ -1564,7 +1681,7 @@ const I18N = {
     ammoRackMsg: 'ДЕТОНАЦИЯ БК!', carrierMount: '[E] БТР отряда', aaMount: '[E] Зенитка (ПВО)',
     mortarMount: '[E] Миномёт', houseDestroyed: 'Здание разрушено!', waveCleared: 'ВОЛНА {w} ОТБИТА! +{c} кр.',
     medalEarned: '🏅 МЕДАЛЬ: {m} (+{c} кр.)', equipBtn: 'НАДЕТЬ', equippedBtn: 'ВЫБРАНО',
-    qcmds: ['В АТАКУ!', 'ОБОРОНА!', 'НУЖЕН ПТ!'],
+    qcmds: ['В АТАКУ!', 'ОБОРОНА!', 'НУЖЕН ПТ!', 'НУЖЕН МЕДИК!', 'ОБХОДИ!', 'ПРИКРОЙ!'],
     medalsCfg: {
       firstBlood: { name: 'Первая кровь', desc: 'Совершить 1 убийство (+80 кр.)' },
       tankBuster: { name: 'Истребитель танков', desc: 'Уничтожить 3 техники (+180 кр.)' },
@@ -1611,7 +1728,28 @@ const I18N = {
     coaxHint: '[ЛКМ] Пушка • [F/Space] Пулемёт • [ПКМ] Прицел • [E] Выход',
     sbKills: 'Фраги', sbHs: 'В голову', sbDeaths: 'Смерти', sbKd: 'K/D', sbCaps: 'Захваты', sbVeh: 'Техника', sbCr: 'Кредиты',
     sbLongest: 'Дальний фраг', sbRevives: 'Поднятия',
-    mvpMedic: 'Полевой медик', mvpTank: 'Охотник на танки', mvpSniper: 'Меткий стрелок', mvpFrontline: 'MVP фронта'
+    mvpMedic: 'Полевой медик', mvpTank: 'Охотник на танки', mvpSniper: 'Меткий стрелок', mvpFrontline: 'MVP фронта',
+    customBtn: 'НАСТР. БОЯ', cmTitle: 'КОНСТРУКТОР МАТЧА', cmVeh: 'Техника (танки и БТР)', cmSniper: 'Только снайперы',
+    cmRadio: 'Поддержка рации (B)', cmDynWx: 'Динамичная погода', cmBleed: 'Скорость потерь тикетов', cmBdiff: 'Скилл синих ботов', cmRdiff: 'Скилл красных ботов',
+    kbTitle: 'КЛАВИШИ (нажми для смены)', kbPress: 'НАЖМИТЕ...',
+    p2pLobby: 'ЛОББИ ОТРЯДА (до 4И)', p2pReady: 'ГОТОВ', p2pNotReady: 'НЕ ГОТОВ', p2pStart: 'НАЧАТЬ БОЙ', p2pTurn: 'Свой TURN сервер (необязательно)', p2pTurnSaved: 'TURN сервер сохранён!',
+    specCam: 'КАМЕРА: {m} [C]', demoObjMsg: 'ОБЪЕКТ ПОДОРВАН! +250 кр.',
+    attachCfg: {
+      none:       { name: 'Стандарт', desc: 'Сбалансированная штатная конфигурация.' },
+      bayonet:    { name: 'Штык-нож', desc: '+45% урона и дальности удара (лезвие под стволом).' },
+      drum:       { name: 'Барабанный магазин', desc: '+35% магазина, чуть медленнее зарядка.' },
+      optic:      { name: 'Оптический прицел', desc: '+25% точности в прицеле и лучше зум.' },
+      suppressor: { name: 'Пламегаситель / Глушитель', desc: '-30% отдачи и меньше вспышка.' }
+    },
+    chalCfg: {
+      hcDesert:    { name: 'Ветеран Кассерина', desc: 'Победа на перевале Кассерин с Хардкором (+350 кр.)' },
+      tankDouble:  { name: 'Гроза брони', desc: 'Уничтожить 2 техники за 1 бой (+280 кр.)' },
+      headhunter:  { name: 'Охотник за головами', desc: '10 попаданий в голову за карьеру (+240 кр.)' },
+      newFronts:   { name: 'Новые фронты', desc: 'Победа в Руинах деревни или на Берегу (+260 кр.)' }
+    },
+    lbName: 'Боец', lbTeam: 'Сторона', lbScore: 'Очки',
+    streakAmmo: '[J] 📦 ПАТРОНЫ', streakRecon: '[K] 📡 РАЗВЕДКА', streakTank: '[L] 🛡️ ТАНК',
+    reconActive: 'РАКЕТА РАЗВЕДКИ — Враги видны (18с)!', tankDropped: 'ТЯЖЁЛЫЙ ТАНК ПРИБЫЛ!'
   }
 };
 const T = () => I18N[lang];
@@ -1630,6 +1768,7 @@ const DEFAULT_PROFILE = () => ({
   rank: 1, exp: 0, credits: 0, kills: 0, headshots: 0, caps: 0, deaths: 0, victories: 0, matches: 0, vehicles: 0,
   revives: 0, builds: 0, planesDown: 0, bestWave: 0,
   medals: {}, unlocks: {}, equippedWpn: {}, camo: 'standard',
+  attach: 'none', attachUnlocks: { none: 1 }, challenges: {},
   upgrades: { reloadSpeed: 0, extraGrenade: 0, armorPlating: 0, radioCooldown: 0, biggerMag: 0, staminaBoost: 0, sapperPack: 0 }
 });
 
@@ -1646,6 +1785,8 @@ const Profile = {
         this.data.medals = Object.assign({}, p.medals || {});
         this.data.unlocks = Object.assign({}, p.unlocks || {});
         this.data.equippedWpn = Object.assign({}, p.equippedWpn || {});
+        this.data.attachUnlocks = Object.assign({ none: 1 }, p.attachUnlocks || {});
+        this.data.challenges = Object.assign({}, p.challenges || {});
       }
     } catch (_) {}
     this.syncUI();
@@ -1779,10 +1920,177 @@ const MetaSys = {
   }
 };
 
+// v3.2 Isolated Subsystems: Attachments, Custom Match, Dynamic Weather, Keybinds, Killstreaks, Challenges & Spectator Cams
+const AttachSys = {
+  items: {
+    none:       { cost: 0 },
+    bayonet:    { cost: 220, meleeMult: 1.45 },
+    drum:       { cost: 280, magMult: 1.35, reloadMult: 1.12 },
+    optic:      { cost: 300, adsMult: 0.75, adsFovDelta: -9 },
+    suppressor: { cost: 260, recoilMult: 0.70 }
+  },
+  cur() {
+    const k = Profile.data.attach || 'none';
+    return (this.items[k] && (k === 'none' || Profile.data.attachUnlocks[k])) ? k : 'none';
+  },
+  cfg() { return this.items[this.cur()] || this.items.none; },
+  buyOrEquip(k) {
+    const it = this.items[k]; if (!it) return;
+    if (k !== 'none' && !Profile.data.attachUnlocks[k]) {
+      if (Profile.data.credits < it.cost) return;
+      Profile.data.credits -= it.cost;
+      Profile.data.attachUnlocks[k] = 1;
+    }
+    Profile.data.attach = k;
+    Profile.save(); AudioFX.play('ui'); renderArmory();
+    if (typeof setViewmodelClass === 'function') setViewmodelClass(playerSlot === 3 ? 'at_launcher' : (playerSlot === 2 ? 'pistol' : playerClass));
+  }
+};
+
+const CustomMatch = {
+  vehicles: true, sniperOnly: false, radio: true, dynWeather: false, bleedMult: 1.0, blueDiff: 'normal', redDiff: 'normal',
+  syncUI() {
+    const tr = T();
+    const tog = (id, on) => { const el = document.getElementById(id); if (el) { el.textContent = on ? tr.optOn : tr.optOff; el.classList.toggle('active-green', !!on); } };
+    tog('btn-cm-veh', this.vehicles);
+    tog('btn-cm-sniper', this.sniperOnly);
+    tog('btn-cm-radio', this.radio);
+    tog('btn-cm-dynwx', this.dynWeather);
+    const bl = document.getElementById('btn-cm-bleed'); if (bl) bl.textContent = this.bleedMult + '×';
+    const bd = document.getElementById('btn-cm-bdiff'); if (bd) bd.textContent = tr.diffs[this.blueDiff];
+    const rd = document.getElementById('btn-cm-rdiff'); if (rd) rd.textContent = tr.diffs[this.redDiff];
+  }
+};
+
+const DynWeather = {
+  timer: 0, order: ['overcast', 'rain', 'dusk', 'night'], idx: 0,
+  reset() { this.timer = 0; this.idx = Math.max(0, this.order.indexOf(selectedWeather)); },
+  update(dt) {
+    if (!CustomMatch.dynWeather || gameState !== 'playing') return;
+    this.timer += dt;
+    if (this.timer >= 95) {
+      this.timer = 0;
+      this.idx = (this.idx + 1) % this.order.length;
+      selectedWeather = this.order[this.idx];
+      const w = WEATHER_PRESETS[selectedWeather] || WEATHER_PRESETS.overcast;
+      if (scene.fog) { scene.fog.color.setHex(w.fogColor || activeMap.fogColor); scene.fog.density = w.fogDensity || activeMap.fogDensity; }
+      if (typeof applyFactionMaterials === 'function') applyFactionMaterials();
+      if (rainSystem) rainSystem.visible = selectedWeather === 'rain';
+      if (snowSystem) snowSystem.visible = selectedWeather === 'snow';
+      showCallout('☁ ' + T().weathers[selectedWeather]);
+    }
+  }
+};
+
+const StreakSys = {
+  kills: 0, ammoReady: false, reconReady: false, tankReady: false,
+  reset() { this.kills = 0; this.ammoReady = false; this.reconReady = false; this.tankReady = false; reconFlareT = 0; this.syncUI(); },
+  onKill() {
+    this.kills++;
+    if (this.kills === 3) { this.ammoReady = true; showCallout(T().streakAmmo); }
+    if (this.kills === 5) { this.reconReady = true; showCallout(T().streakRecon); }
+    if (this.kills === 8) { this.tankReady = true; showCallout(T().streakTank); }
+    this.syncUI();
+  },
+  use(kind) {
+    if (gameState !== 'playing') return;
+    if (kind === 'ammo' && this.ammoReady) {
+      this.ammoReady = false;
+      const fwd = camLookDir();
+      spawnSupplyCrate(playerPos.x + fwd.x * 3.5, playerPos.z + fwd.z * 3.5, false);
+      AudioFX.play('radio_chirp');
+    } else if (kind === 'recon' && this.reconReady) {
+      this.reconReady = false; reconFlareT = 18.0;
+      spawnParticle(playerPos.x, playerPos.y + 18, playerPos.z, 0, -1, 0, 0.9, 6.0, MAT.flash, 'smoke', 1.5);
+      showCallout(T().reconActive); AudioFX.play('whistle');
+    } else if (kind === 'tank' && this.tankReady) {
+      this.tankReady = false;
+      const own = bases.find(b => b.owner === 1) || bases[0];
+      spawnTank(own.x + 8, own.z + 8, 1, 'heavy');
+      showCallout(T().tankDropped); AudioFX.play('cap_win');
+    }
+    this.syncUI();
+  },
+  syncUI() {
+    const bar = document.getElementById('streak-bar');
+    if (!bar) return;
+    const any = this.ammoReady || this.reconReady || this.tankReady;
+    bar.classList.toggle('visible', any);
+    const ba = document.getElementById('streak-ammo'); if (ba) { ba.style.display = this.ammoReady ? 'block' : 'none'; ba.textContent = T().streakAmmo; }
+    const br = document.getElementById('streak-recon'); if (br) { br.style.display = this.reconReady ? 'block' : 'none'; br.textContent = T().streakRecon; }
+    const bt = document.getElementById('streak-tank'); if (bt) { bt.style.display = this.tankReady ? 'block' : 'none'; bt.textContent = T().streakTank; }
+  }
+};
+
+const Keybinds = {
+  key: 'frontline_spearhead_keybinds',
+  defaults: { fwd:'KeyW', back:'KeyS', left:'KeyA', right:'KeyD', sprint:'ShiftLeft', crouch:'KeyC', prone:'ControlLeft', jump:'Space', reload:'KeyR', grenade:'KeyG', interact:'KeyE', rally:'KeyF', dig:'KeyT', leanL:'BracketLeft', leanR:'BracketRight' },
+  labels: { fwd:'Forward', back:'Back', left:'Left', right:'Right', sprint:'Sprint', crouch:'Crouch', prone:'Prone', jump:'Jump', reload:'Reload', grenade:'Grenade', interact:'Mount/Repair', rally:'Squad Rally', dig:'Dig Trench', leanL:'Lean Left', leanR:'Lean Right' },
+  map: {}, listening: null,
+  load() {
+    try { this.map = Object.assign({}, this.defaults, JSON.parse(localStorage.getItem(this.key) || '{}')); }
+    catch (_) { this.map = Object.assign({}, this.defaults); }
+  },
+  save() { try { localStorage.setItem(this.key, JSON.stringify(this.map)); } catch (_) {} this.renderUI(); },
+  reset() { this.map = Object.assign({}, this.defaults); this.save(); },
+  pretty(c) { return (c || '').replace(/^Key|^Digit/, '').replace('ControlLeft', 'LCtrl').replace('ShiftLeft', 'LShift').replace('BracketLeft', '[').replace('BracketRight', ']'); },
+  match(act, e) { return e.code === (this.map[act] || this.defaults[act]); },
+  renderUI() {
+    const el = document.getElementById('kb-list'); if (!el) return;
+    el.innerHTML = '';
+    Object.keys(this.defaults).forEach(act => {
+      const row = document.createElement('div'); row.className = 'kb-row';
+      const isL = this.listening === act;
+      row.innerHTML = `<span>${this.labels[act]}</span><button type="button" class="kb-btn${isL ? ' listening' : ''}">${isL ? T().kbPress : this.pretty(this.map[act])}</button>`;
+      row.querySelector('button').addEventListener('click', () => { this.listening = (this.listening === act ? null : act); this.renderUI(); });
+      el.appendChild(row);
+    });
+  }
+};
+Keybinds.load();
+
+const Challenges = {
+  items: {
+    hcDesert:   { cr: 350, goal: 1, prog: () => (Profile.data.challenges && Profile.data.challenges.hcDesert ? 1 : 0) },
+    tankDouble: { cr: 280, goal: 2, prog: () => Math.min(2, (Profile.data.challenges && Profile.data.challenges.tankDoubleMax) || 0) },
+    headhunter: { cr: 240, goal: 10, prog: () => Math.min(10, Profile.data.headshots || 0) },
+    newFronts:  { cr: 260, goal: 1, prog: () => (Profile.data.challenges && Profile.data.challenges.newFronts ? 1 : 0) }
+  },
+  checkEnd(won, mapIdx, vehs) {
+    const ch = Profile.data.challenges || (Profile.data.challenges = {});
+    if (won && mapIdx === 4 && ModeSys.hardcore) ch.hcDesert = 1;
+    if (vehs >= (ch.tankDoubleMax || 0)) ch.tankDoubleMax = vehs;
+    if (won && (mapIdx === 6 || mapIdx === 7)) ch.newFronts = 1;
+    Object.keys(this.items).forEach(k => {
+      const ck = 'done_' + k;
+      if (!ch[ck] && this.items[k].prog() >= this.items[k].goal) {
+        ch[ck] = 1; Profile.data.credits += this.items[k].cr;
+        showCallout(`🎯 ${T().chalCfg[k].name} (+${this.items[k].cr} cr)`);
+      }
+    });
+    Profile.save();
+  }
+};
+
+const SpectateModes = {
+  mode: '3rd', // '3rd' | '1st' | 'drone'
+  dronePos: new THREE.Vector3(0, 26, 0),
+  cycle() {
+    const order = ['3rd', '1st', 'drone'];
+    this.mode = order[(order.indexOf(this.mode) + 1) % order.length];
+    if (this.mode === 'drone') this.dronePos.set(playerPos.x, Math.max(getTerrainHeight(playerPos.x, playerPos.z) + 16, 18), playerPos.z + 18);
+    this.syncBtn();
+  },
+  syncBtn() {
+    const b = document.getElementById('btn-spec-cam');
+    if (b) b.textContent = (T().specCam || 'CAM: {m} [C]').replace('{m}', this.mode.toUpperCase());
+  }
+};
+
 function renderArmory() {
   const tr = T();
   document.getElementById('armory-credits-val').textContent = Profile.data.credits;
-  const tabIds = { upgrades: 'upgrade-list', weapons: 'weapons-list', camos: 'camos-list', medals: 'medals-list' };
+  const tabIds = { upgrades: 'upgrade-list', weapons: 'weapons-list', attach: 'attach-list', camos: 'camos-list', medals: 'medals-list', chal: 'challenges-list' };
   Object.keys(tabIds).forEach(k => {
     const el = document.getElementById(tabIds[k]);
     if (el) el.style.display = (MetaSys.tab === k) ? (k === 'medals' ? 'grid' : 'flex') : 'none';
@@ -1836,6 +2144,29 @@ function renderArmory() {
       const card = document.createElement('div'); card.className = 'medal-card' + (earned ? ' earned' : '');
       card.innerHTML = `<h4>${earned ? '🏅 ' : '🔒 '}${info.name}</h4><p>${info.desc}</p>`;
       mBox.appendChild(card);
+    });
+  }
+  const aBox = document.getElementById('attach-list');
+  if (aBox && tr.attachCfg) {
+    aBox.innerHTML = '';
+    Object.keys(AttachSys.items).forEach(key => {
+      const it = AttachSys.items[key], owned = key === 'none' || !!Profile.data.attachUnlocks[key];
+      const eq = AttachSys.cur() === key, info = tr.attachCfg[key];
+      const row = document.createElement('div'); row.className = 'upgrade-item';
+      row.innerHTML = `<div class="upgrade-info"><h4>${info.name}</h4><p>${info.desc}</p></div><button type="button" class="btn-buy" ${!owned && Profile.data.credits < it.cost ? 'disabled' : ''}>${owned ? (eq ? tr.equippedBtn : tr.equipBtn) : it.cost + ' 💰'}</button>`;
+      row.querySelector('button').addEventListener('click', () => AttachSys.buyOrEquip(key));
+      aBox.appendChild(row);
+    });
+  }
+  const chBox = document.getElementById('challenges-list');
+  if (chBox && tr.chalCfg) {
+    chBox.innerHTML = '';
+    Object.keys(Challenges.items).forEach(key => {
+      const ch = Challenges.items[key], prog = ch.prog(), done = !!(Profile.data.challenges && Profile.data.challenges['done_' + key]);
+      const info = tr.chalCfg[key], pct = Math.min(100, Math.round((prog / ch.goal) * 100));
+      const row = document.createElement('div'); row.className = 'upgrade-item';
+      row.innerHTML = `<div class="upgrade-info" style="flex:1"><h4>${done ? '✅ ' : '🎯 '}${info.name}</h4><p>${info.desc}</p><div class="chal-bar"><div style="width:${pct}%"></div></div></div><span style="font-size:11px;font-weight:800;color:${done ? '#4ade80' : '#f0c05a'}">${prog}/${ch.goal}</span>`;
+      chBox.appendChild(row);
     });
   }
 }
@@ -2258,12 +2589,17 @@ const MAP_PRESETS = [
     sawmill: true,
     heightFn(x, z) {
       let h = Math.sin(x * 0.032) * 2.1 + Math.cos(z * 0.041) * 1.9 + Math.sin((x + z) * 0.025) * 1.1;
-      // Gentle brook valley through center
+      // Smooth carved brook channel through center (sits cleanly below water at y = -1.35)
       const brook = x + Math.sin(z * 0.05) * 12;
-      if (Math.abs(brook) < 16) h -= (1 - Math.abs(brook) / 16) * 1.25;
-      // Flatten central sawmill pad
+      const ab = Math.abs(brook);
+      if (ab < 15.5) {
+        const t = ab / 15.5;
+        const carve = Math.cos(t * Math.PI * 0.5);
+        h = lerp(h, -2.25, carve * carve * 0.92) - carve * 0.55;
+      }
+      // Gentle shallow ford at central sawmill pad (dc < 12) so players cross cleanly
       const dc = Math.hypot(x, z);
-      if (dc < 16) h *= Math.max(0.2, (dc - 9) / 7);
+      if (dc < 15 && ab > 5.5) h *= Math.max(0.25, (dc - 8) / 7);
       return h;
     }
   },
@@ -2362,7 +2698,7 @@ const MAP_PRESETS = [
     }
   },
   {
-    // 3: DEEP FOREST
+    // 3: HÜRTGEN WOODS
     fogColor: 0x5c6e63, fogDensity: 0.0112,
     skyTop: 0x2e3f3a, skyMid: 0x556b62, skyBot: 0x849689,
     sunColor: 0xdce8c8, sunInt: 0.96, hemiSky: 0x88a293, hemiGnd: 0x2f2b1f,
@@ -2401,7 +2737,7 @@ const MAP_PRESETS = [
     }
   },
   {
-    // 4: DESERT
+    // 4: KASSERINE PASS
     fogColor: 0xd9be93, fogDensity: 0.0060,
     skyTop: 0x4b7fa8, skyMid: 0xaec2c8, skyBot: 0xe8c996,
     sunColor: 0xffe4b3, sunInt: 1.38, hemiSky: 0xead4ab, hemiGnd: 0x8b673c,
@@ -2447,7 +2783,7 @@ const MAP_PRESETS = [
     }
   },
   {
-    // 5: MOUNTAINS
+    // 5: ALPINE PASS
     fogColor: 0x8ea0b3, fogDensity: 0.0072,
     skyTop: 0x31465e, skyMid: 0x6f869e, skyBot: 0xbbc7d2,
     sunColor: 0xf4f6ff, sunInt: 1.24, hemiSky: 0xafc2d6, hemiGnd: 0x4e5259,
@@ -2492,6 +2828,85 @@ const MAP_PRESETS = [
       const ridge = Math.sin(x * 0.048) * 1.8 + Math.cos(z * 0.052) * 1.4;
       const passDip = Math.exp(-Math.pow(z / 16, 2)) * (Math.abs(x) > 36 ? -1.4 : 0);
       return flatTop + northWall + southWall + ridge * 0.7 + passDip;
+    }
+  },
+  {
+    // 6: RUINED VILLAGE (Urban CQB)
+    fogColor: 0x87837c, fogDensity: 0.0092,
+    skyTop: 0x4b5159, skyMid: 0x7d8082, skyBot: 0xa89f92,
+    sunColor: 0xffe0b8, sunInt: 1.15, hemiSky: 0x9da0a4, hemiGnd: 0x4d453b,
+    treeCount: 18, treeSpacing: 7.0, treeTries: 500, baseClear: 17.5, roadWidth: 6.5,
+    groundPalette: {
+      grass: 0x5c5b4f, ochre: 0x756c5b, mud: 0x474139, darkMud: 0x2d2925,
+      rock: 0x7a7772, road: 0x6f685c, snow: 0xd0d6da, pine1: 0x3b4d38, pine2: 0x485942,
+      ochreMix: 0.58, rockHeight: 4.5, snowHeight: 99
+    },
+    bases: [
+      { code: 'A', x: -84, z: -12, owner: 1 },
+      { code: 'B', x: -42, z:  18, owner: 1 },
+      { code: 'C', x:   0, z:   0, owner: 0 },
+      { code: 'D', x:  42, z: -18, owner: 2 },
+      { code: 'E', x:  84, z:  12, owner: 2 }
+    ],
+    trenches: [
+      { x1: -26, z1: -20, x2: -26, z2: 14, w: 1.5, d: 0.65 },
+      { x1:  26, z1: -14, x2:  26, z2: 20, w: 1.5, d: 0.65 }
+    ],
+    craters: [
+      { x: -16, z: -12, r: 3.6, d: 0.8 }, { x: 16, z: 12, r: 3.8, d: 0.85 },
+      { x:   4, z: -26, r: 4.0, d: 0.85 }, { x: -8, z: 26, r: 3.8, d: 0.8 }
+    ],
+    turrets: [
+      { x: -18, z:   6, yaw: 1.55,  team: 0, type: 'mg' },
+      { x:  18, z:  -6, yaw: -1.55, team: 0, type: 'mg' },
+      { x: -46, z: -12, yaw: 1.4,   team: 1, type: 'at' },
+      { x:  46, z:  12, yaw: -1.7,  team: 2, type: 'at' }
+    ],
+    sawmill: false, biome: 'village',
+    heightFn(x, z) {
+      return Math.sin(x * 0.025) * 0.65 + Math.cos(z * 0.03) * 0.55;
+    }
+  },
+  {
+    // 7: BEACH LANDING (D-Day Coastline)
+    fogColor: 0x9aa9b4, fogDensity: 0.0080,
+    skyTop: 0x3f566c, skyMid: 0x7a92a5, skyBot: 0xbac7d0,
+    sunColor: 0xfff0da, sunInt: 1.25, hemiSky: 0xaec2d2, hemiGnd: 0x5c5344,
+    treeCount: 28, treeSpacing: 5.5, treeTries: 700, baseClear: 15.0, roadWidth: 4.0,
+    groundPalette: {
+      grass: 0xc8b48a, ochre: 0x9e8c66, mud: 0x5c4f3d, darkMud: 0x474138,
+      rock: 0x707270, road: 0x8e8268, snow: 0xd0d6da, pine1: 0x324d32, pine2: 0x425e3c,
+      ochreMix: 0.52, rockHeight: 3.4, snowHeight: 99
+    },
+    bases: [
+      { code: 'A', x: -62, z: -10, owner: 1 },
+      { code: 'B', x: -24, z:  22, owner: 1 },
+      { code: 'C', x:  12, z:   0, owner: 0 },
+      { code: 'D', x:  48, z: -22, owner: 2 },
+      { code: 'E', x:  84, z:  16, owner: 2 }
+    ],
+    trenches: [
+      { x1: 16, z1: -44, x2: 16, z2: 44, w: 1.7, d: 1.15 },
+      { x1: 42, z1: -14, x2: 42, z2: 26, w: 1.7, d: 1.12 },
+      { x1: -26, z1: -32, x2: -20, z2: 6, w: 1.5, d: 0.6 }
+    ],
+    craters: [
+      { x: -42, z: 8, r: 4.2, d: 0.8 }, { x: -16, z: -18, r: 4.5, d: 0.9 },
+      { x:  -4, z: 14, r: 4.6, d: 0.95 }, { x:  28, z: -20, r: 4.0, d: 0.85 }
+    ],
+    turrets: [
+      { x:  16, z: -18, yaw: -1.55, team: 2, type: 'mg' },
+      { x:  16, z:  18, yaw: -1.55, team: 2, type: 'mg' },
+      { x:  52, z:   0, yaw: -1.55, team: 2, type: 'at' },
+      { x: -50, z:  18, yaw:  1.55, team: 1, type: 'mg' }
+    ],
+    sawmill: false, biome: 'beach',
+    heightFn(x, z) {
+      // Western ocean surf sloping up over sandy beach -> sea wall -> East cliff bluffs
+      if (x < -74) return -1.8 + Math.sin(z * 0.08) * 0.25;
+      if (x < -14) return ((x + 74) / 60) * 1.4 + Math.sin(z * 0.05) * 0.4;
+      if (x < 12) return 1.4 + ((x + 14) / 26) * 5.2 + Math.cos(z * 0.06) * 0.65;
+      return 6.6 + Math.sin(x * 0.04) * 0.85 + Math.cos(z * 0.045) * 0.9;
     }
   }
 ];
@@ -3006,6 +3421,9 @@ let playerPitch = 0;
 let playerOnGround = true;
 let playerHp = 100, playerMaxHp = 100;
 let playerStamina = 100;
+let sprintExhausted = false, vmSprintTilt = 0;
+let playerLean = 0, targetLean = 0;
+let demoObj = null, reconFlareT = 0;
 let playerAmmo = 32, playerMaxAmmo = 32;
 let playerGrenades = 3;
 let playerClass = 'assault';
@@ -3265,11 +3683,13 @@ const ATSys = {
       if (!s.alive || s.team === 1) continue;
       const dx = s.x - playerPos.x, dz = s.z - playerPos.z;
       const d = Math.hypot(dx, dz);
-      if (d < 2.95) {
+      const bayMul = (typeof AttachSys !== 'undefined' && AttachSys.cur() === 'bayonet') ? 1.45 : 1.0;
+      if (d < 2.95 * (bayMul > 1 ? 1.25 : 1)) {
         const dot = (dx * look.x + dz * look.z) / (d || 1);
         if (dot > 0.32) {
-          damageSoldier(s, 115, 1, true, false);
-          SpotSys.addDmgFloat(s.x, s.y + 1.5, s.z, 115, '#fb923c');
+          const md = Math.round(115 * bayMul);
+          damageSoldier(s, md, 1, true, false);
+          SpotSys.addDmgFloat(s.x, s.y + 1.5, s.z, md, '#fb923c');
           spawnParticle(s.x, s.y + 1.2, s.z, look.x * 4, 2, look.z * 4, 0.14, 0.3, MAT.redStripe, 'spark');
           hit = true;
         }
@@ -3362,28 +3782,37 @@ const DestructSys = {
     g.position.set(x, y, z); g.rotation.y = yaw;
     const cos = Math.cos(yaw), sin = Math.sin(yaw);
     const localOBBs = [];
-    const addP = (lx, ly, lz, sx, sy, sz, mat, rx = 0) => {
+    const localCols = [];
+    const addP = (lx, ly, lz, sx, sy, sz, mat, rx = 0, solidWalk = false) => {
       const m = new THREE.Mesh(GEO.box, mat);
       m.position.set(lx, ly, lz); m.scale.set(sx, sy, sz); m.rotation.x = rx;
       m.castShadow = !isMobile; m.receiveShadow = true; g.add(m);
       const wx = x + lx * cos + lz * sin, wz = z - lx * sin + lz * cos;
-      const obb = { x: wx, y: y + ly, z: wz, hw: sx * 0.5, hh: sy * 0.5, hd: sz * 0.5, yaw, cos, sin, rx, cosX: Math.cos(rx), sinX: Math.sin(rx), matKind: 'wood' };
+      const hw = sx * 0.5, hh = sy * 0.5, hd = sz * 0.5;
+      const obb = { x: wx, y: y + ly, z: wz, hw, hh, hd, yaw, cos, sin, rx, cosX: Math.cos(rx), sinX: Math.sin(rx), matKind: 'wood' };
       bulletBoxes.push(obb); localOBBs.push(obb);
+      if (solidWalk) {
+        const ex = Math.abs(hw * cos) + Math.abs(hd * sin);
+        const ez = Math.abs(hw * sin) + Math.abs(hd * cos);
+        const col = { minX: wx - ex, maxX: wx + ex, minZ: wz - ez, maxZ: wz + ez, minY: y + ly - hh, maxY: y + ly + hh };
+        structures.push(col); localCols.push(col);
+      }
     };
     const wMat = activeMap.biome === 'desert' ? MAT.sandbag : MAT.wood;
     const rMat = activeMap.biome === 'desert' ? MAT.concrete : MAT.bark;
-    addP(-2.5, 1.35, 0, 0.3, 2.7, 4.6, wMat);
-    addP( 2.5, 1.35, 0, 0.3, 2.7, 4.6, wMat);
-    addP(0, 1.35, -2.2, 5.2, 2.7, 0.3, wMat);
-    addP(-1.6, 1.35, 2.2, 1.8, 2.7, 0.3, wMat);
-    addP( 1.6, 1.35, 2.2, 1.8, 2.7, 0.3, wMat);
-    addP(0, 2.35, 2.2, 1.6, 0.7, 0.3, wMat);
-    addP(0, 3.05, -1.15, 5.8, 0.25, 2.8, rMat, 0.36);
-    addP(0, 3.05,  1.15, 5.8, 0.25, 2.8, rMat, -0.36);
+    addP(-2.5, 1.35, 0, 0.3, 2.7, 4.6, wMat, 0, true);
+    addP( 2.5, 1.35, 0, 0.3, 2.7, 4.6, wMat, 0, true);
+    addP(0, 1.35, -2.2, 5.2, 2.7, 0.3, wMat, 0, true);
+    addP(-1.6, 1.35, 2.2, 1.8, 2.7, 0.3, wMat, 0, true);
+    addP( 1.6, 1.35, 2.2, 1.8, 2.7, 0.3, wMat, 0, true);
+    addP(0, 2.35, 2.2, 1.6, 0.7, 0.3, wMat, 0, false); // doorway lintel (walk under!)
+    // Fixed gable A-frame roof pitch (/\) meeting cleanly at the ridge instead of inverted V
+    addP(0, 3.05, -1.2, 5.8, 0.25, 2.8, rMat, -0.36, false);
+    addP(0, 3.05,  1.2, 5.8, 0.25, 2.8, rMat,  0.36, false);
     const ao = new THREE.Mesh(GEO.crater, MAT.aoRect);
     ao.scale.set(3.6, 1, 3.2); ao.position.set(0, 0.12, 0); g.add(ao);
     worldGroup.add(g);
-    this.houses.push({ x, y, z, yaw, hp: 260, maxHp: 260, collapsed: false, group: g, obbs: localOBBs });
+    this.houses.push({ x, y, z, yaw, hp: 260, maxHp: 260, collapsed: false, group: g, obbs: localOBBs, colliders: localCols });
   },
   damageRadius(x, z, r, dmg) {
     for (let i = 0; i < this.houses.length; i++) {
@@ -3399,6 +3828,7 @@ const DestructSys = {
           h.group.position.y = h.y - 0.1;
           h.group.rotation.z = 0.09;
           h.obbs.forEach(ob => { const idx = bulletBoxes.indexOf(ob); if (idx >= 0) bulletBoxes.splice(idx, 1); });
+          if (h.colliders) h.colliders.forEach(c => { const idx = structures.indexOf(c); if (idx >= 0) structures.splice(idx, 1); });
           for (let k = 0; k < 10; k++) {
             spawnParticle(h.x + (Math.random() - 0.5) * 4, h.y + 1.5, h.z + (Math.random() - 0.5) * 4, (Math.random() - 0.5) * 9, 4 + Math.random() * 6, (Math.random() - 0.5) * 9, 0.35, 1.3, MAT.debrisWood, 'debris');
           }
@@ -4082,6 +4512,15 @@ function buildTerrainMesh() {
       tmp.lerp(cRoad, (1 - dRoad / roadW) * 0.65);
     }
 
+    // Sawmill brook muddy/pebbly bank blend & Beach shoreline wet sand
+    if (activeMap.sawmill) {
+      const ab = Math.abs(x + Math.sin(z * 0.05) * 12);
+      if (ab < 9.5) tmp.lerp(cDarkMud, (1 - ab / 9.5) * 0.78);
+    }
+    if (activeMap.biome === 'beach' && x < -50) {
+      tmp.lerp(cDarkMud, clamp((-50 - x) / 28, 0, 0.62));
+    }
+
     // Trench floor & parapet soil
     if (info.trenchFactor > 0.05) tmp.lerp(cDarkMud, Math.min(1, info.trenchFactor * 0.95));
     else if (info.parapetFactor > 0.05) tmp.lerp(cMud, info.parapetFactor * 0.72);
@@ -4111,26 +4550,61 @@ function buildTerrainMesh() {
   worldGroup.add(mesh);
   terrainMesh = mesh;
 
-  // Subtle shallow brook strip on Sawmill
+  // Smoothly carved brook water on Sawmill (bank foam vertex colors + procedural ripple canvas texture)
   if (activeMap.sawmill) {
-    const waterPts = [];
-    for (let z = -88; z <= 88; z += 8) {
-      waterPts.push(new THREE.Vector2(-Math.sin(z * 0.05) * 12, z));
+    if (!window._waterRippleTex) {
+      const wc = document.createElement('canvas'); wc.width = 128; wc.height = 128;
+      const wg = wc.getContext('2d');
+      wg.fillStyle = '#2f5a64'; wg.fillRect(0, 0, 128, 128);
+      for (let i = 0; i < 42; i++) {
+        wg.strokeStyle = `rgba(185,225,235,${0.08 + Math.random() * 0.14})`;
+        wg.lineWidth = 1.5;
+        wg.beginPath();
+        const wy = Math.random() * 128;
+        wg.moveTo(0, wy); wg.bezierCurveTo(42, wy + 5, 86, wy - 5, 128, wy);
+        wg.stroke();
+      }
+      window._waterRippleTex = _cfgTex(wc, 2, 12, true);
     }
-    const wGeo = new THREE.PlaneGeometry(7.5, WORLD_D + 20, 4, 24);
+    const wGeo = new THREE.PlaneGeometry(11.6, WORLD_D + 16, 12, 48);
     wGeo.rotateX(-Math.PI / 2);
     const wp = wGeo.attributes.position;
+    const wCol = new Float32Array(wp.count * 3);
+    const cDeep = new THREE.Color(0x285460), cBank = new THREE.Color(0x9fbec2);
+    const cW = new THREE.Color();
     for (let i = 0; i < wp.count; i++) {
-      const wz = wp.getZ(i);
-      wp.setX(i, wp.getX(i) - Math.sin(wz * 0.05) * 12);
-      wp.setY(i, -0.78);
+      const lx = wp.getX(i), wz = wp.getZ(i);
+      wp.setX(i, lx - Math.sin(wz * 0.05) * 12);
+      const bankF = clamp(Math.abs(lx) / 5.8, 0, 1);
+      wp.setY(i, -1.35 + Math.sin(wz * 0.25 + lx * 0.6) * 0.03);
+      cW.copy(cDeep).lerp(cBank, bankF * bankF * 0.72);
+      wCol[i * 3] = cW.r; wCol[i * 3 + 1] = cW.g; wCol[i * 3 + 2] = cW.b;
     }
+    wGeo.setAttribute('color', new THREE.BufferAttribute(wCol, 3));
     wGeo.computeVertexNormals();
     const wMesh = new THREE.Mesh(wGeo, new THREE.MeshStandardMaterial({
-      color: 0x3b5860, transparent: true, opacity: 0.72, roughness: 0.25, metalness: 0.4
+      vertexColors: true, map: window._waterRippleTex, transparent: true, opacity: 0.78, roughness: 0.18, metalness: 0.28, depthWrite: false
     }));
     wMesh.receiveShadow = true;
     worldGroup.add(wMesh);
+    window._activeWaterMesh = wMesh;
+  } else if (activeMap.biome === 'beach') {
+    const sGeo = new THREE.PlaneGeometry(54, WORLD_D + 30, 8, 28);
+    sGeo.rotateX(-Math.PI / 2);
+    const sp = sGeo.attributes.position;
+    for (let i = 0; i < sp.count; i++) {
+      const lx = sp.getX(i) - 96, wz = sp.getZ(i);
+      sp.setX(i, lx);
+      sp.setY(i, -0.55 + Math.sin(wz * 0.18 + lx * 0.3) * 0.08);
+    }
+    sGeo.computeVertexNormals();
+    const sMesh = new THREE.Mesh(sGeo, new THREE.MeshStandardMaterial({
+      color: 0x2c6578, transparent: true, opacity: 0.78, roughness: 0.2, metalness: 0.32, depthWrite: false
+    }));
+    worldGroup.add(sMesh);
+    window._activeWaterMesh = sMesh;
+  } else {
+    window._activeWaterMesh = null;
   }
 }
 
@@ -4361,7 +4835,7 @@ function buildBasesAndProps() {
 
   if (activeMap.sawmill) buildSawmillLandmark();
 
-  // Biome-specific landmarks (log piles in Deep Forest, rocky outcrops & oasis water in Desert, alpine boulders in Mountains)
+  // Biome-specific landmarks (log piles in Hürtgen Woods, rocky outcrops & oasis water in Kasserine Pass, alpine boulders in Alpine Pass)
   if (activeMap.biome === 'forest') {
     [[-26, 18, 0.4], [28, -20, -0.5], [-60, -14, 0.8], [62, 14, -0.3]].forEach(([lx, lz, yaw]) => {
       const ly = getTerrainHeight(lx, lz);
@@ -4396,6 +4870,31 @@ function buildBasesAndProps() {
       rk.scale.set(sc * 1.35, sc * 1.05, sc * 1.15); rk.position.set(rx, ry + sc * 0.3, rz); rk.castShadow = !isMobile; rk.receiveShadow = true;
       worldGroup.add(rk); addColliderBox(rx, rz, sc * 1.2, sc * 1.0, sc, ry);
     });
+  } else if (activeMap.biome === 'village') {
+    // Tight urban CQB ruined cottages & alley rubble walls
+    [[-24, -10, 0], [-24, 14, Math.PI], [0, -22, 0.15], [0, 22, -0.15], [24, -12, Math.PI], [24, 14, 0], [-56, 2, 0.3], [56, -2, -0.3]].forEach(([hx, hz, hy]) => {
+      DestructSys.spawnHouse(hx, hz, hy);
+    });
+  } else if (activeMap.biome === 'beach') {
+    // D-Day Czech hedgehogs along the wet sand + concrete sea wall with breaches
+    for (let z = -42; z <= 42; z += 12) {
+      const hx = -44 + (z % 24 === 0 ? -6 : 4);
+      const hy = getTerrainHeight(hx, z);
+      const hg = new THREE.Group(); hg.position.set(hx, hy + 0.75, z);
+      [0, 1, 2].forEach(k => {
+        const beam = new THREE.Mesh(GEO.box, MAT.gunMetal);
+        beam.scale.set(0.18, 2.3, 0.18); beam.rotation.set(k === 0 ? 0.7 : -0.7, k * 1.05, 0.6); hg.add(beam);
+      });
+      worldGroup.add(hg);
+      addColliderBox(hx, z, 1.4, 1.4, 1.5, hy, true, 'metal');
+    }
+    [-34, -18, 18, 34].forEach(wz => {
+      const wy = getTerrainHeight(-14, wz);
+      const wall = new THREE.Mesh(GEO.box, MAT.concrete);
+      wall.scale.set(1.8, 1.9, 10); wall.position.set(-14, wy + 0.85, wz);
+      wall.castShadow = !isMobile; wall.receiveShadow = true; worldGroup.add(wall);
+      addColliderBox(-14, wz, 1.8, 10, 1.9, wy, true, 'concrete');
+    });
   }
 
   // Scattered low-poly pine / palm trees (destructible by explosions!)
@@ -4420,6 +4919,8 @@ function buildBasesAndProps() {
     if (tankSpawns.some(ts => Math.hypot(ts.x - x, ts.z - z) < 6.5)) continue;
     if (activeMap.trenches.some(tr => distToSeg2D(x, z, tr.x1, tr.z1, tr.x2, tr.z2) < tr.w + 2.8)) continue;
     if (activeMap.sawmill && Math.abs(x) < 16 && Math.abs(z + 12) < 12) continue;
+    if (activeMap.sawmill && Math.abs(x + Math.sin(z * 0.05) * 12) < 7.2) continue; // keep brook channel free of trees
+    if (activeMap.biome === 'beach' && x < -42) continue; // keep surf/beach open
     if (Math.abs(z - Math.sin(x * 0.03) * 8) < roadKeep) continue; // keep dirt road clear
     if (trees.some(t => Math.hypot(t.x - x, t.z - z) < minSpacing)) continue;
 
@@ -4528,6 +5029,15 @@ function damageSandbag(sb, dmg) {
   }
 }
 
+function getPersistCaps() {
+  const on = !!Settings.data.persistDebris;
+  const g = GFX_CAPS[Settings.data.gfx] || GFX_CAPS.med;
+  if (!on) return { debris: 0, corpses: 0, casings: g.casings, craters: g.craters, decals: g.decals, turrets: 8, liveCraters: 42, destroyedTrenches: 30, activeParticles: g.particles };
+  return isMobile
+    ? { debris: 520, corpses: 110, casings: 380, craters: 260, decals: 480, turrets: 28, liveCraters: 84, destroyedTrenches: 52, activeParticles: Math.max(g.particles, 190) }
+    : { debris: 1200, corpses: 200, casings: 780, craters: 480, decals: 950, turrets: 64, liveCraters: 140, destroyedTrenches: 90, activeParticles: Math.max(g.particles, 260) };
+}
+
 function trimDebrisToCaps() {
   const gCap = GFX_CAPS[Settings.data.gfx] || GFX_CAPS.med;
   while (persistedDebris.length > 0) { safeRemove(worldGroup, persistedDebris.shift()); }
@@ -4538,6 +5048,8 @@ function trimDebrisToCaps() {
     if (old && old.parent) old.parent.remove(old);
   }
   while (flyingTurrets.length > 8) { safeRemove(worldGroup, flyingTurrets[0].mesh); flyingTurrets.shift(); }
+  while (liveCraters.length > 42) liveCraters.shift();
+  while (destroyedTrenches.length > 30) destroyedTrenches.shift();
   for (let i = soldiers.length - 1; i >= 0; i--) {
     if (!soldiers[i].alive && !soldiers[i].downed && soldiers[i].deathT > 5.5) {
       safeRemove(worldGroup, soldiers[i].group); soldiers.splice(i, 1);
@@ -4546,7 +5058,7 @@ function trimDebrisToCaps() {
 }
 
 function spawnShellCasing(pos, rightVec, isHeavy = false) {
-  const cap = Settings.data.persistDebris ? 320 : (GFX_CAPS[Settings.data.gfx] || GFX_CAPS.med).casings;
+  const cap = getPersistCaps().casings;
   while (casings.length >= cap) { safeRemove(worldGroup, casings[0].mesh); casings.shift(); }
   const m = new THREE.Mesh(GEO.cyl, MAT.brass);
   m.scale.set(isHeavy ? 0.035 : 0.022, isHeavy ? 0.12 : 0.065, isHeavy ? 0.035 : 0.022);
@@ -4646,8 +5158,7 @@ function spawnCraterDecal(x, z, r, permanent = false) {
   d.position.set(x, y + 0.06, z);
   d.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n);
   worldGroup.add(d);
-  const gCap = GFX_CAPS[Settings.data.gfx] || GFX_CAPS.med;
-  const craterCap = Settings.data.persistDebris ? 220 : gCap.craters;
+  const craterCap = getPersistCaps().craters;
   if (!permanent) {
     craters.push({ x, z, r, mesh: d });
     while (craters.length > craterCap) { safeRemove(worldGroup, craters[0].mesh); craters.shift(); }
@@ -4671,8 +5182,7 @@ function spawnSupplyCrate(x, z, permanent = false) {
 }
 
 function spawnBulletDecal(x, y, z, nx, ny, nz, kind = 'wall', attachObj = null) {
-  const gCap = GFX_CAPS[Settings.data.gfx] || GFX_CAPS.med;
-  const decalCap = Settings.data.persistDebris ? 450 : gCap.decals;
+  const decalCap = getPersistCaps().decals;
   while (bulletDecals.length >= decalCap) {
     const old = bulletDecals.shift();
     if (old && old.parent) old.parent.remove(old);
@@ -4702,11 +5212,25 @@ function spawnBulletDecal(x, y, z, nx, ny, nz, kind = 'wall', attachObj = null) 
 }
 
 function spawnParticle(x, y, z, vx, vy, vz, scale, life, mat, kind = 'debris', grow = 0) {
-  const gCap = GFX_CAPS[Settings.data.gfx] || GFX_CAPS.med;
-  while (particles.length >= gCap.particles) {
-    if (particles[0].kind === 'ring' && particles[0].mesh.material) particles[0].mesh.material.dispose();
-    safeRemove(worldGroup, particles[0].mesh);
-    particles.shift();
+  const pc = getPersistCaps();
+  while (particles.length >= pc.activeParticles) {
+    let evIdx = 0;
+    if (Settings.data.persistDebris) {
+      // Never prematurely delete active debris chunks while non-debris FX can be evicted
+      const nonDebIdx = particles.findIndex(p => p.kind !== 'debris');
+      if (nonDebIdx >= 0) evIdx = nonDebIdx;
+      else {
+        const oldDeb = particles.shift();
+        const gy = getTerrainHeight(oldDeb.mesh.position.x, oldDeb.mesh.position.z);
+        oldDeb.mesh.position.y = gy + Math.max(0.06, oldDeb.scale * 0.42);
+        persistedDebris.push(oldDeb.mesh);
+        while (persistedDebris.length > pc.debris) { safeRemove(worldGroup, persistedDebris.shift()); }
+        continue;
+      }
+    }
+    const ev = particles.splice(evIdx, 1)[0];
+    if (ev.kind === 'ring' && ev.mesh.material) ev.mesh.material.dispose();
+    safeRemove(worldGroup, ev.mesh);
   }
   const mesh = new THREE.Mesh(kind === 'spark' || kind === 'debris' ? GEO.box : (kind === 'ring' ? GEO.ring : GEO.sphereLow), mat);
   mesh.position.set(x, y, z);
@@ -4797,7 +5321,8 @@ function carveLiveCrater(x, z, r, depth, maxDepth = 1.45) {
     deformTerrainPatch(target.x, target.z, target.r * 1.48);
   } else {
     liveCraters.push({ x, z, r, d: Math.min(maxDepth, depth) });
-    if (liveCraters.length > 42) liveCraters.shift();
+    const lcCap = getPersistCaps().liveCraters;
+    while (liveCraters.length > lcCap) liveCraters.shift();
     deformTerrainPatch(x, z, r * 1.48);
   }
 }
@@ -4814,7 +5339,8 @@ function triggerExplosion(x, y, z, radius, maxDmg, sourceTeam, byPlayer = false,
   // Collapse / deform nearby trench walls & ground vertices
   if (isHeavy || radius >= 7.0) {
     destroyedTrenches.push({ x, z, r: radius * 0.62, strength: isHeavy ? 0.88 : 0.48 });
-    if (destroyedTrenches.length > 30) destroyedTrenches.shift();
+    const dtCap = getPersistCaps().destroyedTrenches;
+    while (destroyedTrenches.length > dtCap) destroyedTrenches.shift();
     deformTerrainPatch(x, z, radius * 0.72);
   }
   spawnCraterDecal(x, z, radius * 0.42, false);
@@ -4861,6 +5387,19 @@ function triggerExplosion(x, y, z, radius, maxDmg, sourceTeam, byPlayer = false,
 
   // Damage & collapse destructible wooden cottages/sheds
   if (typeof DestructSys !== 'undefined') DestructSys.damageRadius(x, z, radius, maxDmg);
+  // Breakthrough Demolition Objective (destroy with grenades/AT/tank shells/airstrike!)
+  if (demoObj && !demoObj.destroyed && Math.hypot(demoObj.x - x, demoObj.z - z) < radius + 3.2) {
+    demoObj.hp -= maxDmg;
+    if (demoObj.hp <= 0) {
+      demoObj.destroyed = true;
+      demoObj.mesh.scale.y = 0.25;
+      if (demoObj.beacon) demoObj.beacon.visible = false;
+      Profile.data.credits += 250; Profile.save();
+      showCallout(T().demoObjMsg);
+      AudioFX.play('cap_win');
+      tickets.red = Math.max(0, tickets.red - 45);
+    }
+  }
   // Destroy or chip nearby sandbags / wires
   for (let i = sandbags.length - 1; i >= 0; i--) {
     const sb = sandbags[i];
@@ -5078,6 +5617,19 @@ function setViewmodelClass(cls) {
   vmMagMesh = vmActive.userData.mag;
   vmBoltMesh = vmActive.userData.bolt;
   vmFlashMesh = vmActive.userData.flash;
+  // Build/update real 3D attachment meshes (bayonet, drum mag, optic, suppressor)
+  if (!vmActive.userData.attachGrp) {
+    const ag = new THREE.Group();
+    const mz = vmActive.userData.muzzleZ || -0.7;
+    const bay = new THREE.Mesh(GEO.box, vmMatSteel); bay.scale.set(0.014, 0.024, 0.24); bay.position.set(0, -0.045, mz - 0.08); bay.name = 'bayonet'; ag.add(bay);
+    const sup = new THREE.Mesh(GEO.cyl, vmMatMetal); sup.scale.set(0.032, 0.22, 0.032); sup.rotation.x = Math.PI / 2; sup.position.set(0, 0.005, mz - 0.06); sup.name = 'suppressor'; ag.add(sup);
+    const drm = new THREE.Mesh(GEO.cyl, MAT.gear); drm.scale.set(0.075, 0.065, 0.075); drm.rotation.x = Math.PI / 2; drm.position.set(0, -0.085, -0.26); drm.name = 'drum'; ag.add(drm);
+    const opt = new THREE.Mesh(GEO.cyl, vmMatSteel); opt.scale.set(0.028, 0.14, 0.028); opt.rotation.x = Math.PI / 2; opt.position.set(0, 0.068, -0.18); opt.name = 'optic'; ag.add(opt);
+    vmActive.add(ag);
+    vmActive.userData.attachGrp = ag;
+  }
+  const att = (typeof AttachSys !== 'undefined' && cls !== 'pistol' && cls !== 'at_launcher') ? AttachSys.cur() : 'none';
+  vmActive.userData.attachGrp.children.forEach(ch => { ch.visible = (ch.name === att); });
   vmActive.position.copy(vmActive.userData.hip);
 }
 
@@ -5183,6 +5735,11 @@ function spawnSoldier(x, z, team, classType, isSquad = false, name = null) {
     speed: cfg.speed * 0.72,
     fireCd: 0.2 + Math.random() * 0.5,
     reloadT: 0, suppressT: 0, staggerT: 0, grenadeCd: 6 + Math.random() * 8,
+    atCd: 3.0 + Math.random() * 4.5, atTarget: null,
+    flankOff: (!isSquad && classType === 'assault' && Math.random() < 0.55) ? ((Math.random() < 0.5 ? -1 : 1) * (12 + Math.random() * 6)) : 0,
+    soundYaw: null, soundT: 0, soundDelay: 0,
+    memTarget: null, memX: 0, memY: 0, memZ: 0, memT: 0, lastSawTargetT: 0,
+    evadingHazard: false, evadeCheckT: Math.random() * 0.2,
     flashT: 0, animT: Math.random() * 10,
     alive: true, deathT: 0, aiTimer: Math.random() * 1.5,
     leapRole: isSquad ? (squad.length % 2 === 0 ? 'base' : 'bound') : 'normal',
@@ -5380,6 +5937,14 @@ function damageTank(tk, srcX, srcZ, baseDmg, kind, sourceTeam, byPlayer) {
     } else if (kind === 'bullet') {
       mult = 0.4;
     }
+  } else if (Math.abs(dot) < 0.35 && (kind === 'shell' || kind === 'bullet') && tk.type === 'heavy') {
+    // Sloped armor grazing deflection spark trail
+    mult = 0.35;
+    AudioFX.play('ricochet', Math.hypot(tk.x - playerPos.x, tk.z - playerPos.z));
+    for (let i = 0; i < 5; i++) {
+      spawnParticle(tk.x + (Math.random() - 0.5) * 1.4, tk.y + 1.35, tk.z + (Math.random() - 0.5) * 1.4, (Math.random() - 0.5) * 12, 4 + Math.random() * 5, (Math.random() - 0.5) * 12, 0.14, 0.4, MAT.debrisSpark, 'spark');
+    }
+    if (byPlayer) showHitmarker('ricochet');
   } else if (zone === 'rear') {
     mult = tk.type === 'heavy' ? 2.5 : 2.2;
     if (kind !== 'bullet' && Math.random() < 0.65) {
@@ -5427,6 +5992,11 @@ function damageTank(tk, srcX, srcZ, baseDmg, kind, sourceTeam, byPlayer) {
       mesh: ft, vx: (Math.random() - 0.5) * 7, vy: (rearAmmoRack ? 18 : 11) + Math.random() * 5, vz: (Math.random() - 0.5) * 7,
       va: (Math.random() - 0.5) * 6, life: 12.0, settled: false
     });
+    // Extra hull steel wreckage fragments that persist when persistDebris is ON
+    for (let k = 0; k < (rearAmmoRack ? 10 : 6); k++) {
+      const a = Math.random() * Math.PI * 2, sp = 4 + Math.random() * 10;
+      spawnParticle(tk.x, tk.y + 1.5, tk.z, Math.cos(a) * sp, 6 + Math.random() * 10, Math.sin(a) * sp, 0.26 + Math.random() * 0.22, 1.4 + Math.random() * 0.8, MAT.wreck, 'debris');
+    }
     if (rearAmmoRack && tk.type === 'heavy') DestructSys.queueCookoff(tk, sourceTeam, byPlayer);
     else triggerExplosion(tk.x, tk.y + 1.2, tk.z, 10.5, 160, sourceTeam, byPlayer, true);
   }
@@ -5668,12 +6238,17 @@ function updateBullets(dt) {
     for (let j = 0; j < soldiers.length; j++) {
       const s = soldiers[j];
       if (!s.alive || (!ffOn && s.team === bl.team)) continue;
-      // Near-miss suppression as bullet flies close
+      // Near-miss suppression & directional sound awareness as bullet flies close/behind
       const vx = s.x - px, vy = (s.y + 1.1) - py, vz = s.z - pz;
       const proj = vx * udx + vy * udy + vz * udz;
       if (proj > 0 && proj < bestT && s.team !== bl.team) {
         const perp = Math.hypot(vx - udx * proj, vy - udy * proj, vz - udz * proj);
         if (perp < 2.6) s.suppressT = Math.max(s.suppressT, bl.isHeavyTracer ? 2.8 : 1.9);
+        if (perp < 4.5 && !s.isCmd && s.soundT <= 0.15) {
+          s.soundYaw = Math.atan2(px - s.x, pz - s.z);
+          s.soundDelay = 0.22 + Math.random() * 0.28;
+          s.soundT = 2.6;
+        }
       }
       const ht = raySphereHit(px, py, pz, udx, udy, udz, s.x, s.y + 1.54, s.z, 0.34, bestT, 0);
       if (ht >= 0) { bestT = ht; hitKind = 'soldier'; hitTarget = s; hitHead = true; continue; }
@@ -5753,6 +6328,15 @@ function updateBullets(dt) {
           triggerExplosion(hitTarget.x, hitTarget.y + 0.8, hitTarget.z, 5.5, 60, bl.team, bl.byPlayer, false);
         }
       } else if (coverHit) {
+        // Dynamic wood wallbang penetration (reduced damage rifle/MG rounds punch through thin wood!)
+        if (coverHit.matKind === 'wood' && bl.dmg >= 22 && !bl.penetrated) {
+          bl.penetrated = true;
+          bl.dmg *= 0.58;
+          bl.x = ex + udx * 0.45; bl.y = ey + udy * 0.45; bl.z = ez + udz * 0.45;
+          bl.dist += bestT + 0.45;
+          spawnParticle(ex, ey + 0.06, ez, udx * 3 + (Math.random() - 0.5) * 2, 2 + Math.random() * 2, udz * 3 + (Math.random() - 0.5) * 2, 0.13, 0.35, MAT.debrisWood, 'debris');
+          continue;
+        }
         const dKind = hitKind === 'terrain' ? 'dirt' : (coverHit.matKind === 'wood' ? 'wood' : 'wall');
         spawnBulletDecal(coverHit.x, coverHit.y, coverHit.z, coverHit.nx, coverHit.ny, coverHit.nz, dKind);
         if (hitKind === 'terrain') {
@@ -5763,6 +6347,18 @@ function updateBullets(dt) {
           }
         }
         spawnParticle(ex, ey + 0.06, ez, (Math.random() - 0.5) * 3, 2.2 + Math.random() * 2.5, (Math.random() - 0.5) * 3, 0.14, 0.4, coverHit.matKind === 'wood' ? MAT.debrisWood : MAT.debrisDirt, 'debris');
+        // Nearby enemy bots hear bullet impact against cover/ground & turn with brief reaction delay
+        if (bl.byPlayer || bl.isHeavyTracer || Math.random() < 0.35) {
+          for (let k = 0; k < soldiers.length; k++) {
+            const sb = soldiers[k];
+            if (!sb.alive || sb.isCmd || sb.team === bl.team || sb.soundT > 0.2) continue;
+            if (Math.hypot(sb.x - ex, sb.z - ez) < 5.5) {
+              sb.soundYaw = Math.atan2(px - sb.x, pz - sb.z);
+              sb.soundDelay = 0.24 + Math.random() * 0.30;
+              sb.soundT = 2.4;
+            }
+          }
+        }
       }
       safeRemove(worldGroup, bl.mesh); bullets.splice(i, 1);
       continue;
@@ -5812,6 +6408,7 @@ function damageSoldier(s, dmg, sourceTeam, byPlayer, isHeadshot) {
     if (byPlayer && s.team === 2) {
       matchStats.kills++;
       if (isHeadshot) matchStats.headshots++;
+      if (typeof StreakSys !== 'undefined') StreakSys.onKill();
       addKillfeed('YOU', s.name + (isHeadshot ? ' [' + T().headshot + ']' : ''), isHeadshot ? '#facc15' : '#4ade80');
       if (Settings.data.hitSound !== false) AudioFX.play('kill');
     } else if (byPlayer && s.team === 1 && Settings.data.ff) {
@@ -5844,7 +6441,17 @@ function damagePlayer(dmg, srcX, srcZ) {
 // =========================================================================
 function getActiveWeaponCfg() {
   if (playerSlot === 3) return AT_CFG;
-  return playerSlot === 2 ? PISTOL_CFG : MetaSys.getEffectiveWeaponCfg(playerClass);
+  if (playerSlot === 2) return PISTOL_CFG;
+  const eff = CustomMatch.sniperOnly ? CLASS_CFG.sniper : MetaSys.getEffectiveWeaponCfg(playerClass);
+  const att = AttachSys.cfg();
+  if (!att || AttachSys.cur() === 'none') return eff;
+  return Object.assign({}, eff, {
+    mag: Math.round(eff.mag * (att.magMult || 1)),
+    reload: eff.reload * (att.reloadMult || 1),
+    adsFov: Math.max(18, eff.adsFov + (att.adsFovDelta || 0)),
+    adsSpread: (eff.adsSpread || 0.008) * (att.adsMult || 1),
+    recoil: (eff.recoil || 0.02) * (att.recoilMult || 1)
+  });
 }
 function getActiveAmmo() { return playerSlot === 2 ? pistolAmmo : playerAmmo; }
 function setActiveAmmo(v) { if (playerSlot === 2) pistolAmmo = v; else playerAmmo = v; }
@@ -6233,6 +6840,7 @@ function findRepairableFriendly() {
 }
 
 function callBinocularSupport(kind) {
+  if (!CustomMatch.radio) { showCallout('Radio disabled (Custom Match)'); AudioFX.play('dry'); return; }
   if (!playerBino || artilleryCd > 0) {
     if (artilleryCd > 0) AudioFX.play('dry');
     return;
@@ -6351,11 +6959,32 @@ function steerAroundObstacles(x, z, gdx, gdz, spd, dt) {
 
 function updateSoldiers(dt) {
   const diff = DIFF_CFG[selectedDiff];
+  const pc = getPersistCaps();
   if (aiGrenadeGlobalCd > 0) aiGrenadeGlobalCd -= dt;
   if (aiMineGlobalCd > 0) aiMineGlobalCd -= dt;
   if (aiBagGlobalCd > 0) aiBagGlobalCd -= dt;
   const squadPinned = squad.some(sq => sq.alive && sq.suppressT > 0.6);
   const leapPhase = Math.floor(performance.now() * 0.00028) % 2 === 0;
+  // Pre-collect active hazards once per frame (O(hazards) instead of per-soldier scans)
+  const hazards = [];
+  for (let p = 0; p < projectiles.length; p++) {
+    const pr = projectiles[p];
+    if (pr.kind === 'grenade') hazards.push({ x: pr.x, z: pr.z, r: 10.5, team: pr.team });
+  }
+  for (let a = 0; a < artyMarkers.length; a++) {
+    const am = artyMarkers[a];
+    hazards.push({ x: am.x, z: am.z, r: 12.0, team: 0 });
+  }
+  // Single-pass corpse tracking when persistDebris is ON (avoids O(N^2) in 32v32)
+  let deadCount = 0, oldestDeadIdx = -1, oldestDeadT = -1;
+  if (Settings.data.persistDebris) {
+    for (let k = 0; k < soldiers.length; k++) {
+      if (!soldiers[k].alive && !soldiers[k].downed) {
+        deadCount++;
+        if (soldiers[k].deathT > oldestDeadT) { oldestDeadT = soldiers[k].deathT; oldestDeadIdx = k; }
+      }
+    }
+  }
   for (let i = soldiers.length - 1; i >= 0; i--) {
     const s = soldiers[i];
     if (s.downed) continue;
@@ -6368,18 +6997,11 @@ function updateSoldiers(dt) {
       if (!Settings.data.persistDebris && s.deathT > 5.5) {
         safeRemove(worldGroup, s.group);
         soldiers.splice(i, 1);
-      } else if (Settings.data.persistDebris) {
-        let deadCnt = 0; let oldestIdx = -1; let oldestT = -1;
-        for (let k = 0; k < soldiers.length; k++) {
-          if (!soldiers[k].alive && !soldiers[k].downed) {
-            deadCnt++;
-            if (soldiers[k].deathT > oldestT) { oldestT = soldiers[k].deathT; oldestIdx = k; }
-          }
-        }
-        if (deadCnt > 80 && oldestIdx === i) {
-          safeRemove(worldGroup, s.group);
-          soldiers.splice(i, 1);
-        }
+      } else if (Settings.data.persistDebris && deadCount > pc.corpses && oldestDeadIdx === i) {
+        safeRemove(worldGroup, s.group);
+        soldiers.splice(i, 1);
+        deadCount--;
+        oldestDeadIdx = -1;
       }
       continue;
     }
@@ -6389,6 +7011,12 @@ function updateSoldiers(dt) {
     if (s.suppressT > 0) s.suppressT -= dt;
     if (s.staggerT > 0) s.staggerT -= dt;
     if (s.grenadeCd > 0) s.grenadeCd -= dt;
+    if (s.atCd > 0) s.atCd -= dt;
+    if (s.soundT > 0) s.soundT -= dt;
+    if (s.soundDelay > 0) s.soundDelay -= dt;
+    if (s.memT > 0) s.memT -= dt;
+    if (s.lastSawTargetT > 0) s.lastSawTargetT -= dt;
+    if (s.evadeCheckT > 0) s.evadeCheckT -= dt;
     if (s.reloadT > 0) {
       s.reloadT -= dt;
       if (s.reloadT <= 0) {
@@ -6402,6 +7030,29 @@ function updateSoldiers(dt) {
     }
     if (s.fireCd > 0) s.fireCd -= dt;
     s.aiTimer -= dt;
+
+    // Hazard evasion (grenades & artillery warnings — symmetric for Blue & Red)
+    if (s.evadeCheckT <= 0) {
+      s.evadeCheckT = 0.22;
+      let danger = null, dangerD = 999;
+      for (let h = 0; h < hazards.length; h++) {
+        const hz = hazards[h];
+        if (hz.team !== 0 && hz.team === s.team && !Settings.data.ff) continue;
+        const hd = Math.hypot(s.x - hz.x, s.z - hz.z);
+        if (hd < hz.r && hd < dangerD) { dangerD = hd; danger = hz; }
+      }
+      if (danger) {
+        const rx = s.x - danger.x, rz = s.z - danger.z;
+        const rl = Math.hypot(rx, rz) || 1;
+        s.goalX = clamp(s.x + (rx / rl) * 16, -HALF_W + 4, HALF_W - 4);
+        s.goalZ = clamp(s.z + (rz / rl) * 16, -HALF_D + 4, HALF_D - 4);
+        s.evadingHazard = true;
+        s.state = 'moving';
+      } else if (s.evadingHazard) {
+        s.evadingHazard = false;
+        s.aiTimer = 0;
+      }
+    }
 
     // Pick nearest visible target
     let target = null, targetIsPlayer = false, bestScore = 9999;
@@ -6426,10 +7077,38 @@ function updateSoldiers(dt) {
       }
     }
 
-    // Decide navigation goal
-    if (s.aiTimer <= 0 && s.state !== 'revive') {
+    // Decide navigation goal (runs on s.aiTimer, skips override while evading hazard)
+    if (s.aiTimer <= 0 && s.state !== 'revive' && !s.evadingHazard) {
       s.aiTimer = 0.8 + Math.random() * 0.9;
-      if (s.isSquad && gameState === 'playing') {
+      // Anti-tank AI target scan (symmetric for both Blue & Red AT bots)
+      if (s.classType === 'at') {
+        let bestTk = null, bestTkD = 56;
+        for (let t = 0; t < tanks.length; t++) {
+          const tk = tanks[t];
+          if (tk.hp <= 0 || tk.team === s.team || pointInSmoke(tk.x, tk.z)) continue;
+          const td = Math.hypot(tk.x - s.x, tk.z - s.z);
+          if (td < bestTkD) { bestTkD = td; bestTk = tk; }
+        }
+        s.atTarget = bestTk;
+      } else {
+        s.atTarget = null;
+      }
+
+      if (s.atTarget && !s.isSquad && bestScore > 14 && !inOwnSmoke) {
+        // Flank off the enemy tank's front glacis angle (~26–36m stand-off)
+        const tk = s.atTarget;
+        const tf = fwdFromYaw(tk.hullYaw);
+        const relX = s.x - tk.x, relZ = s.z - tk.z, rl = Math.hypot(relX, relZ) || 1;
+        const frontDot = (relX / rl) * tf.x + (relZ / rl) * tf.z;
+        const sideSign = ((i % 2) === 0 ? 1 : -1);
+        if (frontDot > 0.55) {
+          s.goalX = clamp(tk.x + (-tf.z * sideSign) * 26 + tf.x * 8, -HALF_W + 5, HALF_W - 5);
+          s.goalZ = clamp(tk.z + ( tf.x * sideSign) * 26 + tf.z * 8, -HALF_D + 5, HALF_D - 5);
+        } else {
+          s.goalX = clamp(tk.x + (relX / rl) * 28, -HALF_W + 5, HALF_W - 5);
+          s.goalZ = clamp(tk.z + (relZ / rl) * 28, -HALF_D + 5, HALF_D - 5);
+        }
+      } else if (s.isSquad && gameState === 'playing') {
         const idx = Math.max(0, squad.indexOf(s));
         const angOff = (idx - 1.5) * 0.72;
         if (squadOrder.mode === 'follow') {
@@ -6472,9 +7151,17 @@ function updateSoldiers(dt) {
           s.goalX = cov ? cov.x : clamp(targetBase.x + Math.cos(a) * 12, -HALF_W + 5, HALF_W - 5);
           s.goalZ = cov ? cov.z : clamp(targetBase.z + Math.sin(a) * 12, -HALF_D + 5, HALF_D - 5);
         } else {
-          // Assault pushes directly inside capture zone
-          s.goalX = clamp(targetBase.x + Math.cos(a) * 6.5, -HALF_W + 5, HALF_W - 5);
-          s.goalZ = clamp(targetBase.z + Math.sin(a) * 6.5, -HALF_D + 5, HALF_D - 5);
+          // Assault pushes directly inside capture zone, with lateral flanking offset (±12–18m) while advancing
+          const dbx = targetBase.x - s.x, dbz = targetBase.z - s.z;
+          const dbDist = Math.hypot(dbx, dbz) || 1;
+          if (s.flankOff && dbDist > 18) {
+            const pxPerp = -dbz / dbDist, pzPerp = dbx / dbDist;
+            s.goalX = clamp(targetBase.x + pxPerp * s.flankOff, -HALF_W + 5, HALF_W - 5);
+            s.goalZ = clamp(targetBase.z + pzPerp * s.flankOff, -HALF_D + 5, HALF_D - 5);
+          } else {
+            s.goalX = clamp(targetBase.x + Math.cos(a) * 6.5, -HALF_W + 5, HALF_W - 5);
+            s.goalZ = clamp(targetBase.z + Math.sin(a) * 6.5, -HALF_D + 5, HALF_D - 5);
+          }
         }
         if (s.suppressT > 0.8) {
           const cov = findNearbyCover(s.x, s.z, 10);
@@ -6483,15 +7170,15 @@ function updateSoldiers(dt) {
       }
     }
 
-    // Leapfrog hold: when pinned, base fireteam holds & suppresses while bounding team flanks!
-    const isBaseSuppressor = s.isSquad && squadPinned && ((s.leapRole === 'base') === leapPhase);
+    // Leapfrog hold: when pinned, base fireteam holds & suppresses (never while evading grenades/artillery!)
+    const isBaseSuppressor = !s.evadingHazard && s.isSquad && squadPinned && ((s.leapRole === 'base') === leapPhase);
 
     // Move toward goal with 5-probe obstacle avoidance steering
     const gdx = s.goalX - s.x, gdz = s.goalZ - s.z;
     const gdist = Math.hypot(gdx, gdz);
     let moving = false;
-    if (s.staggerT <= 0 && !isBaseSuppressor && gdist > (s.isSquad ? 1.8 : 2.5) && !(target && bestScore < (s.classType === 'sniper' ? 32 : 14) && !s.isSquad)) {
-      let spd = s.speed * (s.suppressT > 0.4 ? 1.12 : 1.0);
+    if (s.staggerT <= 0 && !isBaseSuppressor && gdist > (s.evadingHazard ? 1.2 : (s.isSquad ? 1.8 : 2.5)) && (s.evadingHazard || !(target && bestScore < (s.classType === 'sniper' ? 32 : 14) && !s.isSquad))) {
+      let spd = s.speed * (s.evadingHazard ? 1.24 : (s.suppressT > 0.4 ? 1.12 : 1.0));
       // Barbed wire slows infantry & deals light damage
       for (let w = 0; w < wires.length; w++) {
         if (Math.hypot(s.x - wires[w].x, s.z - wires[w].z) < wires[w].radius) {
@@ -6546,19 +7233,58 @@ function updateSoldiers(dt) {
       }
     }
 
-    // Aim & fire at target with LOS check
-    if (target) {
+    // Anti-Tank AI: prioritize firing AT rockets at visible enemy tanks within 55m (6-9s cooldown)
+    let firedAT = false;
+    if (!s.evadingHazard && !inOwnSmoke && s.classType === 'at' && s.atTarget && s.atTarget.hp > 0 && s.atTarget.team !== s.team && bestScore > 14) {
+      const tk = s.atTarget;
+      const td = Math.hypot(tk.x - s.x, tk.z - s.z);
+      if (td <= 55 && !pointInSmoke(tk.x, tk.z)) {
+        const wantTkYaw = Math.atan2(tk.x - s.x, tk.z - s.z);
+        s.yaw += normAngle(wantTkYaw - s.yaw) * Math.min(1, dt * 7.0);
+        if (s.atCd <= 0 && Math.abs(normAngle(wantTkYaw - s.yaw)) < 0.30) {
+          const tkBlocked = segmentBlockedByTerrainOrCover(s.x, s.y + 1.38, s.z, tk.x, tk.y + 1.3, tk.z, true);
+          if (!tkBlocked) {
+            const dxT = tk.x - s.x, dyT = (tk.y + 1.25) - (s.y + 1.38), dzT = tk.z - s.z;
+            const dlT = Math.hypot(dxT, dyT, dzT) || 1;
+            const arc = clamp(td / 58 * 0.08, 0.01, 0.09);
+            const rdx = dxT / dlT, rdy = (dyT / dlT) + arc, rdz = dzT / dlT;
+            const rl = Math.hypot(rdx, rdy, rdz) || 1;
+            firePhysicalShell(s.x + Math.sin(s.yaw) * 0.9, s.y + 1.38, s.z + Math.cos(s.yaw) * 0.9, rdx / rl, rdy / rl, rdz / rl, 46, s.team, 'at_rocket', false, 290);
+            spawnParticle(s.x - Math.sin(s.yaw) * 0.8, s.y + 1.2, s.z - Math.cos(s.yaw) * 0.8, -Math.sin(s.yaw) * 2.5, 0.8, -Math.cos(s.yaw) * 2.5, 0.55, 0.45, MAT.smokePuff, 'smoke', 1.4);
+            s.atCd = 6.0 + Math.random() * 3.0;
+            s.fireCd = 0.65;
+            if (td < 95) AudioFX.play('cannon', td * 0.75);
+            firedAT = true;
+          } else {
+            s.atCd = 1.1; // Retry shortly once angle/cover clears
+          }
+        }
+      }
+    }
+
+    // Aim & fire at target with LOS check + Gunner suppression memory on sandbags / thin wood
+    if (!firedAT && target) {
       const wantYaw = Math.atan2(target.x - s.x, target.z - s.z);
       s.yaw += normAngle(wantYaw - s.yaw) * Math.min(1, dt * 7.5);
       const tDist = Math.hypot(target.x - s.x, target.z - s.z);
       const blocked = segmentBlockedByTerrainOrCover(s.x, s.y + 1.35, s.z, target.x, target.y + 1.2, target.z, false);
-      if (!blocked && s.fireCd <= 0 && s.reloadT <= 0 && Math.abs(normAngle(wantYaw - s.yaw)) < 0.35) {
+      if (!blocked) {
+        s.memTarget = target; s.memX = target.x; s.memY = target.y; s.memZ = target.z;
+        s.lastSawTargetT = 0.65;
+      } else if (s.classType === 'gunner' && (blocked.kind === 'sandbag' || blocked.matKind === 'wood') && s.memT <= 0 && s.lastSawTargetT > 0 && target === s.memTarget) {
+        s.memT = 1.5; // Suppress last known spot behind destructible cover for ~1.5s
+      }
+      const suppressFire = blocked && s.classType === 'gunner' && s.memT > 0 && (blocked.kind === 'sandbag' || blocked.matKind === 'wood');
+      if ((!blocked || suppressFire) && s.fireCd <= 0 && s.reloadT <= 0 && Math.abs(normAngle(wantYaw - s.yaw)) < 0.35) {
         if (s.ammo <= 0) {
           if (!Settings.data.ammoEnd || s.reserve > 0) s.reloadT = CLASS_CFG[s.classType].reload * 1.1;
         } else {
           const cfg = CLASS_CFG[s.classType];
-          const acc = (s.team === 2 ? diff.aiAcc : diff.aiAcc * 0.92) * (s.suppressT > 0 ? 1.8 : 1.0);
-          const dirX = target.x - s.x, dirY = (target.y + 1.1) - (s.y + 1.32), dirZ = target.z - s.z;
+          const tx = suppressFire ? s.memX : target.x;
+          const ty = suppressFire ? s.memY : target.y;
+          const tz = suppressFire ? s.memZ : target.z;
+          const acc = (s.team === 2 ? diff.aiAcc : diff.aiAcc * 0.92) * (s.suppressT > 0 ? 1.8 : 1.0) * (suppressFire ? 1.35 : 1.0);
+          const dirX = tx - s.x, dirY = (ty + 1.1) - (s.y + 1.32), dirZ = tz - s.z;
           const dl = Math.hypot(dirX, dirY, dirZ) || 1;
           const fx = dirX / dl + (Math.random() - 0.5) * acc;
           const fy = dirY / dl + (Math.random() - 0.5) * acc * 0.65;
@@ -6573,7 +7299,10 @@ function updateSoldiers(dt) {
           void targetIsPlayer;
         }
       }
-    } else if (moving) {
+    } else if (!firedAT && s.soundT > 0 && s.soundDelay <= 0 && s.soundYaw != null && !s.evadingHazard) {
+      // Sound awareness: turn smoothly toward nearby gunfire / impacts with human reaction delay
+      s.yaw += normAngle(s.soundYaw - s.yaw) * Math.min(1, dt * 4.2);
+    } else if (!firedAT && moving) {
       s.yaw += normAngle(Math.atan2(gdx, gdz) - s.yaw) * Math.min(1, dt * 6);
     }
 
@@ -6794,8 +7523,9 @@ function updateTanksAndTurrets(dt) {
   }
 
   // Detached flying turrets after tank cook-off
+  const pcTur = getPersistCaps();
   if (Settings.data.persistDebris) {
-    while (flyingTurrets.length > 24) { safeRemove(worldGroup, flyingTurrets[0].mesh); flyingTurrets.shift(); }
+    while (flyingTurrets.length > pcTur.turrets) { safeRemove(worldGroup, flyingTurrets[0].mesh); flyingTurrets.shift(); }
   }
   for (let i = flyingTurrets.length - 1; i >= 0; i--) {
     const ft = flyingTurrets[i];
@@ -6904,6 +7634,7 @@ function updateProjectilesAndFX(dt) {
     if (tr.life <= 0 || tr.traveled > tr.maxDist + 4) { safeRemove(worldGroup, tr.mesh); tracers.splice(i, 1); }
   }
 
+  const pcDeb = getPersistCaps();
   for (let i = particles.length - 1; i >= 0; i--) {
     const pt = particles[i];
     pt.life -= dt;
@@ -6912,12 +7643,12 @@ function updateProjectilesAndFX(dt) {
       pt.vy -= 22 * dt;
       pt.mesh.position.x += pt.vx * dt; pt.mesh.position.y += pt.vy * dt; pt.mesh.position.z += pt.vz * dt;
       pt.mesh.rotation.x += dt * 7; pt.mesh.rotation.z += dt * 5;
-      const gy = getTerrainHeight(pt.mesh.position.x, pt.mesh.position.z);
-      if (pt.mesh.position.y < gy) {
-        pt.mesh.position.y = gy; pt.vy *= -0.3; pt.vx *= 0.5; pt.vz *= 0.5;
-        if (Settings.data.persistDebris && Math.abs(pt.vy) < 1.2 && Math.hypot(pt.vx, pt.vz) < 0.8) {
+      const floorY = getTerrainHeight(pt.mesh.position.x, pt.mesh.position.z) + Math.max(0.06, pt.scale * 0.42);
+      if (pt.mesh.position.y <= floorY) {
+        pt.mesh.position.y = floorY; pt.vy *= -0.3; pt.vx *= 0.5; pt.vz *= 0.5;
+        if (Settings.data.persistDebris && Math.abs(pt.vy) < 1.25 && Math.hypot(pt.vx, pt.vz) < 0.85) {
           persistedDebris.push(pt.mesh);
-          while (persistedDebris.length > 180) { safeRemove(worldGroup, persistedDebris.shift()); }
+          while (persistedDebris.length > pcDeb.debris) { safeRemove(worldGroup, persistedDebris.shift()); }
           particles.splice(i, 1);
           continue;
         }
@@ -6934,9 +7665,11 @@ function updateProjectilesAndFX(dt) {
     }
     if (pt.life <= 0) {
       if (pt.kind === 'debris' && Settings.data.persistDebris) {
-        pt.mesh.position.y = getTerrainHeight(pt.mesh.position.x, pt.mesh.position.z);
+        const floorY = getTerrainHeight(pt.mesh.position.x, pt.mesh.position.z) + Math.max(0.06, pt.scale * 0.42);
+        if (pt.mesh.position.y > floorY + 0.14) { pt.life = 0.05; continue; } // Keep falling until landed
+        pt.mesh.position.y = floorY;
         persistedDebris.push(pt.mesh);
-        while (persistedDebris.length > 180) { safeRemove(worldGroup, persistedDebris.shift()); }
+        while (persistedDebris.length > pcDeb.debris) { safeRemove(worldGroup, persistedDebris.shift()); }
         particles.splice(i, 1);
         continue;
       }
@@ -7261,7 +7994,7 @@ function updateConquest(dt) {
     const waveActive = waveClock < 40;
     const blueB = bases.filter(b => b.owner === 1).length;
     const redB = bases.filter(b => b.owner === 2).length;
-    const bleed = DIFF_CFG[selectedDiff].ticketBleed;
+    const bleed = DIFF_CFG[selectedDiff].ticketBleed * (CustomMatch.bleedMult || 1.0);
     if (blueB > redB) tickets.red = Math.max(0, Math.round(tickets.red - Math.max(0.5, (blueB - redB) * 0.68)));
     else if (redB > blueB) tickets.blue = Math.max(0, Math.round(tickets.blue - Math.max(0.5, (redB - blueB) * bleed)));
 
@@ -7471,11 +8204,14 @@ function updatePlayer(dt) {
   const cfg = getActiveWeaponCfg();
   const stamRegen = 16 * (1 + Profile.upg('staminaBoost') * 0.25);
   breathSteady = isSniperScoped && (keys.shift || mobBreathHeld) && playerStamina > 4;
-  const wantSprint = (keys.shift || mag > 0.92 && isMobile) && fwdIn > 0.25 && !playerADS && !playerBino && playerStamina > 6;
+  if (playerStamina <= 0) sprintExhausted = true;
+  else if (sprintExhausted && playerStamina >= 24) sprintExhausted = false;
+  const wantSprint = (keys.shift || (mag > 0.92 && isMobile)) && fwdIn > 0.25 && !playerADS && !playerBino && !sprintExhausted && playerStamina > 0.5;
   const sprinting = wantSprint && mag > 0.1;
-  if (sprinting) { playerStance = 0; playerCrouch = false; playerStamina = Math.max(0, playerStamina - 22 * dt); }
+  if (sprinting) { playerStance = 0; playerCrouch = false; playerStamina = Math.max(0, playerStamina - 22 * dt); if (playerStamina <= 0) sprintExhausted = true; }
   else if (breathSteady) { playerStamina = Math.max(0, playerStamina - 20 * dt); }
   else playerStamina = Math.min(100, playerStamina + stamRegen * dt);
+  vmSprintTilt = lerp(vmSprintTilt, sprinting ? 1 : 0, Math.min(1, dt * 8));
 
   playerCrouch = (playerStance >= 1);
   let moveSpeed = sprinting ? cfg.sprint : cfg.speed;
@@ -7563,6 +8299,9 @@ function updatePlayer(dt) {
   const sv = document.getElementById('soot-vignette');
   if (sv) sv.style.background = (playerMounted && playerMounted.hullYaw !== undefined && playerMounted.fireT > 0) ? 'rgba(18,12,8,0.28)' : 'rgba(10,8,6,0)';
 
+  // Subtle leaning/peeking around bunker corners (Alt+A/D or [/] / Keybinds.leanL/leanR)
+  targetLean = ((keys.leanR ? 1 : 0) - (keys.leanL ? 1 : 0));
+  playerLean = lerp(playerLean, targetLean, Math.min(1, dt * 10));
   // Subtle camera sway, hold-breath steady, hit flinch & concussion
   const breath = isSniperScoped ? Math.sin(performance.now() * 0.0022) * (breathSteady ? 0.00018 : 0.0018) : 0;
   const shakeX = screenShake > 0 ? (Math.random() - 0.5) * screenShake * 0.045 : 0;
@@ -7571,12 +8310,12 @@ function updatePlayer(dt) {
   if (mag > 0.1 && playerOnGround) playerBobT += dt * (sprinting ? 13 : 8.5);
   const bobY = (mag > 0.1 && playerOnGround && !playerADS) ? Math.sin(playerBobT * 2) * (sprinting ? 0.075 : (playerCrouch ? 0.02 : 0.036)) : 0;
 
-  camera.position.set(playerPos.x, playerPos.y + currentEyeH + bobY, playerPos.z);
-  camera.rotation.set(playerPitch + breath + shakeY + flinchPitch, playerYaw + shakeX, flinchRoll, 'YXZ');
+  camera.position.set(playerPos.x + rx * playerLean * 0.58, playerPos.y + currentEyeH + bobY, playerPos.z + rz * playerLean * 0.58);
+  camera.rotation.set(playerPitch + breath + shakeY + flinchPitch, playerYaw + shakeX, flinchRoll - playerLean * 0.18, 'YXZ');
 
   // Smooth FOV zoom honoring player FOV setting
   const baseFov = Settings.data.fov || 75;
-  const wantFov = playerBino ? 22 : (playerADS ? cfg.adsFov : (sprinting ? baseFov + 6 : baseFov));
+  const wantFov = playerBino ? 22 : (playerADS ? cfg.adsFov : (baseFov + 6 * vmSprintTilt));
   currentFov = lerp(currentFov, wantFov, Math.min(1, dt * 13));
   camera.fov = currentFov; camera.updateProjectionMatrix();
 
@@ -7607,7 +8346,7 @@ function updatePlayer(dt) {
 
     vmActive.position.lerp(new THREE.Vector3(
       targetPos.x + bx + swayX,
-      targetPos.y + by + swayY - (sprinting ? 0.055 : 0),
+      targetPos.y + by + swayY - 0.055 * vmSprintTilt,
       targetPos.z + playerRecoilKick
     ), Math.min(1, dt * 16));
 
@@ -7659,7 +8398,7 @@ function updatePlayer(dt) {
 // =========================================================================
 // 15. INPUT HANDLING (DESKTOP POINTER LOCK + MOBILE TOUCH)
 // =========================================================================
-const keys = { w: false, a: false, s: false, d: false, shift: false };
+const keys = { w: false, a: false, s: false, d: false, shift: false, leanL: false, leanR: false, space: false };
 let firingHeld = false, semiFired = false;
 let dragLooking = false, lastDragX = 0, lastDragY = 0;
 let joyX = 0, joyY = 0, joyTouchId = null, lookTouchId = null, lastLookX = 0, lastLookY = 0;
@@ -7673,6 +8412,11 @@ function resetInput() {
 window.addEventListener('blur', resetInput);
 
 window.addEventListener('keydown', e => {
+  if (Keybinds.listening) {
+    e.preventDefault();
+    if (e.code !== 'Escape') Keybinds.map[Keybinds.listening] = e.code;
+    Keybinds.listening = null; Keybinds.save(); return;
+  }
   const k = e.key.toLowerCase();
   const code = e.code;
   if (gameState === 'playing' && (code === 'Space' || code === 'Tab' || code === 'ArrowUp' || code === 'ArrowDown' || code === 'ControlLeft' || code === 'ControlRight')) e.preventDefault();
@@ -7688,8 +8432,13 @@ window.addEventListener('keydown', e => {
 
   if (gameState === 'dead') {
     if (ModeSys.hardcore) {
-      if (code === 'ArrowLeft' || k === 'a' || k === 'ф') cycleSpectate(-1);
-      else if (code === 'ArrowRight' || k === 'd' || k === 'в' || code === 'Space') { e.preventDefault(); cycleSpectate(1); }
+      if (code === 'ArrowLeft' || k === 'a' || k === 'ф') { keys.a = true; if (SpectateModes.mode !== 'drone') cycleSpectate(-1); }
+      else if (code === 'ArrowRight' || k === 'd' || k === 'в') { keys.d = true; if (SpectateModes.mode !== 'drone') cycleSpectate(1); }
+      else if (code === 'ArrowUp' || k === 'w' || k === 'ц') keys.w = true;
+      else if (code === 'ArrowDown' || k === 's' || k === 'ы') keys.s = true;
+      else if (code === 'ShiftLeft' || code === 'ShiftRight') keys.shift = true;
+      else if (code === 'Space') { e.preventDefault(); keys.space = true; if (SpectateModes.mode !== 'drone') cycleSpectate(1); }
+      else if ((k === 'c' || k === 'с') && !e.repeat) SpectateModes.cycle();
       return;
     }
     if (code === 'Space' || k === 'f' || k === 'а') {
@@ -7700,16 +8449,22 @@ window.addEventListener('keydown', e => {
   }
   if (gameState !== 'playing') return;
 
-  if (k === 'w' || k === 'ц' || code === 'KeyW' || code === 'ArrowUp') keys.w = true;
-  if (k === 's' || k === 'ы' || code === 'KeyS' || code === 'ArrowDown') keys.s = true;
-  if (k === 'a' || k === 'ф' || code === 'KeyA' || code === 'ArrowLeft') keys.a = true;
-  if (k === 'd' || k === 'в' || code === 'KeyD' || code === 'ArrowRight') keys.d = true;
-  if (k === 'shift' || code === 'ShiftLeft' || code === 'ShiftRight') keys.shift = true;
+  if (k === 'w' || k === 'ц' || code === 'KeyW' || Keybinds.match('fwd', e) || code === 'ArrowUp') keys.w = true;
+  if (k === 's' || k === 'ы' || code === 'KeyS' || Keybinds.match('back', e) || code === 'ArrowDown') keys.s = true;
+  if (k === 'a' || k === 'ф' || code === 'KeyA' || Keybinds.match('left', e) || code === 'ArrowLeft') { if (e.altKey) keys.leanL = true; else keys.a = true; }
+  if (k === 'd' || k === 'в' || code === 'KeyD' || Keybinds.match('right', e) || code === 'ArrowRight') { if (e.altKey) keys.leanR = true; else keys.d = true; }
+  if (Keybinds.match('leanL', e)) keys.leanL = true;
+  if (Keybinds.match('leanR', e)) keys.leanR = true;
+  if (k === 'shift' || code === 'ShiftLeft' || code === 'ShiftRight' || Keybinds.match('sprint', e)) keys.shift = true;
+  if (k === 'j' || k === 'о') StreakSys.use('ammo');
+  if (k === 'k' || k === 'л') StreakSys.use('recon');
+  if (k === 'l' || k === 'д') StreakSys.use('tank');
+  if (k === 'y' || k === 'н') document.getElementById('radio-wheel').classList.toggle('visible');
   if (code === 'ControlLeft' || code === 'ControlRight') {
     if (!playerMounted && !e.repeat) { playerStance = (playerStance === 2 ? 0 : 2); playerCrouch = playerStance >= 1; }
   }
-  if ((k === 'v' || k === 'м') && !e.repeat) { if (FL_P2P.role !== 'guest') ATSys.doMelee(); }
-  if ((k === 'h' || k === 'р') && !e.repeat) { if (FL_P2P.role !== 'guest') MedicSys.use(); }
+  if ((k === 'v' || k === 'м') && !e.repeat) { if (FL_P2P.role === 'guest') FL_P2P.guestPendingAct.ml = true; else ATSys.doMelee(); }
+  if ((k === 'h' || k === 'р') && !e.repeat) { if (FL_P2P.role === 'guest') FL_P2P.guestPendingAct.rv = true; else MedicSys.use(); }
   if (code === 'Tab' && !e.repeat) SpotSys.pingFromCrosshair();
   if (code === 'Space') {
     if (FL_P2P.role === 'guest') { e.preventDefault(); return; }
@@ -7726,10 +8481,12 @@ window.addEventListener('keydown', e => {
   if (k === '7') P2PExt.sendQuickCmd(0);
   if (k === '8') P2PExt.sendQuickCmd(1);
   if (k === '9') P2PExt.sendQuickCmd(2);
+  if (k === '0') P2PExt.sendQuickCmd(3);
   if (k === 'r' || k === 'к') { if (FL_P2P.role === 'guest') FL_P2P.guestPendingRl = true; else startReload(); }
   if (k === 'g' || k === 'п') { if (FL_P2P.role === 'guest') FL_P2P.guestPendingGr = true; else throwPlayerGrenade(); }
   if (k === 'e' || k === 'у') {
-    if (FL_P2P.role !== 'guest' && !e.repeat) {
+    if (FL_P2P.role === 'guest' && !e.repeat) FL_P2P.guestPendingAct.mt = true;
+    else if (FL_P2P.role !== 'guest' && !e.repeat) {
       eKeyHeld = true; eHoldTime = 0; eMountTriggered = false;
       if (playerMounted) { toggleMount(); eMountTriggered = true; }
       else if (!findRepairableFriendly()) { toggleMount(); eMountTriggered = true; }
@@ -7744,18 +8501,21 @@ window.addEventListener('keydown', e => {
   if ((k === 'z' && code !== 'KeyW') || k === 'я') { if (FL_P2P.role !== 'guest') quickBuild('sandbag'); }
   if (k === 'x' || k === 'ч') { if (FL_P2P.role !== 'guest') quickBuild('wire'); }
   if (k === 'c' || k === 'с') { if (!playerMounted && !e.repeat) { playerStance = (playerStance === 1 ? 0 : 1); playerCrouch = playerStance >= 1; } }
-  if (k === 't' || k === 'е') { if (FL_P2P.role !== 'guest') quickBuild('trench'); }
-  if (k === 'b' || k === 'и') { if (FL_P2P.role !== 'guest') toggleBinoculars(); }
+  if (k === 't' || k === 'е') { if (FL_P2P.role === 'guest') FL_P2P.guestPendingAct.tr = true; else quickBuild('trench'); }
+  if (k === 'b' || k === 'и') { if (FL_P2P.role === 'guest') FL_P2P.guestPendingAct.rd = true; else toggleBinoculars(); }
 });
 
 window.addEventListener('keyup', e => {
   const k = e.key.toLowerCase();
   const code = e.code;
-  if (k === 'w' || k === 'ц' || code === 'KeyW' || code === 'ArrowUp') keys.w = false;
-  if (k === 's' || k === 'ы' || code === 'KeyS' || code === 'ArrowDown') keys.s = false;
-  if (k === 'a' || k === 'ф' || code === 'KeyA' || code === 'ArrowLeft') keys.a = false;
-  if (k === 'd' || k === 'в' || code === 'KeyD' || code === 'ArrowRight') keys.d = false;
-  if (k === 'shift' || code === 'ShiftLeft' || code === 'ShiftRight') keys.shift = false;
+  if (k === 'w' || k === 'ц' || code === 'KeyW' || Keybinds.match('fwd', e) || code === 'ArrowUp') keys.w = false;
+  if (k === 's' || k === 'ы' || code === 'KeyS' || Keybinds.match('back', e) || code === 'ArrowDown') keys.s = false;
+  if (k === 'a' || k === 'ф' || code === 'KeyA' || Keybinds.match('left', e) || code === 'ArrowLeft') { keys.a = false; keys.leanL = false; }
+  if (k === 'd' || k === 'в' || code === 'KeyD' || Keybinds.match('right', e) || code === 'ArrowRight') { keys.d = false; keys.leanR = false; }
+  if (Keybinds.match('leanL', e)) keys.leanL = false;
+  if (Keybinds.match('leanR', e)) keys.leanR = false;
+  if (code === 'Space') keys.space = false;
+  if (k === 'shift' || code === 'ShiftLeft' || code === 'ShiftRight' || Keybinds.match('sprint', e)) keys.shift = false;
   if (code === 'Space' || k === 'f' || k === 'а') coaxHeld = false;
   if (k === 'e' || k === 'у') {
     if (eKeyHeld && !eMountTriggered && eHoldTime < 0.24 && !playerMounted) toggleMount();
@@ -8252,7 +9012,7 @@ function drawMinimap() {
   // Soldiers (friendly + enemies within 60m or near your squad)
   soldiers.forEach(s => {
     if (!s.alive) return;
-    if (s.team === 2) {
+    if (s.team === 2 && reconFlareT <= 0) {
       const seen = Math.hypot(s.x - playerPos.x, s.z - playerPos.z) < 62 || pointInSmoke(s.x, s.z) === false && squad.some(sq => sq.alive && Math.hypot(sq.x - s.x, sq.z - s.z) < 42);
       if (!seen) return;
     }
@@ -8295,7 +9055,7 @@ function clearWorld() {
   casings = []; planes = []; artyMarkers = []; recentExplosions = [];
   dugTrenches = []; destroyedTrenches = []; liveCraters = []; airstrikes = []; paradrops = [];
   frontlineNodes = Array.from({ length: FRONT_SECTIONS }, (_, i) => ({ z: -HALF_D + (WORLD_D / (FRONT_SECTIONS - 1)) * i, x: 0, targetX: 0 }));
-  terrainMesh = null;
+  terrainMesh = null; demoObj = null; window._activeWaterMesh = null;
   rainSystem = null; snowSystem = null; guestCmd = null;
   if (typeof FL_P2P !== 'undefined') FL_P2P.guestMirrors = { soldiers: [], tanks: [], turrets: [], projs: [] };
   MedicSys.reset(selectedClass); ATSys.reset(selectedClass); DestructSys.reset(); SpotSys.reset(); AmbienceSys.reset(); P2PExt.reset();
@@ -8380,27 +9140,40 @@ function startMatch() {
   document.getElementById('cinematic-banner').style.display = 'none';
   rallyMarker.visible = false;
 
-  // Spawn armor (Heavy + Scout + Half-Track Squad Carrier per side)
-  spawnTank(bases[0].x + 12, bases[0].z + 14, 1, 'heavy');
-  spawnTank(bases[1].x + 10, bases[1].z - 11, 1, 'scout');
-  spawnTank(bases[0].x - 10, bases[0].z + 14, 1, 'carrier');
-  spawnTank(bases[4].x - 12, bases[4].z - 14, 2, 'heavy');
-  spawnTank(bases[3].x - 10, bases[3].z + 11, 2, 'scout');
-  spawnTank(bases[4].x + 10, bases[4].z - 14, 2, 'carrier');
-
-  deployPlayerAndSquad(selectedClass, bases[0]);
+  // Spawn armor (respects Custom Match vehicles toggle)
+  if (CustomMatch.vehicles) {
+    spawnTank(bases[0].x + 12, bases[0].z + 14, 1, 'heavy');
+    spawnTank(bases[1].x + 10, bases[1].z - 11, 1, 'scout');
+    spawnTank(bases[0].x - 10, bases[0].z + 14, 1, 'carrier');
+    spawnTank(bases[4].x - 12, bases[4].z - 14, 2, 'heavy');
+    spawnTank(bases[3].x - 10, bases[3].z + 11, 2, 'scout');
+    spawnTank(bases[4].x + 10, bases[4].z - 14, 2, 'carrier');
+  }
+  // Breakthrough Demolition Bunker/Bridge Objective at Sector C
+  demoObj = null;
+  if (ModeSys.mode === 'breakthrough') {
+    const db = bases[2], dy = getTerrainHeight(db.x, db.z);
+    const dm = new THREE.Mesh(GEO.box, MAT.concreteDk); dm.scale.set(4.5, 3.0, 4.5); dm.position.set(db.x + 6, dy + 1.5, db.z + 6);
+    const bcn = new THREE.Mesh(GEO.sphereLow, MAT.redStripe); bcn.scale.setScalar(0.7); bcn.position.set(db.x + 6, dy + 3.8, db.z + 6);
+    worldGroup.add(dm); worldGroup.add(bcn);
+    demoObj = { x: db.x + 6, y: dy, z: db.z + 6, hp: 380, maxHp: 380, destroyed: false, mesh: dm, beacon: bcn };
+  }
+  sprintExhausted = false; vmSprintTilt = 0; playerLean = 0; targetLean = 0;
+  StreakSys.reset(); DynWeather.reset(); SpectateModes.mode = '3rd'; SpectateModes.syncBtn();
+  const deployCls = CustomMatch.sniperOnly ? 'sniper' : selectedClass;
+  deployPlayerAndSquad(deployCls, bases[0]);
 
   // Additional friendly & enemy bots scaled by skirmish size
-  const clsArr = ['assault', 'assault', 'gunner', 'sniper', 'medic', 'at'];
+  const clsArr = CustomMatch.sniperOnly ? ['sniper'] : ['assault', 'assault', 'gunner', 'sniper', 'medic', 'at'];
   const initBlue = Math.max(4, Math.round(ModeSys.matchSize * 0.42));
   const initRed = Math.max(6, Math.round(ModeSys.matchSize * 0.60));
   for (let i = 0; i < initBlue; i++) {
     const bb = i < initBlue / 2 ? bases[0] : bases[1];
-    spawnSoldier(bb.x + (Math.random() - 0.5) * 14, bb.z + (Math.random() - 0.5) * 14, 1, clsArr[i % 6], false);
+    spawnSoldier(bb.x + (Math.random() - 0.5) * 14, bb.z + (Math.random() - 0.5) * 14, 1, clsArr[i % clsArr.length], false);
   }
   for (let i = 0; i < initRed; i++) {
     const rb = i < 7 ? bases[4] : bases[3];
-    spawnSoldier(rb.x + (Math.random() - 0.5) * 14, rb.z + (Math.random() - 0.5) * 14, 2, clsArr[i % 4], false);
+    spawnSoldier(rb.x + (Math.random() - 0.5) * 14, rb.z + (Math.random() - 0.5) * 14, 2, clsArr[i % clsArr.length], false);
   }
 
   document.getElementById('menu-overlay').style.display = 'none';
@@ -8615,6 +9388,20 @@ function finalizeMatchEnd() {
   gameState = 'gameover';
   const tr = T();
   const rw = Profile.award(matchStats.kills, matchStats.headshots, matchStats.caps, matchStats.deaths, matchStats.vehicles, matchWon);
+  Challenges.checkEnd(matchWon, selectedMapIdx, matchStats.vehicles);
+  const lbRows = [{ name: playerName + ' (YOU)', team: 1, k: matchStats.kills, d: matchStats.deaths, rev: matchStats.revives || 0, score: matchStats.kills * 100 + matchStats.caps * 150 + matchStats.vehicles * 200 + (matchStats.revives || 0) * 80, isYou: true }];
+  squad.slice(0, 4).forEach((s, i) => {
+    const sk = Math.max(0, Math.round(matchStats.kills * (0.4 + ((i * 3) % 5) * 0.12) + (s.alive ? 2 : 0)));
+    const sd = s.alive ? 1 : 2;
+    lbRows.push({ name: s.name, team: 1, k: sk, d: sd, rev: s.classType === 'medic' ? 1 : 0, score: sk * 100 + (s.classType === 'medic' ? 80 : 0), isYou: false });
+  });
+  soldiers.filter(s => s.team === 2).slice(0, 4).forEach((s, i) => {
+    const ek = Math.max(1, Math.round((matchStats.kills * 0.45) + (i % 3)));
+    lbRows.push({ name: s.name, team: 2, k: ek, d: s.alive ? 1 : 2, rev: 0, score: ek * 95, isYou: false });
+  });
+  lbRows.sort((a, b) => b.score - a.score);
+  const lbHtml = `<table class="lb-table" id="leaderboard-tbl"><thead><tr><th>${tr.lbName}</th><th>${tr.lbTeam}</th><th>K</th><th>D</th><th>${tr.sbRevives}</th><th>${tr.lbScore}</th></tr></thead><tbody>` +
+    lbRows.slice(0, 7).map(r => `<tr class="${r.isYou ? 'lb-you' : ''}"><td>${r.name}</td><td style="color:${r.team === 1 ? '#60a5fa' : '#f87171'}">${r.team === 1 ? 'BLU' : 'RED'}</td><td>${r.k}</td><td>${r.d}</td><td>${r.rev}</td><td style="color:#fde047">${r.score}</td></tr>`).join('') + `</tbody></table>`;
   document.getElementById('txt-end-title').textContent = matchWon ? tr.victory : tr.defeat;
   document.getElementById('txt-end-title').style.color = matchWon ? '#4ade80' : '#f87171';
   const kd = (matchStats.kills / Math.max(1, matchStats.deaths)).toFixed(2);
@@ -8638,7 +9425,7 @@ function finalizeMatchEnd() {
     `<div class="sb-cell"><small>${tr.sbRevives}</small><b style="color:#4ade80">${revCnt}</b></div>` +
     `</div>` +
     `<div class="reward-row"><span style="color:#4ade80">+${rw.expGain} ${tr.xp}</span><span style="color:#38bdf8">+${rw.crGain} 💰 ${tr.sbCr}</span></div>` +
-    `<div style="font-size:11px;color:var(--gold);margin-top:6px;font-weight:800">${Profile.rankTitle()}</div>`;
+    `<div style="font-size:11px;color:var(--gold);margin-top:6px;font-weight:800">${Profile.rankTitle()}</div>` + lbHtml;
   document.getElementById('death-screen').style.display = 'none';
   document.getElementById('death-screen').classList.remove('spectating');
   document.body.classList.remove('hardcore-spectating');
@@ -8728,7 +9515,24 @@ function applyLanguage(l) {
   document.getElementById('steady-indicator').textContent = tr.steady;
   document.getElementById('grenade-alert').textContent = tr.grenadeWarn;
   renderArmory();
-  [0, 1, 2, 3, 4, 5].forEach(i => document.getElementById('btn-map-' + i).textContent = tr.maps[i]);
+  [0, 1, 2, 3, 4, 5, 6, 7].forEach(i => { const el = document.getElementById('btn-map-' + i); if (el) el.textContent = tr.maps[i]; });
+  document.getElementById('tab-arm-attach').textContent = tr.armTabs.attach;
+  document.getElementById('tab-arm-chal').textContent = tr.armTabs.chal;
+  document.getElementById('btn-open-custom').textContent = tr.customBtn;
+  document.getElementById('txt-cm-title').textContent = tr.cmTitle;
+  document.getElementById('lbl-cm-veh').textContent = tr.cmVeh;
+  document.getElementById('lbl-cm-sniper').textContent = tr.cmSniper;
+  document.getElementById('lbl-cm-radio').textContent = tr.cmRadio;
+  document.getElementById('lbl-cm-dynwx').textContent = tr.cmDynWx;
+  document.getElementById('lbl-cm-bleed').textContent = tr.cmBleed;
+  document.getElementById('lbl-cm-bdiff').textContent = tr.cmBdiff;
+  document.getElementById('lbl-cm-rdiff').textContent = tr.cmRdiff;
+  document.getElementById('lbl-kb-title').textContent = tr.kbTitle;
+  document.getElementById('lbl-p2p-lobby').textContent = tr.p2pLobby;
+  document.getElementById('lbl-p2p-turn').textContent = tr.p2pTurn;
+  document.getElementById('btn-p2p-start').textContent = tr.p2pStart;
+  CustomMatch.syncUI(); Keybinds.renderUI(); SpectateModes.syncBtn(); StreakSys.syncUI();
+  for (let wi = 0; wi < 6; wi++) { const wb = document.getElementById('rw-' + wi); if (wb && tr.qcmds[wi]) wb.textContent = tr.qcmds[wi]; }
   ['easy', 'normal', 'hard'].forEach(d => document.getElementById('btn-diff-' + d).textContent = tr.diffs[d]);
   document.getElementById('btn-lang-en').classList.toggle('active', lang === 'en');
   document.getElementById('btn-lang-ru').classList.toggle('active', lang === 'ru');
@@ -8775,7 +9579,7 @@ document.querySelectorAll('.class-card').forEach(card => {
     card.classList.add('active');
   });
 });
-[0, 1, 2, 3, 4, 5].forEach(i => {
+[0, 1, 2, 3, 4, 5, 6, 7].forEach(i => {
   document.getElementById('btn-map-' + i).addEventListener('click', e => {
     AudioFX.init(); AudioFX.play('ui');
     document.querySelectorAll('[data-map]').forEach(b => b.classList.remove('active-blue'));
@@ -8855,6 +9659,25 @@ document.getElementById('btn-set-dmgnums').addEventListener('click', () => { Set
 document.getElementById('btn-set-killcam').addEventListener('click', () => { Settings.data.killcam = !Settings.data.killcam; Settings.save(false); AudioFX.play('ui'); });
 document.getElementById('btn-set-persist').addEventListener('click', () => { Settings.data.persistDebris = !Settings.data.persistDebris; Settings.save(false); AudioFX.play('ui'); });
 document.getElementById('btn-set-hitsound').addEventListener('click', () => { Settings.data.hitSound = Settings.data.hitSound === false ? true : false; Settings.save(false); AudioFX.play('ui'); });
+document.getElementById('btn-open-custom').addEventListener('click', () => { AudioFX.init(); AudioFX.play('ui'); CustomMatch.syncUI(); document.getElementById('custom-modal').style.display = 'flex'; });
+document.getElementById('btn-close-custom').addEventListener('click', () => { document.getElementById('custom-modal').style.display = 'none'; });
+document.getElementById('btn-cm-veh').addEventListener('click', () => { CustomMatch.vehicles = !CustomMatch.vehicles; CustomMatch.syncUI(); AudioFX.play('ui'); });
+document.getElementById('btn-cm-sniper').addEventListener('click', () => { CustomMatch.sniperOnly = !CustomMatch.sniperOnly; CustomMatch.syncUI(); AudioFX.play('ui'); });
+document.getElementById('btn-cm-radio').addEventListener('click', () => { CustomMatch.radio = !CustomMatch.radio; CustomMatch.syncUI(); AudioFX.play('ui'); });
+document.getElementById('btn-cm-dynwx').addEventListener('click', () => { CustomMatch.dynWeather = !CustomMatch.dynWeather; CustomMatch.syncUI(); AudioFX.play('ui'); });
+document.getElementById('btn-cm-bleed').addEventListener('click', () => { const a = [0.5, 1.0, 2.0]; CustomMatch.bleedMult = a[(a.indexOf(CustomMatch.bleedMult) + 1) % a.length]; CustomMatch.syncUI(); AudioFX.play('ui'); });
+document.getElementById('btn-cm-bdiff').addEventListener('click', () => { const a = ['easy', 'normal', 'hard']; CustomMatch.blueDiff = a[(a.indexOf(CustomMatch.blueDiff) + 1) % 3]; CustomMatch.syncUI(); AudioFX.play('ui'); });
+document.getElementById('btn-cm-rdiff').addEventListener('click', () => { const a = ['easy', 'normal', 'hard']; CustomMatch.redDiff = a[(a.indexOf(CustomMatch.redDiff) + 1) % 3]; CustomMatch.syncUI(); AudioFX.play('ui'); });
+document.getElementById('btn-kb-reset').addEventListener('click', () => { Keybinds.reset(); AudioFX.play('ui'); });
+document.getElementById('btn-spec-cam').addEventListener('click', () => { AudioFX.play('ui'); SpectateModes.cycle(); });
+document.getElementById('streak-ammo').addEventListener('click', () => StreakSys.use('ammo'));
+document.getElementById('streak-recon').addEventListener('click', () => StreakSys.use('recon'));
+document.getElementById('streak-tank').addEventListener('click', () => StreakSys.use('tank'));
+document.getElementById('qcmd-med').addEventListener('click', () => P2PExt.sendQuickCmd(3));
+document.getElementById('qcmd-wheel').addEventListener('click', () => document.getElementById('radio-wheel').classList.toggle('visible'));
+for (let wi = 0; wi < 6; wi++) {
+  document.getElementById('rw-' + wi).addEventListener('click', () => { P2PExt.sendQuickCmd(wi); document.getElementById('radio-wheel').classList.remove('visible'); });
+}
 document.getElementById('btn-hardcore').addEventListener('click', () => {
   AudioFX.init(); AudioFX.play('ui');
   ModeSys.hardcore = !ModeSys.hardcore;
@@ -8934,7 +9757,7 @@ document.getElementById('btn-reset-prog').addEventListener('click', e => {
 });
 
 // Also allow clicking the close button on modals by clicking backdrop
-['armory-modal', 'settings-modal', 'manual-modal', 'fl-p2p-modal'].forEach(id => {
+['armory-modal', 'settings-modal', 'manual-modal', 'fl-p2p-modal', 'custom-modal'].forEach(id => {
   document.getElementById(id).addEventListener('click', e => { if (e.target.id === id) e.target.style.display = 'none'; });
 });
 
@@ -9036,6 +9859,10 @@ function animate(now) {
       SpotSys.update(simDt);
       AmbienceSys.update(simDt);
       updateConquest(simDt);
+      DynWeather.update(simDt);
+      if (reconFlareT > 0) reconFlareT = Math.max(0, reconFlareT - simDt);
+      if (window._waterRippleTex) window._waterRippleTex.offset.y -= simDt * 0.14;
+      if (demoObj && !demoObj.destroyed && demoObj.beacon) demoObj.beacon.visible = (Math.floor(now * 0.006) % 2 === 0);
       updateHUD(dt);
       if (FL_P2P.role === 'host') FL_P2P.hostTick(now);
       if (endDelayT > 0) {
@@ -9068,11 +9895,30 @@ function animate(now) {
           .replace('{n}', s.name).replace('{c}', tr.classes[s.classType].name)
           .replace('{hp}', Math.round((s.hp / s.maxHp) * 100)).replace('{a}', allies.length);
         const fx = Math.sin(s.yaw), fz = Math.cos(s.yaw);
-        const camX = clamp(s.x - fx * 5.2, -HALF_W + 2, HALF_W - 2);
-        const camZ = clamp(s.z - fz * 5.2, -HALF_D + 2, HALF_D - 2);
-        const camY = Math.max(getTerrainHeight(camX, camZ) + 1.15, s.y + 2.75);
-        camera.position.lerp(new THREE.Vector3(camX, camY, camZ), Math.min(1, dt * 5.0));
-        camera.lookAt(s.x + fx * 6.0, s.y + 1.45, s.z + fz * 6.0);
+        if (SpectateModes.mode === 'drone') {
+          const dspd = (keys.shift ? 32 : 18) * dt;
+          const drx = Math.cos(playerYaw), drz = -Math.sin(playerYaw);
+          const dfx = -Math.sin(playerYaw), dfz = -Math.cos(playerYaw);
+          if (keys.w) { SpectateModes.dronePos.x += dfx * dspd; SpectateModes.dronePos.z += dfz * dspd; }
+          if (keys.s) { SpectateModes.dronePos.x -= dfx * dspd; SpectateModes.dronePos.z -= dfz * dspd; }
+          if (keys.d) { SpectateModes.dronePos.x += drx * dspd; SpectateModes.dronePos.z += drz * dspd; }
+          if (keys.a) { SpectateModes.dronePos.x -= drx * dspd; SpectateModes.dronePos.z -= drz * dspd; }
+          if (keys.space) SpectateModes.dronePos.y += dspd * 0.7;
+          SpectateModes.dronePos.x = clamp(SpectateModes.dronePos.x, -HALF_W + 4, HALF_W - 4);
+          SpectateModes.dronePos.z = clamp(SpectateModes.dronePos.z, -HALF_D + 4, HALF_D - 4);
+          SpectateModes.dronePos.y = clamp(SpectateModes.dronePos.y, getTerrainHeight(SpectateModes.dronePos.x, SpectateModes.dronePos.z) + 3, 56);
+          camera.position.copy(SpectateModes.dronePos);
+          camera.rotation.set(-0.42, playerYaw, 0, 'YXZ');
+        } else if (SpectateModes.mode === '1st') {
+          camera.position.lerp(new THREE.Vector3(s.x, s.y + EYE_H, s.z), Math.min(1, dt * 12));
+          camera.lookAt(s.x + fx * 18.0, s.y + EYE_H - 0.15, s.z + fz * 18.0);
+        } else {
+          const camX = clamp(s.x - fx * 5.2, -HALF_W + 2, HALF_W - 2);
+          const camZ = clamp(s.z - fz * 5.2, -HALF_D + 2, HALF_D - 2);
+          const camY = Math.max(getTerrainHeight(camX, camZ) + 1.15, s.y + 2.75);
+          camera.position.lerp(new THREE.Vector3(camX, camY, camZ), Math.min(1, dt * 5.0));
+          camera.lookAt(s.x + fx * 6.0, s.y + 1.45, s.z + fz * 6.0);
+        }
         currentFov = lerp(currentFov, Settings.data.fov, Math.min(1, dt * 6));
         camera.fov = currentFov; camera.updateProjectionMatrix();
         playerPos.set(s.x, s.y, s.z);
@@ -9156,25 +10002,94 @@ window.getKniceAIGameContext = function () {
 // =========================================================================
 // 19. 3D HOST-AUTHORITATIVE P2P 1v1 MULTIPLAYER (PeerJS WebRTC)
 // =========================================================================
-const P2P_CLASSES = ['assault', 'gunner', 'sniper'];
-const P2P_ICE_CONFIG = {
-  config: {
-    iceCandidatePoolSize: 2,
-    iceServers: [
-      { urls: 'stun:stun.l.google.com:19302' },
-      { urls: 'stun:stun1.l.google.com:19302' },
-      { urls: 'stun:stun.cloudflare.com:3478' },
-      { urls: 'stun:openrelay.metered.ca:80' },
-      { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
-      { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
-      { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }
-    ]
-  }
-};
+const P2P_CLASSES = ['assault', 'gunner', 'sniper', 'medic', 'at'];
+const P2P_TURN_KEY = 'frontline_spearhead_turn';
+function getIceConfig() {
+  const servers = [];
+  try {
+    const raw = localStorage.getItem(P2P_TURN_KEY);
+    if (raw) {
+      const t = JSON.parse(raw);
+      if (t && t.url) servers.push({ urls: t.url.trim(), username: (t.user || '').trim(), credential: (t.cred || '').trim() });
+    }
+  } catch (_) {}
+  servers.push(
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' },
+    { urls: 'stun:stun.cloudflare.com:3478' },
+    { urls: 'stun:openrelay.metered.ca:80' },
+    { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
+    { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
+    { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }
+  );
+  return { config: { iceCandidatePoolSize: 2, iceServers: servers } };
+}
 const FL_P2P = {
   peer: null, role: null, roomCode: null, conn: null, guestTeam: 2,
+  guests: [], hostReady: true, inLobby: false, myCls: 'assault', myReady: false,
   peerOpen: false, closing: false, connecting: false, guestHasPos: false, joinTimer: null, reconnT: null,
   pingMs: null, lastPingTs: 0, lastRoom: '', lastRoomKey: 'frontline_spearhead_last_room',
+  guestPendingAct: { mt: false, tr: false, rv: false, rd: false, ml: false, jp: false },
+  loadTurnUI() {
+    try {
+      const t = JSON.parse(localStorage.getItem(P2P_TURN_KEY) || '{}');
+      const u = document.getElementById('fl-p2p-turn-url'), us = document.getElementById('fl-p2p-turn-user'), cr = document.getElementById('fl-p2p-turn-cred');
+      if (u && t.url) u.value = t.url; if (us && t.user) us.value = t.user; if (cr && t.cred) cr.value = t.cred;
+    } catch (_) {}
+  },
+  saveTurn() {
+    const url = (document.getElementById('fl-p2p-turn-url').value || '').trim();
+    const user = (document.getElementById('fl-p2p-turn-user').value || '').trim();
+    const cred = (document.getElementById('fl-p2p-turn-cred').value || '').trim();
+    try {
+      if (url) localStorage.setItem(P2P_TURN_KEY, JSON.stringify({ url, user, cred }));
+      else localStorage.removeItem(P2P_TURN_KEY);
+    } catch (_) {}
+    this.renderUI(T().p2pTurnSaved);
+  },
+  broadcastRoster() {
+    if (this.role !== 'host') return;
+    const list = [{ name: 'HOST', cls: selectedClass, ready: true, isHost: true }];
+    this.guests.forEach((gp, i) => list.push({ name: 'P' + (i + 2), cls: gp.cls, ready: !!gp.ready, isHost: false }));
+    this.renderLobby(list);
+    this.guests.forEach(gp => { if (gp.conn && gp.conn.open) { try { gp.conn.send({ type: 'SP_ROSTER', list }); } catch (_) {} } });
+  },
+  renderLobby(list) {
+    const lb = document.getElementById('fl-p2p-lobby'), rs = document.getElementById('fl-p2p-roster'), sb = document.getElementById('btn-p2p-start');
+    if (!lb || !rs) return;
+    lb.style.display = (this.role || this.connecting) ? 'block' : 'none';
+    if (sb) sb.style.display = (this.role === 'host') ? 'inline-block' : 'none';
+    const items = list || [{ name: this.role === 'host' ? 'HOST' : 'YOU', cls: this.myCls, ready: this.myReady }];
+    rs.innerHTML = items.map(it => `<div class="p2p-lobby-row"><span>${it.isHost ? '👑 ' : '🪖 '}${it.name} (${it.cls.toUpperCase()})</span><span style="color:${it.ready ? '#4ade80' : '#facc15'}">${it.ready ? 'READY' : 'WAIT'}</span></div>`).join('');
+  },
+  startLobbyMatch() {
+    if (this.role !== 'host') return;
+    this.inLobby = false;
+    if (gameState !== 'playing') startMatch();
+    this.closeModal();
+    this.guests.forEach((gp, idx) => {
+      gp.cmd = this.ensureGuestCmdFor(gp, idx);
+      if (gp.conn && gp.conn.open) {
+        try {
+          gp.conn.send({ type: 'SP_INIT', map: selectedMapIdx, weather: selectedWeather, faction: selectedFaction, coop: !!P2PExt.coop, team: P2PExt.coop ? 1 : 2, role: P2PExt.coop ? 'ally' : 'enemy', mode: ModeSys.mode, btIdx: ModeSys.btSectorIdx, tk: [tickets.blue, tickets.red], cls: gp.cls });
+        } catch (_) {}
+      }
+    });
+    guestCmd = this.guests[0] ? this.guests[0].cmd : null;
+    this.lastSnapTs = 0;
+    this.hostTick(performance.now());
+  },
+  ensureGuestCmdFor(gp, idx = 0) {
+    if (gp.cmd && gp.cmd.alive && soldiers.includes(gp.cmd)) return gp.cmd;
+    const redB = bases.filter(b => b.owner === (P2PExt.coop ? 1 : 2));
+    const sb = redB.length ? redB[redB.length - 1] : (P2PExt.coop ? bases[0] : bases[4]);
+    const gTeam = P2PExt.coop ? 1 : 2;
+    const cls = CLASS_CFG[gp.cls] ? gp.cls : 'assault';
+    const s = spawnSoldier(sb.x - 4 - idx * 2.2, sb.z - 4 + idx * 1.8, gTeam, cls, false, (P2PExt.coop ? 'Ally P' : 'Red P') + (idx + 2));
+    s.isCmd = true; s.maxHp = Math.max(120, CLASS_CFG[cls].hp + 20); s.hp = s.maxHp; s.speed = CLASS_CFG[cls].speed; s.yaw = -Math.PI / 2;
+    gp.cmd = s;
+    return s;
+  },
   loadLastRoom() {
     try { this.lastRoom = (localStorage.getItem(this.lastRoomKey) || '').trim().toUpperCase(); } catch (_) { this.lastRoom = ''; }
   },
@@ -9216,7 +10131,7 @@ const FL_P2P = {
     for (let i = 0; i < 4; i++) s += ch[Math.floor(Math.random() * ch.length)];
     return s;
   },
-  openModal() { this.loadLastRoom(); document.getElementById('fl-p2p-modal').style.display = 'flex'; this.renderUI(); },
+  openModal() { this.loadLastRoom(); this.loadTurnUI(); document.getElementById('fl-p2p-modal').style.display = 'flex'; this.renderUI(); if (this.role === 'host') this.broadcastRoster(); },
   closeModal() { document.getElementById('fl-p2p-modal').style.display = 'none'; },
   renderUI(msg) {
     const st = document.getElementById('fl-p2p-status');
@@ -9267,46 +10182,79 @@ const FL_P2P = {
     return s;
   },
   stepGuestOnHost(dt) {
-    const s = guestCmd;
-    if (!s || !s.alive) {
-      this.guestRespawnT += dt;
-      if (this.guestRespawnT > 4.0) { this.guestRespawnT = 0; this.ensureGuestCmd(); }
-      return;
-    }
-    const inp = this.guestInput;
-    const mag = Math.hypot(inp.fwd, inp.right);
-    const fi = mag > 1 ? inp.fwd / mag : inp.fwd;
-    const ri = mag > 1 ? inp.right / mag : inp.right;
-    const spd = (inp.sprint ? 9.8 : 7.0) * (inp.crouch ? 0.58 : 1.0);
-    const fx = -Math.sin(inp.yaw), fz = -Math.cos(inp.yaw);
-    const rx = Math.cos(inp.yaw), rz = -Math.sin(inp.yaw);
-    const nx = clamp(s.x + (fx * fi + rx * ri) * spd * dt, -HALF_W + 2, HALF_W - 2);
-    const nz = clamp(s.z + (fz * fi + rz * ri) * spd * dt, -HALF_D + 2, HALF_D - 2);
-    if (!isPointBlockedByWall(nx, s.z, 0.5, s.y)) s.x = nx;
-    if (!isPointBlockedByWall(s.x, nz, 0.5, s.y)) s.z = nz;
-    s.y = getTerrainHeight(s.x, s.z);
-    s.yaw = inp.yaw + Math.PI;
-    s.group.position.set(s.x, s.y, s.z);
-    s.group.rotation.y = s.yaw;
-    s.group.scale.y = inp.crouch ? 0.72 : 1.0;
-
-    if (this.guestFireCd > 0) this.guestFireCd -= dt;
-    if (this.guestReloadT > 0) { this.guestReloadT -= dt; if (this.guestReloadT <= 0) { s.ammo = s.maxAmmo; } }
-    if (inp.reload && this.guestReloadT <= 0 && s.ammo < s.maxAmmo) { this.guestReloadT = 1.4; inp.reload = false; }
-    const gTeam = s.team || (P2PExt.coop ? 1 : 2);
-    if (inp.grenade && this.conn) {
-      inp.grenade = false;
-      const cp = Math.cos(inp.pitch);
-      firePhysicalShell(s.x, s.y + 1.45, s.z, -Math.sin(inp.yaw) * cp, Math.sin(inp.pitch) + 0.3, -Math.cos(inp.yaw) * cp, 18, gTeam, 'grenade', false, 165);
-    }
-    if (inp.fire && this.guestReloadT <= 0 && this.guestFireCd <= 0 && s.ammo > 0) {
-      s.ammo--; this.guestFireCd = inp.slot === 2 ? 0.22 : 0.11;
-      const cp = Math.cos(inp.pitch);
-      const dx = -Math.sin(inp.yaw) * cp, dy = Math.sin(inp.pitch), dz = -Math.cos(inp.yaw) * cp;
-      fireHitscanBullet(s.x, s.y + (inp.crouch ? 1.0 : 1.5), s.z, dx, dy, dz, gTeam, inp.slot === 2 ? 28 : 22, false, false);
-      s.flash.visible = true; s.flashT = 0.05;
-    }
-    if (s.flashT > 0) { s.flashT -= dt; if (s.flashT <= 0) s.flash.visible = false; }
+    if (this.guests.length === 0) return;
+    this.guests.forEach((gp, idx) => {
+      if (gp.trenchCd > 0) gp.trenchCd -= dt;
+      if (gp.radioCd > 0) gp.radioCd -= dt;
+      const s = gp.cmd;
+      if (!s || !s.alive) {
+        gp.respawnT = (gp.respawnT || 0) + dt;
+        if (gp.respawnT > 4.0) { gp.respawnT = 0; gp.mounted = null; gp.cmd = this.ensureGuestCmdFor(gp, idx); if (idx === 0) guestCmd = gp.cmd; }
+        return;
+      }
+      const inp = gp.input;
+      const gTeam = s.team || (P2PExt.coop ? 1 : 2);
+      // Guest Combat Parity: Mount/Dismount tanks & turrets
+      if (inp.mt) {
+        inp.mt = false;
+        if (gp.mounted) { gp.mounted.crew = null; gp.mounted = null; s.group.visible = true; }
+        else {
+          const nearT = tanks.find(t => t.hp > 0 && !t.crew && Math.hypot(t.x - s.x, t.z - s.z) < 6.5);
+          if (nearT) { gp.mounted = nearT; nearT.crew = 'guest'; nearT.team = gTeam; s.group.visible = false; }
+        }
+      }
+      if (gp.mounted && gp.mounted.hp > 0) {
+        const tk = gp.mounted;
+        if (inp.fwd !== 0 && tk.trackT <= 0) {
+          const sp = inp.fwd > 0 ? tk.speed : -tk.speed * 0.6;
+          tk.hullYaw += (-inp.right) * 1.1 * dt;
+          const f = fwdFromYaw(tk.hullYaw);
+          const nx = clamp(tk.x + f.x * sp * dt, -HALF_W + 4, HALF_W - 4), nz = clamp(tk.z + f.z * sp * dt, -HALF_D + 4, HALF_D - 4);
+          if (!isPointBlockedByWall(nx, nz, tk.radius * 0.65, getTerrainHeight(nx, nz))) { tk.x = nx; tk.z = nz; }
+        }
+        tk.turYaw = normAngle((inp.yaw + Math.PI) - tk.hullYaw);
+        s.x = tk.x; s.y = tk.y; s.z = tk.z;
+        if (inp.fire && tk.reloadCd <= 0) {
+          tk.reloadCd = tk.fireRate;
+          const fw = fwdFromYaw(tk.hullYaw + tk.turYaw);
+          firePhysicalShell(tk.x + fw.x * 3.8, tk.y + 2.0, tk.z + fw.z * 3.8, fw.x, Math.sin(inp.pitch), fw.z, 72, gTeam, 'shell', false, 180);
+        }
+        return;
+      } else if (gp.mounted) { gp.mounted = null; s.group.visible = true; }
+      // Dig Trench (T), Revive/Bandage (H), Radio Arty (B), Melee Bash (V)
+      if (inp.tr) { inp.tr = false; if (gp.trenchCd <= 0) { gp.trenchCd = 8.0; dugTrenches.push({ x: s.x, z: s.z, r: 2.8, d: 1.05 }); deformTerrainPatch(s.x, s.z, 4.5); } }
+      if (inp.rv) { inp.rv = false; const nd = MedicSys.nearestDowned(s.x, s.z, 3.8); if (nd) { nd.soldier.downed = false; nd.soldier.alive = true; nd.soldier.hp = Math.round(nd.soldier.maxHp * 0.7); nd.soldier.group.rotation.x = 0; safeRemove(worldGroup, nd.marker); MedicSys.downed = MedicSys.downed.filter(x => x !== nd); } else s.hp = Math.min(s.maxHp, s.hp + 30); }
+      if (inp.rd) { inp.rd = false; if (gp.radioCd <= 0 && CustomMatch.radio) { gp.radioCd = 28.0; const cp = Math.cos(inp.pitch), rx = clamp(s.x - Math.sin(inp.yaw) * cp * 36, -HALF_W + 6, HALF_W - 6), rz = clamp(s.z - Math.cos(inp.yaw) * cp * 36, -HALF_D + 6, HALF_D - 6); spawnArtyWarning(rx, rz, 10, 4.0); spawnPlaneFlyover(rx, rz, gTeam); } }
+      if (inp.ml) { inp.ml = false; soldiers.forEach(e => { if (e.alive && e.team !== gTeam && Math.hypot(e.x - s.x, e.z - s.z) < 2.8) damageSoldier(e, 65, gTeam, false, false); }); }
+      const mag = Math.hypot(inp.fwd, inp.right);
+      const fi = mag > 1 ? inp.fwd / mag : inp.fwd, ri = mag > 1 ? inp.right / mag : inp.right;
+      const spd = (inp.sprint ? 9.8 : 7.0) * (inp.crouch ? 0.58 : 1.0);
+      const fx = -Math.sin(inp.yaw), fz = -Math.cos(inp.yaw), rx = Math.cos(inp.yaw), rz = -Math.sin(inp.yaw);
+      const nx = clamp(s.x + (fx * fi + rx * ri) * spd * dt, -HALF_W + 2, HALF_W - 2);
+      const nz = clamp(s.z + (fz * fi + rz * ri) * spd * dt, -HALF_D + 2, HALF_D - 2);
+      if (!isPointBlockedByWall(nx, s.z, 0.5, s.y)) s.x = nx;
+      if (!isPointBlockedByWall(s.x, nz, 0.5, s.y)) s.z = nz;
+      s.y = getTerrainHeight(s.x, s.z);
+      s.yaw = inp.yaw + Math.PI;
+      s.group.position.set(s.x, s.y, s.z); s.group.rotation.y = s.yaw; s.group.scale.y = inp.crouch ? 0.72 : 1.0;
+      if (gp.fireCd > 0) gp.fireCd -= dt;
+      if (gp.reloadT > 0) { gp.reloadT -= dt; if (gp.reloadT <= 0) s.ammo = s.maxAmmo; }
+      if (inp.reload && gp.reloadT <= 0 && s.ammo < s.maxAmmo) { gp.reloadT = 1.3; inp.reload = false; }
+      if (inp.grenade && gp.conn) {
+        inp.grenade = false;
+        const cp = Math.cos(inp.pitch);
+        firePhysicalShell(s.x, s.y + 1.45, s.z, -Math.sin(inp.yaw) * cp, Math.sin(inp.pitch) + 0.3, -Math.cos(inp.yaw) * cp, 18, gTeam, 'grenade', false, 165);
+      }
+      if (inp.fire && gp.reloadT <= 0 && gp.fireCd <= 0 && s.ammo > 0) {
+        s.ammo--;
+        const wc = CLASS_CFG[gp.cls] || CLASS_CFG.assault;
+        gp.fireCd = inp.slot === 2 ? 0.22 : (wc.fireRate || 0.11);
+        const cp = Math.cos(inp.pitch);
+        fireHitscanBullet(s.x, s.y + (inp.crouch ? 1.0 : 1.5), s.z, -Math.sin(inp.yaw) * cp, Math.sin(inp.pitch), -Math.cos(inp.yaw) * cp, gTeam, inp.slot === 2 ? 28 : (wc.dmg || 22), false, false);
+        s.flash.visible = true; s.flashT = 0.05;
+      }
+      if (s.flashT > 0) { s.flashT -= dt; if (s.flashT <= 0) s.flash.visible = false; }
+    });
   },
   host() {
     if (typeof window.Peer !== 'function') { this.renderUI('PeerJS unavailable (offline/CDN blocked).'); return; }
@@ -9316,14 +10264,15 @@ const FL_P2P = {
     this.guestTeam = P2PExt.coop ? 1 : 2;
     document.getElementById('fl-p2p-code').value = this.roomCode;
     this.renderUI(`Opening room ${this.roomCode}...`);
-    const peer = new window.Peer('spearhead-' + this.roomCode.toLowerCase(), P2P_ICE_CONFIG);
+    const peer = new window.Peer('spearhead-' + this.roomCode.toLowerCase(), getIceConfig());
     this.peer = peer;
+    this.inLobby = true; this.guests = [];
     peer.on('open', () => {
       if (this.peer !== peer) return;
       this.peerOpen = true;
       this.saveLastRoom(this.roomCode);
       try { window.history.replaceState(null, '', '#room=' + this.roomCode); } catch (_) {}
-      this.renderUI();
+      this.renderUI(); this.broadcastRoster();
     });
     peer.on('disconnected', () => {
       if (this.closing || this.peer !== peer || peer.destroyed) return;
@@ -9336,49 +10285,50 @@ const FL_P2P = {
       }, 1500);
     });
     peer.on('connection', conn => {
-      this.conn = conn;
+      if (this.guests.length >= 3) { try { conn.close(); } catch (_) {} return; }
+      const gp = { id: conn.peer, conn, cmd: null, input: { fwd: 0, right: 0, yaw: Math.PI / 2, pitch: 0, crouch: false, sprint: false, fire: false, ads: false, reload: false, grenade: false, slot: 1, mt: false, tr: false, rv: false, rd: false, ml: false }, fireCd: 0, reloadT: 0, respawnT: 0, cls: 'assault', ready: false, mounted: null, trenchCd: 0, radioCd: 0 };
+      this.guests.push(gp);
+      if (!this.conn) this.conn = conn;
       conn.on('open', () => {
-        if (gameState !== 'playing') startMatch();
         this.guestTeam = P2PExt.coop ? 1 : 2;
-        this.ensureGuestCmd();
-        this.closeModal();
         this.renderUI();
-        showCallout(P2PExt.coop ? 'Co-op Ally linked! Click screen to lock aim.' : 'Red Commander linked! Click screen to lock aim.');
-        // Push initial match setup (+ tickets so guest never flashes 250/250) and immediately send first snapshot
-        try {
-          conn.send({
-            type: 'SP_INIT',
-            map: selectedMapIdx,
-            weather: selectedWeather,
-            faction: selectedFaction,
-            coop: !!P2PExt.coop,
-            team: P2PExt.coop ? 1 : 2,
-            role: P2PExt.coop ? 'ally' : 'enemy',
-            mode: ModeSys.mode,
-            btIdx: ModeSys.btSectorIdx,
-            tk: [tickets.blue, tickets.red]
-          });
-        } catch (_) {}
-        this.lastSnapTs = 0;
-        this.hostTick(performance.now());
+        this.broadcastRoster();
+        if (!this.inLobby && gameState === 'playing') {
+          gp.cmd = this.ensureGuestCmdFor(gp, this.guests.indexOf(gp));
+          if (this.guests.indexOf(gp) === 0) guestCmd = gp.cmd;
+          try { conn.send({ type: 'SP_INIT', map: selectedMapIdx, weather: selectedWeather, faction: selectedFaction, coop: !!P2PExt.coop, team: P2PExt.coop ? 1 : 2, role: P2PExt.coop ? 'ally' : 'enemy', mode: ModeSys.mode, btIdx: ModeSys.btSectorIdx, tk: [tickets.blue, tickets.red], cls: gp.cls }); } catch (_) {}
+        } else {
+          showCallout(`Player ${this.guests.length + 1} joined lobby! Click START MATCH when ready.`);
+        }
       });
       conn.on('data', msg => {
         if (msg && msg.type === 'SP_PING_T') { try { conn.send({ type: 'SP_PONG_T', ts: msg.ts }); } catch (_) {} return; }
         if (msg && msg.type === 'SP_PONG_T') { this.pingMs = Math.max(1, Math.round(Date.now() - msg.ts)); this.renderUI(); return; }
+        if (msg && msg.type === 'SP_LOBBY') { gp.cls = CLASS_CFG[msg.cls] ? msg.cls : gp.cls; gp.ready = !!msg.ready; this.broadcastRoster(); return; }
         if (msg && P2PExt.handleMsg(msg)) return;
         if (msg && msg.type === 'SP_INP') {
-          Object.assign(this.guestInput, {
+          Object.assign(gp.input, {
             fwd: Number(msg.f) || 0, right: Number(msg.r) || 0,
             yaw: Number(msg.y) || 0, pitch: Number(msg.p) || 0,
             crouch: !!msg.c, sprint: !!msg.sp, fire: !!msg.fr, ads: !!msg.ad,
             slot: msg.sl === 2 ? 2 : 1,
-            reload: this.guestInput.reload || !!msg.rl,
-            grenade: this.guestInput.grenade || !!msg.gr
+            reload: gp.input.reload || !!msg.rl,
+            grenade: gp.input.grenade || !!msg.gr,
+            mt: gp.input.mt || !!msg.mt, tr: gp.input.tr || !!msg.tr,
+            rv: gp.input.rv || !!msg.rv, rd: gp.input.rd || !!msg.rd, ml: gp.input.ml || !!msg.ml
           });
+          if (this.guests[0] === gp) this.guestInput = gp.input;
         }
       });
       conn.on('error', err => { this.renderUI('Connection error: ' + this.errDesc(err, this.roomCode)); });
-      conn.on('close', () => { this.conn = null; this.renderUI(P2PExt.coop ? 'Co-op Ally disconnected.' : 'Red Commander disconnected.'); });
+      conn.on('close', () => {
+        if (gp.mounted) { gp.mounted.crew = null; gp.mounted = null; }
+        this.guests = this.guests.filter(x => x !== gp);
+        this.conn = this.guests[0] ? this.guests[0].conn : null;
+        guestCmd = this.guests[0] ? this.guests[0].cmd : null;
+        this.broadcastRoster();
+        this.renderUI(P2PExt.coop ? 'Co-op Ally disconnected.' : 'Guest disconnected.');
+      });
     });
     peer.on('error', err => {
       if (this.peer !== peer) return;
@@ -9395,7 +10345,7 @@ const FL_P2P = {
     this.connecting = true; this.roomCode = raw; this.peerOpen = false;
     document.getElementById('fl-p2p-code').value = raw;
     this.renderUI(`Connecting to signaling server for ${raw}...`);
-    const peer = new window.Peer(undefined, P2P_ICE_CONFIG);
+    const peer = new window.Peer(undefined, getIceConfig());
     this.peer = peer;
     this.joinTimer = setTimeout(() => {
       if (this.peer === peer && (!this.conn || !this.conn.open)) {
@@ -9456,6 +10406,7 @@ const FL_P2P = {
         if (msg.type === 'SP_PING_T') { try { conn.send({ type: 'SP_PONG_T', ts: msg.ts }); } catch (_) {} return; }
         if (msg.type === 'SP_PONG_T') { this.pingMs = Math.max(1, Math.round(Date.now() - msg.ts)); this.renderUI(); return; }
         if (P2PExt.handleMsg(msg)) return;
+        if (msg.type === 'SP_ROSTER') { this.renderLobby(msg.list); return; }
         if (msg.type === 'SP_INIT') {
           selectedWeather = msg.weather || 'overcast';
           selectedFaction = msg.faction || 'allies_axis';
@@ -9464,6 +10415,7 @@ const FL_P2P = {
           if (msg.mode) ModeSys.mode = msg.mode;
           if (typeof msg.btIdx === 'number') ModeSys.btSectorIdx = msg.btIdx;
           if (msg.tk) { tickets.blue = msg.tk[0]; tickets.red = msg.tk[1]; }
+          if (msg.cls && CLASS_CFG[msg.cls]) { playerClass = msg.cls; setViewmodelClass(msg.cls); }
           playerName = P2PExt.coop ? (getRosterNames(1)[1] || 'Blue Ally 2P') : (getRosterNames(2)[0] || 'Red Commander');
           playerYaw = P2PExt.coop ? -Math.PI / 2 : Math.PI / 2;
           squad = []; this.guestHasPos = false;
@@ -9516,17 +10468,14 @@ const FL_P2P = {
   },
   hostTick(now) {
     this.updatePing(now);
-    if (!this.conn || !this.conn.open || now - this.lastSnapTs < 66) return;
-    if (this.conn.dataChannel && this.conn.dataChannel.bufferedAmount > 65536) return;
+    if (this.guests.length === 0 || now - this.lastSnapTs < 66) return;
     this.lastSnapTs = now;
-    const g = guestCmd;
-    const snap = {
+    const baseSnap = {
       type: 'SP_SNAP',
       tk: [tickets.blue, tickets.red],
       bt: ModeSys.btSectorIdx,
       b: bases.map(b => [b.owner, Math.round(b.progress * 100) / 100, b.underAttack ? 1 : 0]),
       p1: [Math.round(playerPos.x * 10) / 10, Math.round(playerPos.y * 10) / 10, Math.round(playerPos.z * 10) / 10, Math.round((playerYaw + Math.PI) * 100) / 100, playerHp > 0 ? 1 : 0],
-      g: g ? [Math.round(g.x * 10) / 10, Math.round(g.y * 10) / 10, Math.round(g.z * 10) / 10, Math.round(g.hp), g.maxHp, g.ammo, g.maxAmmo, g.alive ? 1 : 0] : null,
       u: soldiers.filter(s => s.alive && !s.isCmd).slice(0, 32).map(s => [Math.round(s.x * 10) / 10, Math.round(s.y * 10) / 10, Math.round(s.z * 10) / 10, Math.round(s.yaw * 100) / 100, s.team, P2P_CLASSES.indexOf(s.classType)]),
       tks: tanks.map(tk => [Math.round(tk.x * 10) / 10, Math.round(tk.y * 10) / 10, Math.round(tk.z * 10) / 10, Math.round(tk.hullYaw * 100) / 100, Math.round(tk.turYaw * 100) / 100, Math.round(tk.hp), tk.team, tk.type === 'carrier' ? 2 : (tk.type === 'heavy' ? 1 : 0)]),
       turs: turrets.map(tr => [Math.round(tr.yaw * 100) / 100, Math.round(tr.hp), tr.team]),
@@ -9535,7 +10484,12 @@ const FL_P2P = {
       ex: recentExplosions.slice(-4),
       end: gameState === 'gameover' ? (matchWon ? 1 : 2) : 0
     };
-    try { this.conn.send(snap); } catch (_) {}
+    this.guests.forEach(gp => {
+      if (!gp.conn || !gp.conn.open || (gp.conn.dataChannel && gp.conn.dataChannel.bufferedAmount > 65536)) return;
+      const g = gp.cmd;
+      const snap = Object.assign({}, baseSnap, { g: g ? [Math.round(g.x * 10) / 10, Math.round(g.y * 10) / 10, Math.round(g.z * 10) / 10, Math.round(g.hp), g.maxHp, g.ammo, g.maxAmmo, g.alive ? 1 : 0] : null });
+      try { gp.conn.send(snap); } catch (_) {}
+    });
   },
   guestTick(dt, now) {
     this.updatePing(now);
@@ -9548,8 +10502,10 @@ const FL_P2P = {
       const fwd = (keys.w ? 1 : 0) - (keys.s ? 1 : 0) - joyY;
       const right = (keys.d ? 1 : 0) - (keys.a ? 1 : 0) + joyX;
       try {
-        this.conn.send({ type: 'SP_INP', f: fwd, r: right, y: playerYaw, p: playerPitch, c: playerCrouch, sp: keys.shift, fr: firingHeld, ad: playerADS, sl: playerSlot, rl: this.guestPendingRl, gr: this.guestPendingGr });
+        const pa = this.guestPendingAct;
+        this.conn.send({ type: 'SP_INP', f: fwd, r: right, y: playerYaw, p: playerPitch, c: playerCrouch, sp: keys.shift, fr: firingHeld, ad: playerADS, sl: playerSlot, rl: this.guestPendingRl, gr: this.guestPendingGr, mt: pa.mt, tr: pa.tr, rv: pa.rv, rd: pa.rd, ml: pa.ml });
         this.guestPendingRl = false; this.guestPendingGr = false;
+        pa.mt = pa.tr = pa.rv = pa.rd = pa.ml = false;
       } catch (_) {}
     }
     // Always keep guest camera grounded & responsive even before the very first SP_SNAP arrives
@@ -9647,6 +10603,8 @@ const FL_P2P = {
     this.closing = true;
     this.clearTimers();
     if (this.peer) { try { this.peer.destroy(); } catch (_) {} }
+    this.guests.forEach(gp => { if (gp.mounted) { gp.mounted.crew = null; gp.mounted = null; } });
+    this.guests = []; this.inLobby = false; this.myReady = false;
     this.peer = null; this.role = null; this.roomCode = null; this.conn = null; this.latestSnap = null; this.guestTeam = 2; this.peerOpen = false; this.connecting = false; this.guestHasPos = false; this.pingMs = null; this.lastPingTs = 0;
     this.guestMirrors = { soldiers: [], tanks: [], turrets: [], projs: [] };
     if (!silent) this.renderUI(msg || 'Disconnected from P2P room.');
@@ -9654,6 +10612,19 @@ const FL_P2P = {
 };
 window.FL_P2P = FL_P2P;
 
+document.getElementById('btn-p2p-turn-save').addEventListener('click', () => FL_P2P.saveTurn());
+document.getElementById('btn-p2p-start').addEventListener('click', () => FL_P2P.startLobbyMatch());
+document.getElementById('btn-p2p-ready').addEventListener('click', () => {
+  FL_P2P.myReady = !FL_P2P.myReady;
+  document.getElementById('btn-p2p-ready').textContent = FL_P2P.myReady ? T().p2pNotReady : T().p2pReady;
+  if (FL_P2P.role === 'guest' && FL_P2P.conn && FL_P2P.conn.open) { try { FL_P2P.conn.send({ type: 'SP_LOBBY', cls: FL_P2P.myCls, ready: FL_P2P.myReady }); } catch (_) {} }
+  else FL_P2P.broadcastRoster();
+});
+document.getElementById('fl-p2p-cls').addEventListener('change', e => {
+  FL_P2P.myCls = e.target.value;
+  if (FL_P2P.role === 'guest' && FL_P2P.conn && FL_P2P.conn.open) { try { FL_P2P.conn.send({ type: 'SP_LOBBY', cls: FL_P2P.myCls, ready: FL_P2P.myReady }); } catch (_) {} }
+  else FL_P2P.broadcastRoster();
+});
 // Boot
 Settings.load();
 Profile.load();
