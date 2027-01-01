@@ -716,6 +716,21 @@
       body:not(.rotate-dismissed) #rotate-overlay { display: flex; }
     }
 
+    /* Player Downed / Injured (bleed-out before KIA) */
+    #downed-overlay {
+      display: none; position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%);
+      z-index: 145; width: min(440px, 92vw); padding: 12px 16px; border-radius: 10px;
+      background: rgba(20, 8, 8, 0.88); border: 1.5px solid rgba(239, 68, 68, 0.72);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.65); text-align: center; color: #fee2e2;
+      flex-direction: column; gap: 7px;
+    }
+    #downed-overlay h2 { font-size: 16px; letter-spacing: 2px; color: #f87171; margin: 0; }
+    #downed-status { font-size: 12px; color: #fecaca; }
+    .downed-bar-track { width: 100%; height: 7px; border-radius: 99px; background: rgba(255,255,255,0.12); overflow: hidden; }
+    .downed-bar-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #dc2626, #f87171); transition: width 0.08s linear; }
+    .downed-bar-fill.heal { background: linear-gradient(90deg, #16a34a, #4ade80); }
+    .downed-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 2px; }
+    .downed-actions button { padding: 6px 12px; font-size: 11px; border-radius: 6px; font-weight: 700; cursor: pointer; }
     @media (max-width: 640px) {
       .class-grid { grid-template-columns: 1fr; }
       .menu-shell { padding: 12px; gap: 7px; }
@@ -834,14 +849,13 @@
 
     <div class="option-row">
       <span class="opt-title" id="lbl-map-sel">MAP:</span>
-      <button type="button" class="opt-btn active-blue" data-map="0" id="btn-map-0">SAWMILL</button>
-      <button type="button" class="opt-btn" data-map="1" id="btn-map-1">TRENCH LINE</button>
-      <button type="button" class="opt-btn" data-map="2" id="btn-map-2">HILL 104</button>
-      <button type="button" class="opt-btn" data-map="3" id="btn-map-3">HÜRTGEN WOODS</button>
-      <button type="button" class="opt-btn" data-map="4" id="btn-map-4">KASSERINE PASS</button>
-      <button type="button" class="opt-btn" data-map="5" id="btn-map-5">ALPINE PASS</button>
-      <button type="button" class="opt-btn" data-map="6" id="btn-map-6">RUINED VILLAGE</button>
-      <button type="button" class="opt-btn" data-map="7" id="btn-map-7">BEACH LANDING</button>
+      <button type="button" class="opt-btn active-blue" data-map="0" id="btn-map-0">SAINT-VIRE CROSSROADS</button>
+      <button type="button" class="opt-btn" data-map="1" id="btn-map-1">FOUNDRY NO. 4</button>
+      <button type="button" class="opt-btn" data-map="2" id="btn-map-2">WADI SABRA</button>
+      <button type="button" class="opt-btn" data-map="3" id="btn-map-3">KALTWALD CROSSING</button>
+      <button type="button" class="opt-btn" data-map="4" id="btn-map-4">KUROSHIO RIDGE</button>
+      <button type="button" class="opt-btn" data-map="5" id="btn-map-5">RUINED VILLAGE</button>
+      <button type="button" class="opt-btn" data-map="6" id="btn-map-6">BEACH LANDING</button>
     </div>
 
     <div class="option-row">
@@ -1108,7 +1122,7 @@
   <div id="radar-card">
     <canvas id="minimap" width="160" height="108"></canvas>
     <div id="radar-meta">
-      <span id="hud-map-label">SAWMILL</span>
+      <span id="hud-map-label">SAINT-VIRE CROSSROADS</span>
       <span id="hud-fps">60 FPS</span>
     </div>
   </div>
@@ -1126,7 +1140,7 @@
     </div>
   </div>
   <div id="sector-cap-banner">
-    <div id="sector-cap-label">C • SAWMILL</div>
+    <div id="sector-cap-label">C • SAINT-VIRE GATE</div>
     <div id="sector-cap-track"><div id="sector-cap-fill"></div></div>
   </div>
 
@@ -1322,6 +1336,19 @@
   </div>
 </div>
 
+<!-- Player Downed / Injured Bleed-Out Overlay -->
+<div id="downed-overlay" role="status" aria-live="polite">
+  <h2 id="txt-downed-title">INJURED — BLEEDING OUT</h2>
+  <div id="downed-status">Bleed out in 15.0s • Waiting for medic...</div>
+  <div class="downed-bar-track"><div class="downed-bar-fill" id="downed-bleed-fill"></div></div>
+  <div class="downed-bar-track" id="downed-revive-track" style="display:none"><div class="downed-bar-fill heal" id="downed-revive-fill" style="width:0%"></div></div>
+  <div class="downed-actions">
+    <button type="button" class="btn-secondary" id="btn-downed-self">HOLD [H] SELF-BANDAGE</button>
+    <button type="button" class="btn-secondary" id="btn-downed-switch" style="border-color:#38bdf8;color:#bae6fd">SWITCH SQUADMATE [F]</button>
+    <button type="button" class="btn-secondary" id="btn-downed-giveup" style="border-color:#ef4444;color:#fca5a5">HOLD [E]/[SPACE] GIVE UP</button>
+  </div>
+</div>
+
 <!-- Death / Enlisted Squadmate Switch Screen -->
 <div class="state-screen" id="death-screen">
   <h1 id="txt-death-title" style="color:#f87171">KILLED IN ACTION</h1>
@@ -1398,7 +1425,7 @@ const I18N = {
     langLabel: 'LANGUAGE:',
     deploy: 'DEPLOY',
     manual: 'FIELD MANUAL',
-    maps: ['SAWMILL', 'TRENCH LINE', 'HILL 104', 'HÜRTGEN WOODS', 'KASSERINE PASS', 'ALPINE PASS', 'RUINED VILLAGE', 'BEACH LANDING'],
+    maps: ['SAINT-VIRE CROSSROADS', 'FOUNDRY NO. 4', 'WADI SABRA', 'KALTWALD CROSSING', 'KUROSHIO RIDGE', 'RUINED VILLAGE', 'BEACH LANDING'],
     diffs: { easy: 'RECRUIT', normal: 'SOLDIER', hard: 'VETERAN' },
     classes: {
       assault: { name: 'ASSAULT', wpn: 'MP-40 SMG', desc: 'Fast movement, 3 grenades, rapid close-quarters fire, +50% capture speed.', stats: 'HP 100 • MAG 32 • 3 GREN' },
@@ -1408,12 +1435,11 @@ const I18N = {
       at:     { name: 'ANTI-TANK', wpn: 'Bazooka / PzSchreck', desc: '4 AP rockets (3), Molotov bunker clear & heavy armor hunter.', stats: 'HP 115 • 4 RKT • 2 MOL' }
     },
     sectorNames: [
-      ['Sawmill Depot', 'Brook Ford', 'Main Sawmill', 'Timber Yard', 'East Redoubt'],
-      ['West Reserve', 'Allied Trench', "No Man's Land", 'Axis Trench', 'East Reserve'],
-      ['Approach Base', 'North Slope', 'Hill 104 Bunker', 'South Ridge', 'East Staging'],
-      ['West Trail', 'Log Crossing', 'Ravine Heart', 'Pine Ridge', 'East Clearing'],
-      ['West Oasis', 'Supply Depot', 'Sunken Ruins', 'Kasserine Ridge', 'East Fort'],
-      ['West Base Camp', 'North Switchback', 'Peak 210', 'Ridge Bunker', 'East Outpost'],
+      ['West Orchard', 'Wheatfield Farm', 'Saint-Vire Gate', 'Stone Manor', 'East Crossroads'],
+      ['West Rail Yard', 'Turbine Hall', 'Blast Furnace', 'Foundry Annex', 'East Loading Bay'],
+      ['Sabra Oasis', 'Sandstone Ridge', 'Mudbrick Fort', 'AT Ditch Line', 'East Escarpment'],
+      ['West Forest Road', 'Chapel Ridge', 'Stone Bridge', 'Timber Foxholes', 'East Chokepoint'],
+      ['Coral Reef', 'Volcanic Gully', 'Ridge Trenches', 'Cliff Pillbox', 'Airstrip Plateau'],
       ['West Gate', 'Market Square', 'Town Hall', 'Church Alley', 'East Bridge'],
       ['Landing Beach', 'Sea Wall', 'Cliff Bunker', 'Orchard Ridge', 'Battery HQ']
     ],
@@ -1560,14 +1586,25 @@ const I18N = {
       suppressor: { name: 'Flash Suppressor', desc: '-30% recoil kick & quiet flash (adds barrel tube).' }
     },
     chalCfg: {
-      hcDesert:    { name: 'Kasserine Veteran', desc: 'Win a match on Kasserine Pass with Hardcore ON (+350 cr)' },
+      hcDesert:    { name: 'Wadi Sabra Veteran', desc: 'Win a match on Wadi Sabra with Hardcore ON (+350 cr)' },
       tankDouble:  { name: 'Armor Breaker', desc: 'Destroy 2 vehicles in one match (+280 cr)' },
       headhunter:  { name: 'Headhunter', desc: 'Score 10 career headshots (+240 cr)' },
       newFronts:   { name: 'New Frontlines', desc: 'Win on Ruined Village or Beach Landing (+260 cr)' }
     },
     lbName: 'Soldier', lbTeam: 'Side', lbScore: 'Score',
     streakAmmo: '[J] 📦 AMMO DROP', streakRecon: '[K] 📡 RECON FLARE', streakTank: '[L] 🛡️ TANK DROP',
-    reconActive: 'RECON FLARE — Enemies revealed (18s)!', tankDropped: 'HEAVY TANK REINFORCEMENT ARRIVED!'
+    reconActive: 'RECON FLARE — Enemies revealed (18s)!', tankDropped: 'HEAVY TANK REINFORCEMENT ARRIVED!',
+    downedTitle: 'INJURED — BLEEDING OUT',
+    downedTimer: 'Bleed out in {s}s • {st}',
+    downedWait: 'Friendly AI alerted — hold tight!',
+    downedMedicOnWay: '{n} is rushing to revive you!',
+    downedReviving: '{n} is reviving you ({p}%)...',
+    downedSelfBtn: 'HOLD [H] SELF-BANDAGE ({c})',
+    downedNoBandage: 'NO BANDAGES',
+    downedSelfProg: 'Self-bandaging ({p}%)...',
+    downedSwitchBtn: 'SWITCH SQUADMATE [F]',
+    downedGiveUpBtn: 'HOLD [E]/[SPACE] GIVE UP',
+    playerRevivedMsg: 'Back on your feet! (50% HP)'
   },
   ru: {
     pageTitle: 'Frontline 1944: Остриё атаки',
@@ -1580,7 +1617,7 @@ const I18N = {
     langLabel: 'ЯЗЫК:',
     deploy: 'В БОЙ',
     manual: 'УСТАВ',
-    maps: ['ЛЕСОПИЛКА', 'ЛИНИЯ ОКОПОВ', 'ВЫСОТА 104', 'ХЮРТГЕНСКИЙ ЛЕС', 'ПЕРЕВАЛ КАССЕРИН', 'АЛЬПИЙСКИЙ ПЕРЕВАЛ', 'РУИНЫ ДЕРЕВНИ', 'ВЫСАДКА НА БЕРЕГ'],
+    maps: ['ПЕРЕКРЁСТОК СЕН-ВИР', 'ЗАВОД № 4', 'ВАДИ САБРА', 'ПЕРЕПРАВА КАЛЬТВАЛЬД', 'ХРЕБЕТ КУРОСИО', 'РУИНЫ ДЕРЕВНИ', 'ВЫСАДКА НА БЕРЕГ'],
     diffs: { easy: 'НОВОБРАНЕЦ', normal: 'РЯДОВОЙ', hard: 'ВЕТЕРАН' },
     classes: {
       assault: { name: 'ШТУРМОВИК', wpn: 'ПП MP-40', desc: 'Быстрый бег, 3 гранаты, высокий темп огня, захват точек +50%.', stats: 'HP 100 • МАГ 32 • 3 ГРАН' },
@@ -1590,12 +1627,11 @@ const I18N = {
       at:     { name: 'ПТ-БОЕЦ', wpn: 'Базука / Панцершрек', desc: '4 ПТ-ракеты (3), Молотов для ДОТов и охота на тяжёлые танки.', stats: 'HP 115 • 4 РАК • 2 МОЛ' }
     },
     sectorNames: [
-      ['Склад', 'Брод у ручья', 'Лесопилка', 'Лесной двор', 'Вост. редут'],
-      ['Зап. резерв', 'Окопы Альянса', 'Нейтральная полоса', 'Окопы Врага', 'Вост. резерв'],
-      ['Плацдарм', 'Сев. склон', 'ДОТ Высота 104', 'Юж. гребень', 'Вост. рубеж'],
-      ['Западная тропа', 'Лесной брод', 'Сердце оврага', 'Сосновый хребет', 'Восточная поляна'],
-      ['Западный оазис', 'Склад снабжения', 'Занесённые руины', 'Хребет Кассерин', 'Восточный форт'],
-      ['Западный лагерь', 'Северный серпантин', 'Пик 210', 'ДОТ на хребте', 'Восточный форпост'],
+      ['Западный сад', 'Пшеничная ферма', 'Ворота Сен-Вир', 'Каменная усадьба', 'Восточный перекрёсток'],
+      ['Западное депо', 'Турбинный цех', 'Доменный зал', 'Литейный корпус', 'Восточная рампа'],
+      ['Оазис Сабра', 'Песчаный гребень', 'Глиняный форт', 'Противотанковый ров', 'Восточный уступ'],
+      ['Западная дорога', 'Холм с часовней', 'Каменный мост', 'Лесные ячейки', 'Восточный рубеж'],
+      ['Коралловый риф', 'Вулканический лог', 'Окопы хребта', 'Утёсный ДОТ', 'Аэродром'],
       ['Зап. ворота', 'Рыночная площадь', 'Ратуша', 'Церковный двор', 'Восточный мост'],
       ['Пляж высадки', 'Морская стена', 'Утёсный ДОТ', 'Гребень сада', 'Штаб батареи']
     ],
@@ -1742,14 +1778,25 @@ const I18N = {
       suppressor: { name: 'Пламегаситель / Глушитель', desc: '-30% отдачи и меньше вспышка.' }
     },
     chalCfg: {
-      hcDesert:    { name: 'Ветеран Кассерина', desc: 'Победа на перевале Кассерин с Хардкором (+350 кр.)' },
+      hcDesert:    { name: 'Ветеран Вади Сабра', desc: 'Победа на Вади Сабра с Хардкором (+350 кр.)' },
       tankDouble:  { name: 'Гроза брони', desc: 'Уничтожить 2 техники за 1 бой (+280 кр.)' },
       headhunter:  { name: 'Охотник за головами', desc: '10 попаданий в голову за карьеру (+240 кр.)' },
       newFronts:   { name: 'Новые фронты', desc: 'Победа в Руинах деревни или на Берегу (+260 кр.)' }
     },
     lbName: 'Боец', lbTeam: 'Сторона', lbScore: 'Очки',
     streakAmmo: '[J] 📦 ПАТРОНЫ', streakRecon: '[K] 📡 РАЗВЕДКА', streakTank: '[L] 🛡️ ТАНК',
-    reconActive: 'РАКЕТА РАЗВЕДКИ — Враги видны (18с)!', tankDropped: 'ТЯЖЁЛЫЙ ТАНК ПРИБЫЛ!'
+    reconActive: 'РАКЕТА РАЗВЕДКИ — Враги видны (18с)!', tankDropped: 'ТЯЖЁЛЫЙ ТАНК ПРИБЫЛ!',
+    downedTitle: 'РАНЕН — ПОТЕРЯ КРОВИ',
+    downedTimer: 'Истечение через {s}с • {st}',
+    downedWait: 'Союзники рядом вызваны — держитесь!',
+    downedMedicOnWay: '{n} спешит к вам на помощь!',
+    downedReviving: '{n} поднимает вас ({p}%)...',
+    downedSelfBtn: 'ЗАЖМИ [H] ПЕРЕВЯЗКА ({c})',
+    downedNoBandage: 'НЕТ БИНТОВ',
+    downedSelfProg: 'Самоперевязка ({p}%)...',
+    downedSwitchBtn: 'ДРУГОЙ БОЕЦ [F]',
+    downedGiveUpBtn: 'ЗАЖМИ [E]/[SPACE] СДАТЬСЯ',
+    playerRevivedMsg: 'Вы снова в строю! (50% HP)'
   }
 };
 const T = () => I18N[lang];
@@ -2058,9 +2105,9 @@ const Challenges = {
   },
   checkEnd(won, mapIdx, vehs) {
     const ch = Profile.data.challenges || (Profile.data.challenges = {});
-    if (won && mapIdx === 4 && ModeSys.hardcore) ch.hcDesert = 1;
+    if (won && mapIdx === 2 && ModeSys.hardcore) ch.hcDesert = 1;
     if (vehs >= (ch.tankDoubleMax || 0)) ch.tankDoubleMax = vehs;
-    if (won && (mapIdx === 6 || mapIdx === 7)) ch.newFronts = 1;
+    if (won && (mapIdx === 5 || mapIdx === 6)) ch.newFronts = 1;
     Object.keys(this.items).forEach(k => {
       const ck = 'done_' + k;
       if (!ch[ck] && this.items[k].prog() >= this.items[k].goal) {
@@ -2556,282 +2603,244 @@ const DIFF_CFG = {
 
 const MAP_PRESETS = [
   {
-    // 0: SAWMILL
-    fogColor: 0x8b9694, fogDensity: 0.0086,
-    skyTop: 0x4b5c69, skyMid: 0x7e8f92, skyBot: 0xa6ae9f,
-    sunColor: 0xffe8c6, sunInt: 1.18, hemiSky: 0x9ab0bd, hemiGnd: 0x52493b,
-    treeCount: 95,
+    // 0: SAINT-VIRE CROSSROADS (Normandy bocage, Summer 1944 — Golden Hour)
+    fogColor: 0xcab48c, fogDensity: 0.0068,
+    skyTop: 0x3b6385, skyMid: 0xa2b3ad, skyBot: 0xf0cfa0,
+    sunColor: 0xffd28a, sunInt: 1.32, hemiSky: 0xdfd0ad, hemiGnd: 0x4f472c,
+    treeCount: 110, treeSpacing: 4.9, treeTries: 1600, baseClear: 14.5, roadWidth: 4.4,
+    groundPalette: {
+      grass: 0x677938, ochre: 0xc7a34b, mud: 0x5c4c33, darkMud: 0x382f1f,
+      rock: 0x8f8772, road: 0x937f59, snow: 0xd9d2be, pine1: 0x395823, pine2: 0x4e6e2e,
+      ochreMix: 0.36, rockHeight: 7.5
+    },
     bases: [
-      { code: 'A', x: -82, z: -28, owner: 1 },
-      { code: 'B', x: -48, z:  32, owner: 1 },
+      { code: 'A', x: -84, z: -14, owner: 1 },
+      { code: 'B', x: -40, z:  24, owner: 1 },
       { code: 'C', x:   0, z:   0, owner: 0 },
-      { code: 'D', x:  48, z: -30, owner: 2 },
-      { code: 'E', x:  84, z:  28, owner: 2 }
+      { code: 'D', x:  42, z: -24, owner: 2 },
+      { code: 'E', x:  84, z:  16, owner: 2 }
     ],
     trenches: [
-      { x1: -66, z1: -10, x2: -60, z2: 18, w: 1.7, d: 1.15 },
-      { x1: -32, z1: -24, x2: -22, z2:  4, w: 1.7, d: 1.15 },
-      { x1: -14, z1:  20, x2:  14, z2: 20, w: 1.7, d: 1.12 },
-      { x1:  24, z1:  -6, x2:  34, z2: 22, w: 1.7, d: 1.15 },
-      { x1:  60, z1: -16, x2:  68, z2: 12, w: 1.7, d: 1.15 }
+      { x1: -64, z1:  -6, x2: -22, z2:  -6, w: 1.7, d: 0.92 },
+      { x1:  22, z1:   6, x2:  64, z2:   6, w: 1.7, d: 0.92 },
+      { x1: -14, z1: -36, x2: -14, z2: -14, w: 1.65, d: 0.95 },
+      { x1:  14, z1:  14, x2:  14, z2:  36, w: 1.65, d: 0.95 }
     ],
     craters: [
-      { x: -18, z: -12, r: 4.4, d: 1.0 }, { x: 19, z: 12, r: 4.8, d: 1.1 },
-      { x: -8, z: 34, r: 4.0, d: 0.9 },   { x: 38, z: -4, r: 4.5, d: 1.0 },
-      { x: -40, z: 4, r: 4.2, d: 0.9 }
+      { x: -24, z: 16, r: 3.6, d: 0.72 }, { x: 24, z: -14, r: 3.8, d: 0.78 },
+      { x:  -6, z: -28, r: 3.4, d: 0.65 }, { x:  8, z:  28, r: 3.6, d: 0.70 }
     ],
     turrets: [
-      { x: -12, z: -9, yaw: 1.35, team: 0, type: 'mg' },
-      { x:  13, z:  9, yaw: -1.8, team: 0, type: 'at' },
-      { x: -40, z: 24, yaw: 1.5,  team: 1, type: 'mg' },
-      { x:  40, z: -22, yaw: -1.5, team: 2, type: 'mg' }
+      { x: -12, z: -10, yaw: 1.48,  team: 0, type: 'mg' },
+      { x:  12, z:  10, yaw: -1.62, team: 0, type: 'at' },
+      { x: -44, z:  16, yaw: 1.25,  team: 1, type: 'mg' },
+      { x:  44, z: -16, yaw: -1.85, team: 2, type: 'mg' }
     ],
-    sawmill: true,
+    sawmill: false, biome: 'bocage',
     heightFn(x, z) {
-      let h = Math.sin(x * 0.032) * 2.1 + Math.cos(z * 0.041) * 1.9 + Math.sin((x + z) * 0.025) * 1.1;
-      // Smooth carved brook channel through center (sits cleanly below water at y = -1.35)
-      const brook = x + Math.sin(z * 0.05) * 12;
-      const ab = Math.abs(brook);
-      if (ab < 15.5) {
-        const t = ab / 15.5;
-        const carve = Math.cos(t * Math.PI * 0.5);
-        h = lerp(h, -2.25, carve * carve * 0.92) - carve * 0.55;
+      let h = Math.sin(x * 0.032) * 1.45 + Math.cos(z * 0.038) * 1.35 + Math.sin((x + z) * 0.024) * 0.75;
+      // Sunken Normandy dirt lanes acting as natural flanking trenches along both axes
+      const laneEW = Math.abs(z - Math.sin(x * 0.028) * 6);
+      if (laneEW < 6.2 && Math.abs(x) < 92) {
+        const t = Math.cos((laneEW / 6.2) * Math.PI * 0.5);
+        h -= t * t * 1.05;
       }
-      // Gentle shallow ford at central sawmill pad (dc < 12) so players cross cleanly
-      const dc = Math.hypot(x, z);
-      if (dc < 15 && ab > 5.5) h *= Math.max(0.25, (dc - 8) / 7);
+      const laneNS = Math.abs(x + Math.sin(z * 0.032) * 5);
+      if (laneNS < 5.5 && Math.abs(z) < 58 && Math.abs(z) > 10) {
+        const t = Math.cos((laneNS / 5.5) * Math.PI * 0.5);
+        h -= t * t * 0.92;
+      }
       return h;
     }
   },
   {
-    // 1: TRENCH LINE
-    fogColor: 0x8f8a7c, fogDensity: 0.0094,
-    skyTop: 0x4c5258, skyMid: 0x858379, skyBot: 0xb0a186,
-    sunColor: 0xffd5a2, sunInt: 1.12, hemiSky: 0xa2a096, hemiGnd: 0x4d3f31,
-    treeCount: 44,
+    // 1: FOUNDRY NO. 4 (Stalingrad industrial district, Autumn 1942 — Slate & Ember)
+    fogColor: 0x626064, fogDensity: 0.0094,
+    skyTop: 0x2c323b, skyMid: 0x525761, skyBot: 0x87766b,
+    sunColor: 0xd9d0c3, sunInt: 0.94, hemiSky: 0x777f8c, hemiGnd: 0x382d27,
+    treeCount: 8, treeSpacing: 7.5, treeTries: 320, baseClear: 18.0, roadWidth: 6.2,
+    groundPalette: {
+      grass: 0x484647, ochre: 0x604a3d, mud: 0x322c2a, darkMud: 0x1c1919,
+      rock: 0x555256, road: 0x615a56, snow: 0x8f8a88, pine1: 0x3c3a32, pine2: 0x4d4335,
+      ochreMix: 0.46, rockHeight: 5.2
+    },
     bases: [
       { code: 'A', x: -86, z:   0, owner: 1 },
-      { code: 'B', x: -42, z:   0, owner: 1 },
-      { code: 'C', x:   0, z:   0, owner: 0 },
-      { code: 'D', x:  42, z:   0, owner: 2 },
-      { code: 'E', x:  86, z:   0, owner: 2 }
+      { code: 'B', x: -42, z: -18, owner: 1 },
+      { code: 'C', x:   0, z:   2, owner: 0 },
+      { code: 'D', x:  44, z:  18, owner: 2 },
+      { code: 'E', x:  86, z:  -4, owner: 2 }
     ],
     trenches: [
-      // West Main Zigzag
-      { x1: -44, z1: -56, x2: -38, z2: -24, w: 1.85, d: 1.28 },
-      { x1: -38, z1: -24, x2: -45, z2:   6, w: 1.85, d: 1.28 },
-      { x1: -45, z1:   6, x2: -37, z2:  32, w: 1.85, d: 1.28 },
-      { x1: -37, z1:  32, x2: -44, z2:  58, w: 1.85, d: 1.28 },
-      // East Main Zigzag
-      { x1:  44, z1: -56, x2:  37, z2: -28, w: 1.85, d: 1.28 },
-      { x1:  37, z1: -28, x2:  45, z2:   4, w: 1.85, d: 1.28 },
-      { x1:  45, z1:   4, x2:  38, z2:  34, w: 1.85, d: 1.28 },
-      { x1:  38, z1:  34, x2:  44, z2:  58, w: 1.85, d: 1.28 },
-      // Communication & Forward Saps
-      { x1: -66, z1: -16, x2: -41, z2: -16, w: 1.65, d: 1.15 },
-      { x1: -66, z1:  18, x2: -41, z2:  18, w: 1.65, d: 1.15 },
-      { x1:  41, z1: -18, x2:  66, z2: -18, w: 1.65, d: 1.15 },
-      { x1:  41, z1:  16, x2:  66, z2:  16, w: 1.65, d: 1.15 },
-      { x1: -12, z1: -28, x2:  12, z2: -28, w: 1.75, d: 1.20 },
-      { x1: -12, z1:  28, x2:  12, z2:  28, w: 1.75, d: 1.20 }
+      { x1: -64, z1: -12, x2: -24, z2: -12, w: 1.75, d: 1.15 },
+      { x1: -22, z1:  22, x2:  22, z2:  22, w: 1.75, d: 1.12 },
+      { x1:  24, z1:  10, x2:  64, z2:  10, w: 1.75, d: 1.15 },
+      { x1: -14, z1: -24, x2:  14, z2: -24, w: 1.7, d: 1.08 }
     ],
     craters: [
-      { x: -16, z: -10, r: 5.5, d: 1.35 }, { x: 16, z: 10, r: 5.5, d: 1.35 },
-      { x: -18, z:  14, r: 4.8, d: 1.15 }, { x: 18, z: -15, r: 5.2, d: 1.25 },
-      { x:   0, z: -14, r: 4.6, d: 1.1 },  { x:  4, z:  15, r: 4.4, d: 1.1 },
-      { x: -22, z: -38, r: 5.0, d: 1.2 },  { x: 22, z:  38, r: 5.0, d: 1.2 },
-      { x: -10, z:  46, r: 4.6, d: 1.0 },  { x: 12, z: -46, r: 4.8, d: 1.1 }
+      { x: -24, z:  4, r: 4.8, d: 1.15 }, { x: -12, z: -8, r: 4.4, d: 1.05 },
+      { x:  14, z:  8, r: 4.8, d: 1.18 }, { x:  26, z: -10, r: 4.5, d: 1.10 },
+      { x:   0, z: 32, r: 5.0, d: 1.20 }, { x:  -4, z: -36, r: 4.8, d: 1.12 }
     ],
     turrets: [
-      { x: -34, z: -12, yaw: 1.55, team: 1, type: 'mg' },
-      { x:  34, z:  12, yaw: -1.55, team: 2, type: 'mg' },
-      { x:  -5, z: -22, yaw: 1.57, team: 0, type: 'at' },
-      { x:   5, z:  22, yaw: -1.57, team: 0, type: 'at' }
+      { x: -16, z: -12, yaw: 1.55,  team: 0, type: 'mg' },
+      { x:  16, z:  12, yaw: -1.55, team: 0, type: 'at' },
+      { x: -48, z:  14, yaw: 1.45,  team: 1, type: 'at' },
+      { x:  48, z: -14, yaw: -1.65, team: 2, type: 'mg' }
     ],
-    sawmill: false,
+    sawmill: false, biome: 'foundry',
     heightFn(x, z) {
-      let h = Math.sin(x * 0.024) * 1.1 + Math.cos(z * 0.032) * 1.2 + Math.sin(x * 0.07 + z * 0.06) * 0.35;
-      // Gentle rise on outer reserves
-      h += Math.max(0, (Math.abs(x) - 62) * 0.09);
+      let h = Math.sin(x * 0.025) * 0.55 + Math.cos(z * 0.032) * 0.45;
+      // Subtle bomb-churned rubble berm along northern/southern perimeter walls
+      h += Math.max(0, (Math.abs(z) - 46) * 0.16);
       return h;
     }
   },
   {
-    // 2: HILL 104
-    fogColor: 0x8d9aa4, fogDensity: 0.0076,
-    skyTop: 0x3b4d61, skyMid: 0x73889a, skyBot: 0xaab4bc,
-    sunColor: 0xfff0d4, sunInt: 1.28, hemiSky: 0xa5bacb, hemiGnd: 0x524c41,
-    treeCount: 70,
-    bases: [
-      { code: 'A', x: -86, z:  10, owner: 1 },
-      { code: 'B', x: -36, z: -34, owner: 1 },
-      { code: 'C', x:   0, z:   0, owner: 0 },
-      { code: 'D', x:  36, z:  34, owner: 2 },
-      { code: 'E', x:  86, z: -10, owner: 2 }
-    ],
-    trenches: [
-      { x1: -22, z1: -10, x2: -14, z2: 14, w: 1.7, d: 1.15 },
-      { x1:  14, z1: -14, x2:  22, z2: 10, w: 1.7, d: 1.15 },
-      { x1: -16, z1: -20, x2:  16, z2: -20, w: 1.65, d: 1.1 },
-      { x1: -16, z1:  20, x2:  16, z2:  20, w: 1.65, d: 1.1 },
-      { x1: -54, z1:  -6, x2: -54, z2:  24, w: 1.65, d: 1.1 },
-      { x1:  54, z1: -24, x2:  54, z2:   6, w: 1.65, d: 1.1 }
-    ],
-    craters: [
-      { x: -30, z: 12, r: 4.5, d: 1.0 }, { x: 30, z: -12, r: 4.5, d: 1.0 },
-      { x: -12, z: 36, r: 4.2, d: 0.9 }, { x: 12, z: -36, r: 4.2, d: 0.9 }
-    ],
-    turrets: [
-      { x: -10, z:  -4, yaw: -1.6, team: 0, type: 'at' },
-      { x:  10, z:   4, yaw:  1.6, team: 0, type: 'mg' },
-      { x: -46, z: -30, yaw:  1.2, team: 1, type: 'mg' },
-      { x:  46, z:  30, yaw: -1.9, team: 2, type: 'mg' }
-    ],
-    sawmill: false,
-    heightFn(x, z) {
-      const r = Math.hypot(x * 0.92, z * 1.15);
-      // Terraced central plateau (Hill 104)
-      const hill = Math.exp(-(r * r) / (2 * 36 * 36)) * 10.5;
-      const shelf = hill > 7.8 ? 7.8 + (hill - 7.8) * 0.35 : hill;
-      const roll = Math.sin(x * 0.036) * 1.4 + Math.cos(z * 0.044) * 1.3;
-      return shelf + roll * (1 - Math.min(0.75, hill / 12));
-    }
-  },
-  {
-    // 3: HÜRTGEN WOODS
-    fogColor: 0x5c6e63, fogDensity: 0.0112,
-    skyTop: 0x2e3f3a, skyMid: 0x556b62, skyBot: 0x849689,
-    sunColor: 0xdce8c8, sunInt: 0.96, hemiSky: 0x88a293, hemiGnd: 0x2f2b1f,
-    treeCount: 230, treeSpacing: 3.55, treeTries: 3400, baseClear: 13.8, roadWidth: 3.4,
+    // 2: WADI SABRA (North Africa — Kasserine/Gazala desert pass, 1942-43 — High Noon)
+    fogColor: 0xe0c492, fogDensity: 0.0052,
+    skyTop: 0x2a6cb0, skyMid: 0x87b4d6, skyBot: 0xefd5a2,
+    sunColor: 0xfff1cc, sunInt: 1.52, hemiSky: 0xf0dbb4, hemiGnd: 0x8c5e38,
+    treeCount: 12, treeSpacing: 4.6, treeTries: 700, baseClear: 12.0, roadWidth: 5.0,
     groundPalette: {
-      grass: 0x364d2b, ochre: 0x4c4a2d, mud: 0x31261c, darkMud: 0x1d1711,
-      rock: 0x494b44, road: 0x584a36, pine1: 0x1e3b20, pine2: 0x2d502b, ochreMix: 0.42
+      grass: 0xd2b174, ochre: 0xc27b4b, mud: 0x99633d, darkMud: 0x6e472c,
+      rock: 0xa66e4a, road: 0xdfc492, snow: 0xecdcb9, pine1: 0x456630, pine2: 0x5c7e40,
+      ochreMix: 0.56, rockHeight: 4.8
     },
     bases: [
-      { code: 'A', x: -82, z:  22, owner: 1 },
-      { code: 'B', x: -42, z: -26, owner: 1 },
-      { code: 'C', x:   0, z:   4, owner: 0 },
+      { code: 'A', x: -86, z: -16, owner: 1 },
+      { code: 'B', x: -44, z:  28, owner: 1 },
+      { code: 'C', x:   0, z:  -2, owner: 0 },
       { code: 'D', x:  44, z:  26, owner: 2 },
-      { code: 'E', x:  84, z: -22, owner: 2 }
+      { code: 'E', x:  86, z: -18, owner: 2 }
     ],
     trenches: [
-      { x1: -62, z1:  4, x2: -54, z2: 18, w: 1.65, d: 1.1 },
-      { x1: -24, z1: -16, x2: -14, z2: -6, w: 1.65, d: 1.1 },
-      { x1: -10, z1:  24, x2:   8, z2: 24, w: 1.65, d: 1.1 },
-      { x1:  16, z1: -18, x2:  28, z2: -8, w: 1.65, d: 1.1 },
-      { x1:  54, z1:   2, x2:  66, z2: 16, w: 1.65, d: 1.1 }
+      // Winding dry wadi AT ditch network for hull-down ambushes
+      { x1: -28, z1: -22, x2: -14, z2: 14, w: 2.0, d: 1.18 },
+      { x1:  14, z1: -14, x2:  28, z2: 20, w: 2.0, d: 1.18 },
+      { x1: -60, z1:  16, x2: -54, z2: 38, w: 1.9, d: 1.10 },
+      { x1:  54, z1: -34, x2:  60, z2: -10, w: 1.9, d: 1.10 }
     ],
     craters: [
-      { x: -20, z: 14, r: 3.8, d: 0.85 }, { x: 22, z: -12, r: 4.0, d: 0.9 },
-      { x: -4, z: -26, r: 3.6, d: 0.8 },  { x: 6, z: 32, r: 3.8, d: 0.85 }
-    ],
-    turrets: [
-      { x: -16, z:   2, yaw: 1.45,  team: 0, type: 'mg' },
-      { x:  16, z:   6, yaw: -1.65, team: 0, type: 'mg' },
-      { x: -46, z: -12, yaw: 1.35,  team: 1, type: 'at' },
-      { x:  48, z:  12, yaw: -1.75, team: 2, type: 'at' }
-    ],
-    sawmill: false, biome: 'forest',
-    heightFn(x, z) {
-      return Math.sin(x * 0.038) * 1.9 + Math.cos(z * 0.045) * 1.7 + Math.sin((x - z) * 0.028) * 1.2 + Math.cos((x + z) * 0.055) * 0.55;
-    }
-  },
-  {
-    // 4: KASSERINE PASS
-    fogColor: 0xd9be93, fogDensity: 0.0060,
-    skyTop: 0x4b7fa8, skyMid: 0xaec2c8, skyBot: 0xe8c996,
-    sunColor: 0xffe4b3, sunInt: 1.38, hemiSky: 0xead4ab, hemiGnd: 0x8b673c,
-    treeCount: 10, treeSpacing: 5.0, treeTries: 700, baseClear: 12.5, roadWidth: 4.6,
-    groundPalette: {
-      grass: 0xc9a870, ochre: 0xb68a4d, mud: 0x8d693e, darkMud: 0x6b4e2d,
-      rock: 0x9b8264, road: 0xd8be8d, snow: 0xe4d5b6, pine1: 0x4d6b34, pine2: 0x668444,
-      ochreMix: 0.58, rockHeight: 7.5
-    },
-    bases: [
-      { code: 'A', x: -84, z: -18, owner: 1 },
-      { code: 'B', x: -42, z:  28, owner: 1 },
-      { code: 'C', x:   0, z:  -4, owner: 0 },
-      { code: 'D', x:  44, z:  26, owner: 2 },
-      { code: 'E', x:  84, z: -16, owner: 2 }
-    ],
-    trenches: [
-      { x1: -18, z1: -14, x2: -10, z2: 10, w: 1.75, d: 0.95 },
-      { x1:  10, z1: -12, x2:  18, z2: 12, w: 1.75, d: 0.95 },
-      { x1: -56, z1:  14, x2: -56, z2: 34, w: 1.65, d: 0.9 }
-    ],
-    craters: [
-      { x: -24, z: 6, r: 4.4, d: 0.85 }, { x: 24, z: -10, r: 4.6, d: 0.9 },
-      { x:   2, z: 24, r: 4.2, d: 0.85 }
+      { x: -22, z:  4, r: 4.2, d: 0.85 }, { x: 22, z: -8, r: 4.4, d: 0.90 },
+      { x:   2, z: 26, r: 4.0, d: 0.82 }
     ],
     turrets: [
       { x: -12, z:  -8, yaw: 1.55,  team: 0, type: 'at' },
-      { x:  12, z:   2, yaw: -1.55, team: 0, type: 'at' },
-      { x: -46, z:  20, yaw: 1.25,  team: 1, type: 'mg' },
+      { x:  12, z:   4, yaw: -1.55, team: 0, type: 'at' },
+      { x: -46, z:  20, yaw: 1.25,  team: 1, type: 'at' },
       { x:  46, z:  18, yaw: -1.85, team: 2, type: 'mg' }
     ],
     sawmill: false, biome: 'desert',
     heightFn(x, z) {
-      // Sweeping wind-carved sand dunes
-      const dune1 = Math.sin(x * 0.042 + z * 0.025) * 2.7;
-      const dune2 = Math.cos(z * 0.055 - x * 0.018) * 1.45;
-      const dc = Math.hypot(x, z + 4);
-      const ruinDip = dc < 18 ? -(1 - dc / 18) * 1.4 : 0;
-      // Oasis depression near West sector A
-      const doa = Math.hypot(x + 84, z + 18);
-      const oasisDip = doa < 14 ? -(1 - doa / 14) * 1.15 : 0;
-      return dune1 + dune2 + ruinDip + oasisDip + 0.6;
+      // Broad tank flats + hull-down north/south sandstone ridges + dry winding wadi bed
+      const nRidge = Math.exp(-Math.pow((z + 52) / 18, 2)) * (5.2 + Math.sin(x * 0.05) * 1.8);
+      const sRidge = Math.exp(-Math.pow((z - 52) / 18, 2)) * (4.8 + Math.cos(x * 0.055) * 1.6);
+      const wadiZ = Math.sin(x * 0.032) * 16;
+      const dw = Math.abs(z - wadiZ);
+      const wadiDip = dw < 10.5 && Math.abs(x) < 76 ? -Math.cos((dw / 10.5) * Math.PI * 0.5) * 1.15 : 0;
+      const roll = Math.sin(x * 0.025) * 0.8 + Math.cos(z * 0.035) * 0.65;
+      const doa = Math.hypot(x + 92, z + 20);
+      const oasisDip = doa < 14 ? -(1 - doa / 14) * 1.25 : 0;
+      return nRidge + sRidge + wadiDip + roll + oasisDip + 0.55;
     }
   },
   {
-    // 5: ALPINE PASS
-    fogColor: 0x8ea0b3, fogDensity: 0.0072,
-    skyTop: 0x31465e, skyMid: 0x6f869e, skyBot: 0xbbc7d2,
-    sunColor: 0xf4f6ff, sunInt: 1.24, hemiSky: 0xafc2d6, hemiGnd: 0x4e5259,
-    treeCount: 45, treeSpacing: 4.8, treeTries: 1200, baseClear: 14.5, maxTreeH: 5.8, roadWidth: 3.6,
+    // 3: KALTWALD CROSSING (Ardennes — Bastogne/Elsenborn Ridge, Winter 1944 — Twilight)
+    fogColor: 0x9bb2c9, fogDensity: 0.0078,
+    skyTop: 0x263c5e, skyMid: 0x5c80ab, skyBot: 0xbfd4e6,
+    sunColor: 0xdceaff, sunInt: 1.08, hemiSky: 0x9bb9d8, hemiGnd: 0x485260,
+    treeCount: 155, treeSpacing: 4.1, treeTries: 2600, baseClear: 14.5, roadWidth: 4.2,
     groundPalette: {
-      grass: 0x4b5c49, ochre: 0x5c5b4b, mud: 0x3c3730, darkMud: 0x262421,
-      rock: 0x6b6f75, road: 0x68655d, snow: 0xdce4ea, pine1: 0x2d4838, pine2: 0x3c5b46,
-      ochreMix: 0.35, rockHeight: 3.8, snowHeight: 8.2
+      grass: 0xdce6f0, ochre: 0xc2cfdc, mud: 0x5a5047, darkMud: 0x3a322b,
+      rock: 0x5e6773, road: 0x8b95a1, snow: 0xf0f6fc, pine1: 0x162b22, pine2: 0x203b2f,
+      ochreMix: 0.25, rockHeight: 6.2, snowHeight: 2.0
     },
     bases: [
-      { code: 'A', x: -86, z:  16, owner: 1 },
-      { code: 'B', x: -40, z: -28, owner: 1 },
+      { code: 'A', x: -84, z:  18, owner: 1 },
+      { code: 'B', x: -42, z: -20, owner: 1 },
       { code: 'C', x:   0, z:   0, owner: 0 },
-      { code: 'D', x:  42, z:  28, owner: 2 },
-      { code: 'E', x:  86, z: -16, owner: 2 }
+      { code: 'D', x:  44, z:  20, owner: 2 },
+      { code: 'E', x:  84, z: -18, owner: 2 }
     ],
     trenches: [
-      { x1: -26, z1: -12, x2: -14, z2: 14, w: 1.65, d: 1.08 },
-      { x1:  14, z1: -14, x2:  26, z2: 12, w: 1.65, d: 1.08 },
-      { x1: -14, z1: -18, x2:  14, z2: -18, w: 1.65, d: 1.05 },
-      { x1: -14, z1:  18, x2:  14, z2:  18, w: 1.65, d: 1.05 },
-      { x1: -58, z1:  -6, x2: -52, z2:  22, w: 1.65, d: 1.05 },
-      { x1:  52, z1: -22, x2:  58, z2:   6, w: 1.65, d: 1.05 }
+      // Ringed snow trenches & timber foxholes guarding the frozen creek & bridge chokepoint
+      { x1: -24, z1: -18, x2: -14, z2:  16, w: 1.65, d: 1.05 },
+      { x1:  14, z1: -16, x2:  24, z2:  18, w: 1.65, d: 1.05 },
+      { x1: -56, z1:  -6, x2: -46, z2:  14, w: 1.65, d: 1.02 },
+      { x1:  46, z1: -14, x2:  56, z2:   6, w: 1.65, d: 1.02 }
     ],
     craters: [
-      { x: -28, z: 22, r: 4.0, d: 0.9 }, { x: 28, z: -22, r: 4.0, d: 0.9 }
+      { x: -18, z: 24, r: 3.8, d: 0.85 }, { x: 18, z: -24, r: 3.8, d: 0.85 },
+      { x: -34, z:  8, r: 3.5, d: 0.78 }, { x: 34, z:  -8, r: 3.5, d: 0.78 }
     ],
     turrets: [
-      { x: -11, z:   6, yaw: -1.5, team: 0, type: 'at' },
-      { x:  11, z:  -6, yaw:  1.6, team: 0, type: 'mg' },
-      { x: -46, z: -14, yaw:  1.15, team: 1, type: 'mg' },
-      { x:  48, z:  14, yaw: -1.95, team: 2, type: 'mg' }
+      { x: -30, z:  -8, yaw: 1.55,  team: 0, type: 'mg' },
+      { x:  14, z:   8, yaw: -1.55, team: 0, type: 'at' },
+      { x: -46, z: -12, yaw: 1.35,  team: 1, type: 'mg' },
+      { x:  44, z:  12, yaw: -1.75, team: 2, type: 'mg' }
     ],
-    sawmill: false, biome: 'mountains',
+    sawmill: false, biome: 'kaltwald',
     heightFn(x, z) {
-      // Peak 210 central alpine massif + steep north/south flanking crags + narrow valley passes
-      const rc = Math.hypot(x * 0.95, z * 1.12);
-      const peak = Math.exp(-(rc * rc) / (2 * 28 * 28)) * 12.2;
-      const flatTop = peak > 9.4 ? 9.4 + (peak - 9.4) * 0.3 : peak;
-      const northWall = Math.exp(-Math.pow((z + 58) / 20, 2)) * (6.5 + Math.sin(x * 0.08) * 3.0);
-      const southWall = Math.exp(-Math.pow((z - 58) / 20, 2)) * (6.5 + Math.cos(x * 0.075) * 3.0);
-      const ridge = Math.sin(x * 0.048) * 1.8 + Math.cos(z * 0.052) * 1.4;
-      const passDip = Math.exp(-Math.pow(z / 16, 2)) * (Math.abs(x) > 36 ? -1.4 : 0);
-      return flatTop + northWall + southWall + ridge * 0.7 + passDip;
+      let h = 1.45 + Math.sin(x * 0.036) * 1.45 + Math.cos(z * 0.042) * 1.35 + Math.sin((x - z) * 0.028) * 0.75;
+      // Gently carved frozen creek winding N-S under arched stone bridge at x=-16, clear of all 5 sector bunkers
+      const creek = Math.abs(x - (-16 + Math.sin(z * 0.04) * 5));
+      if (creek < 11.2) {
+        const t = Math.cos((creek / 11.2) * Math.PI * 0.5);
+        h = lerp(h, -1.85, t * t * 0.92);
+      }
+      return h;
     }
   },
   {
-    // 6: RUINED VILLAGE (Urban CQB)
+    // 4: KUROSHIO RIDGE (Pacific — Peleliu/Iwo Jima/Okinawa, 1944-45 — Turquoise & Volcanic)
+    fogColor: 0x8eb8bf, fogDensity: 0.0070,
+    skyTop: 0x1d6796, skyMid: 0x5ea8bd, skyBot: 0xc2e2e0,
+    sunColor: 0xfff4dc, sunInt: 1.38, hemiSky: 0x99d2d8, hemiGnd: 0x3b4833,
+    treeCount: 72, treeSpacing: 4.5, treeTries: 1500, baseClear: 14.0, roadWidth: 4.0,
+    groundPalette: {
+      grass: 0x356930, ochre: 0xd4c89e, mud: 0x453d38, darkMud: 0x2c2826,
+      rock: 0x4a494d, road: 0xafa382, snow: 0xe6dec2, pine1: 0x1f5a2b, pine2: 0x2f7539,
+      ochreMix: 0.28, rockHeight: 4.6
+    },
+    bases: [
+      { code: 'A', x: -58, z: -10, owner: 1 },
+      { code: 'B', x: -22, z:  24, owner: 1 },
+      { code: 'C', x:  12, z:  -4, owner: 0 },
+      { code: 'D', x:  48, z: -22, owner: 2 },
+      { code: 'E', x:  84, z:  14, owner: 2 }
+    ],
+    trenches: [
+      { x1:  16, z1: -34, x2:  16, z2: 32, w: 1.75, d: 1.12 },
+      { x1:  40, z1: -12, x2:  46, z2: 24, w: 1.70, d: 1.08 },
+      { x1: -18, z1: -26, x2: -10, z2:  4, w: 1.65, d: 0.90 }
+    ],
+    craters: [
+      { x: -38, z:  8, r: 4.0, d: 0.78 }, { x: -12, z: -16, r: 4.2, d: 0.85 },
+      { x:  26, z: 18, r: 4.4, d: 0.92 }, { x:  62, z: -14, r: 4.0, d: 0.85 }
+    ],
+    turrets: [
+      { x:  18, z: -16, yaw: -1.55, team: 2, type: 'mg' },
+      { x:  18, z:  14, yaw: -1.55, team: 2, type: 'mg' },
+      { x:  52, z:  -2, yaw: -1.55, team: 2, type: 'at' },
+      { x: -46, z:  16, yaw:  1.55, team: 1, type: 'mg' }
+    ],
+    sawmill: false, biome: 'pacific',
+    heightFn(x, z) {
+      // Exposed turquoise reef & coral beach rising up terraced volcanic gullies to inland airstrip plateau
+      if (x < -74) return -1.9 + Math.sin(z * 0.08) * 0.22;
+      if (x < -28) return ((x + 74) / 46) * 1.35 + Math.sin(z * 0.06) * 0.42;
+      if (x < 34) {
+        const u = (x + 28) / 62;
+        const terraces = u * 6.4 + Math.sin(u * Math.PI * 3) * 0.45;
+        const gully = -Math.exp(-Math.pow((z - Math.sin(x * 0.06) * 12) / 9, 2)) * 1.15;
+        return 1.35 + terraces + gully;
+      }
+      return 7.75 + Math.sin(x * 0.03) * 0.4 + Math.cos(z * 0.04) * 0.45;
+    }
+  },
+  {
+    // 5: RUINED VILLAGE (Urban CQB — kept verbatim!)
     fogColor: 0x87837c, fogDensity: 0.0092,
     skyTop: 0x4b5159, skyMid: 0x7d8082, skyBot: 0xa89f92,
     sunColor: 0xffe0b8, sunInt: 1.15, hemiSky: 0x9da0a4, hemiGnd: 0x4d453b,
@@ -2868,7 +2877,7 @@ const MAP_PRESETS = [
     }
   },
   {
-    // 7: BEACH LANDING (D-Day Coastline)
+    // 6: BEACH LANDING (D-Day Coastline — kept verbatim!)
     fogColor: 0x9aa9b4, fogDensity: 0.0080,
     skyTop: 0x3f566c, skyMid: 0x7a92a5, skyBot: 0xbac7d0,
     sunColor: 0xfff0da, sunInt: 1.25, hemiSky: 0xaec2d2, hemiGnd: 0x5c5344,
@@ -3429,6 +3438,7 @@ let playerGrenades = 3;
 let playerClass = 'assault';
 let playerName = 'Commander';
 let playerReloadT = 0, playerFireCd = 0, playerBoltT = 0;
+let playerDowned = false, playerDownedT = 0, playerDownedRescuer = null, playerDownedReviveT = 0, playerDownedSmoked = false, playerSelfReviveT = 0, playerGiveUpT = 0, hKeyHeld = false;
 let playerRecoilPitch = 0, playerRecoilKick = 0;
 let playerADS = false, playerBino = false;
 let playerMounted = null; // Tank or Turret ref
@@ -3629,6 +3639,39 @@ const MedicSys = {
         }
       }
     }
+    // Rescue downed player (friendly AI prefers Medic + throws smoke cover!)
+    if (playerDowned && gameState === 'playing') {
+      if (!playerDownedRescuer || !playerDownedRescuer.alive || playerDownedRescuer.downed || playerDownedRescuer.aboard) {
+        let best = null, bestScore = 30;
+        for (let j = 0; j < soldiers.length; j++) {
+          const s = soldiers[j];
+          if (!s.alive || s.downed || s.aboard || s.isCmd || s.team !== 1) continue;
+          const dist = Math.hypot(s.x - playerPos.x, s.z - playerPos.z);
+          const score = dist - (s.classType === 'medic' ? 12 : 0);
+          if (dist < 28 && score < bestScore) { bestScore = score; best = s; }
+        }
+        playerDownedRescuer = best;
+        playerDownedReviveT = 0;
+      }
+      if (playerDownedRescuer) {
+        playerDownedRescuer.goalX = playerPos.x;
+        playerDownedRescuer.goalZ = playerPos.z;
+        playerDownedRescuer.state = 'revive';
+        const rd = Math.hypot(playerDownedRescuer.x - playerPos.x, playerDownedRescuer.z - playerPos.z);
+        if (playerDownedRescuer.classType === 'medic' && !playerDownedSmoked && rd < 14 && rd > 2.2) {
+          playerDownedSmoked = true;
+          if (!pointInSmoke(playerPos.x, playerPos.z)) {
+            spawnSmokeCloud(playerPos.x, playerPos.z);
+            AudioFX.play('grenade_bounce', 2);
+          }
+        }
+        if (rd < 2.9) {
+          playerDownedReviveT += dt;
+          const needT = playerDownedRescuer.classType === 'medic' ? 1.2 : 2.2;
+          if (playerDownedReviveT >= needT) revivePlayerDowned(playerDownedRescuer);
+        }
+      }
+    }
   }
 };
 
@@ -3776,20 +3819,21 @@ const DestructSys = {
     this.houses = [];
     this.cookoffs = [];
   },
-  spawnHouse(x, z, yaw = 0) {
+  spawnHouse(x, z, yaw = 0, style = null) {
     const y = getTerrainHeight(x, z) - 0.05;
     const g = new THREE.Group();
     g.position.set(x, y, z); g.rotation.y = yaw;
     const cos = Math.cos(yaw), sin = Math.sin(yaw);
     const localOBBs = [];
     const localCols = [];
+    const matKind = (style === 'bocage' || style === 'foundry' || style === 'mudbrick' || style === 'chapel') ? 'concrete' : 'wood';
     const addP = (lx, ly, lz, sx, sy, sz, mat, rx = 0, solidWalk = false) => {
       const m = new THREE.Mesh(GEO.box, mat);
       m.position.set(lx, ly, lz); m.scale.set(sx, sy, sz); m.rotation.x = rx;
       m.castShadow = !isMobile; m.receiveShadow = true; g.add(m);
       const wx = x + lx * cos + lz * sin, wz = z - lx * sin + lz * cos;
       const hw = sx * 0.5, hh = sy * 0.5, hd = sz * 0.5;
-      const obb = { x: wx, y: y + ly, z: wz, hw, hh, hd, yaw, cos, sin, rx, cosX: Math.cos(rx), sinX: Math.sin(rx), matKind: 'wood' };
+      const obb = { x: wx, y: y + ly, z: wz, hw, hh, hd, yaw, cos, sin, rx, cosX: Math.cos(rx), sinX: Math.sin(rx), matKind };
       bulletBoxes.push(obb); localOBBs.push(obb);
       if (solidWalk) {
         const ex = Math.abs(hw * cos) + Math.abs(hd * sin);
@@ -3798,8 +3842,26 @@ const DestructSys = {
         structures.push(col); localCols.push(col);
       }
     };
-    const wMat = activeMap.biome === 'desert' ? MAT.sandbag : MAT.wood;
-    const rMat = activeMap.biome === 'desert' ? MAT.concrete : MAT.bark;
+    const st = style || (activeMap.biome === 'desert' ? 'mudbrick' : 'wood');
+    let wMat = MAT.wood, rMat = MAT.bark;
+    if (st === 'bocage') {
+      wMat = new THREE.MeshStandardMaterial({ color: 0xe6d9bc, flatShading: true, roughness: 0.9 });
+      rMat = new THREE.MeshStandardMaterial({ color: 0xb65e3a, flatShading: true, roughness: 0.88 });
+    } else if (st === 'foundry') {
+      wMat = new THREE.MeshStandardMaterial({ color: 0x3f3c3e, flatShading: true, roughness: 0.95 });
+      rMat = new THREE.MeshStandardMaterial({ color: 0x7d3a2c, flatShading: true, roughness: 0.72, metalness: 0.38 });
+    } else if (st === 'mudbrick') {
+      wMat = new THREE.MeshStandardMaterial({ color: 0xd9be91, flatShading: true, roughness: 0.95 });
+      rMat = new THREE.MeshStandardMaterial({ color: 0xb08b5f, flatShading: true, roughness: 0.92 });
+    } else if (st === 'hut') {
+      wMat = new THREE.MeshStandardMaterial({ color: 0x9c8256, flatShading: true, roughness: 0.94 });
+      rMat = new THREE.MeshStandardMaterial({ color: 0x4f6b32, flatShading: true, roughness: 0.92 });
+    } else if (st === 'chapel') {
+      wMat = new THREE.MeshStandardMaterial({ color: 0x8f949e, flatShading: true, roughness: 0.9 });
+      rMat = new THREE.MeshStandardMaterial({ color: 0x363f4c, flatShading: true, roughness: 0.88 });
+    } else if (st === 'log') {
+      wMat = MAT.bark; rMat = new THREE.MeshStandardMaterial({ color: 0xe3ebf2, flatShading: true, roughness: 0.9 });
+    }
     addP(-2.5, 1.35, 0, 0.3, 2.7, 4.6, wMat, 0, true);
     addP( 2.5, 1.35, 0, 0.3, 2.7, 4.6, wMat, 0, true);
     addP(0, 1.35, -2.2, 5.2, 2.7, 0.3, wMat, 0, true);
@@ -3809,6 +3871,11 @@ const DestructSys = {
     // Fixed gable A-frame roof pitch (/\) meeting cleanly at the ridge instead of inverted V
     addP(0, 3.05, -1.2, 5.8, 0.25, 2.8, rMat, -0.36, false);
     addP(0, 3.05,  1.2, 5.8, 0.25, 2.8, rMat,  0.36, false);
+    if (st === 'chapel') {
+      const sp = new THREE.Mesh(GEO.cone, rMat); sp.scale.set(1.6, 4.2, 1.6); sp.position.set(0, 5.4, -0.6); g.add(sp);
+      const glow = new THREE.Mesh(GEO.box, MAT.fireCore); glow.scale.set(0.65, 1.0, 0.2); glow.position.set(0, 2.3, -2.38); g.add(glow);
+      const glow2 = new THREE.Mesh(GEO.box, MAT.fireCore); glow2.scale.set(0.65, 1.0, 0.2); glow2.position.set(1.85, 2.3, 2.36); g.add(glow2);
+    }
     const ao = new THREE.Mesh(GEO.crater, MAT.aoRect);
     ao.scale.set(3.6, 1, 3.2); ao.position.set(0, 0.12, 0); g.add(ao);
     worldGroup.add(g);
@@ -4059,7 +4126,7 @@ const AmbienceSys = {
     this.flakPuffs.push({ mesh: m, life: 4.5, maxLife: 4.5 });
   },
   stampTrack(x, z, yaw, isTank = false) {
-    const isSnow = selectedWeather === 'snow' || activeMap.biome === 'mountains';
+    const isSnow = selectedWeather === 'snow' || activeMap.biome === 'mountains' || activeMap.biome === 'kaltwald';
     const isDesert = activeMap.biome === 'desert';
     if (!isSnow && !isDesert) return;
     const cap = (GFX_CAPS[Settings.data.gfx] || GFX_CAPS.med).tracks;
@@ -4520,6 +4587,19 @@ function buildTerrainMesh() {
     if (activeMap.biome === 'beach' && x < -50) {
       tmp.lerp(cDarkMud, clamp((-50 - x) / 28, 0, 0.62));
     }
+    if (activeMap.biome === 'pacific' && x < -26) {
+      // Pale coral sand beach & wet reef shoreline
+      tmp.lerp(new THREE.Color(x < -64 ? 0x6f7268 : 0xe0d2a8), clamp((-26 - x) / 36, 0, 0.92));
+    }
+    if (activeMap.biome === 'bocage') {
+      // Sunlit wheatfield patches framing Saint-Vire Crossroads
+      const inWheat = (Math.abs(z) > 12 && Math.abs(x) < 76 && (Math.sin(x * 0.06) * Math.cos(z * 0.07) > 0.15));
+      if (inWheat) tmp.lerp(new THREE.Color(0xcfa94a), 0.52);
+    }
+    if (activeMap.biome === 'kaltwald') {
+      const ck = Math.abs(x - (-16 + Math.sin(z * 0.04) * 5));
+      if (ck < 9.5) tmp.lerp(new THREE.Color(0x88a4bd), (1 - ck / 9.5) * 0.68);
+    }
 
     // Trench floor & parapet soil
     if (info.trenchFactor > 0.05) tmp.lerp(cDarkMud, Math.min(1, info.trenchFactor * 0.95));
@@ -4588,6 +4668,44 @@ function buildTerrainMesh() {
     wMesh.receiveShadow = true;
     worldGroup.add(wMesh);
     window._activeWaterMesh = wMesh;
+  } else if (activeMap.biome === 'kaltwald') {
+    // Frozen Ardennes creek winding N-S beneath arched stone bridge
+    const cGeo = new THREE.PlaneGeometry(11.4, WORLD_D + 20, 12, 48);
+    cGeo.rotateX(-Math.PI / 2);
+    const cp = cGeo.attributes.position;
+    for (let i = 0; i < cp.count; i++) {
+      const lx = cp.getX(i), wz = cp.getZ(i);
+      cp.setX(i, lx + (-16 + Math.sin(wz * 0.04) * 5));
+      cp.setY(i, -1.05);
+    }
+    cGeo.computeVertexNormals();
+    const cMesh = new THREE.Mesh(cGeo, new THREE.MeshStandardMaterial({
+      color: 0xa9c8da, transparent: true, opacity: 0.88, roughness: 0.16, metalness: 0.35
+    }));
+    cMesh.receiveShadow = true; worldGroup.add(cMesh);
+    window._activeWaterMesh = cMesh;
+  } else if (activeMap.biome === 'pacific') {
+    // Turquoise Pacific reef surf with white shore foam edge
+    const pGeo = new THREE.PlaneGeometry(58, WORLD_D + 30, 14, 28);
+    pGeo.rotateX(-Math.PI / 2);
+    const pp = pGeo.attributes.position;
+    const pCol = new Float32Array(pp.count * 3);
+    const cTurq = new THREE.Color(0x1b9aaa), cFoam = new THREE.Color(0xeef9f8), cTmp = new THREE.Color();
+    for (let i = 0; i < pp.count; i++) {
+      const lx = pp.getX(i) - 94, wz = pp.getZ(i);
+      pp.setX(i, lx);
+      pp.setY(i, -0.52 + Math.sin(wz * 0.2 + lx * 0.35) * 0.09);
+      const foam = clamp((lx + 72) / 10, 0, 1);
+      cTmp.copy(cTurq).lerp(cFoam, foam * foam * 0.78);
+      pCol[i * 3] = cTmp.r; pCol[i * 3 + 1] = cTmp.g; pCol[i * 3 + 2] = cTmp.b;
+    }
+    pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
+    pGeo.computeVertexNormals();
+    const pMesh = new THREE.Mesh(pGeo, new THREE.MeshStandardMaterial({
+      vertexColors: true, transparent: true, opacity: 0.82, roughness: 0.16, metalness: 0.26, depthWrite: false
+    }));
+    worldGroup.add(pMesh);
+    window._activeWaterMesh = pMesh;
   } else if (activeMap.biome === 'beach') {
     const sGeo = new THREE.PlaneGeometry(54, WORLD_D + 30, 8, 28);
     sGeo.rotateX(-Math.PI / 2);
@@ -4835,46 +4953,169 @@ function buildBasesAndProps() {
 
   if (activeMap.sawmill) buildSawmillLandmark();
 
-  // Biome-specific landmarks (log piles in Hürtgen Woods, rocky outcrops & oasis water in Kasserine Pass, alpine boulders in Alpine Pass)
-  if (activeMap.biome === 'forest') {
-    [[-26, 18, 0.4], [28, -20, -0.5], [-60, -14, 0.8], [62, 14, -0.3]].forEach(([lx, lz, yaw]) => {
-      const ly = getTerrainHeight(lx, lz);
-      const pg = new THREE.Group(); pg.position.set(lx, ly, lz); pg.rotation.y = yaw;
-      for (let r = 0; r < 2; r++) for (let c = 0; c < 3 - r; c++) {
-        const log = new THREE.Mesh(GEO.cyl, MAT.bark);
-        log.scale.set(0.55, 3.8, 0.55); log.rotation.z = Math.PI / 2;
-        log.position.set(0, 0.28 + r * 0.48, (c - (2 - r) * 0.5) * 0.58);
-        log.castShadow = !isMobile; log.receiveShadow = true; pg.add(log);
-      }
-      worldGroup.add(pg);
-      addColliderBox(lx, lz, 3.1, 1.9, 1.05, ly, false, 'wood');
-      addBulletOBB(lx, ly + 0.52, lz, 1.9, 0.52, 0.88, yaw, 'wood', 0);
+  // Biome-specific landmarks (5 brand-new theaters + preserved Ruined Village & Beach Landing)
+  if (activeMap.biome === 'bocage') {
+    // Saint-Vire Crossroads: limestone barns w/ terracotta roofs, olive hedgerows, stone village gate & wheatfield fences
+    const limeMat = new THREE.MeshStandardMaterial({ color: 0xe6d9bc, flatShading: true, roughness: 0.9 });
+    const hedgeMat = new THREE.MeshStandardMaterial({ color: 0x3b5922, flatShading: true, roughness: 0.96 });
+    [[-34, 16, 0.2], [32, -16, Math.PI + 0.18], [-18, -28, 0.05], [22, 28, -0.1]].forEach(([hx, hz, hy]) => DestructSys.spawnHouse(hx, hz, hy, 'bocage'));
+    // Narrow stone village gate pillars framing crossroads center
+    [-5.8, 5.8].forEach(gz => {
+      const gy = getTerrainHeight(0, gz);
+      const pil = new THREE.Mesh(GEO.box, limeMat); pil.scale.set(1.4, 4.2, 1.4); pil.position.set(0, gy + 2.0, gz);
+      pil.castShadow = !isMobile; pil.receiveShadow = true; worldGroup.add(pil);
+      addColliderBox(0, gz, 1.4, 1.4, 4.2, gy, true, 'concrete');
+    });
+    const lintel = new THREE.Mesh(GEO.box, limeMat); lintel.scale.set(1.6, 0.9, 13.0); lintel.position.set(0, getTerrainHeight(0, 0) + 4.2, 0); worldGroup.add(lintel);
+    // Olive Normandy bocage hedgerow banks flanking wheatfields
+    [[-52, -14, 0], [52, 14, 0], [-22, 22, 1.57], [22, -22, 1.57], [-62, 18, 0], [62, -18, 0]].forEach(([hx, hz, yaw]) => {
+      const hy = getTerrainHeight(hx, hz);
+      const hg = new THREE.Mesh(GEO.box, hedgeMat);
+      hg.scale.set(14, 1.75, 2.2); hg.position.set(hx, hy + 0.85, hz); hg.rotation.y = yaw;
+      hg.castShadow = !isMobile; hg.receiveShadow = true; worldGroup.add(hg);
+      addColliderBox(hx, hz, yaw > 0.5 ? 2.2 : 14, yaw > 0.5 ? 14 : 2.2, 1.7, hy, true, 'wood');
+    });
+    // Low destructible limestone walls
+    [[-14, 12, 0.1], [14, -12, -0.1], [-48, -32, 0.3], [48, 32, -0.3]].forEach(([wx, wz, yaw]) => {
+      const wy = getTerrainHeight(wx, wz);
+      const w = new THREE.Mesh(GEO.box, limeMat); w.scale.set(7.2, 1.15, 0.65); w.position.set(wx, wy + 0.55, wz); w.rotation.y = yaw;
+      w.castShadow = !isMobile; w.receiveShadow = true; worldGroup.add(w);
+      addColliderBox(wx, wz, 7.2, 0.8, 1.15, wy, true, 'concrete');
+    });
+  } else if (activeMap.biome === 'foundry') {
+    // Foundry No. 4 (Stalingrad): ruined brick factory halls, rust-red steel girders, railroad tracks & amber braziers
+    const rustMat = new THREE.MeshStandardMaterial({ color: 0x7d3a2c, flatShading: true, roughness: 0.68, metalness: 0.45 });
+    const railMat = new THREE.MeshStandardMaterial({ color: 0x45474c, flatShading: true, roughness: 0.55, metalness: 0.68 });
+    const brickMat = new THREE.MeshStandardMaterial({ color: 0x3b3839, flatShading: true, roughness: 0.96 });
+    [[-30, -14, 0], [-30, 18, Math.PI], [30, -16, 0.08], [30, 16, Math.PI - 0.08], [-64, 14, 0.15], [64, -14, -0.15]].forEach(([hx, hz, hy]) => DestructSys.spawnHouse(hx, hz, hy, 'foundry'));
+    // Steel girder factory arch bays spanning central courtyard
+    [-22, 0, 22].forEach(gx => {
+      const gy = getTerrainHeight(gx, 0);
+      [-15, 15].forEach(gz => {
+        const col = new THREE.Mesh(GEO.box, rustMat); col.scale.set(0.95, 8.2, 0.95); col.position.set(gx, gy + 4.0, gz);
+        col.castShadow = !isMobile; worldGroup.add(col);
+        addColliderBox(gx, gz, 1.0, 1.0, 8.2, gy, true, 'metal');
+      });
+      const beam = new THREE.Mesh(GEO.box, rustMat); beam.scale.set(0.9, 0.8, 31); beam.position.set(gx, gy + 8.0, 0); worldGroup.add(beam);
+    });
+    // Ruined smokestack walls + crates
+    [[-52, -30], [52, 30]].forEach(([sx, sz]) => {
+      const sy = getTerrainHeight(sx, sz);
+      const st = new THREE.Mesh(GEO.cyl, brickMat); st.scale.set(2.4, 14, 2.4); st.position.set(sx, sy + 6.8, sz); st.castShadow = !isMobile; worldGroup.add(st);
+      addColliderBox(sx, sz, 4.2, 4.2, 14, sy, true, 'concrete');
+    });
+    // Twin rail tracks running West-East through yard
+    [-2.4, 2.4].forEach(rz => {
+      const rl = new THREE.Mesh(GEO.box, railMat); rl.scale.set(172, 0.16, 0.24); rl.position.set(0, getTerrainHeight(0, rz) + 0.14, rz); worldGroup.add(rl);
+    });
+    // Warm amber fire braziers for contrast against overcast slate sky
+    const brPts = isMobile ? [[-14, 4], [14, -4]] : [[-24, 4], [-6, -12], [12, 12], [26, -6]];
+    brPts.forEach(([bx, bz]) => {
+      const by = getTerrainHeight(bx, bz);
+      const drum = new THREE.Mesh(GEO.cyl, rustMat); drum.scale.set(0.45, 0.95, 0.45); drum.position.set(bx, by + 0.48, bz); worldGroup.add(drum);
+      const flame = new THREE.Mesh(GEO.sphereLow, MAT.fireCore); flame.scale.setScalar(0.42); flame.position.set(bx, by + 1.1, bz); worldGroup.add(flame);
+      const pl = new THREE.PointLight(0xff8c2b, 2.4, 22); pl.position.set(bx, by + 1.8, bz); worldGroup.add(pl);
     });
   } else if (activeMap.biome === 'desert') {
-    const oasisMat = new THREE.MeshStandardMaterial({ color: 0x2c7a88, transparent: true, opacity: 0.78, roughness: 0.2, metalness: 0.35 });
+    // Wadi Sabra: sun-bleached mudbrick oasis fort, turquoise oasis pool & terracotta sandstone outcrops
+    const oasisMat = new THREE.MeshStandardMaterial({ color: 0x247f8a, transparent: true, opacity: 0.80, roughness: 0.18, metalness: 0.35 });
     const oasis = new THREE.Mesh(GEO.crater, oasisMat);
-    oasis.scale.set(6.2, 6.2, 6.2); oasis.position.set(-96, getTerrainHeight(-96, -24) + 0.12, -24);
+    oasis.scale.set(7.2, 7.2, 7.2); oasis.position.set(-92, getTerrainHeight(-92, -20) + 0.14, -20);
     worldGroup.add(oasis);
-    const rockMat = new THREE.MeshStandardMaterial({ color: 0xa0815b, flatShading: true, roughness: 0.94 });
-    [[-30, -28, 3.2], [28, 22, 3.6], [4, -34, 4.0], [-6, 36, 3.0], [60, -28, 3.4]].forEach(([rx, rz, sc]) => {
+    [[-10, -8, 0], [10, 6, Math.PI], [-36, 18, 0.25], [38, 16, -0.22]].forEach(([hx, hz, hy]) => DestructSys.spawnHouse(hx, hz, hy, 'mudbrick'));
+    const rockMat = new THREE.MeshStandardMaterial({ color: 0xb0724c, flatShading: true, roughness: 0.94 });
+    [[-32, -36, 3.8], [32, -38, 4.2], [-26, 40, 3.4], [28, 38, 3.6], [0, -40, 4.6], [62, -28, 3.8]].forEach(([rx, rz, sc]) => {
       const ry = getTerrainHeight(rx, rz);
       const rk = new THREE.Mesh(GEO.sphereLow, rockMat);
-      rk.scale.set(sc * 1.4, sc * 0.85, sc * 1.1); rk.position.set(rx, ry + sc * 0.25, rz); rk.castShadow = !isMobile; rk.receiveShadow = true;
-      worldGroup.add(rk); addColliderBox(rx, rz, sc * 1.25, sc * 0.95, sc * 0.85, ry);
+      rk.scale.set(sc * 1.65, sc * 0.95, sc * 1.15); rk.position.set(rx, ry + sc * 0.28, rz); rk.castShadow = !isMobile; rk.receiveShadow = true;
+      worldGroup.add(rk); addColliderBox(rx, rz, sc * 1.4, sc * 1.0, sc * 0.9, ry);
     });
-  } else if (activeMap.biome === 'mountains') {
-    const alpMat = new THREE.MeshStandardMaterial({ color: 0x676d75, flatShading: true, roughness: 0.94 });
-    [[-56, -24, 3.2], [56, 24, 3.2], [-22, 36, 3.6], [22, -36, 3.6], [0, -34, 3.0], [0, 34, 3.0]].forEach(([rx, rz, sc]) => {
+  } else if (activeMap.biome === 'kaltwald') {
+    // Kaltwald Crossing (Ardennes winter): arched stone bridge over frozen creek, stone chapel w/ lantern glow & log bunkers
+    const stMat = new THREE.MeshStandardMaterial({ color: 0x7b828e, flatShading: true, roughness: 0.9 });
+    // Bridge deck (drive/walk straight over frozen creek at x=-16, z=0)
+    const bx = -16, deckY = 0.65;
+    const deck = new THREE.Mesh(GEO.box, stMat); deck.scale.set(16.5, 0.65, 8.2); deck.position.set(bx, deckY, 0); deck.castShadow = !isMobile; deck.receiveShadow = true; worldGroup.add(deck);
+    [-4.1, 4.1].forEach(pz => {
+      const par = new THREE.Mesh(GEO.box, stMat); par.scale.set(16.5, 1.05, 0.55); par.position.set(bx, deckY + 0.85, pz); worldGroup.add(par);
+      addColliderBox(bx, pz, 16.5, 0.55, 1.05, deckY + 0.3, true, 'concrete');
+    });
+    [-7.2, 7.2].forEach(px => {
+      const ab = new THREE.Mesh(GEO.box, stMat); ab.scale.set(2.4, 2.5, 8.6); ab.position.set(bx + px, deckY - 1.35, 0); worldGroup.add(ab);
+    });
+    // Stone chapel w/ warm amber lantern glow near sector B
+    DestructSys.spawnHouse(-34, -20, 0.15, 'chapel');
+    const cLight = new THREE.PointLight(0xffb454, 3.0, 26); cLight.position.set(-34, getTerrainHeight(-34, -20) + 2.8, -16.8); worldGroup.add(cLight);
+    // Destructible timber bunkers overlooking road chokepoints
+    [[-26, 18, 0.4], [28, -16, -0.35], [26, 20, 0.25]].forEach(([hx, hz, hy]) => DestructSys.spawnHouse(hx, hz, hy, 'log'));
+  } else if (activeMap.biome === 'pacific') {
+    // Kuroshio Ridge (Pacific): volcanic boulders, coral parapets, palm huts & inland airstrip tarmac
+    const volcMat = new THREE.MeshStandardMaterial({ color: 0x3b3a3e, flatShading: true, roughness: 0.95 });
+    const coralMat = new THREE.MeshStandardMaterial({ color: 0xd9d0b2, flatShading: true, roughness: 0.92 });
+    const tarmacMat = new THREE.MeshStandardMaterial({ color: 0x525254, flatShading: true, roughness: 0.88 });
+    [[-30, -18, 0.1], [-22, 16, 0.3], [28, -14, -0.2], [66, -18, 0.0]].forEach(([hx, hz, hy]) => DestructSys.spawnHouse(hx, hz, hy, 'hut'));
+    // Exposed coral beach timber/coral parapets
+    [-26, -10, 8, 26].forEach(cz => {
+      const cy = getTerrainHeight(-42, cz);
+      const cp = new THREE.Mesh(GEO.box, coralMat); cp.scale.set(1.4, 1.35, 6.2); cp.position.set(-42, cy + 0.65, cz);
+      cp.castShadow = !isMobile; cp.receiveShadow = true; worldGroup.add(cp);
+      addColliderBox(-42, cz, 1.4, 6.2, 1.35, cy, true, 'concrete');
+    });
+    // Volcanic gully rock outcrops
+    [[-6, -12, 2.8], [4, 20, 3.2], [28, 20, 3.5], [32, -28, 3.4]].forEach(([rx, rz, sc]) => {
       const ry = getTerrainHeight(rx, rz);
-      const rk = new THREE.Mesh(GEO.sphereLow, alpMat);
-      rk.scale.set(sc * 1.35, sc * 1.05, sc * 1.15); rk.position.set(rx, ry + sc * 0.3, rz); rk.castShadow = !isMobile; rk.receiveShadow = true;
-      worldGroup.add(rk); addColliderBox(rx, rz, sc * 1.2, sc * 1.0, sc, ry);
+      const rk = new THREE.Mesh(GEO.sphereLow, volcMat);
+      rk.scale.set(sc * 1.45, sc * 0.95, sc * 1.1); rk.position.set(rx, ry + sc * 0.25, rz); rk.castShadow = !isMobile; rk.receiveShadow = true;
+      worldGroup.add(rk); addColliderBox(rx, rz, sc * 1.3, sc * 1.0, sc * 0.9, ry);
     });
+    // Inland airstrip tarmac plateau near sector E
+    const run = new THREE.Mesh(GEO.box, tarmacMat); run.scale.set(22, 0.22, 66); run.position.set(82, getTerrainHeight(82, 0) + 0.08, 0); run.receiveShadow = true; worldGroup.add(run);
+    for (let rz = -26; rz <= 26; rz += 10) {
+      const dash = new THREE.Mesh(GEO.box, MAT.crateWhite); dash.scale.set(0.7, 0.26, 4.2); dash.position.set(82, getTerrainHeight(82, 0) + 0.09, rz); worldGroup.add(dash);
+    }
   } else if (activeMap.biome === 'village') {
     // Tight urban CQB ruined cottages & alley rubble walls
     [[-24, -10, 0], [-24, 14, Math.PI], [0, -22, 0.15], [0, 22, -0.15], [24, -12, Math.PI], [24, 14, 0], [-56, 2, 0.3], [56, -2, -0.3]].forEach(([hx, hz, hy]) => {
       DestructSys.spawnHouse(hx, hz, hy);
     });
+  } else if (activeMap.biome === 'kaltwald') {
+    // Frozen Ardennes creek winding N-S beneath arched stone bridge
+    const cGeo = new THREE.PlaneGeometry(11.4, WORLD_D + 20, 12, 48);
+    cGeo.rotateX(-Math.PI / 2);
+    const cp = cGeo.attributes.position;
+    for (let i = 0; i < cp.count; i++) {
+      const lx = cp.getX(i), wz = cp.getZ(i);
+      cp.setX(i, lx + (-16 + Math.sin(wz * 0.04) * 5));
+      cp.setY(i, -1.05);
+    }
+    cGeo.computeVertexNormals();
+    const cMesh = new THREE.Mesh(cGeo, new THREE.MeshStandardMaterial({
+      color: 0xa9c8da, transparent: true, opacity: 0.88, roughness: 0.16, metalness: 0.35
+    }));
+    cMesh.receiveShadow = true; worldGroup.add(cMesh);
+    window._activeWaterMesh = cMesh;
+  } else if (activeMap.biome === 'pacific') {
+    // Turquoise Pacific reef surf with white shore foam edge
+    const pGeo = new THREE.PlaneGeometry(58, WORLD_D + 30, 14, 28);
+    pGeo.rotateX(-Math.PI / 2);
+    const pp = pGeo.attributes.position;
+    const pCol = new Float32Array(pp.count * 3);
+    const cTurq = new THREE.Color(0x1b9aaa), cFoam = new THREE.Color(0xeef9f8), cTmp = new THREE.Color();
+    for (let i = 0; i < pp.count; i++) {
+      const lx = pp.getX(i) - 94, wz = pp.getZ(i);
+      pp.setX(i, lx);
+      pp.setY(i, -0.52 + Math.sin(wz * 0.2 + lx * 0.35) * 0.09);
+      const foam = clamp((lx + 72) / 10, 0, 1);
+      cTmp.copy(cTurq).lerp(cFoam, foam * foam * 0.78);
+      pCol[i * 3] = cTmp.r; pCol[i * 3 + 1] = cTmp.g; pCol[i * 3 + 2] = cTmp.b;
+    }
+    pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
+    pGeo.computeVertexNormals();
+    const pMesh = new THREE.Mesh(pGeo, new THREE.MeshStandardMaterial({
+      vertexColors: true, transparent: true, opacity: 0.82, roughness: 0.16, metalness: 0.26, depthWrite: false
+    }));
+    worldGroup.add(pMesh);
+    window._activeWaterMesh = pMesh;
   } else if (activeMap.biome === 'beach') {
     // D-Day Czech hedgehogs along the wet sand + concrete sea wall with breaches
     for (let z = -42; z <= 42; z += 12) {
@@ -4912,14 +5153,16 @@ function buildBasesAndProps() {
   let placed = 0, tries = 0;
   while (placed < activeMap.treeCount && tries < maxTries) {
     tries++;
-    const x = activeMap.biome === 'desert' ? (-96 + (Math.random() - 0.5) * 26) : ((Math.random() - 0.5) * (WORLD_W - 14));
-    const z = activeMap.biome === 'desert' ? (-24 + (Math.random() - 0.5) * 24) : ((Math.random() - 0.5) * (WORLD_D - 14));
+    const x = activeMap.biome === 'desert' ? (-92 + (Math.random() - 0.5) * 26) : ((Math.random() - 0.5) * (WORLD_W - 14));
+    const z = activeMap.biome === 'desert' ? (-20 + (Math.random() - 0.5) * 24) : ((Math.random() - 0.5) * (WORLD_D - 14));
     if (bases.some(b => Math.hypot(b.x - x, b.z - z) < baseClear)) continue;
     if (structures.some(st => x >= st.minX - 2.6 && x <= st.maxX + 2.6 && z >= st.minZ - 2.6 && z <= st.maxZ + 2.6)) continue;
     if (tankSpawns.some(ts => Math.hypot(ts.x - x, ts.z - z) < 6.5)) continue;
     if (activeMap.trenches.some(tr => distToSeg2D(x, z, tr.x1, tr.z1, tr.x2, tr.z2) < tr.w + 2.8)) continue;
     if (activeMap.sawmill && Math.abs(x) < 16 && Math.abs(z + 12) < 12) continue;
     if (activeMap.sawmill && Math.abs(x + Math.sin(z * 0.05) * 12) < 7.2) continue; // keep brook channel free of trees
+    if (activeMap.biome === 'kaltwald' && Math.abs(x - (-16 + Math.sin(z * 0.04) * 5)) < 7.2) continue; // keep frozen creek clear
+    if (activeMap.biome === 'pacific' && (x < -46 || (x > 66 && Math.abs(z) < 38))) continue; // keep coral beach & airstrip clear
     if (activeMap.biome === 'beach' && x < -42) continue; // keep surf/beach open
     if (Math.abs(z - Math.sin(x * 0.03) * 8) < roadKeep) continue; // keep dirt road clear
     if (trees.some(t => Math.hypot(t.x - x, t.z - z) < minSpacing)) continue;
@@ -4930,15 +5173,16 @@ function buildBasesAndProps() {
     const tg = new THREE.Group();
     tg.position.set(x, y, z);
 
+    const isPalm = activeMap.biome === 'desert' || activeMap.biome === 'pacific';
     const trunk = new THREE.Mesh(GEO.cyl, MAT.bark);
-    trunk.scale.set(0.45 * scale, (activeMap.biome === 'desert' ? 4.4 : 2.8) * scale, 0.45 * scale);
-    trunk.position.y = (activeMap.biome === 'desert' ? 2.2 : 1.4) * scale;
+    trunk.scale.set(0.45 * scale, (isPalm ? 4.4 : 2.8) * scale, 0.45 * scale);
+    trunk.position.y = (isPalm ? 2.2 : 1.4) * scale;
     trunk.castShadow = !isMobile;
     tg.add(trunk);
 
     const fMat = Math.random() < 0.5 ? MAT.pine1 : MAT.pine2;
-    if (activeMap.biome === 'desert') {
-      // Stylized desert palm fronds
+    if (isPalm) {
+      // Stylized tropical / desert palm fronds
       for (let f = 0; f < 5; f++) {
         const frond = new THREE.Mesh(GEO.box, fMat);
         frond.scale.set(0.55 * scale, 0.16 * scale, 2.5 * scale);
@@ -5980,7 +6224,7 @@ function damageTank(tk, srcX, srcZ, baseDmg, kind, sourceTeam, byPlayer) {
     const rearAmmoRack = (zone === 'rear' && kind !== 'bullet');
     if (tk.crew === 'player') {
       dismountPlayer();
-      damagePlayer(999, tk.x, tk.z);
+      damagePlayer(999, tk.x, tk.z, true);
     }
     tk.crew = null;
     if (byPlayer) { matchStats.vehicles++; addKillfeed('YOU', tk.type === 'heavy' ? T().heavyTank : (tk.type === 'carrier' ? 'Half-Track' : T().scoutTank), '#facc15'); }
@@ -6419,8 +6663,45 @@ function damageSoldier(s, dmg, sourceTeam, byPlayer, isHeadshot) {
   }
 }
 
-function damagePlayer(dmg, srcX, srcZ) {
-  if (gameState !== 'playing' || endDelayT > 0) return;
+function enterPlayerDowned() {
+  playerDowned = true;
+  playerDownedT = 15.0;
+  playerDownedRescuer = null;
+  playerDownedReviveT = 0;
+  playerDownedSmoked = false;
+  playerSelfReviveT = 0;
+  playerGiveUpT = 0;
+  playerHp = 1;
+  playerADS = false; playerBino = false; playerReloadT = 0; firingHeld = false;
+  playerStance = 2; playerCrouch = true;
+  const ov = document.getElementById('downed-overlay');
+  if (ov) ov.style.display = 'flex';
+  const tr = T();
+  document.getElementById('txt-downed-title').textContent = tr.downedTitle;
+  document.getElementById('btn-downed-switch').textContent = tr.downedSwitchBtn;
+  document.getElementById('btn-downed-giveup').textContent = tr.downedGiveUpBtn;
+  AmbienceSys.radioSay('down');
+}
+
+function revivePlayerDowned(rescuer = null) {
+  if (!playerDowned) return;
+  playerDowned = false;
+  playerDownedT = 0; playerSelfReviveT = 0; playerGiveUpT = 0; playerDownedReviveT = 0;
+  if (rescuer && rescuer.state === 'revive') rescuer.state = 'advance';
+  else if (playerDownedRescuer && playerDownedRescuer.state === 'revive') playerDownedRescuer.state = 'advance';
+  playerDownedRescuer = null;
+  playerHp = Math.max(1, Math.round(playerMaxHp * 0.5));
+  playerStance = 1; playerCrouch = true;
+  bloodAlpha = 0.25;
+  const ov = document.getElementById('downed-overlay');
+  if (ov) ov.style.display = 'none';
+  AudioFX.play('cap_win');
+  showCallout(T().playerRevivedMsg);
+  if (rescuer) addKillfeed(rescuer.name, playerName + ' (+H)', '#4ade80');
+}
+
+function damagePlayer(dmg, srcX, srcZ, skipDown = false) {
+  if (gameState !== 'playing' || endDelayT > 0 || playerDowned) return;
   playerHp -= dmg;
   screenShake = Math.max(screenShake, 0.24);
   bloodAlpha = Math.min(0.85, bloodAlpha + 0.45);
@@ -6431,8 +6712,12 @@ function damagePlayer(dmg, srcX, srcZ) {
   const rel = normAngle(ang - (playerYaw + Math.PI));
   dmgIndicators.push({ rel, alpha: 1.0 });
   if (playerHp <= 0) {
-    playerHp = 0;
-    onPlayerDeath();
+    if (!ModeSys.hardcore && !skipDown && !playerMounted && FL_P2P.role !== 'guest') {
+      enterPlayerDowned();
+    } else {
+      playerHp = 0;
+      onPlayerDeath();
+    }
   }
 }
 
@@ -6465,7 +6750,7 @@ function resetPlayerReserves(cls) {
 }
 
 function switchWeapon(slot) {
-  if (gameState !== 'playing' || playerMounted || playerBino || slot === playerSlot) return;
+  if (gameState !== 'playing' || playerMounted || playerBino || playerDowned || slot === playerSlot) return;
   if (slot === 3 && ATSys.rockets <= 0) { showCallout(T().outOfAmmo); return; }
   playerSlot = slot;
   playerReloadT = 0; playerFireCd = 0.22; playerBoltT = 0; wpnSwapT = 0.26;
@@ -6491,6 +6776,7 @@ function fireCoaxMG() {
 }
 
 function tryPlayerFire() {
+  if (playerDowned) return;
   if (FL_P2P.role === 'guest') {
     if (gameState === 'playing' && playerAmmo > 0 && playerFireCd <= 0) {
       playerFireCd = playerSlot === 2 ? 0.22 : 0.11;
@@ -6621,7 +6907,7 @@ function tryPlayerFire() {
 }
 
 function startReload() {
-  if (playerMounted || playerBino || playerReloadT > 0 || getActiveAmmo() >= getActiveMaxAmmo()) return;
+  if (playerDowned || playerMounted || playerBino || playerReloadT > 0 || getActiveAmmo() >= getActiveMaxAmmo()) return;
   if (Settings.data.ammoEnd && getActiveReserve() <= 0) {
     showCallout(T().outOfAmmo);
     AudioFX.play('swap');
@@ -6634,7 +6920,7 @@ function startReload() {
 }
 
 function throwPlayerGrenade() {
-  if (playerMounted || playerBino || playerGrenades <= 0) return;
+  if (playerDowned || playerMounted || playerBino || playerGrenades <= 0) return;
   playerGrenades--;
   const look = camLookDir();
   firePhysicalShell(
@@ -6665,7 +6951,7 @@ function findNearbyMountable() {
 }
 
 function toggleMount() {
-  if (gameState !== 'playing') return;
+  if (gameState !== 'playing' || playerDowned) return;
   if (playerMounted) {
     dismountPlayer();
     return;
@@ -6798,7 +7084,7 @@ function commandAlliedSectorPush() {
 }
 
 function quickBuild(kind) {
-  if (gameState !== 'playing' || playerMounted || playerBino) return;
+  if (gameState !== 'playing' || playerMounted || playerBino || playerDowned) return;
   if (playerBuild[kind] <= 0) { AudioFX.play('dry'); return; }
   const look = camLookDir();
   const hl = Math.hypot(look.x, look.z) || 1;
@@ -6817,7 +7103,7 @@ function quickBuild(kind) {
 }
 
 function toggleBinoculars() {
-  if (gameState !== 'playing' || playerMounted) return;
+  if (gameState !== 'playing' || playerMounted || playerDowned) return;
   playerBino = !playerBino;
   if (playerBino) playerADS = false;
   AudioFX.play('ui');
@@ -7070,7 +7356,7 @@ function updateSoldiers(dt) {
         if (s.isSquad && squadOrder.target === e) sc *= 0.25;
         if (sc < bestScore) { bestScore = sc; target = e; targetIsPlayer = false; }
       }
-      if (s.team === 2 && gameState === 'playing' && !playerMounted && !pointInSmoke(playerPos.x, playerPos.z)) {
+      if (s.team === 2 && gameState === 'playing' && !playerMounted && !playerDowned && !pointInSmoke(playerPos.x, playerPos.z)) {
         const dp = Math.hypot(playerPos.x - s.x, playerPos.z - s.z);
         const detMul = (playerStance === 2 ? 0.55 : (playerStance === 1 ? 0.80 : 1.0)) * (playerEntrenched ? 0.78 : 1.0);
         if (dp < sight * detMul && dp < bestScore) { bestScore = dp; target = { x: playerPos.x, y: playerPos.y, z: playerPos.z }; targetIsPlayer = true; }
@@ -8137,6 +8423,88 @@ function updatePlayer(dt) {
 
   document.body.classList.toggle('in-vehicle', !!playerMounted);
 
+  if (playerDowned) {
+    playerDownedT -= dt;
+    bloodAlpha = 0.36 + Math.sin(performance.now() * 0.008) * 0.22;
+    vmRoot.visible = false;
+    // Allow slow crawl while downed & looking around
+    let cFwd = (keys.w ? 1 : 0) - (keys.s ? 1 : 0) - joyY;
+    let cRight = (keys.d ? 1 : 0) - (keys.a ? 1 : 0) + joyX;
+    const cmag = Math.hypot(cFwd, cRight);
+    if (cmag > 1) { cFwd /= cmag; cRight /= cmag; }
+    const cfx = -Math.sin(playerYaw), cfz = -Math.cos(playerYaw);
+    const crx = Math.cos(playerYaw), crz = -Math.sin(playerYaw);
+    const cSpd = 1.5;
+    const cnx = clamp(playerPos.x + (cfx * cFwd + crx * cRight) * cSpd * dt, -HALF_W + 2, HALF_W - 2);
+    const cnz = clamp(playerPos.z + (cfz * cFwd + crz * cRight) * cSpd * dt, -HALF_D + 2, HALF_D - 2);
+    if (!isPointBlockedByWall(cnx, playerPos.z, 0.52, playerPos.y)) playerPos.x = cnx;
+    if (!isPointBlockedByWall(playerPos.x, cnz, 0.52, playerPos.y)) playerPos.z = cnz;
+    playerPos.y = getTerrainHeight(playerPos.x, playerPos.z);
+    currentEyeH = lerp(currentEyeH, 0.42, Math.min(1, dt * 8));
+    camera.position.set(playerPos.x, playerPos.y + currentEyeH, playerPos.z);
+    camera.rotation.set(playerPitch + flinchPitch, playerYaw, 0.22 + flinchRoll, 'YXZ');
+
+    // Hold [H] self-bandage (2.5s)
+    if (hKeyHeld && MedicSys.bandages > 0) {
+      playerSelfReviveT += dt;
+      if (playerSelfReviveT >= 2.5) {
+        MedicSys.bandages--;
+        revivePlayerDowned(null);
+        return;
+      }
+    } else {
+      playerSelfReviveT = Math.max(0, playerSelfReviveT - dt * 1.6);
+    }
+    // Hold [E] or [Space] to give up
+    if (eKeyHeld || keys.space) {
+      playerGiveUpT += dt;
+      if (playerGiveUpT >= 0.75) {
+        playerDowned = false;
+        const ov = document.getElementById('downed-overlay'); if (ov) ov.style.display = 'none';
+        onPlayerDeath();
+        return;
+      }
+    } else {
+      playerGiveUpT = Math.max(0, playerGiveUpT - dt * 2.0);
+    }
+
+    // Update downed HUD overlay
+    const tr = T();
+    const fill = document.getElementById('downed-bleed-fill');
+    if (fill) fill.style.width = `${clamp((playerDownedT / 15.0) * 100, 0, 100).toFixed(1)}%`;
+    const rTrack = document.getElementById('downed-revive-track');
+    const rFill = document.getElementById('downed-revive-fill');
+    let revPct = 0, statusTxt = tr.downedWait;
+    if (playerSelfReviveT > 0.05) {
+      revPct = clamp((playerSelfReviveT / 2.5) * 100, 0, 100);
+      statusTxt = tr.downedSelfProg.replace('{p}', Math.round(revPct));
+    } else if (playerDownedRescuer) {
+      const needT = playerDownedRescuer.classType === 'medic' ? 1.2 : 2.2;
+      if (playerDownedReviveT > 0.02) {
+        revPct = clamp((playerDownedReviveT / needT) * 100, 0, 100);
+        statusTxt = tr.downedReviving.replace('{n}', playerDownedRescuer.name).replace('{p}', Math.round(revPct));
+      } else {
+        statusTxt = tr.downedMedicOnWay.replace('{n}', playerDownedRescuer.name);
+      }
+    }
+    if (rTrack && rFill) { rTrack.style.display = revPct > 0 ? 'block' : 'none'; rFill.style.width = `${revPct.toFixed(1)}%`; }
+    document.getElementById('downed-status').textContent = tr.downedTimer.replace('{s}', Math.max(0, playerDownedT).toFixed(1)).replace('{st}', statusTxt);
+    const selfBtn = document.getElementById('btn-downed-self');
+    if (selfBtn) {
+      selfBtn.textContent = MedicSys.bandages > 0 ? tr.downedSelfBtn.replace('{c}', MedicSys.bandages) : tr.downedNoBandage;
+      selfBtn.disabled = MedicSys.bandages <= 0;
+    }
+    const swBtn = document.getElementById('btn-downed-switch');
+    if (swBtn) swBtn.style.display = squad.some(s => s.alive) ? 'inline-block' : 'none';
+
+    if (playerDownedT <= 0) {
+      playerDowned = false;
+      const ov = document.getElementById('downed-overlay'); if (ov) ov.style.display = 'none';
+      onPlayerDeath();
+    }
+    return;
+  }
+
   if (playerMounted) {
     const v = playerMounted;
     const isTank = v.hullYaw !== undefined;
@@ -8406,7 +8774,7 @@ let joyX = 0, joyY = 0, joyTouchId = null, lookTouchId = null, lastLookX = 0, la
 function resetInput() {
   Object.keys(keys).forEach(k => keys[k] = false);
   firingHeld = false; semiFired = false; dragLooking = false;
-  coaxHeld = false; mobBreathHeld = false; eKeyHeld = false; eHoldTime = 0; eMountTriggered = false;
+  coaxHeld = false; mobBreathHeld = false; eKeyHeld = false; eHoldTime = 0; eMountTriggered = false; hKeyHeld = false;
   joyX = 0; joyY = 0;
 }
 window.addEventListener('blur', resetInput);
@@ -8448,6 +8816,21 @@ window.addEventListener('keydown', e => {
     return;
   }
   if (gameState !== 'playing') return;
+
+  if (playerDowned) {
+    if (k === 'w' || k === 'ц' || code === 'KeyW' || code === 'ArrowUp') keys.w = true;
+    if (k === 's' || k === 'ы' || code === 'KeyS' || code === 'ArrowDown') keys.s = true;
+    if (k === 'a' || k === 'ф' || code === 'KeyA' || code === 'ArrowLeft') keys.a = true;
+    if (k === 'd' || k === 'в' || code === 'KeyD' || code === 'ArrowRight') keys.d = true;
+    if (k === 'h' || k === 'р') hKeyHeld = true;
+    if (k === 'e' || k === 'у') eKeyHeld = true;
+    if (code === 'Space') { e.preventDefault(); keys.space = true; }
+    if ((k === 'f' || k === 'а') && !e.repeat) {
+      const aliveSq = squad.find(s => s.alive);
+      if (aliveSq) { playerDowned = false; document.getElementById('downed-overlay').style.display = 'none'; switchToSquadmate(aliveSq); }
+    }
+    return;
+  }
 
   if (k === 'w' || k === 'ц' || code === 'KeyW' || Keybinds.match('fwd', e) || code === 'ArrowUp') keys.w = true;
   if (k === 's' || k === 'ы' || code === 'KeyS' || Keybinds.match('back', e) || code === 'ArrowDown') keys.s = true;
@@ -8515,6 +8898,7 @@ window.addEventListener('keyup', e => {
   if (Keybinds.match('leanL', e)) keys.leanL = false;
   if (Keybinds.match('leanR', e)) keys.leanR = false;
   if (code === 'Space') keys.space = false;
+  if (k === 'h' || k === 'р') hKeyHeld = false;
   if (k === 'shift' || code === 'ShiftLeft' || code === 'ShiftRight' || Keybinds.match('sprint', e)) keys.shift = false;
   if (code === 'Space' || k === 'f' || k === 'а') coaxHeld = false;
   if (k === 'e' || k === 'у') {
@@ -9058,25 +9442,30 @@ function clearWorld() {
   terrainMesh = null; demoObj = null; window._activeWaterMesh = null;
   rainSystem = null; snowSystem = null; guestCmd = null;
   if (typeof FL_P2P !== 'undefined') FL_P2P.guestMirrors = { soldiers: [], tanks: [], turrets: [], projs: [] };
+  playerDowned = false; playerDownedRescuer = null; playerDownedT = 0; playerSelfReviveT = 0; playerGiveUpT = 0; hKeyHeld = false;
+  const _dov = document.getElementById('downed-overlay'); if (_dov) _dov.style.display = 'none';
   MedicSys.reset(selectedClass); ATSys.reset(selectedClass); DestructSys.reset(); SpotSys.reset(); AmbienceSys.reset(); P2PExt.reset();
 }
 
 function buildMapWorld(mapIdx) {
-  selectedMapIdx = mapIdx;
-  activeMap = MAP_PRESETS[mapIdx];
+  selectedMapIdx = clamp(Math.floor(Number(mapIdx) || 0), 0, MAP_PRESETS.length - 1);
+  activeMap = MAP_PRESETS[selectedMapIdx];
   clearWorld();
   buildSkyAndAtmosphere();
   buildTerrainMesh();
   addTrenchProps();
   buildBasesAndProps();
   activeMap.turrets.forEach(t => spawnTurret(t.x, t.z, t.yaw, t.team, t.type));
-  // Spawn destructible wooden cottages/sheds, AA flak & Mortar emplacements (clear of bunkers)
-  DestructSys.spawnHouse(bases[1].x + 15, bases[1].z + 12, 0.2);
-  DestructSys.spawnHouse(bases[2].x - 12, bases[2].z + 13, -0.3);
-  DestructSys.spawnHouse(bases[3].x - 15, bases[3].z - 12, 0.45);
+  // Preserve default wooden cottages verbatim on Ruined Village & Beach Landing;
+  // the 5 new biomes spawn themed destructible structures in their own landmark blocks.
+  if (activeMap.biome === 'village' || activeMap.biome === 'beach') {
+    DestructSys.spawnHouse(bases[1].x + 15, bases[1].z + 12, 0.2);
+    DestructSys.spawnHouse(bases[2].x - 12, bases[2].z + 13, -0.3);
+    DestructSys.spawnHouse(bases[3].x - 15, bases[3].z - 12, 0.45);
+  }
   spawnTurret(bases[0].x + 16, bases[0].z - 8, Math.PI / 2, 1, 'aa');
   spawnTurret(bases[1].x - 10, bases[1].z + 9, Math.PI / 2, 1, 'mortar');
-  document.getElementById('hud-map-label').textContent = T().maps[mapIdx];
+  document.getElementById('hud-map-label').textContent = T().maps[selectedMapIdx];
 }
 
 function deployPlayerAndSquad(cls, spawnBase) {
@@ -9200,6 +9589,8 @@ function pauseGame() {
   document.getElementById('bino-overlay').style.display = 'none';
   document.getElementById('bino-bar').style.display = 'none';
   document.getElementById('hitmarker').style.display = 'none';
+  playerDowned = false; playerDownedRescuer = null; playerDownedT = 0; playerSelfReviveT = 0; playerGiveUpT = 0; hKeyHeld = false;
+  const _dov2 = document.getElementById('downed-overlay'); if (_dov2) _dov2.style.display = 'none';
   if (document.pointerLockElement === canvas && document.exitPointerLock) document.exitPointerLock();
   const tr = T();
   document.getElementById('pause-summary').innerHTML =
@@ -9216,6 +9607,8 @@ function resumeGame() {
 
 function returnToMenu() {
   matchEpoch++;
+  playerDowned = false; playerDownedRescuer = null; playerDownedT = 0; playerSelfReviveT = 0; playerGiveUpT = 0; hKeyHeld = false;
+  const _dov2 = document.getElementById('downed-overlay'); if (_dov2) _dov2.style.display = 'none';
   if (document.pointerLockElement === canvas && document.exitPointerLock) document.exitPointerLock();
   resetInput();
   gameState = 'menu';
@@ -9255,6 +9648,8 @@ function cycleSpectate(dir = 1) {
 function onPlayerDeath() {
   matchStats.deaths++;
   tickets.blue = Math.max(0, tickets.blue - 1);
+  playerDowned = false; playerDownedRescuer = null; playerDownedT = 0; playerSelfReviveT = 0; playerGiveUpT = 0; hKeyHeld = false;
+  const _dov2 = document.getElementById('downed-overlay'); if (_dov2) _dov2.style.display = 'none';
   if (document.pointerLockElement === canvas && document.exitPointerLock) document.exitPointerLock();
   resetInput();
   playerBino = false; playerADS = false;
@@ -9331,6 +9726,8 @@ function switchToSquadmate(s) {
   pistolMaxAmmo = Math.round(PISTOL_CFG.mag * (1 + Profile.upg('biggerMag') * 0.2));
   resetPlayerReserves(s.classType);
   playerReloadT = 0; playerFireCd = 0; playerBoltT = 0;
+  playerDowned = false; playerDownedRescuer = null; playerDownedT = 0; playerSelfReviveT = 0; playerGiveUpT = 0; hKeyHeld = false;
+  const _dov3 = document.getElementById('downed-overlay'); if (_dov3) _dov3.style.display = 'none';
   playerMounted = null; playerADS = false; playerBino = false; playerSlot = 1; playerStance = 0; playerCrouch = false;
   concussionT = 0; playerSuppressT = 0; bloodAlpha = 0;
   squadOrder = { mode: 'follow', x: s.x, z: s.z, target: null };
@@ -9383,6 +9780,8 @@ function beginMatchEnd(won) {
 
 function finalizeMatchEnd() {
   document.getElementById('cinematic-banner').style.display = 'none';
+  playerDowned = false; playerDownedRescuer = null; playerDownedT = 0; playerSelfReviveT = 0; playerGiveUpT = 0; hKeyHeld = false;
+  const _dov2 = document.getElementById('downed-overlay'); if (_dov2) _dov2.style.display = 'none';
   if (document.pointerLockElement === canvas && document.exitPointerLock) document.exitPointerLock();
   resetInput();
   gameState = 'gameover';
@@ -9515,7 +9914,10 @@ function applyLanguage(l) {
   document.getElementById('steady-indicator').textContent = tr.steady;
   document.getElementById('grenade-alert').textContent = tr.grenadeWarn;
   renderArmory();
-  [0, 1, 2, 3, 4, 5, 6, 7].forEach(i => { const el = document.getElementById('btn-map-' + i); if (el) el.textContent = tr.maps[i]; });
+  [0, 1, 2, 3, 4, 5, 6].forEach(i => { const el = document.getElementById('btn-map-' + i); if (el) el.textContent = tr.maps[i]; });
+  document.getElementById('txt-downed-title').textContent = tr.downedTitle;
+  document.getElementById('btn-downed-switch').textContent = tr.downedSwitchBtn;
+  document.getElementById('btn-downed-giveup').textContent = tr.downedGiveUpBtn;
   document.getElementById('tab-arm-attach').textContent = tr.armTabs.attach;
   document.getElementById('tab-arm-chal').textContent = tr.armTabs.chal;
   document.getElementById('btn-open-custom').textContent = tr.customBtn;
@@ -9579,13 +9981,23 @@ document.querySelectorAll('.class-card').forEach(card => {
     card.classList.add('active');
   });
 });
-[0, 1, 2, 3, 4, 5, 6, 7].forEach(i => {
+[0, 1, 2, 3, 4, 5, 6].forEach(i => {
   document.getElementById('btn-map-' + i).addEventListener('click', e => {
     AudioFX.init(); AudioFX.play('ui');
     document.querySelectorAll('[data-map]').forEach(b => b.classList.remove('active-blue'));
     e.currentTarget.classList.add('active-blue');
     buildMapWorld(i);
   });
+});
+document.getElementById('btn-downed-self').addEventListener('pointerdown', () => { hKeyHeld = true; });
+document.getElementById('btn-downed-self').addEventListener('pointerup', () => { hKeyHeld = false; });
+document.getElementById('btn-downed-self').addEventListener('pointerleave', () => { hKeyHeld = false; });
+document.getElementById('btn-downed-switch').addEventListener('click', () => {
+  const aliveSq = squad.find(s => s.alive);
+  if (aliveSq && playerDowned) { playerDowned = false; document.getElementById('downed-overlay').style.display = 'none'; switchToSquadmate(aliveSq); }
+});
+document.getElementById('btn-downed-giveup').addEventListener('click', () => {
+  if (playerDowned) { playerDowned = false; document.getElementById('downed-overlay').style.display = 'none'; onPlayerDeath(); }
 });
 ['easy', 'normal', 'hard'].forEach(d => {
   document.getElementById('btn-diff-' + d).addEventListener('click', e => {
@@ -10419,7 +10831,7 @@ const FL_P2P = {
           playerName = P2PExt.coop ? (getRosterNames(1)[1] || 'Blue Ally 2P') : (getRosterNames(2)[0] || 'Red Commander');
           playerYaw = P2PExt.coop ? -Math.PI / 2 : Math.PI / 2;
           squad = []; this.guestHasPos = false;
-          buildMapWorld(Number(msg.map) || 0); buildViewmodels(); buildSectorPills();
+          buildMapWorld(clamp(Number(msg.map) || 0, 0, MAP_PRESETS.length - 1)); buildViewmodels(); buildSectorPills();
           const sb = bases[P2PExt.coop ? 0 : 4] || { x: 0, z: 0 };
           playerPos.set(sb.x - 4, getTerrainHeight(sb.x - 4, sb.z - 4), sb.z - 4);
           camera.position.set(playerPos.x, playerPos.y + EYE_H, playerPos.z);

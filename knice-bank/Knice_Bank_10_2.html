@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Knice Bank 10.2 — Definitive Edition</title>
+<title>Knice Bank v4.2.0 — Definitive Edition</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230c192c'/><polygon points='16,5 27,11 5,11' fill='%2338bdf8'/><rect x='7' y='13' width='3.5' height='9.5' rx='.8' fill='%23e0f2fe'/><rect x='14.25' y='13' width='3.5' height='9.5' rx='.8' fill='%23e0f2fe'/><rect x='21.5' y='13' width='3.5' height='9.5' rx='.8' fill='%23e0f2fe'/><rect x='5' y='24' width='22' height='3.5' rx='1' fill='%23facc15'/></svg>" />
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;background:#f4f7fb;color:#182230}
@@ -79,7 +79,7 @@ canvas{background:var(--surface2)}
 
 <div id="login" class="login">
  <div class="loginbox">
-  <div style="font-size:46px">🏦</div><h1>Knice Bank 10.2</h1>
+  <div style="font-size:46px">🏦</div><h1>Knice Bank v4.2.0</h1>
   <p class="muted" data-i18n="login_desc">Окончательное издание (Feature Freeze)</p>
   <div style="display:flex; gap:10px; margin:14px 0 10px; text-align:left;">
     <div style="flex:1;">
@@ -108,7 +108,7 @@ canvas{background:var(--surface2)}
 
 <div id="app" class="app">
 <header class="top"><div class="topin">
- <div><h1 style="margin:0">🏦 Knice Bank</h1><div id="welcomeText"><span data-i18n="app_welcome">Добро пожаловать,</span> <b>Тифа</b></div></div>
+ <div><h1 style="margin:0">🏦 Knice Bank v4.2.0</h1><div id="welcomeText"><span data-i18n="app_welcome">Добро пожаловать,</span> <b>Тифа</b></div></div>
  <div class="actions">
    <button id="headerLangBtn" class="gray" onclick="toggleLang()" style="font-weight:bold;">EN</button>
    <button class="gray" onclick="location.reload()" data-i18n="nav_logout">Выйти</button>
@@ -586,7 +586,7 @@ const i18n = {
     otc_title: "🕶️ Dark Pool & OTC-деск", otc_desc: "Крупные сделки (мин. 250 монет) по фиксированной цене без сдвига биржевого стакана. Комиссия: 5%.", otc_btn: "Исполнить OTC-сделку", otc_min_err: "Минимальный объем сделки Dark Pool — 250 монет!", otc_fee: "Комиссия брокера (5%):", otc_total: "Итого:", price_unit: "Цена за единицу", subtotal: "Сумма сделки", log_otc_trade: "Dark Pool OTC: {act} {q} {a} за {t} ₲ (Комиссия: {f} ₲)",
     whl_title: "🐋 Синдикат 'Кит' (Whale Move)", whl_desc: "Манипуляция рынком для крупных трейдеров (Стоимость: 100 000 ₲, Репутация: 5+). Фиксирует индекс Быков/Медведей на 60 сек.", whl_pump: "🚀 Запустить Памп (85% Быки)", whl_dump: "🔻 Запустить Дамп (85% Медведи)", whl_active: "🐋 Манипуляция синдиката активна: {t} сек. ост.", whl_err_rep: "Требуется репутация 5 или выше для манипуляции рынком!", whl_err_active: "Манипуляция уже действует!", log_whl_pump: "Синдикат: Запущен Памп рынка (Быки 85%)!", log_whl_dump: "Синдикат: Запущен Дамп рынка (Медведи 85%)!",
     credit_score_lbl: "Кредитный рейтинг:", credit_rating: "Кредитный рейтинг", per_cycle: "за цикл", log_credit_upgrade: "Поздравляем! Ваш кредитный рейтинг повышен до {r}! Ставка снижена до {p}%",
-    offline_title: "С возвращением в Knice Bank 10.2!",
+    offline_title: "С возвращением в Knice Bank v4.2.0!",
     cbe_buyout_title: "👑 Суверенная хартия Кнайс-Сити / Выкуп ЦБЕ", cbe_buyout_desc: "Полный контроль над денежной эмиссией и центральным банком. Финальная цель игры.", cbe_buyout_price: "100 000 000 ₲", cbe_buyout_btn: "👑 Выкупить Центробанк (100 000 000 ₲)", cbe_bought_badge: "👑 ЦБЕ ВЫКУПЛЕН (Суверенная хартия)", log_cbe_bought: "Выкуплен Центральный Банк Кнайс-Сити! Провозглашён титул: Верховный Финансовый Гегемон!",
     vic_title: "ПОБЕДА: СУВЕРЕННЫЙ ГЕГЕМОН", vic_ceremony: "Официальным декретом Кнайс-Сити Тифа провозглашается Верховным Финансовым Гегемоном! Центральный Банк перешёл в полную частную собственность.", vic_ticks: "Тиков прожито:", vic_trade: "Лучшая сделка:", vic_ipos: "Успешных выходов на IPO:", vic_rivals: "Поглощено конкурентов:", vic_wealth: "Итоговый капитал:", vic_continue_btn: "Продолжить правление", vic_ascend_btn: "👑 Оффшорное вознесение (Престиж)", badge_emperor: "Финансовый Император",
     takeover_btn: "Враждебное поглощение", subsidiary: "Дочерняя компания", log_takeover: "Враждебное поглощение: {n} теперь дочерняя компания за {c} ₲! (+10% пассивного дохода)", ach_monopoly: "Тотальная монополия: Все 6 конкурентов поглощены!", msg_monopoly_unlocked: "🎉 Тотальная монополия! Все соперники на рынке поглощены в вашу финансовую империю!", log_subsidiary_income: "Дивиденды дочерних компаний",
@@ -635,7 +635,7 @@ const i18n = {
     otc_title: "🕶️ Dark Pool & OTC Desk", otc_desc: "Large block off-market swaps (min 250 coins) at locked price with zero market slippage. Commission: 5%.", otc_btn: "Execute OTC Block Trade", otc_min_err: "Minimum Dark Pool block size is 250 coins!", otc_fee: "Broker fee (5%):", otc_total: "Total:", price_unit: "Unit Price", subtotal: "Trade Subtotal", log_otc_trade: "Dark Pool OTC: {act} {q} {a} for {t} ₲ (Fee: {f} ₲)",
     whl_title: "🐋 Syndicate Whale Move", whl_desc: "High-roller market manipulation. Cost: 100,000 ₲. Requires reputation 5+. Locks Bull/Bear index for 60s.", whl_pump: "🚀 Launch Pump (85% Bulls)", whl_dump: "🔻 Launch Dump (85% Bears)", whl_active: "🐋 Syndicate Whale Move Active: {t}s left", whl_err_rep: "Requires reputation 5 or higher to manipulate the market!", whl_err_active: "Syndicate manipulation is already active!", log_whl_pump: "Syndicate: Launched Market Pump (Bulls 85%)!", log_whl_dump: "Syndicate: Launched Market Dump (Bears 85%)!",
     credit_score_lbl: "Credit Rating:", credit_rating: "Credit rating", per_cycle: "per cycle", log_credit_upgrade: "Congratulations! Credit rating upgraded to {r}! Rate reduced to {p}%",
-    offline_title: "Welcome back to Knice Bank 10.2!",
+    offline_title: "Welcome back to Knice Bank v4.2.0!",
     cbe_buyout_title: "👑 Knice City Sovereign Charter / CBE Buyout", cbe_buyout_desc: "Full control over monetary emission and the central bank. Definitive endgame goal.", cbe_buyout_price: "100,000,000 ₲", cbe_buyout_btn: "👑 Buy Out Central Bank (100,000,000 ₲)", cbe_bought_badge: "👑 CBE ACQUIRED (Sovereign Charter)", log_cbe_bought: "Central Bank of Knice City acquired! Proclaimed title: Supreme Financial Hegemon!",
     vic_title: "VICTORY: SOVEREIGN HEGEMON", vic_ceremony: "By Sovereign Decree of Knice City, Tifa is crowned Supreme Financial Hegemon! The Central Bank is now under total private monopoly.", vic_ticks: "Ticks Survived:", vic_trade: "Top Win Trade:", vic_ipos: "Successful Startup IPOs:", vic_rivals: "Rivals Absorbed:", vic_wealth: "Final Net Worth:", vic_continue_btn: "Continue Reign", vic_ascend_btn: "👑 Offshore Ascension (Prestige)", badge_emperor: "Financial Emperor",
     takeover_btn: "Hostile Takeover", subsidiary: "Subsidiary Entity", log_takeover: "Hostile Takeover: {n} acquired as subsidiary for {c} ₲! (+10% passive income)", ach_monopoly: "Total Monopoly: All 6 competitors absorbed!", msg_monopoly_unlocked: "🎉 Total Monopoly achieved! All market competitors absorbed into your financial empire!", log_subsidiary_income: "Subsidiary dividends",
@@ -2439,7 +2439,7 @@ setInterval(updatePassiveIncome, 1000);
 <div id="offlineModal" class="login" style="position: fixed; inset: 0; z-index: 99999; display: none; place-items: center; justify-content: center; align-items: center; background: rgba(0, 0, 0, 0.82); backdrop-filter: blur(8px); padding: 20px;">
  <div class="loginbox" style="max-width:440px; margin:auto;">
   <div style="font-size:48px; margin-bottom:6px;">📈</div>
-  <h2 id="offTitle" style="margin-top:0" data-i18n="offline_title">С возвращением в Knice Bank 10.2!</h2>
+  <h2 id="offTitle" style="margin-top:0" data-i18n="offline_title">С возвращением в Knice Bank v4.2.0!</h2>
   <p id="offTime" class="muted" style="margin-bottom:14px;"></p>
   
   <div style="background:var(--surface2); border-radius:12px; padding:12px 16px; margin-bottom:16px; text-align:left; font-size:14px;">

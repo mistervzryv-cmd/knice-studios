@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Knice Bank 9.0 - Financial Ecosystem & Market Manipulation</title>
+<title>Knice Bank v4.0.0 - Financial Ecosystem & Market Manipulation</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;background:#f4f7fb;color:#182230}
 button,input,select{font:inherit}button{border:0;border-radius:12px;padding:11px 15px;background:#2457ff;color:#fff;font-weight:700;cursor:pointer;transition:0.2s;}
@@ -69,7 +69,7 @@ canvas{background:var(--surface2)}
 
 <div id="login" class="login">
  <div class="loginbox">
-  <div style="font-size:46px">🏦</div><h1>Knice Bank 9.0</h1>
+  <div style="font-size:46px">🏦</div><h1>Knice Bank v4.0.0</h1>
   <p class="muted" data-i18n="login_desc">Экономическая песочница</p>
   <input id="user" value="Тифа" data-i18n-ph="login_user" placeholder="Логин">
   <input id="pass" type="password" data-i18n-ph="login_pass" placeholder="Пароль">
@@ -80,7 +80,7 @@ canvas{background:var(--surface2)}
 
 <div id="app" class="app">
 <header class="top"><div class="topin">
- <div><h1 style="margin:0">🏦 Knice Bank 9.0</h1><div id="welcomeText"><span data-i18n="app_welcome">Добро пожаловать,</span> <b>Тифа</b></div></div>
+ <div><h1 style="margin:0">🏦 Knice Bank v4.0.0</h1><div id="welcomeText"><span data-i18n="app_welcome">Добро пожаловать,</span> <b>Тифа</b></div></div>
  <div class="actions">
    <button id="headerLangBtn" class="gray" onclick="toggleLang()" style="font-weight:bold;">EN</button>
    <button class="gray" onclick="location.reload()" data-i18n="nav_logout">Выйти</button>
@@ -489,7 +489,7 @@ const i18n = {
     otc_title: "🕶️ Dark Pool & OTC-деск", otc_desc: "Крупные сделки (мин. 250 монет) по фиксированной цене без сдвига биржевого стакана. Комиссия: 5%.", otc_btn: "Исполнить OTC-сделку", otc_min_err: "Минимальный объем сделки Dark Pool — 250 монет!", otc_fee: "Комиссия брокера (5%):", otc_total: "Итого:", price_unit: "Цена за единицу", subtotal: "Сумма сделки", log_otc_trade: "Dark Pool OTC: {act} {q} {a} за {t} ₲ (Комиссия: {f} ₲)",
     whl_title: "🐋 Синдикат 'Кит' (Whale Move)", whl_desc: "Манипуляция рынком для крупных трейдеров (Стоимость: 100 000 ₲, Репутация: 5+). Фиксирует индекс Быков/Медведей на 60 сек.", whl_pump: "🚀 Запустить Памп (85% Быки)", whl_dump: "🔻 Запустить Дамп (85% Медведи)", whl_active: "🐋 Манипуляция синдиката активна: {t} сек. ост.", whl_err_rep: "Требуется репутация 5 или выше для манипуляции рынком!", whl_err_active: "Манипуляция уже действует!", log_whl_pump: "Синдикат: Запущен Памп рынка (Быки 85%)!", log_whl_dump: "Синдикат: Запущен Дамп рынка (Медведи 85%)!",
     credit_score_lbl: "Кредитный рейтинг:", credit_rating: "Кредитный рейтинг", per_cycle: "за цикл", log_credit_upgrade: "Поздравляем! Ваш кредитный рейтинг повышен до {r}! Ставка снижена до {p}%",
-    offline_title: "С возвращением в Knice Bank 9.0!", offline_time: "Время отсутствия:", offline_passive: "Пассивный доход предприятий:", offline_interest: "Начисленные проценты по вкладу:", offline_crypto: "Крипто-портфель:", offline_net: "Итоговое изменение капитала:", offline_btn: "Забрать и продолжить", offline_sec: "сек.", offline_min: "мин.", you: "ты",
+    offline_title: "С возвращением в Knice Bank v4.0.0!", offline_time: "Время отсутствия:", offline_passive: "Пассивный доход предприятий:", offline_interest: "Начисленные проценты по вкладу:", offline_crypto: "Крипто-портфель:", offline_net: "Итоговое изменение капитала:", offline_btn: "Забрать и продолжить", offline_sec: "сек.", offline_min: "мин.", you: "ты",
  err_pred: "Сначала дождись следующего изменения рынка.", err_goal: "Введите название и корректную сумму.", err_work_cd: "Работать можно 1 раз в минуту. Дай персонажу отдохнуть!",
     msg_goal_done: "🎉 Цель достигнута! {n} добавлено в Имущество.", msg_buff: "🔥 Действует бафф хамама (x2 к ЗП)! (Осталось: {t})", msg_cbe: "Решение ЦБЕ: ставка {r}%. Инфляция {i}%.", msg_margin: "🚨 БАНКРОТСТВО! Чистый капитал упал ниже суммы долга. Банк принудительно конфисковал имущество и закрыл кредит.", msg_hack_ask: "⚠️ Хакеры атакуют твой портфель! Заплатить специалистам 10 000 Еглот или рискнуть?", msg_hack_fail: "Нет денег! Хакеры украли крипту.", msg_hack_luck: "🛡️ Хакеры не пробили защиту. Повезло!", msg_hack_bad: "🚨 Взлом успешен! Потеряно 20% Кнайса.", msg_tax_ask: "⚠️ Внезапная налоговая проверка! Заплатить штраф 5 000 или нанять крутого юриста за 15 000 (100% отбой)?", msg_tax_fail: "Не хватает на юриста! Пришлось платить штраф 5000.", msg_pred_win: "✅ Прогноз верный! Репутация +5.", msg_pred_draw: "➖ Ничья! Цена не изменилась.", msg_pred_lose: "❌ Прогноз неверный. Репутация -2.", msg_ipo_win: "🚀 УРА! Твой стартап ({n}) выстрелил на IPO! Ты заработал 500 000 Еглот.", msg_ipo_lose: "📉 Провал. Стартап {n} не взлетел, деньги сгорели.",
     news_1: "Крупный фонд покупает Кнайс.", news_2: "У Кнайгера обнаружена техническая проблема.", news_3: "ЦБЕ снизил ставку — рынок оживился.", news_4: "Инвесторы начали фиксировать прибыль.", news_5: "Новые игроки пришли на рынок.", news_6: "Рынок стал очень волатильным.", news_7: "Кнайс получил статус перспективного актива.", news_8: "Хилдехарой объявляет о расширении экосистемы.",
@@ -531,7 +531,7 @@ const i18n = {
     otc_title: "🕶️ Dark Pool & OTC Desk", otc_desc: "Large block off-market swaps (min 250 coins) at locked price with zero market slippage. Commission: 5%.", otc_btn: "Execute OTC Block Trade", otc_min_err: "Minimum Dark Pool block size is 250 coins!", otc_fee: "Broker fee (5%):", otc_total: "Total:", price_unit: "Unit Price", subtotal: "Trade Subtotal", log_otc_trade: "Dark Pool OTC: {act} {q} {a} for {t} ₲ (Fee: {f} ₲)",
     whl_title: "🐋 Syndicate Whale Move", whl_desc: "High-roller market manipulation. Cost: 100,000 ₲. Requires reputation 5+. Locks Bull/Bear index for 60s.", whl_pump: "🚀 Launch Pump (85% Bulls)", whl_dump: "🔻 Launch Dump (85% Bears)", whl_active: "🐋 Syndicate Whale Move Active: {t}s left", whl_err_rep: "Requires reputation 5 or higher to manipulate the market!", whl_err_active: "Syndicate manipulation is already active!", log_whl_pump: "Syndicate: Launched Market Pump (Bulls 85%)!", log_whl_dump: "Syndicate: Launched Market Dump (Bears 85%)!",
     credit_score_lbl: "Credit Rating:", credit_rating: "Credit rating", per_cycle: "per cycle", log_credit_upgrade: "Congratulations! Credit rating upgraded to {r}! Rate reduced to {p}%",
-    offline_title: "Welcome back to Knice Bank 9.0!", offline_time: "Time offline:", offline_passive: "Passive enterprise income:", offline_interest: "Accrued deposit interest:", offline_crypto: "Crypto portfolio variance:", offline_net: "Net wealth change:", offline_btn: "Collect & Continue", offline_sec: "sec.", offline_min: "min.", you: "You",
+    offline_title: "Welcome back to Knice Bank v4.0.0!", offline_time: "Time offline:", offline_passive: "Passive enterprise income:", offline_interest: "Accrued deposit interest:", offline_crypto: "Crypto portfolio variance:", offline_net: "Net wealth change:", offline_btn: "Collect & Continue", offline_sec: "sec.", offline_min: "min.", you: "You",
  err_pred: "Wait for the next market change.", err_goal: "Enter valid name and amount.", err_work_cd: "You can work once per minute. Let the character rest!",
     msg_goal_done: "🎉 Goal reached! {n} added to Inventory.", msg_buff: "🔥 Hammam buff active (x2 Salary)! (Left: {t})", msg_cbe: "CBE Decision: rate {r}%. Inflation {i}%.", msg_margin: "🚨 BANKRUPTCY! Net worth fell below debt. Bank seized property and closed loan.", msg_hack_ask: "⚠️ Hackers attacking your portfolio! Pay specialists 10,000 Eglot or risk it?", msg_hack_fail: "No money! Hackers stole crypto.", msg_hack_luck: "🛡️ Hackers didn't break defense. Lucky!", msg_hack_bad: "🚨 Hack successful! Lost 20% Knice.", msg_tax_ask: "⚠️ Sudden IRS check! Pay fine 5,000 or hire top lawyer for 15,000 (100% safe)?", msg_tax_fail: "Not enough for lawyer! Had to pay 5000 fine.", msg_pred_win: "✅ Prediction correct! Reputation +5.", msg_pred_draw: "➖ Draw! Price unchanged.", msg_pred_lose: "❌ Prediction wrong. Reputation -2.", msg_ipo_win: "🚀 HURRAY! Startup ({n}) hit IPO! You earned 500,000 Eglot.", msg_ipo_lose: "📉 Fail. Startup {n} crashed, money burnt.",
     news_1: "A large fund is buying Knice.", news_2: "Technical issue detected in Kniger.", news_3: "CBE cut rate — market alive.", news_4: "Investors taking profit.", news_5: "New players entered market.", news_6: "Market highly volatile.", news_7: "Knice got prospective asset status.", news_8: "Hildeharoy announces ecosystem expansion.",
@@ -1875,7 +1875,7 @@ setInterval(updatePassiveIncome, 1000);
 <div id="offlineModal" class="login" style="display:none; z-index:99999;">
  <div class="box" style="max-width:440px;">
   <div style="font-size:48px; margin-bottom:6px;">📈</div>
-  <h2 id="offTitle" style="margin-top:0" data-i18n="offline_title">С возвращением в Knice Bank 9.0!</h2>
+  <h2 id="offTitle" style="margin-top:0" data-i18n="offline_title">С возвращением в Knice Bank v4.0.0!</h2>
   <p id="offTime" class="muted" style="margin-bottom:14px;"></p>
   
   <div style="background:var(--surface2); border-radius:12px; padding:12px 16px; margin-bottom:16px; text-align:left; font-size:14px;">
