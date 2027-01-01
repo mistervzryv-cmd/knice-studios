@@ -258,13 +258,17 @@
     #radar-card {
       position: fixed; top: 10px; left: 10px; padding: 5px;
       background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
-      backdrop-filter: blur(5px);
+      backdrop-filter: blur(5px); pointer-events: auto; cursor: pointer;
     }
+    #radar-card:hover { border-color: var(--gold); }
+    #radar-meta .map-hint { color: var(--gold); font-weight: 800; }
     #minimap { display: block; width: 152px; height: 102px; border-radius: 4px; background: #101712; border: 1px solid #2d3c30; }
     #radar-meta {
-      display: flex; justify-content: space-between; font-size: 9.5px; color: var(--muted);
+      display: flex; justify-content: space-between; align-items: center; gap: 5px; font-size: 9px; color: var(--muted);
       margin-top: 3px; font-weight: 700; padding: 0 2px;
     }
+    #hud-map-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 92px; }
+    #radar-meta .map-hint, #hud-fps { flex-shrink: 0; }
 
     /* Bottom-left squad list */
     #squad-card {
@@ -462,8 +466,40 @@
     #death-screen.spectating h1 { font-size: clamp(18px, 2.8vw, 26px); letter-spacing: 2px; text-shadow: 0 2px 10px rgba(0,0,0,0.95); }
     #death-screen.spectating .state-summary { background: rgba(8,12,9,0.78); padding: 7px 14px; font-size: 12px; }
     #death-screen.spectating .menu-actions { pointer-events: auto; }
+    #spec-stats-strip {
+      display: none; pointer-events: none; gap: 12px; flex-wrap: wrap; justify-content: center;
+      background: rgba(8, 12, 9, 0.80); border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 8px; padding: 6px 14px; font-size: 11px; color: #e2e8f0;
+      font-weight: 700; letter-spacing: 0.4px; margin-top: 4px;
+    }
+    #spec-stats-strip .st-title { color: var(--gold); font-weight: 900; margin-right: 4px; }
+    #spec-stats-strip b { color: #4ade80; }
+    #death-screen.spectating #spec-stats-strip { display: flex; }
     body.hardcore-spectating #crosshair, body.hardcore-spectating #build-strip,
-    body.hardcore-spectating #vitals-card, body.hardcore-spectating #hitmarker { display: none !important; }
+    body.hardcore-spectating #util-strip, body.hardcore-spectating #vitals-card,
+    body.hardcore-spectating #hitmarker, body.hardcore-spectating #grenade-alert,
+    body.hardcore-spectating #repair-wrap { display: none !important; }
+    /* Full Interactive Tactical Map Overlay */
+    #tac-map-modal {
+      display: none; position: fixed; inset: 0; z-index: 165;
+      background: rgba(5, 9, 6, 0.78); align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    .tac-map-box {
+      width: min(820px, 95vw); background: rgba(12, 18, 14, 0.96);
+      border: 1.5px solid var(--border-hi); border-radius: 12px; padding: 12px 14px;
+      display: flex; flex-direction: column; gap: 8px; box-shadow: 0 18px 50px rgba(0,0,0,0.75);
+    }
+    .tac-map-hdr { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .tac-map-hdr h3 { margin: 0; font-size: 14px; letter-spacing: 1.5px; color: var(--gold); }
+    .tac-map-sub { font-size: 11px; color: var(--muted); }
+    #tac-map-canvas {
+      width: 100%; height: auto; aspect-ratio: 760 / 512; border-radius: 8px;
+      border: 1px solid #2d3c30; background: #101712; cursor: crosshair; display: block;
+    }
+    .tac-map-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 10.5px; color: #cbd5e1; justify-content: center; }
+    .tac-map-legend span { display: inline-flex; align-items: center; gap: 4px; }
+    .tac-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
     .opt-btn.active-red { background: rgba(239,68,68,0.28); border-color: #ef4444; color: #fecaca; }
     .squad-switch-list { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 580px; }
     .switch-btn {
@@ -1119,10 +1155,11 @@
   </div>
   <div id="obj-markers"></div>
   <!-- Radar -->
-  <div id="radar-card">
+  <div id="radar-card" title="Click or press M for Tactical Map">
     <canvas id="minimap" width="160" height="108"></canvas>
     <div id="radar-meta">
       <span id="hud-map-label">SAINT-VIRE CROSSROADS</span>
+      <span class="map-hint">[M]</span>
       <span id="hud-fps">60 FPS</span>
     </div>
   </div>
@@ -1353,6 +1390,7 @@
 <div class="state-screen" id="death-screen">
   <h1 id="txt-death-title" style="color:#f87171">KILLED IN ACTION</h1>
   <div class="state-summary" id="death-subtitle">Select a surviving squadmate or click an owned sector/carrier on the map:</div>
+  <div id="spec-stats-strip"></div>
   <canvas id="spawn-map" width="280" height="168"></canvas>
   <div class="squad-switch-list" id="squad-switch-list"></div>
   <div class="menu-actions">
@@ -1363,6 +1401,33 @@
     <button type="button" class="btn-secondary" id="btn-spec-cam">CAM: 3RD [C]</button>
     <button type="button" class="btn-primary" id="btn-spec-next">NEXT ALLY →</button>
     <button type="button" class="btn-secondary" id="btn-death-menu">MAIN MENU</button>
+  </div>
+</div>
+
+<!-- Full Interactive Tactical Map Modal (M or click minimap) -->
+<div id="tac-map-modal" role="dialog" aria-label="Tactical Map">
+  <div class="tac-map-box">
+    <div class="tac-map-hdr">
+      <div>
+        <h3 id="txt-tacmap-title">TACTICAL MAP</h3>
+        <div class="tac-map-sub" id="txt-tacmap-sub">Click anywhere to order squad / ping • [M] or [Esc] to close</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;font-size:12px;font-weight:800">
+        <span style="color:#60a5fa" id="tac-tk-blue">BLUE: 250</span>
+        <span style="color:#f87171" id="tac-tk-red">RED: 250</span>
+        <button type="button" class="btn-secondary" id="btn-close-tacmap" style="padding:4px 10px;font-size:11px">✕ [M]</button>
+      </div>
+    </div>
+    <canvas id="tac-map-canvas" width="760" height="512"></canvas>
+    <div class="tac-map-legend" id="tac-map-legend">
+      <span><i class="tac-dot" style="background:#fde047"></i>You / Spec</span>
+      <span><i class="tac-dot" style="background:#4ade80"></i>Squad</span>
+      <span><i class="tac-dot" style="background:#93c5fd"></i>Ally</span>
+      <span><i class="tac-dot" style="background:#f87171"></i>Spotted Enemy</span>
+      <span><i class="tac-dot" style="background:#38bdf8;border-radius:2px"></i>Tank</span>
+      <span><i class="tac-dot" style="background:rgba(226,232,240,0.65)"></i>Smoke</span>
+      <span><i class="tac-dot" style="background:#ef4444;border:1.5px solid #fde047"></i>Artillery</span>
+    </div>
   </div>
 </div>
 
@@ -1604,7 +1669,12 @@ const I18N = {
     downedSelfProg: 'Self-bandaging ({p}%)...',
     downedSwitchBtn: 'SWITCH SQUADMATE [F]',
     downedGiveUpBtn: 'HOLD [E]/[SPACE] GIVE UP',
-    playerRevivedMsg: 'Back on your feet! (50% HP)'
+    playerRevivedMsg: 'Back on your feet! (50% HP)',
+    specStatsTitle: 'YOUR STATS',
+    tacMapTitle: 'TACTICAL MAP',
+    tacMapSubAlive: 'Click to order squad move (Shift+Click / enemy to spot) • [M] / [Esc] Close',
+    tacMapSubDead: 'Click an owned sector, carrier, or squadmate to deploy • [M] / [Esc] Close',
+    tacMapSubSpec: 'Spectating tactical overview • [M] / [Esc] Close'
   },
   ru: {
     pageTitle: 'Frontline 1944: Остриё атаки',
@@ -1796,7 +1866,12 @@ const I18N = {
     downedSelfProg: 'Самоперевязка ({p}%)...',
     downedSwitchBtn: 'ДРУГОЙ БОЕЦ [F]',
     downedGiveUpBtn: 'ЗАЖМИ [E]/[SPACE] СДАТЬСЯ',
-    playerRevivedMsg: 'Вы снова в строю! (50% HP)'
+    playerRevivedMsg: 'Вы снова в строю! (50% HP)',
+    specStatsTitle: 'ВАША СТАТИСТИКА',
+    tacMapTitle: 'ТАКТИЧЕСКАЯ КАРТА',
+    tacMapSubAlive: 'Клик — приказ отряду (или метка на врага) • [M] / [Esc] Закрыть',
+    tacMapSubDead: 'Кликните союзный сектор, БТР или бойца для высадки • [M] / [Esc] Закрыть',
+    tacMapSubSpec: 'Обзор боя в режиме наблюдения • [M] / [Esc] Закрыть'
   }
 };
 const T = () => I18N[lang];
@@ -2071,8 +2146,8 @@ const StreakSys = {
 
 const Keybinds = {
   key: 'frontline_spearhead_keybinds',
-  defaults: { fwd:'KeyW', back:'KeyS', left:'KeyA', right:'KeyD', sprint:'ShiftLeft', crouch:'KeyC', prone:'ControlLeft', jump:'Space', reload:'KeyR', grenade:'KeyG', interact:'KeyE', rally:'KeyF', dig:'KeyT', leanL:'BracketLeft', leanR:'BracketRight' },
-  labels: { fwd:'Forward', back:'Back', left:'Left', right:'Right', sprint:'Sprint', crouch:'Crouch', prone:'Prone', jump:'Jump', reload:'Reload', grenade:'Grenade', interact:'Mount/Repair', rally:'Squad Rally', dig:'Dig Trench', leanL:'Lean Left', leanR:'Lean Right' },
+  defaults: { fwd:'KeyW', back:'KeyS', left:'KeyA', right:'KeyD', sprint:'ShiftLeft', crouch:'KeyC', prone:'ControlLeft', jump:'Space', reload:'KeyR', grenade:'KeyG', interact:'KeyE', rally:'KeyF', dig:'KeyT', leanL:'BracketLeft', leanR:'BracketRight', tacMap:'KeyM' },
+  labels: { fwd:'Forward', back:'Back', left:'Left', right:'Right', sprint:'Sprint', crouch:'Crouch', prone:'Prone', jump:'Jump', reload:'Reload', grenade:'Grenade', interact:'Mount/Repair', rally:'Squad Rally', dig:'Dig Trench', leanL:'Lean Left', leanR:'Lean Right', tacMap:'Tactical Map' },
   map: {}, listening: null,
   load() {
     try { this.map = Object.assign({}, this.defaults, JSON.parse(localStorage.getItem(this.key) || '{}')); }
@@ -8790,12 +8865,22 @@ window.addEventListener('keydown', e => {
   if (gameState === 'playing' && (code === 'Space' || code === 'Tab' || code === 'ArrowUp' || code === 'ArrowDown' || code === 'ControlLeft' || code === 'ControlRight')) e.preventDefault();
 
   if (code === 'Escape' || k === 'p' || k === 'з') {
+    if (typeof TacMap !== 'undefined' && TacMap.open) { TacMap.close(); return; }
     const anyModal = ['manual-modal', 'armory-modal', 'settings-modal', 'fl-p2p-modal'].find(id => document.getElementById(id).style.display === 'flex');
     if (anyModal) { document.getElementById(anyModal).style.display = 'none'; return; }
     if (playerBino) { playerBino = false; return; }
     if (gameState === 'playing') pauseGame();
     else if (gameState === 'paused') resumeGame();
     return;
+  }
+
+  // Toggle enlarged interactive Tactical Map (M / Cyrillic Ь / Keybinds.tacMap)
+  if ((code === 'KeyM' || k === 'm' || k === 'ь' || Keybinds.match('tacMap', e)) && !e.repeat) {
+    if (gameState === 'playing' || gameState === 'dead' || gameState === 'paused') {
+      e.preventDefault();
+      if (typeof TacMap !== 'undefined') TacMap.toggle();
+      return;
+    }
   }
 
   if (gameState === 'dead') {
@@ -9142,10 +9227,16 @@ function updateHUD(dt) {
   document.getElementById('bino-overlay').style.display = (gameState === 'playing' && playerBino) ? 'block' : 'none';
   document.getElementById('bino-bar').style.display = (gameState === 'playing' && playerBino) ? 'flex' : 'none';
 
-  const lowHpA = clamp((45 - playerHp) / 45, 0, 0.72);
-  document.getElementById('lowhp-vignette').style.boxShadow = `inset 0 0 120px rgba(185,28,28,${lowHpA.toFixed(2)})`;
-  document.getElementById('blood-flash').style.boxShadow = `inset 0 0 150px rgba(195,18,28,${bloodAlpha.toFixed(2)})`;
-  document.getElementById('concussion-flash').style.background = `rgba(240,248,244,${clamp(concussionT * 0.22, 0, 0.55).toFixed(2)})`;
+  if (gameState === 'playing') {
+    const lowHpA = clamp((45 - playerHp) / 45, 0, 0.72);
+    document.getElementById('lowhp-vignette').style.boxShadow = `inset 0 0 120px rgba(185,28,28,${lowHpA.toFixed(2)})`;
+    document.getElementById('blood-flash').style.boxShadow = `inset 0 0 150px rgba(195,18,28,${bloodAlpha.toFixed(2)})`;
+    document.getElementById('concussion-flash').style.background = `rgba(240,248,244,${clamp(concussionT * 0.22, 0, 0.55).toFixed(2)})`;
+  } else {
+    clearScreenEffects();
+    if (gameState === 'dead' && ModeSys.hardcore) updateSpecStats();
+  }
+  if (typeof TacMap !== 'undefined' && TacMap.open) TacMap.draw();
 
   // Nearby grenade danger warning
   const dangerGren = !playerMounted && projectiles.some(p => p.kind === 'grenade' && Math.hypot(p.x - playerPos.x, p.z - playerPos.z) < 8.5);
@@ -9443,6 +9534,7 @@ function clearWorld() {
   rainSystem = null; snowSystem = null; guestCmd = null;
   if (typeof FL_P2P !== 'undefined') FL_P2P.guestMirrors = { soldiers: [], tanks: [], turrets: [], projs: [] };
   playerDowned = false; playerDownedRescuer = null; playerDownedT = 0; playerSelfReviveT = 0; playerGiveUpT = 0; hKeyHeld = false;
+  if (typeof TacMap !== 'undefined' && TacMap.open) { TacMap.open = false; const tm = document.getElementById('tac-map-modal'); if (tm) tm.style.display = 'none'; }
   const _dov = document.getElementById('downed-overlay'); if (_dov) _dov.style.display = 'none';
   MedicSys.reset(selectedClass); ATSys.reset(selectedClass); DestructSys.reset(); SpotSys.reset(); AmbienceSys.reset(); P2PExt.reset();
 }
@@ -9645,11 +9737,226 @@ function cycleSpectate(dir = 1) {
   return ModeSys.spectateTarget;
 }
 
+function clearScreenEffects() {
+  concussionT = 0; bloodAlpha = 0; screenShake = 0; playerSuppressT = 0;
+  const cf = document.getElementById('concussion-flash'); if (cf) cf.style.background = 'rgba(240,248,244,0)';
+  const lv = document.getElementById('lowhp-vignette'); if (lv) lv.style.boxShadow = 'inset 0 0 0 rgba(0,0,0,0)';
+  const bf = document.getElementById('blood-flash'); if (bf) bf.style.boxShadow = 'inset 0 0 0 rgba(0,0,0,0)';
+  const bv = document.getElementById('burn-vignette'); if (bv) bv.style.boxShadow = 'inset 0 0 0 rgba(0,0,0,0)';
+}
+
+function updateSpecStats() {
+  const el = document.getElementById('spec-stats-strip');
+  if (!el) return;
+  const tr = T();
+  el.innerHTML = `<span class="st-title">${tr.specStatsTitle}</span>` +
+    `<span>${tr.sbKills}: <b>${matchStats.kills || 0}</b></span>` +
+    `<span>${tr.sbHs}: <b>${matchStats.headshots || 0}</b></span>` +
+    `<span>${tr.sbCaps}: <b>${matchStats.caps || 0}</b></span>` +
+    `<span>${tr.sbVeh}: <b>${matchStats.vehicles || 0}</b></span>` +
+    `<span>${tr.sbRevives}: <b>${matchStats.revives || 0}</b></span>` +
+    `<span>${tr.sbLongest}: <b>${matchStats.longestShot || 0}m</b></span>`;
+}
+
+// Full Interactive Tactical Map Subsystem (M or click radar-card/minimap)
+const TacMap = {
+  open: false,
+  toggle() { if (this.open) this.close(); else this.show(); },
+  show() {
+    if (gameState !== 'playing' && gameState !== 'dead' && gameState !== 'paused') return;
+    this.open = true;
+    const modal = document.getElementById('tac-map-modal');
+    if (modal) modal.style.display = 'flex';
+    if (document.pointerLockElement === canvas && document.exitPointerLock) document.exitPointerLock();
+    resetInput();
+    this.draw();
+  },
+  close() {
+    if (!this.open) return;
+    this.open = false;
+    const modal = document.getElementById('tac-map-modal');
+    if (modal) modal.style.display = 'none';
+    resetInput();
+    if (gameState === 'playing' && !isMobile) {
+      setTimeout(() => { if (gameState === 'playing' && !this.open) safeRequestPointerLock(); }, 60);
+    }
+  },
+  draw() {
+    const cv = document.getElementById('tac-map-canvas');
+    if (!cv) return;
+    const ctx = cv.getContext('2d'), w = cv.width, h = cv.height;
+    const tr = T();
+    document.getElementById('txt-tacmap-title').textContent = `${tr.tacMapTitle} — ${tr.maps[selectedMapIdx] || ''}`;
+    document.getElementById('txt-tacmap-sub').textContent = gameState === 'dead'
+      ? (ModeSys.hardcore ? tr.tacMapSubSpec : tr.tacMapSubDead)
+      : tr.tacMapSubAlive;
+    document.getElementById('tac-tk-blue').textContent = (lang === 'ru' ? 'СИНИЕ: ' : 'BLUE: ') + tickets.blue;
+    document.getElementById('tac-tk-red').textContent = (lang === 'ru' ? 'КРАСНЫЕ: ' : 'RED: ') + tickets.red;
+    const lg = document.getElementById('tac-map-legend');
+    if (lg) {
+      lg.innerHTML = lang === 'ru'
+        ? `<span><i class="tac-dot" style="background:#fde047"></i>Вы / Обзор</span><span><i class="tac-dot" style="background:#4ade80"></i>Отряд</span><span><i class="tac-dot" style="background:#93c5fd"></i>Союзник</span><span><i class="tac-dot" style="background:#f87171"></i>Враг</span><span><i class="tac-dot" style="background:#38bdf8;border-radius:2px"></i>Танк</span><span><i class="tac-dot" style="background:rgba(226,232,240,0.65)"></i>Дым</span><span><i class="tac-dot" style="background:#ef4444;border:1.5px solid #fde047"></i>Арта</span>`
+        : `<span><i class="tac-dot" style="background:#fde047"></i>You / Spec</span><span><i class="tac-dot" style="background:#4ade80"></i>Squad</span><span><i class="tac-dot" style="background:#93c5fd"></i>Ally</span><span><i class="tac-dot" style="background:#f87171"></i>Spotted Enemy</span><span><i class="tac-dot" style="background:#38bdf8;border-radius:2px"></i>Tank</span><span><i class="tac-dot" style="background:rgba(226,232,240,0.65)"></i>Smoke</span><span><i class="tac-dot" style="background:#ef4444;border:1.5px solid #fde047"></i>Artillery</span>`;
+    }
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#121b14';
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle tactical grid
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.lineWidth = 1;
+    for (let gx = 1; gx < 6; gx++) { const x = (gx / 6) * w; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let gy = 1; gy < 4; gy++) { const y = (gy / 4) * h; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+    const tx = x => ((x + HALF_W) / WORLD_W) * w;
+    const tz = z => ((z + HALF_D) / WORLD_D) * h;
+    const scaleX = w / WORLD_W;
+
+    // Frontline territory tint & 7-node dashed curve
+    if (frontlineNodes && frontlineNodes.length >= FRONT_SECTIONS) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(59,130,246,0.14)';
+      ctx.beginPath(); ctx.moveTo(0, 0);
+      for (let i = 0; i < FRONT_SECTIONS; i++) ctx.lineTo(tx(frontlineNodes[i].x), tz(frontlineNodes[i].z));
+      ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(239,68,68,0.14)';
+      ctx.beginPath(); ctx.moveTo(w, 0);
+      for (let i = 0; i < FRONT_SECTIONS; i++) ctx.lineTo(tx(frontlineNodes[i].x), tz(frontlineNodes[i].z));
+      ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(245,205,121,0.82)'; ctx.lineWidth = 2.4; ctx.setLineDash([8, 6]);
+      ctx.beginPath(); ctx.moveTo(tx(frontlineNodes[0].x), tz(frontlineNodes[0].z));
+      for (let i = 0; i < FRONT_SECTIONS - 1; i++) {
+        const x1 = tx(frontlineNodes[i].x), y1 = tz(frontlineNodes[i].z);
+        const x2 = tx(frontlineNodes[i + 1].x), y2 = tz(frontlineNodes[i + 1].z);
+        ctx.quadraticCurveTo(x1, y1, (x1 + x2) / 2, (y1 + y2) / 2);
+      }
+      ctx.lineTo(tx(frontlineNodes[FRONT_SECTIONS - 1].x), tz(frontlineNodes[FRONT_SECTIONS - 1].z));
+      ctx.stroke(); ctx.setLineDash([]); ctx.restore();
+    }
+
+    // Trenches (static + player-dug)
+    ctx.strokeStyle = '#4a3f2f'; ctx.lineWidth = 4;
+    activeMap.trenches.forEach(tc => { ctx.beginPath(); ctx.moveTo(tx(tc.x1), tz(tc.z1)); ctx.lineTo(tx(tc.x2), tz(tc.z2)); ctx.stroke(); });
+    ctx.strokeStyle = '#8b6f4a'; ctx.lineWidth = 3.5;
+    dugTrenches.forEach(tc => { ctx.beginPath(); ctx.moveTo(tx(tc.x1), tz(tc.z1)); ctx.lineTo(tx(tc.x2), tz(tc.z2)); ctx.stroke(); });
+
+    // Smoke zones
+    smokeZones.forEach(sm => {
+      ctx.fillStyle = 'rgba(226, 232, 240, 0.32)';
+      ctx.strokeStyle = 'rgba(226, 232, 240, 0.55)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(tx(sm.x), tz(sm.z), sm.radius * scaleX, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    });
+
+    // Active artillery warnings (pulsing danger circles)
+    const pulse = 0.6 + 0.4 * Math.sin(performance.now() * 0.012);
+    artyMarkers.forEach(am => {
+      ctx.save();
+      ctx.fillStyle = `rgba(239,68,68,${(0.18 + 0.14 * pulse).toFixed(2)})`;
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.2; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.arc(tx(am.x), tz(am.z), 10.5 * scaleX, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.setLineDash([]); ctx.fillStyle = '#fef08a'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('⚠', tx(am.x), tz(am.z));
+      ctx.restore();
+    });
+
+    // Sectors A-E w/ names, Breakthrough lock, contested pulse
+    const isBT = ModeSys.mode === 'breakthrough';
+    bases.forEach((b, i) => {
+      const bx = tx(b.x), bz = tz(b.z);
+      const isLocked = isBT && i > ModeSys.btSectorIdx;
+      const isObj = isBT && i === ModeSys.btSectorIdx;
+      ctx.fillStyle = isLocked ? 'rgba(100,116,139,0.28)' : (b.owner === 1 ? 'rgba(59,130,246,0.34)' : (b.owner === 2 ? 'rgba(239,68,68,0.34)' : 'rgba(240,192,90,0.26)'));
+      ctx.beginPath(); ctx.arc(bx, bz, 22, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = isLocked ? '#64748b' : (isObj ? '#facc15' : (b.underAttack && Math.floor(performance.now() * 0.008) % 2 === 0 ? '#fde047' : (b.owner === 1 ? '#3b82f6' : (b.owner === 2 ? '#ef4444' : '#f0c05a'))));
+      ctx.lineWidth = (b.underAttack || isObj) ? 3.5 : 2.2;
+      if (isLocked) ctx.setLineDash([4, 3]);
+      ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(isLocked ? '🔒' : b.code, bx, bz);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 10px sans-serif';
+      ctx.fillText(b.name || '', bx, bz + 32);
+    });
+
+    // Turrets & Tanks
+    turrets.forEach(tur => {
+      if (tur.hp <= 0) return;
+      ctx.fillStyle = tur.team === 1 ? '#60a5fa' : (tur.team === 2 ? '#f87171' : '#d1d5db');
+      ctx.fillRect(tx(tur.x) - 4, tz(tur.z) - 4, 8, 8);
+    });
+    tanks.forEach(tk => {
+      if (tk.hp <= 0) return;
+      ctx.fillStyle = tk.team === 1 ? '#38bdf8' : '#fb7185';
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.2;
+      ctx.fillRect(tx(tk.x) - 8, tz(tk.z) - 6, 16, 12);
+      ctx.strokeRect(tx(tk.x) - 8, tz(tk.z) - 6, 16, 12);
+    });
+
+    // Soldiers (friendly + spotted enemies)
+    soldiers.forEach(s => {
+      if (!s.alive) return;
+      if (s.team === 2 && reconFlareT <= 0 && !(gameState === 'dead' && ModeSys.hardcore)) {
+        const seen = Math.hypot(s.x - playerPos.x, s.z - playerPos.z) < 62 || (!pointInSmoke(s.x, s.z) && squad.some(sq => sq.alive && Math.hypot(sq.x - s.x, sq.z - s.z) < 42));
+        if (!seen) return;
+      }
+      ctx.fillStyle = s.isSquad ? '#4ade80' : (s.team === 1 ? '#93c5fd' : '#f87171');
+      ctx.beginPath(); ctx.arc(tx(s.x), tz(s.z), s.isSquad ? 5.2 : 3.6, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // Rally waypoint & 3D Spot pings
+    if (rallyMarker && rallyMarker.visible) {
+      ctx.strokeStyle = squadOrder.mode === 'attack' ? '#ef4444' : '#4ade80'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(tx(rallyMarker.position.x), tz(rallyMarker.position.z), 11, 0, Math.PI * 2); ctx.stroke();
+    }
+    SpotSys.spots.forEach(sp => {
+      ctx.fillStyle = '#ef4444'; const sx = tx(sp.x), sy = tz(sp.z);
+      ctx.beginPath(); ctx.moveTo(sx, sy - 7); ctx.lineTo(sx + 6, sy); ctx.lineTo(sx, sy + 7); ctx.lineTo(sx - 6, sy); ctx.closePath(); ctx.fill();
+    });
+
+    // Player or Hardcore Spectate target position & view cone
+    const posSrc = (gameState === 'dead' && ModeSys.hardcore && ModeSys.spectateTarget && ModeSys.spectateTarget.alive) ? ModeSys.spectateTarget : playerPos;
+    const px = tx(posSrc.x), pz = tz(posSrc.z);
+    const lk = camLookDir();
+    const dirAng = Math.atan2(lk.z, lk.x);
+    ctx.fillStyle = 'rgba(253,224,71,0.18)';
+    ctx.beginPath(); ctx.moveTo(px, pz); ctx.arc(px, pz, 46, dirAng - 0.55, dirAng + 0.55); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(px, pz, 6.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  },
+  onClick(e) {
+    const cv = e.currentTarget;
+    const r = cv.getBoundingClientRect();
+    const wx = clamp(((e.clientX - r.left) / r.width) * WORLD_W - HALF_W, -HALF_W + 4, HALF_W - 4);
+    const wz = clamp(((e.clientY - r.top) / r.height) * WORLD_D - HALF_D, -HALF_D + 4, HALF_D - 4);
+    if (gameState === 'dead' && !ModeSys.hardcore && tickets.blue > 0) {
+      const sq = squad.find(s => s.alive && Math.hypot(s.x - wx, s.z - wz) < 16);
+      if (sq) { this.close(); switchToSquadmate(sq); return; }
+      const car = tanks.find(t => t.hp > 0 && t.team === 1 && t.type === 'carrier' && Math.hypot(t.x - wx, t.z - wz) < 22);
+      if (car && respawnCountdown <= 0) { this.close(); deployPlayerAndSquad(selectedClass, { x: car.x, z: car.z }); document.getElementById('death-screen').style.display = 'none'; gameState = 'playing'; if (!isMobile) safeRequestPointerLock(); return; }
+      const b = bases.find(bs => bs.owner === 1 && Math.hypot(bs.x - wx, bs.z - wz) < 24);
+      if (b && respawnCountdown <= 0) { this.close(); deployPlayerAndSquad(selectedClass, b); document.getElementById('death-screen').style.display = 'none'; gameState = 'playing'; if (!isMobile) safeRequestPointerLock(); return; }
+      return;
+    }
+    if (gameState === 'playing' && !playerDowned) {
+      const enemyNear = (e.shiftKey) || tanks.some(t => t.hp > 0 && t.team === 2 && Math.hypot(t.x - wx, t.z - wz) < 14) || bases.some(b => b.owner === 2 && Math.hypot(b.x - wx, b.z - wz) < 12);
+      if (FL_P2P.role !== 'guest') {
+        squadOrder = { mode: 'move', x: wx, z: wz, target: null };
+        if (rallyMarker) { rallyMarker.position.set(wx, getTerrainHeight(wx, wz) + 0.35, wz); rallyMarker.visible = true; }
+        showCallout(T().squadMove);
+      }
+      if (enemyNear) {
+        SpotSys.addSpot(wx, getTerrainHeight(wx, wz) + 2.2, wz, 1, null);
+      }
+      AudioFX.play('ui');
+      this.draw();
+    }
+  }
+};
+
 function onPlayerDeath() {
   matchStats.deaths++;
   tickets.blue = Math.max(0, tickets.blue - 1);
   playerDowned = false; playerDownedRescuer = null; playerDownedT = 0; playerSelfReviveT = 0; playerGiveUpT = 0; hKeyHeld = false;
   const _dov2 = document.getElementById('downed-overlay'); if (_dov2) _dov2.style.display = 'none';
+  clearScreenEffects();
   if (document.pointerLockElement === canvas && document.exitPointerLock) document.exitPointerLock();
   resetInput();
   playerBino = false; playerADS = false;
@@ -9666,6 +9973,7 @@ function onPlayerDeath() {
   if (ModeSys.hardcore) {
     ds.classList.add('spectating');
     document.body.classList.add('hardcore-spectating');
+    updateSpecStats();
     document.getElementById('txt-death-title').textContent = tr.hcTitle;
     spawnMapEl.style.display = 'none';
     list.style.display = 'none';
@@ -9964,6 +10272,7 @@ function applyLanguage(l) {
   document.getElementById('btn-pause-restart').textContent = tr.restart;
   document.getElementById('btn-pause-menu').textContent = tr.mainMenu;
   document.getElementById('txt-death-title').textContent = (ModeSys.hardcore && gameState === 'dead') ? tr.hcTitle : tr.deathTitle;
+  if (gameState === 'dead' && ModeSys.hardcore) updateSpecStats();
   document.getElementById('btn-end-restart').textContent = tr.playAgain;
   document.getElementById('btn-end-menu').textContent = tr.mainMenu;
   document.getElementById('hud-map-label').textContent = tr.maps[selectedMapIdx];
@@ -10110,6 +10419,12 @@ document.getElementById('chip-smk').addEventListener('click', () => ATSys.throwS
 document.getElementById('chip-mol').addEventListener('click', () => ATSys.throwMolotov());
 document.getElementById('chip-mel').addEventListener('click', () => ATSys.doMelee());
 document.getElementById('chip-spot').addEventListener('click', () => SpotSys.pingFromCrosshair());
+document.getElementById('radar-card').addEventListener('mousedown', e => e.stopPropagation());
+document.getElementById('radar-card').addEventListener('pointerdown', e => e.stopPropagation());
+document.getElementById('radar-card').addEventListener('click', e => { e.stopPropagation(); AudioFX.play('ui'); TacMap.toggle(); });
+document.getElementById('btn-close-tacmap').addEventListener('click', () => TacMap.close());
+document.getElementById('tac-map-modal').addEventListener('click', e => { if (e.target.id === 'tac-map-modal') TacMap.close(); });
+document.getElementById('tac-map-canvas').addEventListener('click', e => TacMap.onClick(e));
 document.getElementById('spawn-map').addEventListener('click', e => {
   if (ModeSys.hardcore || gameState !== 'dead' || tickets.blue <= 0) return;
   const r = e.currentTarget.getBoundingClientRect();
