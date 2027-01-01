@@ -1389,10 +1389,22 @@ z-index: 200;
       background: rgba(15, 23, 42, 0.9);
       transform: translateX(4px);
     }
+    .archive-card.selected {
+      border-color: rgba(var(--accent-rgb), 0.7);
+      background: rgba(var(--accent-rgb), 0.08);
+    }
     .archive-left {
       display: flex;
       flex-direction: column;
       gap: 4px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .archive-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
     }
     .archive-title-line {
       display: flex;
@@ -1424,6 +1436,11 @@ z-index: 200;
       transition: var(--transition-standard);
       min-height: 44px;
     }
+    .btn-archive-launch.selected {
+      background: rgba(var(--accent-rgb), 0.28);
+      border-color: var(--accent-color);
+      color: #f8fafc;
+    }
     .btn-archive-launch:hover {
       background: var(--accent-color);
       color: #030712;
@@ -1431,6 +1448,27 @@ z-index: 200;
     }
     .btn-archive-launch:active {
       transform: scale(0.95);
+    }
+    .btn-archive-popout {
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border-subtle);
+      color: #94a3b8;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+    .btn-archive-popout:hover {
+      border-color: rgba(var(--accent-rgb), 0.5);
+      color: #f8fafc;
+      background: rgba(30, 41, 59, 0.95);
     }
 
     .trophy-grid {
@@ -9644,22 +9682,84 @@ color: var(--text-muted);
 
     function renderArchiveTab(game) {
       const stream = document.getElementById('archiveStream');
+      if (!stream || !game) return;
+      const gData = launcherState.games[game.id] || {};
+      const selectedUrl = gData.selectedVersionUrl || game.defaultUrl;
+      const isRu = launcherState.lang === 'ru';
 
-      stream.innerHTML = game.versions.map((ver, idx) => `
-        <div class="archive-card">
-          <div class="archive-left">
-            <div class="archive-title-line">
-              <span>${idx === 0 ? '⚡' : '📦'} <b>${ver.label}</b></span>
-              ${ver.date ? `<span class="build-date-pill">${ver.date}</span>` : ''}
-              ${ver.badge ? `<span class="dropdown-ver-tag" style="background:rgba(var(--accent-rgb),0.2); color:var(--accent-color)">${ver.badge}</span>` : ''}
-            </div>
-            <span class="archive-notes">${getBuildNote(game.id, ver.label, ver.badge)}</span>
-          </div>
-          <a class="btn-archive-launch" href="${ver.url}" onclick="return chooseSpecificBuild(event, '${ver.url}', '${ver.label.replace(/'/g, '\\\'')}')">
-            <span>▶ LAUNCH BUILD</span>
-          </a>
-        </div>
-      `).join('');
+      stream.replaceChildren();
+      game.versions.forEach((ver, idx) => {
+        const isSel = (ver.url === selectedUrl);
+        const card = document.createElement('div');
+        card.className = `archive-card${isSel ? ' selected' : ''}`;
+        card.style.cursor = 'pointer';
+        card.addEventListener('click', (e) => {
+          chooseSpecificBuild(e, ver.url, ver.label);
+        });
+
+        const left = document.createElement('div');
+        left.className = 'archive-left';
+
+        const titleLine = document.createElement('div');
+        titleLine.className = 'archive-title-line';
+        const titleSpan = document.createElement('span');
+        titleSpan.textContent = `${idx === 0 ? '⚡' : '📦'} `;
+        const titleBold = document.createElement('b');
+        titleBold.textContent = ver.label;
+        titleSpan.appendChild(titleBold);
+        titleLine.appendChild(titleSpan);
+
+        if (ver.date) {
+          const datePill = document.createElement('span');
+          datePill.className = 'build-date-pill';
+          datePill.textContent = ver.date;
+          titleLine.appendChild(datePill);
+        }
+        if (ver.badge) {
+          const badgeSpan = document.createElement('span');
+          badgeSpan.className = 'dropdown-ver-tag';
+          badgeSpan.style.cssText = 'background:rgba(var(--accent-rgb),0.2); color:var(--accent-color)';
+          badgeSpan.textContent = ver.badge;
+          titleLine.appendChild(badgeSpan);
+        }
+        left.appendChild(titleLine);
+
+        const notes = document.createElement('span');
+        notes.className = 'archive-notes';
+        notes.textContent = getBuildNote(game.id, ver.label, ver.badge);
+        left.appendChild(notes);
+
+        const actions = document.createElement('div');
+        actions.className = 'archive-actions';
+
+        const selectBtn = document.createElement('button');
+        selectBtn.type = 'button';
+        selectBtn.className = `btn-archive-launch${isSel ? ' selected' : ''}`;
+        selectBtn.textContent = isSel
+          ? (isRu ? '✓ ВЫБРАНА' : '✓ SELECTED')
+          : (isRu ? 'ВЫБРАТЬ' : 'SELECT BUILD');
+        selectBtn.addEventListener('click', (e) => {
+          chooseSpecificBuild(e, ver.url, ver.label);
+        });
+        actions.appendChild(selectBtn);
+
+        const popout = document.createElement('a');
+        popout.className = 'btn-archive-popout';
+        popout.href = ver.url;
+        popout.target = '_blank';
+        popout.rel = 'noopener noreferrer';
+        popout.title = isRu ? 'Открыть сборку в новой вкладке' : 'Open build in new tab';
+        popout.setAttribute('aria-label', popout.title);
+        popout.textContent = '↗';
+        popout.addEventListener('click', (e) => {
+          e.stopPropagation();
+        });
+        actions.appendChild(popout);
+
+        card.appendChild(left);
+        card.appendChild(actions);
+        stream.appendChild(card);
+      });
     }
 
     function getBuildNote(gameId, label, badge = '') {
@@ -9855,11 +9955,9 @@ color: var(--text-muted);
       item.href = ver.url;
       item.className = `dropdown-ver-item ${isSelected ? 'selected' : ''} ${isBeta ? 'beta' : ''}`;
       item.onclick = (e) => {
+        e.preventDefault();
         e.stopPropagation();
         selectVersion(ver.url, ver.label);
-        if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button === 1) return true;
-        e.preventDefault();
-        launchActiveGame();
         return false;
       };
 
@@ -9971,11 +10069,10 @@ color: var(--text-muted);
       item.className = `dropdown-ver-item ${isSel ? 'selected' : ''}`;
       item.style.padding = '14px 16px';
       item.onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
         selectVersion(ver.url, ver.label);
         closeVersionBottomSheet();
-        if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button === 1) return true;
-        e.preventDefault();
-        launchActiveGame();
         return false;
       };
 
@@ -10040,17 +10137,30 @@ color: var(--text-muted);
       if (mobileLaunchBtn) mobileLaunchBtn.setAttribute('href', url);
       closeVersionDropdown();
       populateVersionDropdown(game);
-      showToast('⚡', 'Version Mounted', `${game.shortName} • ${label}`);
+      if (document.getElementById('versionBottomSheet')?.classList.contains('active')) {
+        populateVersionBottomSheet(game);
+      }
+      if (document.getElementById('tabContentArchive')?.classList.contains('active')) {
+        renderArchiveTab(game);
+        _archiveTabDirty = false;
+      } else {
+        _archiveTabDirty = true;
+      }
+      const isRu = launcherState.lang === 'ru';
+      showToast('⚡', isRu ? 'Версия выбрана' : 'Version Selected', `${game.shortName} • ${label}`);
     }
 
     function chooseSpecificBuild(event, url, label) {
       if (typeof event === 'string') {
         selectVersion(event, url);
-        launchActiveGame();
         return false;
       }
+      if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
       selectVersion(url, label);
-      return launchActiveGame(event);
+      return false;
     }
 
     function handleDropdownFilter() {
