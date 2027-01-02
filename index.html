@@ -5686,6 +5686,412 @@ color: var(--text-muted);
       }
     }
 
+
+    /* ==========================================================================
+       GAMEHUB v3.0 — FEATURE COMPLETE STYLES (ZERO BLUR, ZERO transition: all)
+       ========================================================================== */
+    body.v3-no-scanlines .ambient-scanlines { display: none !important; }
+    body.v3-no-particles #ambientCanvas { display: none !important; }
+
+    /* Optional animated hero backdrop on desktop hover */
+    .hero-banner-backdrop {
+      transition: opacity 0.3s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+      body.v3-anim-hero:not(.eco-mode) .hero-banner-container:hover .hero-banner-backdrop {
+        transform: scale(1.045) translate3d(-0.6%, -0.4%, 0);
+      }
+    }
+
+    /* Search Builds Toggle Pill */
+    .v3-search-builds-btn {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      color: #94a3b8;
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 3px 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+    .v3-search-builds-btn:hover { color: #f8fafc; border-color: rgba(var(--accent-rgb), 0.45); }
+    .v3-search-builds-btn.active {
+      background: rgba(var(--accent-rgb), 0.2);
+      border-color: var(--accent-color);
+      color: var(--accent-color);
+    }
+
+    /* Custom Collections Row */
+    .v3-collections-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 0 0;
+    }
+    .v3-collections-row::-webkit-scrollbar { display: none; }
+    .v3-col-chip {
+      background: rgba(30, 41, 59, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      color: #cbd5e1;
+      border-radius: 999px;
+      font-size: 0.67rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+    .v3-col-chip:hover { color: #fff; border-color: rgba(var(--accent-rgb), 0.45); }
+    .v3-col-chip.active {
+      background: rgba(var(--accent-rgb), 0.24);
+      border-color: var(--accent-color);
+      color: #f8fafc;
+    }
+    .v3-col-chip.add-btn {
+      border-style: dashed;
+      color: var(--accent-color);
+      background: transparent;
+    }
+
+    /* Build Search Result Rows in Sidebar */
+    .v3-build-hit {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      margin: 2px 0;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      color: #e2e8f0;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .v3-build-hit:hover {
+      border-color: rgba(var(--accent-rgb), 0.5);
+      background: rgba(30, 41, 59, 0.9);
+    }
+    .v3-build-hit-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .v3-build-hit-game { font-size: 0.68rem; font-weight: 800; color: var(--accent-color); }
+    .v3-build-hit-lbl { font-size: 0.72rem; color: #f1f5f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .v3-build-hit-date { font-size: 0.62rem; font-family: var(--font-mono); color: #94a3b8; flex-shrink: 0; }
+
+    /* Personal Game Note Card in Overview */
+    .v3-note-card {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .v3-note-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #e2e8f0;
+    }
+    .v3-note-count { font-size: 0.68rem; font-family: var(--font-mono); color: #94a3b8; }
+    .v3-note-input {
+      width: 100%;
+      min-height: 54px;
+      max-height: 120px;
+      resize: vertical;
+      background: rgba(3, 7, 18, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 8px;
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 0.8rem;
+      padding: 8px 10px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .v3-note-input:focus { border-color: var(--accent-color); }
+
+    /* Archive Compare & Bookmark buttons */
+    .v3-arch-btn {
+      min-height: 44px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid var(--border-subtle);
+      color: #cbd5e1;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+    .v3-arch-btn:hover { border-color: rgba(var(--accent-rgb), 0.5); color: #fff; }
+    .v3-arch-btn.bookmarked {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(245, 158, 11, 0.55);
+      color: #fbbf24;
+    }
+    .archive-card.bookmarked {
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    /* Safe-mode Launch Options Popover */
+    .v3-launch-opts-wrap { position: relative; display: inline-flex; }
+    .v3-launch-opts-menu {
+      display: none;
+      position: absolute;
+      bottom: calc(100% + 8px);
+      right: 0;
+      min-width: 245px;
+      background: #0f172a;
+      border: 1px solid var(--border-medium);
+      border-radius: 12px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.88);
+      padding: 6px;
+      z-index: 240;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .v3-launch-opts-menu.active { display: flex; }
+    .v3-launch-opts-menu.drop-down { bottom: auto; top: calc(100% + 8px); }
+    .v3-launch-opt-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 9px 11px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .v3-launch-opt-item:hover { background: rgba(var(--accent-rgb), 0.14); border-color: rgba(var(--accent-rgb), 0.35); }
+    .v3-launch-opt-item.danger:hover { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.45); }
+    .v3-launch-opt-t { font-size: 0.78rem; font-weight: 800; }
+    .v3-launch-opt-s { font-size: 0.68rem; color: #94a3b8; }
+
+    .mobile-btn-safe {
+      width: 44px;
+      min-width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(var(--accent-rgb), 0.35);
+      color: #e2e8f0;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Compare Modal Grid */
+    .v3-compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 600px) {
+      .v3-compare-grid { grid-template-columns: 1fr; }
+    }
+    .v3-compare-col {
+      background: rgba(3, 7, 18, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .v3-compare-col.is-active { border-color: rgba(var(--accent-rgb), 0.65); }
+    .v3-compare-kicker { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #94a3b8; }
+    .v3-compare-col.is-active .v3-compare-kicker { color: var(--accent-color); }
+    .v3-compare-title { font-size: 0.86rem; font-weight: 800; color: #f8fafc; line-height: 1.35; }
+    .v3-compare-meta { font-size: 0.72rem; font-family: var(--font-mono); color: #94a3b8; }
+    .v3-compare-note { font-size: 0.76rem; color: #cbd5e1; line-height: 1.45; }
+    .v3-diff-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+    .v3-diff-pill {
+      font-size: 0.68rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .v3-diff-pill.added { background: rgba(34, 197, 94, 0.16); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35); }
+    .v3-diff-pill.removed { background: rgba(248, 113, 113, 0.14); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.35); }
+
+    /* Random Challenge Card */
+    .v3-challenge-card {
+      background: rgba(3, 7, 18, 0.82);
+      border: 1px solid rgba(var(--accent-rgb), 0.45);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .v3-challenge-game { font-size: 1.15rem; font-weight: 900; color: #fff; }
+    .v3-challenge-mod { font-size: 0.82rem; font-weight: 700; color: var(--accent-color); }
+    .v3-challenge-goal { font-size: 0.86rem; color: #e2e8f0; line-height: 1.4; }
+
+    /* Dossier Analytics: 7-Day Chart & Genre Share */
+    .v3-analytics-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 10px;
+      margin: 10px 0 14px;
+    }
+    @media (max-width: 600px) {
+      .v3-analytics-grid { grid-template-columns: 1fr; }
+    }
+    .v3-analytics-box {
+      background: rgba(3, 7, 18, 0.6);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .v3-analytics-title { font-size: 0.7rem; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; }
+    .v3-genre-bar {
+      display: flex;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(30, 41, 59, 0.8);
+    }
+    .v3-genre-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      font-size: 0.68rem;
+      color: #cbd5e1;
+    }
+    .v3-genre-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    /* Dossier Visual Toggles & Offline Pill */
+    .v3-toggles-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .v3-toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid var(--border-subtle);
+      color: #cbd5e1;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+    .v3-toggle-chip.active {
+      background: rgba(var(--accent-rgb), 0.18);
+      border-color: var(--accent-color);
+      color: #f8fafc;
+    }
+    .v3-sw-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+    .v3-sw-pill.ready { border-color: rgba(34, 197, 94, 0.45); color: #86efac; }
+    .v3-sw-pill.online { border-color: rgba(250, 204, 21, 0.45); color: #fde047; }
+
+    /* Single-game Save Health Pill & Export button */
+    .v3-save-meta { font-size: 0.67rem; font-family: var(--font-mono); color: #64748b; }
+    .v3-save-meta.has-save { color: #38bdf8; }
+    .v3-reg-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+
+    /* Collection Modal list */
+    .v3-col-mgr-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 6px;
+    }
+    .v3-col-game-checks {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 6px;
+      max-height: 220px;
+      overflow-y: auto;
+      margin: 8px 0;
+    }
+    .v3-col-check {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      color: #e2e8f0;
+      background: rgba(3, 7, 18, 0.55);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 5px 8px;
+      cursor: pointer;
+    }
+
+    /* Archive Freeze Milestone Note */
+    .v3-freeze-note {
+      margin-top: 8px;
+      font-size: 0.72rem;
+      color: #94a3b8;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      padding-top: 8px;
+      line-height: 1.45;
+    }
+    .v3-freeze-note strong { color: var(--accent-color); }
+
+    @media (max-width: 900px) {
+      .archive-actions { flex-wrap: wrap; }
+      .v3-arch-btn { padding: 0 9px; font-size: 0.7rem; }
+      #mobileStickyActionBar { gap: 6px; }
+    }
+
   </style>
 </head>
 <body>
@@ -5775,7 +6181,7 @@ color: var(--text-muted);
         <!-- Achievements Cabinet Trigger -->
         <button class="header-pill-btn" onclick="openPassportModal()" title="Achievements">
           <span>🏆</span>
-          <span id="trophyHeaderCount">0 / 18</span>
+          <span id="trophyHeaderCount">0 / 22</span>
         </button>
 
         <!-- Official Discord Community Button -->
@@ -5898,7 +6304,9 @@ color: var(--text-muted);
             </button>
           </div>
 
+          <div class="v3-collections-row" id="collectionChipsRow" aria-label="Custom Collections"></div>
           <div class="sidebar-sort-row">
+            <button type="button" class="v3-search-builds-btn" id="btnSearchBuildsToggle" onclick="toggleSearchBuildsMode()" title="Search across all 127 build notes">Builds</button>
             <span class="sidebar-sort-label" id="sortLabelText">Sort:</span>
             <select id="librarySortSelect" class="sidebar-sort-select" onchange="handleLibrarySortChange(this.value)">
               <option value="default" id="optSortDefault">Default Studio Order</option>
@@ -6074,6 +6482,21 @@ color: var(--text-muted);
                   <button class="btn-secondary-action" onclick="openP2PLobbyModal(launcherState.activeGameId)" title="Open WebRTC P2P Multiplayer Lobby">
                     <span id="heroP2PBtnLabel">🌐 P2P Lobby</span>
                   </button>
+                  <div class="v3-launch-opts-wrap">
+                    <button type="button" class="btn-secondary-action" id="btnLaunchOptionsDesktop" onclick="toggleLaunchOptionsMenu(event, 'desktop')" title="Safe-Mode & Fresh Launch Options">
+                      <span id="heroLaunchOptsLabel">⚙ Launch Options ▾</span>
+                    </button>
+                    <div class="v3-launch-opts-menu drop-down" id="launchOptionsMenuDesktop" role="menu">
+                      <button type="button" class="v3-launch-opt-item" onclick="launchWithLowGfx()">
+                        <span class="v3-launch-opt-t" id="optLowGfxTitleD">🐢 Low-GFX Mode (?gfx=low)</span>
+                        <span class="v3-launch-opt-s" id="optLowGfxSubD">Launch selected build with reduced graphics</span>
+                      </button>
+                      <button type="button" class="v3-launch-opt-item danger" onclick="launchFreshResetSave()">
+                        <span class="v3-launch-opt-t" id="optFreshTitleD">🧹 Launch Fresh (Reset Save)</span>
+                        <span class="v3-launch-opt-s" id="optFreshSubD">Clear only this game's save &amp; open ?fresh=1</span>
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -6096,6 +6519,13 @@ color: var(--text-muted);
               <a class="ks-p45-lore-link" id="knicepediaLoreLink" href="https://knicepedia.miraheze.org" target="_blank" rel="noopener noreferrer">
                 <span>🌐</span><span id="knicepediaLoreBtn">Open on Knicepedia ↗</span>
               </a>
+            </div>
+            <div class="v3-note-card" id="gameNoteCard">
+              <div class="v3-note-head">
+                <span id="gameNoteTitle">📝 Personal Game Note</span>
+                <span class="v3-note-count" id="gameNoteCount">0 / 300</span>
+              </div>
+              <textarea class="v3-note-input" id="gameNoteInput" maxlength="300" placeholder="Add a personal note, build reminder, or strategy tip..." oninput="handleGameNoteInput(this.value)"></textarea>
             </div>
             <div class="specs-grid" id="specsGrid">
               <!-- Dynamically populated spec cards -->
@@ -6130,6 +6560,7 @@ color: var(--text-muted);
               <p class="ks-footer-copy" data-ks-i18n="ks_footer_copy">
                 © 2026 Knice Studios. Independent browser games, simulations, and Roblox experiences.
               </p>
+              <p class="v3-freeze-note" id="ksFooterFreezeNote"><strong>GameHub v3.0 — Feature Complete</strong> • Future updates focus on new games, patches &amp; Knicepedia lore.</p>
               <div class="ks-footer-socials">
                 <!-- Discord -->
                 <a href="https://discord.gg/RrueHjb9zA" target="_blank" rel="noopener noreferrer" aria-label="Discord" onmouseenter="SoundFX.playHover()" onclick="SoundFX.playSelect()">
@@ -6209,6 +6640,19 @@ color: var(--text-muted);
         <span class="m-ver-main" id="mobileSelectedVersionLabel">v1.0 ▼</span>
       </button>
 
+      <div class="v3-launch-opts-wrap">
+        <button type="button" class="mobile-btn-safe" id="btnLaunchOptionsMobile" onclick="toggleLaunchOptionsMenu(event, 'mobile')" aria-label="Launch options" title="Launch options">⚙</button>
+        <div class="v3-launch-opts-menu" id="launchOptionsMenuMobile" role="menu">
+          <button type="button" class="v3-launch-opt-item" onclick="launchWithLowGfx()">
+            <span class="v3-launch-opt-t" id="optLowGfxTitleM">🐢 Low-GFX Mode (?gfx=low)</span>
+            <span class="v3-launch-opt-s" id="optLowGfxSubM">Launch selected build with reduced graphics</span>
+          </button>
+          <button type="button" class="v3-launch-opt-item danger" onclick="launchFreshResetSave()">
+            <span class="v3-launch-opt-t" id="optFreshTitleM">🧹 Launch Fresh (Reset Save)</span>
+            <span class="v3-launch-opt-s" id="optFreshSubM">Clear only this game's save &amp; open ?fresh=1</span>
+          </button>
+        </div>
+      </div>
       <a class="mobile-btn-launch-monolith" id="mobileBtnLaunch" href="./knice-bank/" onclick="return launchActiveGame(event)">
         <span>▶</span>
         <span>LAUNCH</span>
@@ -6241,6 +6685,7 @@ color: var(--text-muted);
           <span class="cloud-sync-dot" id="sysCloudDot"></span>
           <span id="sysCloudText">Cloud: Local Only</span>
         </div>
+        <span class="v3-sw-pill online" id="swStatusBadgeSys" title="Service Worker offline cache status">🟡 Online Only</span>
         <div class="sys-pill" onclick="toggleEcoMode()" id="sysEcoIndicator" title="Toggle Battery Saver / Eco Mode (Pauses particles & blurs for GPU efficiency)">
           <span>ECO: </span><strong style="color:#22c55e" id="sysEcoText">OFF</strong>
         </div>
@@ -6469,12 +6914,26 @@ color: var(--text-muted);
             <span class="passport-stat-lbl">Game Launches</span>
           </div>
           <div class="passport-stat-box">
-            <span class="passport-stat-num" id="passportTrophiesUnlocked">0 / 18</span>
+            <span class="passport-stat-num" id="passportTrophiesUnlocked">0 / 22</span>
             <span class="passport-stat-lbl">Achievements</span>
           </div>
         </div>
 
-        <span class="passport-section-title" id="deploymentRegistryTitle">Deployment Registry</span>
+        <div class="v3-analytics-grid" id="dossierAnalyticsGrid">
+          <div class="v3-analytics-box">
+            <span class="v3-analytics-title" id="dossier7DayTitle">7-Day Playtime Activity</span>
+            <div id="dossier7DayChart"></div>
+          </div>
+          <div class="v3-analytics-box">
+            <span class="v3-analytics-title" id="dossierGenreTitle">Genre Breakdown</span>
+            <div class="v3-genre-bar" id="dossierGenreBar"></div>
+            <div class="v3-genre-legend" id="dossierGenreLegend"></div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+          <span class="passport-section-title" id="deploymentRegistryTitle" style="margin:0;">Deployment Registry</span>
+          <span class="v3-sw-pill online" id="swStatusBadgeDossier">🟡 Online Only</span>
+        </div>
         <div class="passport-game-stats-list" id="passportGameStatsList">
           <!-- Dynamically populated stats rows per game -->
         </div>
@@ -6539,6 +6998,16 @@ color: var(--text-muted);
           </div>
         </div>
 
+        <!-- Visual Effects & Accessibility Toggles -->
+        <div class="accent-lock-section" style="margin-top:12px;">
+          <span class="passport-section-title" id="dossierVisualsTitle">Visual Effects &amp; Motion</span>
+          <div class="v3-toggles-grid">
+            <button type="button" class="v3-toggle-chip active" id="toggleScanlinesBtn" onclick="toggleVisualPref('scanlines')">📺 <span id="lblToggleScanlines">CRT Scanlines: ON</span></button>
+            <button type="button" class="v3-toggle-chip active" id="toggleParticlesBtn" onclick="toggleVisualPref('particles')">✨ <span id="lblToggleParticles">Particles: ON</span></button>
+            <button type="button" class="v3-toggle-chip active" id="toggleAnimatedHeroBtn" onclick="toggleVisualPref('animatedHero')">🎬 <span id="lblToggleAnimHero">Hero Hover Motion: ON</span></button>
+          </div>
+        </div>
+
         <!-- Hub Accent Theme Presets -->
         <div class="accent-lock-section" style="margin-top:12px;">
           <span class="passport-section-title" id="hubThemeTitle">Hub Theme Preset</span>
@@ -6555,7 +7024,7 @@ color: var(--text-muted);
           <div class="gh-archive-list">
             <a class="gh-archive-row" href="https://mistervzryv-cmd.github.io/knice-studios/" target="_blank" rel="noopener noreferrer">
               <div class="gh-archive-meta">
-                <span class="gh-archive-title" id="ghArchCurrentTitle">v2.9.0+ — Current Live Hub</span>
+                <span class="gh-archive-title" id="ghArchCurrentTitle">v3.0.0 — Feature Complete (Live Hub)</span>
                 <span class="gh-archive-sub">15 games • 127 builds • Hotkey Shield &amp; SVG Favicons</span>
               </div>
               <span class="gh-archive-badge current" id="ghArchCurrentBadge">Current</span>
@@ -6891,7 +7360,8 @@ color: var(--text-muted);
         <!-- TAB 1: ABOUT STUDIO -->
         <div class="studio-tab-panel active" id="studioPanelAbout">
           <div class="studio-hero-panel">
-            <span class="studio-origin-badge" id="studioOriginBadge">Solo Creator Sandbox • rasulosmanov</span>
+            <p class="v3-freeze-note" id="studioFreezeNote" style="border-top:none; padding-top:0; margin:0 0 10px;"><strong>GameHub v3.0 — Feature Complete</strong> • Core launcher features are finalized; future updates bring new games, patches &amp; Knicepedia lore.</p>
+          <span class="studio-origin-badge" id="studioOriginBadge">Solo Creator Sandbox • rasulosmanov</span>
             <div class="studio-hero-heading" id="studioAboutHeading">About Knice Studios</div>
             <p class="studio-hero-copy" id="studioAboutP1">
               Knice Studios is an independent game development studio and web sandbox created by solo developer <strong>rasulosmanov</strong>. Dedicated to reviving deep, complex strategic and simulation depth within frictionless browser environments, every engine is custom-crafted without heavyweight third-party bloat.
@@ -6966,7 +7436,7 @@ color: var(--text-muted);
                 <span class="passport-stat-lbl" id="telPlaytimeLbl">Logged Playtime</span>
               </div>
               <div class="passport-stat-box">
-                <span class="passport-stat-num" id="telTrophiesValue" style="color:#f59e0b">0 / 18</span>
+                <span class="passport-stat-num" id="telTrophiesValue" style="color:#f59e0b">0 / 22</span>
                 <span class="passport-stat-lbl" id="telTrophiesLbl">Achievements</span>
               </div>
             </div>
@@ -8647,7 +9117,11 @@ color: var(--text-muted);
       { id: 'nexus_commander', icon: '🌌', title: 'Nexus Commander', desc: 'Launched AETHERION: Nexus Command.' },
       { id: 'daily_operator', icon: '🎯', title: 'Daily Operator', desc: 'Completed a Daily Directive mission.' },
       { id: 'collector_10', icon: '📚', title: 'Library Explorer', desc: 'Launched 10 different games from the GameHub.' },
-      { id: 'centurion', icon: '⏱️', title: 'Endurance Pilot', desc: 'Logged over 30 minutes of total simulation time.' }
+      { id: 'centurion', icon: '⏱️', title: 'Endurance Pilot', desc: 'Logged over 30 minutes of total simulation time.' },
+      { id: 'spearhead_sharpshooter', icon: '🎯', title: 'Spearhead Marksman', desc: 'Scored 10 headshots in Frontline 1944: Spearhead (live telemetry).' },
+      { id: 'bank_mogul', icon: '💰', title: 'Banking Mogul', desc: 'Reached 1,000 net worth in Knice Bank (live telemetry).' },
+      { id: 'omnichess_victor', icon: '♛', title: 'Grandmaster Victory', desc: 'Won a match in OmniChess: Grand Wargame.' },
+      { id: 'flight_ace_time', icon: '🏁', title: 'Ring Runner', desc: 'Completed a timed challenge run in 3D Flight Simulator (live telemetry).' }
     ];
 
     /* ==========================================================================
@@ -8683,6 +9157,20 @@ color: var(--text-muted);
       launcherState.lang = launcherState.lang || 'en';
       launcherState.audioProfile = launcherState.audioProfile || 'tactical';
       SoundFX.setProfile(launcherState.audioProfile);
+      launcherState.gameNotes = (launcherState.gameNotes && typeof launcherState.gameNotes === 'object') ? launcherState.gameNotes : {};
+      launcherState.buildBookmarks = (launcherState.buildBookmarks && typeof launcherState.buildBookmarks === 'object') ? launcherState.buildBookmarks : {};
+      launcherState.dailyPlaytime = (launcherState.dailyPlaytime && typeof launcherState.dailyPlaytime === 'object') ? launcherState.dailyPlaytime : {};
+      launcherState.gameStats = (launcherState.gameStats && typeof launcherState.gameStats === 'object') ? launcherState.gameStats : {};
+      launcherState.visualPrefs = Object.assign({ scanlines: true, particles: true, animatedHero: true }, (launcherState.visualPrefs && typeof launcherState.visualPrefs === 'object') ? launcherState.visualPrefs : {});
+      launcherState.searchBuilds = !!launcherState.searchBuilds;
+      if (!Array.isArray(launcherState.customCollections)) {
+        launcherState.customCollections = [
+          { id: 'quick-5', name: 'Quick 5-Min', gameIds: ['dead-reckoning', 'archive-1989', 'diag-os', 'orbital-foundry'] },
+          { id: 'wwii', name: 'WWII Collection', gameIds: ['frontline', 'spearhead', 'archive-1989'] },
+          { id: 'webgl-3d', name: 'WebGL 3D', gameIds: ['flight', 'spearhead', 'orbital-foundry'] },
+          { id: 'p2p-ready', name: 'P2P Ready', gameIds: ['omnichess', 'spearhead', 'frontline', 'hegemony', 'ancient4x'] }
+        ];
+      }
 
       GAMES.forEach(g => {
         if (!launcherState.games[g.id]) {
@@ -8878,6 +9366,9 @@ color: var(--text-muted);
       const totalSec = getTotalPlaytimeSeconds();
       if (totalSec >= 600) unlockAchievement('veteran');
       if (totalSec >= 1800) unlockAchievement('centurion');
+      if (typeof trackDailyPlaytime === 'function') {
+        trackDailyPlaytime(safeSec);
+      }
       if (typeof tickDailyMissionProgress === 'function') {
         tickDailyMissionProgress(gameId, safeSec);
       }
@@ -9138,6 +9629,9 @@ color: var(--text-muted);
         if (totalSec >= 1800) {
           unlockAchievement('centurion');
         }
+        if (typeof trackDailyPlaytime === 'function') {
+          trackDailyPlaytime(1);
+        }
         if (typeof tickDailyMissionProgress === 'function') {
           tickDailyMissionProgress(gameId, 1);
         }
@@ -9295,6 +9789,10 @@ color: var(--text-muted);
           closeAuthModal();
           closeStudioHubModal();
           closeScreenshotGalleryModal();
+          if (typeof closeBuildCompareModal === 'function') closeBuildCompareModal();
+          if (typeof closeRandomChallengeModal === 'function') closeRandomChallengeModal();
+          if (typeof closeCollectionModal === 'function') closeCollectionModal();
+          if (typeof closeLaunchOptionsMenus === 'function') closeLaunchOptionsMenus();
           closeVersionDropdown();
           closeVersionBottomSheet();
           toggleSidebarDrawer(false);
@@ -9431,7 +9929,11 @@ color: var(--text-muted);
       container.replaceChildren();
 
       // Filter games by category and search
+      const activeCol = (typeof currentCollectionFilter !== 'undefined' && currentCollectionFilter)
+        ? (launcherState.customCollections || []).find(c => c.id === currentCollectionFilter)
+        : null;
       let filtered = GAMES.filter(g => {
+        if (activeCol && (!Array.isArray(activeCol.gameIds) || !activeCol.gameIds.includes(g.id))) return false;
         const needle = currentCategoryFilter.toLowerCase();
         const gameGenres = Array.isArray(g.genres) ? g.genres : [g.category];
         const matchesCategory = (
@@ -9440,12 +9942,18 @@ color: var(--text-muted);
           g.category.toLowerCase() === needle ||
           (Array.isArray(g.tags) && g.tags.some(tg => tg.toLowerCase() === needle))
         );
+        const matchesBuilds = launcherState.searchBuilds && searchTerm && Array.isArray(g.versions) && g.versions.some(v =>
+          (v.label || '').toLowerCase().includes(searchTerm) ||
+          (v.badge || '').toLowerCase().includes(searchTerm) ||
+          (v.date || '').toLowerCase().includes(searchTerm)
+        );
         const matchesSearch = !searchTerm || (
           g.title.toLowerCase().includes(searchTerm) ||
           g.genreTag.toLowerCase().includes(searchTerm) ||
           gameGenres.some(gen => gen.toLowerCase().includes(searchTerm)) ||
           g.tags.some(t => t.toLowerCase().includes(searchTerm)) ||
-          g.desc.toLowerCase().includes(searchTerm)
+          g.desc.toLowerCase().includes(searchTerm) ||
+          matchesBuilds
         );
         return matchesCategory && matchesSearch;
       });
@@ -9482,6 +9990,54 @@ color: var(--text-muted);
         noMatch.textContent = 'No games match query.';
         container.appendChild(noMatch);
         return;
+      }
+
+      if (launcherState.searchBuilds && searchTerm) {
+        const hits = [];
+        GAMES.forEach(g => {
+          (g.versions || []).forEach(v => {
+            const hay = ((v.label || '') + ' ' + (v.badge || '') + ' ' + (v.date || '')).toLowerCase();
+            if (hay.includes(searchTerm)) hits.push({ game: g, ver: v });
+          });
+        });
+        const hdr = document.createElement('div');
+        hdr.className = 'ks-dc-lib-section-hdr';
+        hdr.textContent = (launcherState.lang === 'ru' ? '📜 Найденные сборки: ' : '📜 Matching Builds: ') + hits.length;
+        container.appendChild(hdr);
+        hits.slice(0, 25).forEach(({ game: hg, ver: hv }) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'v3-build-hit';
+          btn.onclick = () => {
+            switchGame(hg.id);
+            selectVersion(hv.url, hv.label);
+            toggleSidebarDrawer(false);
+          };
+          const main = document.createElement('div');
+          main.className = 'v3-build-hit-main';
+          const gn = document.createElement('span');
+          gn.className = 'v3-build-hit-game';
+          gn.textContent = hg.icon + ' ' + hg.shortName + (hv.badge ? ' • ' + hv.badge : '');
+          const lb = document.createElement('span');
+          lb.className = 'v3-build-hit-lbl';
+          lb.textContent = hv.label;
+          main.appendChild(gn);
+          main.appendChild(lb);
+          btn.appendChild(main);
+          if (hv.date) {
+            const dt = document.createElement('span');
+            dt.className = 'v3-build-hit-date';
+            dt.textContent = hv.date;
+            btn.appendChild(dt);
+          }
+          container.appendChild(btn);
+        });
+        if (hits.length === 0) {
+          const empty = document.createElement('div');
+          empty.style.cssText = 'padding:8px 10px; color:#64748b; font-size:0.74rem;';
+          empty.textContent = launcherState.lang === 'ru' ? 'Сборки не найдены.' : 'No matching builds.';
+          container.appendChild(empty);
+        }
       }
 
       const hasPinned = filtered.some(x => launcherState.favorites.includes(x.id));
@@ -9621,6 +10177,7 @@ color: var(--text-muted);
 
       updateHeroStatsDisplay();
       if (typeof renderKnicepediaLoreBar === 'function') renderKnicepediaLoreBar(game);
+      if (typeof renderGameNoteCard === 'function') renderGameNoteCard(game);
 
       const specsGrid = document.getElementById('specsGrid');
       specsGrid.innerHTML = game.specs.map(s => `
@@ -9687,11 +10244,17 @@ color: var(--text-muted);
       const selectedUrl = gData.selectedVersionUrl || game.defaultUrl;
       const isRu = launcherState.lang === 'ru';
 
+      const bookmarks = Array.isArray((launcherState.buildBookmarks || {})[game.id])
+        ? launcherState.buildBookmarks[game.id]
+        : [];
+      const sorted = game.versions.map((ver, idx) => ({ ver, idx, bm: bookmarks.includes(ver.url) }));
+      sorted.sort((a, b) => (a.bm === b.bm) ? a.idx - b.idx : (a.bm ? -1 : 1));
+
       stream.replaceChildren();
-      game.versions.forEach((ver, idx) => {
+      sorted.forEach(({ ver, idx, bm }) => {
         const isSel = (ver.url === selectedUrl);
         const card = document.createElement('div');
-        card.className = `archive-card${isSel ? ' selected' : ''}`;
+        card.className = `archive-card${isSel ? ' selected' : ''}${bm ? ' bookmarked' : ''}`;
         card.style.cursor = 'pointer';
         card.addEventListener('click', (e) => {
           chooseSpecificBuild(e, ver.url, ver.label);
@@ -9703,7 +10266,7 @@ color: var(--text-muted);
         const titleLine = document.createElement('div');
         titleLine.className = 'archive-title-line';
         const titleSpan = document.createElement('span');
-        titleSpan.textContent = `${idx === 0 ? '⚡' : '📦'} `;
+        titleSpan.textContent = `${bm ? '🔖 ' : (idx === 0 ? '⚡ ' : '📦 ')}`;
         const titleBold = document.createElement('b');
         titleBold.textContent = ver.label;
         titleSpan.appendChild(titleBold);
@@ -9722,6 +10285,13 @@ color: var(--text-muted);
           badgeSpan.textContent = ver.badge;
           titleLine.appendChild(badgeSpan);
         }
+        if (bm) {
+          const bmTag = document.createElement('span');
+          bmTag.className = 'dropdown-ver-tag';
+          bmTag.style.cssText = 'background:rgba(245,158,11,0.2); color:#fbbf24';
+          bmTag.textContent = isRu ? 'Закладка' : 'Pinned';
+          titleLine.appendChild(bmTag);
+        }
         left.appendChild(titleLine);
 
         const notes = document.createElement('span');
@@ -9731,6 +10301,33 @@ color: var(--text-muted);
 
         const actions = document.createElement('div');
         actions.className = 'archive-actions';
+
+        const bmBtn = document.createElement('button');
+        bmBtn.type = 'button';
+        bmBtn.className = `v3-arch-btn${bm ? ' bookmarked' : ''}`;
+        bmBtn.title = bm ? (isRu ? 'Убрать закладку' : 'Remove bookmark') : (isRu ? 'Закрепить сборку' : 'Bookmark build');
+        bmBtn.setAttribute('aria-label', bmBtn.title);
+        bmBtn.textContent = bm ? '🔖' : '☆';
+        bmBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          toggleBuildBookmark(game.id, ver.url, ver.label);
+        });
+        actions.appendChild(bmBtn);
+
+        if (!isSel) {
+          const cmpBtn = document.createElement('button');
+          cmpBtn.type = 'button';
+          cmpBtn.className = 'v3-arch-btn';
+          cmpBtn.title = isRu ? 'Сравнить с активной сборкой' : 'Compare vs. active build';
+          cmpBtn.textContent = isRu ? '⚖ Сравнить' : '⚖ Compare';
+          cmpBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            openBuildCompareModal(game.id, ver.url);
+          });
+          actions.appendChild(cmpBtn);
+        }
 
         const selectBtn = document.createElement('button');
         selectBtn.type = 'button';
@@ -10288,7 +10885,8 @@ color: var(--text-muted);
     }
 
     function startAmbientParticles() {
-      if (launcherState.ecoMode || document.hidden) return;
+      const particlesOn = !(launcherState.visualPrefs && launcherState.visualPrefs.particles === false);
+      if (launcherState.ecoMode || !particlesOn || document.hidden) return;
       if (particleAnimFrameId !== null) return;
       lastParticleFrameTs = 0;
       particleAnimFrameId = requestAnimationFrame(renderAmbientParticles);
@@ -10341,8 +10939,9 @@ color: var(--text-muted);
     });
 
     function renderAmbientParticles(ts) {
-      if (launcherState.ecoMode || document.hidden) {
-        if (launcherState.ecoMode) {
+      const particlesOn = !(launcherState.visualPrefs && launcherState.visualPrefs.particles === false);
+      if (launcherState.ecoMode || !particlesOn || document.hidden) {
+        if (launcherState.ecoMode || !particlesOn) {
           particleCtx.clearRect(0, 0, particleCanvas.width, particleCanvas.height);
         }
         particleAnimFrameId = null;
@@ -10558,6 +11157,7 @@ color: var(--text-muted);
       const headerLvl = document.getElementById('profileLevelText');
       if (headerLvl) headerLvl.textContent = `Level ${lvl}`;
 
+      const isRu = launcherState.lang === 'ru';
       const maxPlaySec = Math.max(60, ...GAMES.map(x => launcherState.games[x.id]?.playtimeSeconds || 0));
       const list = document.getElementById('passportGameStatsList');
       list.innerHTML = GAMES.map(g => {
@@ -10565,19 +11165,35 @@ color: var(--text-muted);
         const gSec = gData?.playtimeSeconds || 0;
         const gMins = Math.floor(gSec / 60);
         const pct = gSec > 0 ? Math.max(3, Math.round((gSec / maxPlaySec) * 100)) : 0;
+        const health = (typeof getSingleGameSaveHealth === 'function') ? getSingleGameSaveHealth(g.id) : { kb: 0, count: 0 };
+        const saveLbl = health.count > 0
+          ? `${health.kb.toFixed(1)} KB (${health.count} ${isRu ? 'ключ.' : 'key'})`
+          : (isRu ? 'Нет сохр.' : 'No save');
+        const tsLbl = gData?.lastPlayedTimestamp
+          ? new Date(gData.lastPlayedTimestamp).toLocaleDateString()
+          : (isRu ? 'Не запускалась' : 'Never');
         return `
           <div class="passport-game-row">
             <div class="passport-game-title-info" style="flex:1; min-width:0;">
               <span style="font-weight:700">${g.icon} ${g.title}</span>
-              <span style="color:#94a3b8; font-size:0.75rem">${gMins} mins logged • ${gData?.launchCount || 0} launches</span>
+              <span style="color:#94a3b8; font-size:0.75rem">${gMins} ${isRu ? 'мин' : 'mins'} • ${gData?.launchCount || 0} ${isRu ? 'зап.' : 'launches'} • ${tsLbl}</span>
+              <span class="v3-save-meta ${health.count > 0 ? 'has-save' : ''}">💾 ${saveLbl}</span>
               <div class="ks-dc-playtime-bar"><div class="ks-dc-playtime-fill" style="width:${pct}%"></div></div>
             </div>
-            <button class="btn-game-stat-reset" onclick="resetGameStats('${g.id}')" title="Reset stats for ${g.title}">
-              <span>🔄</span>
-            </button>
+            <div class="v3-reg-actions">
+              <button type="button" class="btn-game-stat-reset" onclick="exportSingleGameSave('${g.id}')" title="${isRu ? 'Экспорт сохранения' : 'Export save'} — ${g.title}">
+                <span>💾</span>
+              </button>
+              <button type="button" class="btn-game-stat-reset" onclick="resetGameStats('${g.id}')" title="${isRu ? 'Сбросить статистику' : 'Reset stats'} — ${g.title}">
+                <span>🔄</span>
+              </button>
+            </div>
           </div>
         `;
       }).join('');
+      if (typeof renderDossierAnalytics === 'function') renderDossierAnalytics();
+      if (typeof applyVisualPrefs === 'function') applyVisualPrefs();
+      if (typeof updateSwStatusBadges === 'function') updateSwStatusBadges();
       if (typeof updateHubThemeButtons === 'function') updateHubThemeButtons();
     }
 
@@ -10589,12 +11205,26 @@ color: var(--text-muted);
           muted: false,
           curatorSwitchCount: 0,
           favorites: [],
+          gameNotes: {},
+          buildBookmarks: {},
+          customCollections: [],
+          dailyPlaytime: {},
+          gameStats: {},
+          visualPrefs: { scanlines: true, particles: true, animatedHero: true },
+          searchBuilds: false,
           games: {},
           achievements: {}
         };
         loadState();
         renderHeroStage();
         renderLibraryList();
+        currentCollectionFilter = null;
+        if (typeof renderCollectionChips === 'function') renderCollectionChips();
+        if (typeof applyVisualPrefs === 'function') applyVisualPrefs();
+        if (typeof renderGameNoteCard === 'function') {
+          const curG = GAMES.find(g => g.id === launcherState.activeGameId) || GAMES[0];
+          if (curG) renderGameNoteCard(curG);
+        }
         renderMobileBottomDock();
         renderPassportStats();
         updateHeaderTrophyCount();
@@ -11192,12 +11822,48 @@ color: var(--text-muted);
         dc_lb_ach: 'Achievements',
         dc_cmd_ph: 'Type a game, version, or action (eco, ru, en, discord, ai, backup)...',
         gh_arch_title: 'GameHub Version Archive',
-        gh_arch_current_t: 'v2.9.0+ — Current Live Hub',
+        gh_arch_current_t: 'v3.0.0 — Feature Complete (Live Hub)',
         gh_arch_current_b: 'Current',
         gh_arch_legacy_sub: '2026-09-12 • First upload (4 archive modals, UI archive)',
         gh_arch_legacy_b: 'Legacy ↗',
         gh_arch_note: 'Archived versions open live in a read-only sandbox and never overwrite knice_launcher_data_v2 or cloud saves.',
-        gh_arch_all: 'Full History ↗'
+        gh_arch_all: 'Full History ↗',
+        v3_builds_btn: 'Builds',
+        v3_builds_btn_title: 'Search across all 127 build labels & dates',
+        v3_col_all: 'All',
+        v3_col_add: '+ Collection',
+        v3_note_title: '📝 Personal Game Note',
+        v3_note_ph: 'Add a personal note, build reminder, or strategy tip...',
+        v3_launch_opts: '⚙ Launch Options ▾',
+        v3_low_gfx_t: '🐢 Low-GFX Mode (?gfx=low)',
+        v3_low_gfx_s: 'Launch selected build with reduced graphics',
+        v3_fresh_t: '🧹 Launch Fresh (Reset Save)',
+        v3_fresh_s: "Clear only this game's save & open ?fresh=1",
+        v3_compare_t: 'Compare vs. Active Build',
+        v3_compare_sub: 'Side-by-side milestone comparison',
+        v3_compare_diff: 'Keyword Highlights',
+        v3_compare_select: 'Select Archived Build',
+        v3_close: 'Close',
+        v3_rand_t: 'Random Challenge',
+        v3_rand_sub: 'Cross-game Game + Modifier + Goal',
+        v3_rand_reroll: '🎲 Re-Roll',
+        v3_rand_accept: '▶ Accept & Launch',
+        v3_col_mgr_t: 'Manage Collections',
+        v3_col_mgr_sub: 'Group games into custom playlists',
+        v3_col_create: 'Create / Edit Collection',
+        v3_col_name_ph: 'Collection name...',
+        v3_col_clear: 'Clear',
+        v3_col_save: 'Save Collection',
+        v3_7day_title: '7-Day Playtime Activity',
+        v3_genre_title: 'Genre Breakdown',
+        v3_visuals_title: 'Visual Effects & Motion',
+        v3_scanlines_lbl: 'CRT Scanlines',
+        v3_particles_lbl: 'Particles',
+        v3_anim_hero_lbl: 'Hero Hover Motion',
+        v3_sw_ready: '🟢 Offline Ready',
+        v3_sw_online: '🟡 Online Only',
+        v3_freeze_short: 'GameHub v3.0 — Feature Complete • Future updates focus on new games, patches & Knicepedia lore.',
+        v3_freeze_full: 'GameHub v3.0 — Feature Complete • Core launcher features are finalized; future updates bring new games, patches & Knicepedia lore.'
       },
       ru: {
         system_online: 'СИСТЕМА ОНЛАЙН',
@@ -11416,12 +12082,48 @@ color: var(--text-muted);
         dc_lb_ach: 'Достижения',
         dc_cmd_ph: 'Введите игру, версию или команду (eco, ru, en, discord, ai, backup)...',
         gh_arch_title: 'Архив версий GameHub',
-        gh_arch_current_t: 'v2.9.0+ — Текущая версия',
+        gh_arch_current_t: 'v3.0.0 — Финальная версия',
         gh_arch_current_b: 'Текущая',
         gh_arch_legacy_sub: '2026-09-12 • Первая загрузка (4 архивных окна, UI)',
         gh_arch_legacy_b: 'Архив ↗',
         gh_arch_note: 'Архивные версии открываются вживую в песочнице и не перезаписывают knice_launcher_data_v2 или облако.',
-        gh_arch_all: 'Вся история ↗'
+        gh_arch_all: 'Вся история ↗',
+        v3_builds_btn: 'Сборки',
+        v3_builds_btn_title: 'Поиск по всем 127 описаниям и датам сборок',
+        v3_col_all: 'Все',
+        v3_col_add: '+ Коллекция',
+        v3_note_title: '📝 Личная заметка об игре',
+        v3_note_ph: 'Добавьте заметку, напоминание о сборке или совет...',
+        v3_launch_opts: '⚙ Режимы запуска ▾',
+        v3_low_gfx_t: '🐢 Режим Low-GFX (?gfx=low)',
+        v3_low_gfx_s: 'Запустить выбранную сборку со сниженной графикой',
+        v3_fresh_t: '🧹 Чистый запуск (Сброс)',
+        v3_fresh_s: 'Очистить только сохранение этой игры и открыть ?fresh=1',
+        v3_compare_t: 'Сравнение с активной сборкой',
+        v3_compare_sub: 'Сравнение ключевых вех бок о бок',
+        v3_compare_diff: 'Отличия по ключевым словам',
+        v3_compare_select: 'Выбрать архивную сборку',
+        v3_close: 'Закрыть',
+        v3_rand_t: 'Случайный вызов',
+        v3_rand_sub: 'Игра + Модификатор + Цель',
+        v3_rand_reroll: '🎲 Другой',
+        v3_rand_accept: '▶ Принять и запустить',
+        v3_col_mgr_t: 'Коллекции игр',
+        v3_col_mgr_sub: 'Группируйте игры в собственные плейлисты',
+        v3_col_create: 'Создать / изменить коллекцию',
+        v3_col_name_ph: 'Название коллекции...',
+        v3_col_clear: 'Очистить',
+        v3_col_save: 'Сохранить коллекцию',
+        v3_7day_title: 'Активность за 7 дней',
+        v3_genre_title: 'Доли по жанрам',
+        v3_visuals_title: 'Визуальные эффекты и движение',
+        v3_scanlines_lbl: 'CRT-линии',
+        v3_particles_lbl: 'Частицы',
+        v3_anim_hero_lbl: 'Анимация баннера',
+        v3_sw_ready: '🟢 Готово офлайн',
+        v3_sw_online: '🟡 Только онлайн',
+        v3_freeze_short: 'GameHub v3.0 — Завершён • Дальнейшие обновления: новые игры, патчи и Knicepedia.',
+        v3_freeze_full: 'GameHub v3.0 — Завершён • Основной функционал лаунчера готов; далее — новые игры, патчи и статьи в Knicepedia.'
       }
     };
 
@@ -11731,6 +12433,55 @@ color: var(--text-muted);
       if (typeof renderResumeBanner === 'function') renderResumeBanner();
       if (typeof renderDailyMission === 'function') renderDailyMission();
       if (typeof renderPatchNotesContent === 'function') renderPatchNotesContent();
+
+      const v3Map = {
+        btnSearchBuildsToggle: 'v3_builds_btn',
+        gameNoteTitle: 'v3_note_title',
+        heroLaunchOptsLabel: 'v3_launch_opts',
+        optLowGfxTitleD: 'v3_low_gfx_t',
+        optLowGfxSubD: 'v3_low_gfx_s',
+        optFreshTitleD: 'v3_fresh_t',
+        optFreshSubD: 'v3_fresh_s',
+        optLowGfxTitleM: 'v3_low_gfx_t',
+        optLowGfxSubM: 'v3_low_gfx_s',
+        optFreshTitleM: 'v3_fresh_t',
+        optFreshSubM: 'v3_fresh_s',
+        buildCompareTitle: 'v3_compare_t',
+        buildCompareSub: 'v3_compare_sub',
+        buildCompareDiffTitle: 'v3_compare_diff',
+        btnBuildCompareSelect: 'v3_compare_select',
+        btnBuildCompareClose: 'v3_close',
+        randChallTitle: 'v3_rand_t',
+        randChallSub: 'v3_rand_sub',
+        btnRandChallReroll: 'v3_rand_reroll',
+        btnRandChallAccept: 'v3_rand_accept',
+        colModalTitle: 'v3_col_mgr_t',
+        colModalSub: 'v3_col_mgr_sub',
+        colCreateHeading: 'v3_col_create',
+        btnColFormClear: 'v3_col_clear',
+        btnColFormSave: 'v3_col_save',
+        dossier7DayTitle: 'v3_7day_title',
+        dossierGenreTitle: 'v3_genre_title',
+        dossierVisualsTitle: 'v3_visuals_title'
+      };
+      Object.entries(v3Map).forEach(([elId, key]) => {
+        const el = document.getElementById(elId);
+        if (el) el.textContent = t(key);
+      });
+      const noteInp = document.getElementById('gameNoteInput');
+      if (noteInp) noteInp.placeholder = t('v3_note_ph');
+      const colNameInp = document.getElementById('colNameInput');
+      if (colNameInp) colNameInp.placeholder = t('v3_col_name_ph');
+      const sbBtn = document.getElementById('btnSearchBuildsToggle');
+      if (sbBtn) sbBtn.title = t('v3_builds_btn_title');
+      const freezeFoot = document.getElementById('ksFooterFreezeNote');
+      if (freezeFoot) freezeFoot.textContent = t('v3_freeze_short');
+      const freezeStudio = document.getElementById('studioFreezeNote');
+      if (freezeStudio) freezeStudio.textContent = t('v3_freeze_full');
+      if (typeof renderCollectionChips === 'function') renderCollectionChips();
+      if (typeof applyVisualPrefs === 'function') applyVisualPrefs();
+      if (typeof updateSwStatusBadges === 'function') updateSwStatusBadges();
+      if (typeof renderDossierAnalytics === 'function') renderDossierAnalytics();
 
       updateStudioTelemetry();
       applyLibraryView();
@@ -12356,6 +13107,7 @@ color: var(--text-muted);
         }
       }
 
+      if (typeof applyVisualPrefs === 'function') applyVisualPrefs();
       const sysEcoText = document.getElementById('sysEcoText');
       if (sysEcoText) {
         sysEcoText.textContent = isEco ? 'ON' : 'OFF';
@@ -12700,7 +13452,59 @@ color: var(--text-muted);
         } : null,
         recentGames,
         games: gamesMap,
-        achievements: achMap
+        achievements: achMap,
+        gameNotes: (() => {
+          const out = {};
+          const src = (safe.gameNotes && typeof safe.gameNotes === 'object') ? safe.gameNotes : {};
+          Object.entries(src).slice(0, 40).forEach(([k, v]) => {
+            if (typeof v === 'string' && v.trim()) out[String(k).slice(0, 40)] = v.slice(0, 300);
+          });
+          return out;
+        })(),
+        buildBookmarks: (() => {
+          const out = {};
+          const src = (safe.buildBookmarks && typeof safe.buildBookmarks === 'object') ? safe.buildBookmarks : {};
+          Object.entries(src).slice(0, 40).forEach(([k, arr]) => {
+            if (Array.isArray(arr) && arr.length) out[String(k).slice(0, 40)] = Array.from(new Set(arr.map(x => String(x).slice(0, 128)))).slice(0, 20);
+          });
+          return out;
+        })(),
+        customCollections: Array.isArray(safe.customCollections)
+          ? safe.customCollections.slice(0, 20).filter(c => c && typeof c === 'object' && c.id && c.name).map(c => ({
+              id: String(c.id).slice(0, 40),
+              name: String(c.name).slice(0, 32),
+              gameIds: Array.isArray(c.gameIds) ? Array.from(new Set(c.gameIds.map(x => String(x).slice(0, 40)))).slice(0, 40) : []
+            }))
+          : [],
+        dailyPlaytime: (() => {
+          const out = {};
+          const src = (safe.dailyPlaytime && typeof safe.dailyPlaytime === 'object') ? safe.dailyPlaytime : {};
+          Object.keys(src).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k)).sort().slice(-30).forEach(k => {
+            const n = Math.max(0, Math.min(86400 * 5, Math.floor(Number(src[k]) || 0)));
+            if (n > 0) out[k] = n;
+          });
+          return out;
+        })(),
+        gameStats: (() => {
+          const out = {};
+          const src = (safe.gameStats && typeof safe.gameStats === 'object') ? safe.gameStats : {};
+          Object.entries(src).slice(0, 30).forEach(([gid, m]) => {
+            if (!m || typeof m !== 'object') return;
+            const inner = {};
+            Object.entries(m).slice(0, 20).forEach(([ek, ev]) => {
+              const num = Number(ev);
+              if (/^[a-zA-Z0-9_]{1,48}$/.test(ek) && Number.isFinite(num) && num >= 0 && num <= 1e12) inner[ek] = num;
+            });
+            if (Object.keys(inner).length) out[String(gid).slice(0, 40)] = inner;
+          });
+          return out;
+        })(),
+        visualPrefs: {
+          scanlines: !(safe.visualPrefs && safe.visualPrefs.scanlines === false),
+          particles: !(safe.visualPrefs && safe.visualPrefs.particles === false),
+          animatedHero: !(safe.visualPrefs && safe.visualPrefs.animatedHero === false)
+        },
+        searchBuilds: Boolean(safe.searchBuilds)
       };
     }
 
@@ -12819,6 +13623,47 @@ color: var(--text-muted);
               xpAwarded: Boolean(local.dailyMission.xpAwarded || cloud.dailyMission.xpAwarded)
             }
           : (local.dailyMission || cloud.dailyMission || null),
+        gameNotes: Object.assign({}, cloud.gameNotes || {}, local.gameNotes || {}),
+        buildBookmarks: (() => {
+          const out = {};
+          const keys = new Set([...Object.keys(cloud.buildBookmarks || {}), ...Object.keys(local.buildBookmarks || {})]);
+          keys.forEach(k => {
+            const u = Array.from(new Set([...((cloud.buildBookmarks || {})[k] || []), ...((local.buildBookmarks || {})[k] || [])]));
+            if (u.length) out[k] = u.slice(0, 20);
+          });
+          return out;
+        })(),
+        customCollections: (() => {
+          const map = new Map();
+          (cloud.customCollections || []).forEach(c => { if (c && c.id) map.set(c.id, c); });
+          (local.customCollections || []).forEach(c => { if (c && c.id) map.set(c.id, c); });
+          return Array.from(map.values()).slice(0, 20);
+        })(),
+        dailyPlaytime: (() => {
+          const out = {};
+          const keys = new Set([...Object.keys(cloud.dailyPlaytime || {}), ...Object.keys(local.dailyPlaytime || {})]);
+          Array.from(keys).sort().slice(-30).forEach(k => {
+            const v = Math.max(Number((cloud.dailyPlaytime || {})[k]) || 0, Number((local.dailyPlaytime || {})[k]) || 0);
+            if (v > 0) out[k] = v;
+          });
+          return out;
+        })(),
+        gameStats: (() => {
+          const out = {};
+          const gids = new Set([...Object.keys(cloud.gameStats || {}), ...Object.keys(local.gameStats || {})]);
+          gids.forEach(gid => {
+            const lm = (local.gameStats || {})[gid] || {};
+            const cm = (cloud.gameStats || {})[gid] || {};
+            const inner = {};
+            new Set([...Object.keys(cm), ...Object.keys(lm)]).forEach(ek => {
+              inner[ek] = Math.max(Number(cm[ek]) || 0, Number(lm[ek]) || 0);
+            });
+            if (Object.keys(inner).length) out[gid] = inner;
+          });
+          return out;
+        })(),
+        visualPrefs: srcPrefs.visualPrefs || { scanlines: true, particles: true, animatedHero: true },
+        searchBuilds: Boolean(srcPrefs.searchBuilds),
         games: mergedGames,
         achievements: mergedAchievements
       };
@@ -12839,6 +13684,14 @@ color: var(--text-muted);
         renderMobileBottomDock();
         renderMobileCarouselDots();
         renderPassportStats();
+        if (typeof renderCollectionChips === 'function') renderCollectionChips();
+        if (typeof applyVisualPrefs === 'function') applyVisualPrefs();
+        if (typeof renderGameNoteCard === 'function') {
+          const curG = GAMES.find(g => g.id === launcherState.activeGameId) || GAMES[0];
+          if (curG) renderGameNoteCard(curG);
+        }
+        const sbBtnM = document.getElementById('btnSearchBuildsToggle');
+        if (sbBtnM) sbBtnM.classList.toggle('active', !!launcherState.searchBuilds);
         updateHeaderTrophyCount();
         updateSystemBarPlaytime();
         triggerAmbientCrossfade();
@@ -13522,7 +14375,7 @@ color: var(--text-muted);
     /* ==========================================================================
        17. DESKTOP CLIENT UPGRADES (PHASES 1–3)
        ========================================================================== */
-    const CURRENT_PATCH_VERSION = '2.9.0';
+    const CURRENT_PATCH_VERSION = '3.0.0';
     let currentLeaderboardSort = 'level';
     let cmdPaletteSelectedIdx = 0;
     let cmdPaletteItems = [];
@@ -13540,6 +14393,8 @@ color: var(--text-muted);
       const msgType = (typeof d === 'string') ? d : (d && d.type);
       if (msgType === 'KNICE_CLOSE_GAME' || msgType === 'closeGame') {
         if (currentRunningGame) closeGame();
+      } else if (msgType === 'KNICE_STATS' && d && typeof d === 'object') {
+        if (typeof handleKniceStatsTelemetry === 'function') handleKniceStatsTelemetry(d);
       } else if (msgType === 'KNICE_MATCH_END' && d && typeof d === 'object') {
         try {
           const gid = String(d.gameId || '');
@@ -13554,6 +14409,7 @@ color: var(--text-muted);
           }
           launcherState.games[gid].lastPlayedTimestamp = Date.now();
           const xpGain = (won ? 50 : 20) + Math.min(100, kills * 2 + caps * 5);
+          if (won && gid === 'omnichess') unlockAchievement('omnichess_victor');
           launcherState.commanderXp = (Number(launcherState.commanderXp) || 0) + xpGain;
           saveState();
           if (typeof updateHeaderTrophyCount === 'function') updateHeaderTrophyCount();
@@ -13731,11 +14587,14 @@ color: var(--text-muted);
     }
 
     function spinRandomGameWheel() {
+      if (typeof openRandomChallengeModal === 'function') {
+        openRandomChallengeModal();
+        return;
+      }
       SoundFX.playSelect();
       const pick = GAMES[Math.floor(Math.random() * GAMES.length)];
       if (!pick) return;
       switchGame(pick.id);
-      showToast('🎲', launcherState.lang === 'ru' ? 'Случайный выбор' : 'Randomizer Pick', `${pick.icon} ${pick.title}`);
     }
 
     // 6. Custom Hub Accent Themes
@@ -13868,7 +14727,21 @@ color: var(--text-muted);
         tag: `${(g.genres || [g.category]).join(', ')} • ${g.versions.length}v`,
         run: () => switchGame(g.id)
       }));
-      return [...actions, ...gameItems];
+      const buildItems = [];
+      GAMES.forEach(g => {
+        (g.versions || []).forEach(v => {
+          buildItems.push({
+            label: `📦 ${g.shortName}: ${v.label}`,
+            tag: `build ${v.badge || ''} ${v.date || ''}`.trim(),
+            isBuild: true,
+            run: () => {
+              switchGame(g.id);
+              selectVersion(v.url, v.label);
+            }
+          });
+        });
+      });
+      return [...actions, ...gameItems, ...buildItems];
     }
 
     function openCommandPalette() {
@@ -13890,7 +14763,7 @@ color: var(--text-muted);
       const list = document.getElementById('commandPaletteList');
       const q = (document.getElementById('commandPaletteInput')?.value || '').trim().toLowerCase();
       if (!list) return;
-      cmdPaletteItems = buildCommandItems().filter(it => !q || it.label.toLowerCase().includes(q) || it.tag.toLowerCase().includes(q));
+      cmdPaletteItems = buildCommandItems().filter(it => q ? (it.label.toLowerCase().includes(q) || it.tag.toLowerCase().includes(q)) : !it.isBuild);
       if (cmdPaletteSelectedIdx >= cmdPaletteItems.length) cmdPaletteSelectedIdx = 0;
       list.replaceChildren();
       cmdPaletteItems.slice(0, 20).forEach((it, idx) => {
@@ -14563,6 +15436,14 @@ color: var(--text-muted);
     // 9. Patch Notes / What's New Modal + Unread Indicator
     const PATCH_NOTES_DATA = [
       {
+        ver: 'v3.0.0',
+        date: '2027-01-02',
+        titleEn: 'GameHub v3.0 — Feature Complete',
+        titleRu: 'GameHub v3.0 — Финальная версия',
+        bodyEn: 'Feature Complete milestone: Compare vs. Active build diffs, per-game quick notes & build bookmarks, Safe-Mode/Fresh launch options (?gfx=low & ?fresh=1), Custom Collections & playlist manager, Cross-Game Random Challenge Generator, search across all 127 build notes (sidebar + Ctrl+K), KNICE_STATS telemetry bridge with 4 cross-game achievements (22 total), 7-day playtime chart & genre share bar, per-game save health & JSON export, independent CRT/Particle/Hero Motion toggles, and Offline SW status badge.',
+        bodyRu: 'Финальный релиз GameHub v3.0: сравнение сборок с активной, личные заметки и закладки сборок, режимы запуска Low-GFX (?gfx=low) и чистый старт (?fresh=1), пользовательские коллекции, генератор случайных вызовов, поиск по всем 127 сборкам (в списке и Ctrl+K), мост телеметрии KNICE_STATS и 4 кросс-игровых достижения (всего 22), график активности за 7 дней и доли жанров, размер сохранений и экспорт одной игры, отдельные тумблеры CRT/частиц/анимации баннера и индикатор офлайн-режима SW.'
+      },
+      {
         ver: 'v5.1.0',
         date: '2027-01-01',
         titleEn: 'Knice Bank v5.1.0 — Google Finance Charts, Freeze Card & CSV Export (127 Builds)',
@@ -14738,9 +15619,673 @@ color: var(--text-muted);
     // 11. PWA Service Worker Registration (https/localhost only)
     if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js').then(() => { if (typeof updateSwStatusBadges === 'function') updateSwStatusBadges(); }).catch(() => {});
       });
     }
+
+    /* ==========================================================================
+       19. GAMEHUB v3.0 — FEATURE COMPLETE SUBSYSTEM
+       ========================================================================== */
+    let currentCollectionFilter = null;
+    let _editingCollectionId = null;
+    let _comparedBuildState = null;
+    let _currentChallenge = null;
+    let _gameNoteSaveTimer = null;
+
+    const GAME_SAVE_KEY_MAP = {
+      bank: { exact: ['knice_save_v11', 'knice_save_v10', 'knice_save_v9', 'knice_save_v8', 'KniceBank5', 'knice_accounts', 'knice_active_slot', 'KniceAudio', 'KniceLang', 'KniceTheme'], prefix: /^knice_slot_/i },
+      frontline: { exact: ['frontline_profile', 'frontline_lang'], prefix: null },
+      spearhead: { exact: ['frontline_spearhead_profile', 'frontline_spearhead_settings', 'frontline_spearhead_keybinds'], prefix: /^frontline_spearhead_/i },
+      ancient4x: { exact: ['ancient4x_saved_game_v1'], prefix: /^ancient4x_/i },
+      hegemony: { exact: [], prefix: /^hegemony/i },
+      aetherion: { exact: [], prefix: /^aetherion/i },
+      rasulworld: { exact: ['idealworld_save', 'idealworld_muted', 'rasulworld_lang'], prefix: /^(idealworld|rasulworld)/i },
+      mega: { exact: ['mega_evolution_spore_save_v3', 'spore_lang', 'spore_muted'], prefix: /^(mega_evolution|spore_)/i },
+      flight: { exact: ['flightsim_best_score', 'flightsim_best_ring_time', 'flightsim_lang'], prefix: /^flightsim_/i },
+      rts: { exact: ['ironbound_lang'], prefix: /^(rts_|ironbound_)/i },
+      'diag-os': { exact: ['diag_os_repair_sim_v3'], prefix: /^diag_os/i },
+      omnichess: { exact: ['omnichess_autosave_v1', 'omnichess_ladder_wins', 'omnichess_puzzle_rush_best', 'omnichess_milestones', 'omnichess_ai_diff', 'omnichess_theme', 'omnichess_music', 'omnichess_lang', 'omnichess_seen_guide'], prefix: /^omnichess_/i },
+      'dead-reckoning': { exact: ['KniceDeadReckoning_v1'], prefix: /^KniceDeadReckoning/i },
+      'archive-1989': { exact: ['KniceArchive1989_v1'], prefix: /^KniceArchive1989/i },
+      'orbital-foundry': { exact: ['KniceOrbitalFoundry_v1'], prefix: /^KniceOrbitalFoundry/i }
+    };
+
+    function getLocalKeysForGame(gameId) {
+      const spec = GAME_SAVE_KEY_MAP[gameId];
+      if (!spec) return [];
+      const found = new Set();
+      try {
+        (spec.exact || []).forEach(k => {
+          if (localStorage.getItem(k) !== null) found.add(k);
+        });
+        if (spec.prefix) {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k !== STORAGE_KEY && spec.prefix.test(k) && !/_last_room/i.test(k)) {
+              found.add(k);
+            }
+          }
+        }
+      } catch (_) {}
+      return Array.from(found);
+    }
+
+    function getSingleGameSaveHealth(gameId) {
+      const keys = getLocalKeysForGame(gameId);
+      let bytes = 0;
+      try {
+        keys.forEach(k => {
+          const v = localStorage.getItem(k) || '';
+          bytes += k.length + v.length;
+        });
+      } catch (_) {}
+      return { keys, count: keys.length, bytes, kb: bytes / 1024 };
+    }
+
+    function exportSingleGameSave(gameId) {
+      SoundFX.playSelect();
+      const game = GAMES.find(g => g.id === gameId);
+      const isRu = launcherState.lang === 'ru';
+      const keys = getLocalKeysForGame(gameId);
+      const data = {};
+      try { keys.forEach(k => { data[k] = localStorage.getItem(k); }); } catch (_) {}
+      if (keys.length === 0) {
+        showToast('ℹ️', isRu ? 'Нет локальных данных' : 'No Local Save Found', (game ? game.shortName : gameId) + (isRu ? ' ещё не сохранялась в этом браузере.' : ' has no localStorage save keys yet.'));
+        return;
+      }
+      const payload = {
+        format: 'knice-single-game-backup-v1',
+        gameId,
+        exportedAt: new Date().toISOString(),
+        gameSaves: data
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'knice_save_' + gameId + '_' + getTodayDateKey() + '.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('💾', isRu ? 'Сохранение экспортировано' : 'Game Save Exported', (game ? game.shortName : gameId) + ' (' + keys.length + (isRu ? ' ключ.)' : ' key(s))'));
+    }
+
+    // 1. Visual Diffs ("Compare vs. Active")
+    function extractDiffTokens(text) {
+      const stop = new Set(['the', 'and', 'for', 'with', 'build', 'legacy', 'active', 'master', 'stable', 'of', 'to', 'in', 'a', 'on']);
+      return Array.from(new Set(String(text || '').split(/[^a-zA-Z0-9.+_-]+/).map(w => w.trim()).filter(w => w.length >= 2 && !stop.has(w.toLowerCase()))));
+    }
+
+    function openBuildCompareModal(gameId, otherUrl) {
+      SoundFX.playSelect();
+      const game = GAMES.find(g => g.id === gameId);
+      if (!game) return;
+      const gData = launcherState.games[gameId] || {};
+      const activeUrl = gData.selectedVersionUrl || game.defaultUrl;
+      const activeVer = game.versions.find(v => v.url === activeUrl) || game.versions[0];
+      const otherVer = game.versions.find(v => v.url === otherUrl);
+      if (!activeVer || !otherVer) return;
+      _comparedBuildState = { gameId, url: otherVer.url, label: otherVer.label };
+      const isRu = launcherState.lang === 'ru';
+      const grid = document.getElementById('buildCompareGrid');
+      const pills = document.getElementById('buildCompareDiffPills');
+      if (!grid || !pills) return;
+
+      const makeCol = (ver, kicker, isActive) => {
+        const col = document.createElement('div');
+        col.className = 'v3-compare-col' + (isActive ? ' is-active' : '');
+        const k = document.createElement('span');
+        k.className = 'v3-compare-kicker';
+        k.textContent = kicker;
+        const ti = document.createElement('div');
+        ti.className = 'v3-compare-title';
+        ti.textContent = ver.label;
+        const meta = document.createElement('div');
+        meta.className = 'v3-compare-meta';
+        meta.textContent = [ver.date || '—', ver.badge || ver.category || '—'].join(' • ');
+        const nt = document.createElement('div');
+        nt.className = 'v3-compare-note';
+        nt.textContent = getBuildNote(gameId, ver.label, ver.badge);
+        col.appendChild(k); col.appendChild(ti); col.appendChild(meta); col.appendChild(nt);
+        return col;
+      };
+
+      grid.replaceChildren(
+        makeCol(otherVer, isRu ? 'Архивная сборка' : 'Compared Build', false),
+        makeCol(activeVer, isRu ? 'Активная выбранная' : 'Currently Active', true)
+      );
+
+      const tActive = extractDiffTokens(activeVer.label);
+      const tOther = extractDiffTokens(otherVer.label);
+      const setA = new Set(tActive.map(x => x.toLowerCase()));
+      const setO = new Set(tOther.map(x => x.toLowerCase()));
+      pills.replaceChildren();
+      tActive.filter(x => !setO.has(x.toLowerCase())).slice(0, 8).forEach(tok => {
+        const p = document.createElement('span');
+        p.className = 'v3-diff-pill added';
+        p.textContent = '+ ' + tok;
+        pills.appendChild(p);
+      });
+      tOther.filter(x => !setA.has(x.toLowerCase())).slice(0, 8).forEach(tok => {
+        const p = document.createElement('span');
+        p.className = 'v3-diff-pill removed';
+        p.textContent = '− ' + tok;
+        pills.appendChild(p);
+      });
+      if (!pills.children.length) {
+        const p = document.createElement('span');
+        p.className = 'v3-save-meta';
+        p.textContent = isRu ? 'Ключевые слова совпадают.' : 'No distinct headline keywords detected.';
+        pills.appendChild(p);
+      }
+      document.getElementById('buildCompareModal')?.classList.add('active');
+    }
+
+    function selectComparedBuild() {
+      if (!_comparedBuildState) return;
+      selectVersion(_comparedBuildState.url, _comparedBuildState.label);
+      closeBuildCompareModal();
+    }
+
+    function closeBuildCompareModal() {
+      document.getElementById('buildCompareModal')?.classList.remove('active');
+    }
+
+    // 2. Per-Game Quick Notes & Build Bookmarks
+    function renderGameNoteCard(game) {
+      const inp = document.getElementById('gameNoteInput');
+      const cnt = document.getElementById('gameNoteCount');
+      if (!inp || !game) return;
+      const val = String((launcherState.gameNotes || {})[game.id] || '');
+      if (inp.value !== val) inp.value = val;
+      if (cnt) cnt.textContent = val.length + ' / 300';
+    }
+
+    function handleGameNoteInput(val) {
+      const game = GAMES.find(g => g.id === launcherState.activeGameId);
+      if (!game) return;
+      const clean = String(val || '').slice(0, 300);
+      const cnt = document.getElementById('gameNoteCount');
+      if (cnt) cnt.textContent = clean.length + ' / 300';
+      launcherState.gameNotes = launcherState.gameNotes || {};
+      if (clean.trim()) launcherState.gameNotes[game.id] = clean;
+      else delete launcherState.gameNotes[game.id];
+      if (_gameNoteSaveTimer) clearTimeout(_gameNoteSaveTimer);
+      _gameNoteSaveTimer = setTimeout(() => { saveState(); }, 400);
+    }
+
+    function toggleBuildBookmark(gameId, url, label) {
+      SoundFX.playSelect();
+      launcherState.buildBookmarks = launcherState.buildBookmarks || {};
+      const list = Array.isArray(launcherState.buildBookmarks[gameId]) ? launcherState.buildBookmarks[gameId] : [];
+      const idx = list.indexOf(url);
+      const isRu = launcherState.lang === 'ru';
+      if (idx >= 0) {
+        list.splice(idx, 1);
+        showToast('☆', isRu ? 'Закладка снята' : 'Bookmark Removed', label);
+      } else {
+        list.push(url);
+        showToast('🔖', isRu ? 'Сборка закреплена' : 'Build Bookmarked', label);
+      }
+      if (list.length) launcherState.buildBookmarks[gameId] = list;
+      else delete launcherState.buildBookmarks[gameId];
+      saveState();
+      const g = GAMES.find(x => x.id === gameId);
+      if (g && document.getElementById('tabContentArchive')?.classList.contains('active')) {
+        renderArchiveTab(g);
+      } else {
+        _archiveTabDirty = true;
+      }
+    }
+
+    // 3. Safe-Mode / Fresh Launch Options
+    function closeLaunchOptionsMenus() {
+      document.getElementById('launchOptionsMenuDesktop')?.classList.remove('active');
+      document.getElementById('launchOptionsMenuMobile')?.classList.remove('active');
+    }
+
+    function toggleLaunchOptionsMenu(e, which) {
+      if (e) { e.preventDefault(); e.stopPropagation(); }
+      SoundFX.playSelect();
+      const targetId = which === 'mobile' ? 'launchOptionsMenuMobile' : 'launchOptionsMenuDesktop';
+      const otherId = which === 'mobile' ? 'launchOptionsMenuDesktop' : 'launchOptionsMenuMobile';
+      document.getElementById(otherId)?.classList.remove('active');
+      document.getElementById(targetId)?.classList.toggle('active');
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest || !e.target.closest('.v3-launch-opts-wrap')) {
+        closeLaunchOptionsMenus();
+      }
+    });
+
+    function appendUrlQuery(url, key, val) {
+      const sep = url.includes('?') ? '&' : '?';
+      return url + sep + encodeURIComponent(key) + '=' + encodeURIComponent(val);
+    }
+
+    function launchWithLowGfx() {
+      closeLaunchOptionsMenus();
+      const game = GAMES.find(g => g.id === launcherState.activeGameId);
+      if (!game) return;
+      const gData = launcherState.games[game.id];
+      const baseUrl = (gData && gData.selectedVersionUrl) || game.defaultUrl;
+      const targetUrl = appendUrlQuery(baseUrl, 'gfx', 'low');
+      recordGameLaunch(game, baseUrl, 'direct', true);
+      window.location.href = targetUrl;
+    }
+
+    function launchFreshResetSave() {
+      closeLaunchOptionsMenus();
+      const game = GAMES.find(g => g.id === launcherState.activeGameId);
+      if (!game) return;
+      const isRu = launcherState.lang === 'ru';
+      const keys = getLocalKeysForGame(game.id);
+      const msg = isRu
+        ? 'Очистить локальные сохранения ТОЛЬКО для "' + game.title + '" (' + keys.length + ' ключ.) и запустить с ?fresh=1?'
+        : 'Clear local save data ONLY for "' + game.title + '" (' + keys.length + ' key(s)) and launch fresh with ?fresh=1?';
+      if (!confirm(msg)) return;
+      try { keys.forEach(k => localStorage.removeItem(k)); } catch (_) {}
+      const gData = launcherState.games[game.id];
+      const baseUrl = (gData && gData.selectedVersionUrl) || game.defaultUrl;
+      const targetUrl = appendUrlQuery(baseUrl, 'fresh', '1');
+      showToast('🧹', isRu ? 'Сохранение очищено' : 'Game Save Cleared', game.shortName + ' → ?fresh=1');
+      recordGameLaunch(game, baseUrl, 'direct', true);
+      window.location.href = targetUrl;
+    }
+
+    // 4. Custom Collections / Playlists
+    function renderCollectionChips() {
+      const row = document.getElementById('collectionChipsRow');
+      if (!row) return;
+      const isRu = launcherState.lang === 'ru';
+      const cols = Array.isArray(launcherState.customCollections) ? launcherState.customCollections : [];
+      row.replaceChildren();
+
+      const allChip = document.createElement('button');
+      allChip.type = 'button';
+      allChip.className = 'v3-col-chip' + (!currentCollectionFilter ? ' active' : '');
+      allChip.textContent = '📚 ' + (isRu ? 'Все' : 'All');
+      allChip.onclick = () => { currentCollectionFilter = null; renderCollectionChips(); renderLibraryList(); };
+      row.appendChild(allChip);
+
+      cols.forEach(c => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'v3-col-chip' + (currentCollectionFilter === c.id ? ' active' : '');
+        btn.textContent = c.name + ' (' + ((c.gameIds || []).length) + ')';
+        btn.onclick = () => {
+          SoundFX.playSelect();
+          currentCollectionFilter = (currentCollectionFilter === c.id) ? null : c.id;
+          renderCollectionChips();
+          renderLibraryList();
+        };
+        row.appendChild(btn);
+      });
+
+      const addBtn = document.createElement('button');
+      addBtn.type = 'button';
+      addBtn.className = 'v3-col-chip add-btn';
+      addBtn.textContent = t('v3_col_add');
+      addBtn.onclick = () => openCollectionModal();
+      row.appendChild(addBtn);
+    }
+
+    function openCollectionModal() {
+      SoundFX.playSelect();
+      clearCollectionForm();
+      renderCollectionManagerList();
+      document.getElementById('collectionModal')?.classList.add('active');
+    }
+
+    function closeCollectionModal() {
+      document.getElementById('collectionModal')?.classList.remove('active');
+    }
+
+    function renderCollectionManagerList() {
+      const list = document.getElementById('colMgrList');
+      const checks = document.getElementById('colGameChecks');
+      if (!list || !checks) return;
+      const isRu = launcherState.lang === 'ru';
+      const cols = Array.isArray(launcherState.customCollections) ? launcherState.customCollections : [];
+      list.replaceChildren();
+      if (!cols.length) {
+        const em = document.createElement('div');
+        em.style.cssText = 'color:#64748b; font-size:0.78rem; padding:6px 0;';
+        em.textContent = isRu ? 'Пока нет коллекций.' : 'No collections yet.';
+        list.appendChild(em);
+      } else {
+        cols.forEach(c => {
+          const row = document.createElement('div');
+          row.className = 'v3-col-mgr-row';
+          const lbl = document.createElement('span');
+          lbl.style.cssText = 'font-size:0.82rem; font-weight:700; color:#f1f5f9;';
+          lbl.textContent = c.name + ' (' + (c.gameIds || []).length + ')';
+          const acts = document.createElement('div');
+          acts.style.cssText = 'display:flex; gap:6px;';
+          const ed = document.createElement('button');
+          ed.type = 'button';
+          ed.className = 'v3-arch-btn';
+          ed.style.minHeight = '32px';
+          ed.textContent = isRu ? 'Изм.' : 'Edit';
+          ed.onclick = () => loadCollectionToForm(c);
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'v3-arch-btn';
+          del.style.minHeight = '32px';
+          del.textContent = '🗑';
+          del.onclick = () => deleteCollection(c.id);
+          acts.appendChild(ed); acts.appendChild(del);
+          row.appendChild(lbl); row.appendChild(acts);
+          list.appendChild(row);
+        });
+      }
+
+      const selectedSet = new Set(
+        _editingCollectionId
+          ? ((cols.find(x => x.id === _editingCollectionId)?.gameIds) || [])
+          : []
+      );
+      checks.replaceChildren();
+      GAMES.forEach(g => {
+        const lbl = document.createElement('label');
+        lbl.className = 'v3-col-check';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.value = g.id;
+        cb.checked = selectedSet.has(g.id);
+        const tx = document.createElement('span');
+        tx.textContent = g.icon + ' ' + g.shortName;
+        lbl.appendChild(cb); lbl.appendChild(tx);
+        checks.appendChild(lbl);
+      });
+    }
+
+    function loadCollectionToForm(c) {
+      _editingCollectionId = c.id;
+      const inp = document.getElementById('colNameInput');
+      if (inp) inp.value = c.name;
+      renderCollectionManagerList();
+    }
+
+    function clearCollectionForm() {
+      _editingCollectionId = null;
+      const inp = document.getElementById('colNameInput');
+      if (inp) inp.value = '';
+      renderCollectionManagerList();
+    }
+
+    function saveCollectionFromForm() {
+      const inp = document.getElementById('colNameInput');
+      const name = String(inp?.value || '').trim().slice(0, 32);
+      const isRu = launcherState.lang === 'ru';
+      if (!name) {
+        showToast('⚠️', isRu ? 'Введите название' : 'Name Required', isRu ? 'Укажите имя коллекции.' : 'Please enter a collection name.');
+        return;
+      }
+      const gameIds = Array.from(document.querySelectorAll('#colGameChecks input[type="checkbox"]:checked')).map(el => el.value);
+      launcherState.customCollections = Array.isArray(launcherState.customCollections) ? launcherState.customCollections : [];
+      if (_editingCollectionId) {
+        const existing = launcherState.customCollections.find(c => c.id === _editingCollectionId);
+        if (existing) { existing.name = name; existing.gameIds = gameIds; }
+      } else {
+        const id = 'col-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-' + Date.now().toString(36).slice(-4);
+        launcherState.customCollections.push({ id, name, gameIds });
+      }
+      saveState();
+      clearCollectionForm();
+      renderCollectionChips();
+      renderLibraryList();
+      showToast('🗂️', isRu ? 'Коллекция сохранена' : 'Collection Saved', name);
+    }
+
+    function deleteCollection(id) {
+      launcherState.customCollections = (launcherState.customCollections || []).filter(c => c.id !== id);
+      if (currentCollectionFilter === id) currentCollectionFilter = null;
+      if (_editingCollectionId === id) _editingCollectionId = null;
+      saveState();
+      renderCollectionManagerList();
+      renderCollectionChips();
+      renderLibraryList();
+    }
+
+    // 5. Search Builds Toggle
+    function toggleSearchBuildsMode() {
+      SoundFX.playSelect();
+      launcherState.searchBuilds = !launcherState.searchBuilds;
+      const btn = document.getElementById('btnSearchBuildsToggle');
+      if (btn) btn.classList.toggle('active', launcherState.searchBuilds);
+      saveState();
+      renderLibraryList();
+      const inp = document.getElementById('librarySearchInput');
+      if (launcherState.searchBuilds && inp && !inp.value.trim()) inp.focus();
+    }
+
+    // 6. Cross-Game Random Challenge Generator
+    const CHALLENGE_POOLS = {
+      spearhead: [
+        { modEn: 'Wadi Sabra • Hardcore ON', modRu: 'Вади Сабра • Хардкор ВКЛ', goalEn: 'Win 1 match without switching squads.', goalRu: 'Выиграйте 1 бой без смены отряда.' },
+        { modEn: 'Saint-Vire Crossroads • Sniper', modRu: 'Перекрёсток Сен-Вир • Снайпер', goalEn: 'Hold the center point for 3 minutes.', goalRu: 'Удерживайте центр 3 минуты.' }
+      ],
+      bank: [
+        { modEn: 'Ironman Slot • Zero Leverage', modRu: 'Слот Ironman • Без плеча', goalEn: 'Reach 100 hildeharoy net worth.', goalRu: 'Достигните капитала 100 hildeharoy.' },
+        { modEn: 'Speedrun Slot', modRu: 'Слот Speedrun', goalEn: 'Buy your first Equity and CBE Bond.', goalRu: 'Купите первую акцию и облигацию CBE.' }
+      ],
+      omnichess: [
+        { modEn: 'Fog of War • Octagon 8P', modRu: 'Туман войны • Восьмиугольник', goalEn: 'Maintain an unbroken BFS supply line for 10 turns.', goalRu: 'Держите линию снабжения BFS 10 ходов.' }
+      ],
+      flight: [
+        { modEn: 'Night Preset • High GFX', modRu: 'Ночь • Высокая графика', goalEn: 'Complete the ring challenge with zero terrain alerts.', goalRu: 'Пройдите кольца без тревоги AGL.' }
+      ],
+      'dead-reckoning': [
+        { modEn: 'Squall Warning Active', modRu: 'Штормовое предупреждение', goalEn: 'Reach extraction with ≥ 75% hull integrity.', goalRu: 'Дойдите до эвакуации с корпусом ≥ 75%.' }
+      ],
+      'archive-1989': [
+        { modEn: 'Zero-Strike Shift', modRu: 'Смена без ошибок', goalEn: 'Audit 5 consecutive dossiers with 0 strikes.', goalRu: 'Проверьте 5 досье подряд без штрафов.' }
+      ],
+      'orbital-foundry': [
+        { modEn: 'Low Fuel Approach', modRu: 'Заход на малом топливе', goalEn: 'Dock smoothly in 6-DOF with gentle impact velocity.', goalRu: 'Выполните мягкую стыковку в 6-DOF.' }
+      ]
+    };
+
+    function openRandomChallengeModal() {
+      SoundFX.playSelect();
+      rollRandomChallenge();
+      document.getElementById('randomChallengeModal')?.classList.add('active');
+    }
+
+    function closeRandomChallengeModal() {
+      document.getElementById('randomChallengeModal')?.classList.remove('active');
+    }
+
+    function rollRandomChallenge() {
+      SoundFX.playSelect();
+      const game = GAMES[Math.floor(Math.random() * GAMES.length)] || GAMES[0];
+      const pool = CHALLENGE_POOLS[game.id] || [
+        { modEn: 'Standard Active Build', modRu: 'Стандартная активная сборка', goalEn: 'Play a focused 10-minute session & log a personal note.', goalRu: 'Сыграйте 10 минут и оставьте личную заметку.' }
+      ];
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      _currentChallenge = { game, pick };
+      const isRu = launcherState.lang === 'ru';
+      const gEl = document.getElementById('randChallGame');
+      const mEl = document.getElementById('randChallMod');
+      const tEl = document.getElementById('randChallGoal');
+      if (gEl) gEl.textContent = game.icon + ' ' + game.title;
+      if (mEl) mEl.textContent = isRu ? pick.modRu : pick.modEn;
+      if (tEl) tEl.textContent = isRu ? pick.goalRu : pick.goalEn;
+    }
+
+    function acceptRandomChallenge() {
+      if (!_currentChallenge || !_currentChallenge.game) return;
+      const g = _currentChallenge.game;
+      closeRandomChallengeModal();
+      switchGame(g.id);
+      launchActiveGame();
+    }
+
+    // 7. Live KNICE_STATS Telemetry Bridge
+    function handleKniceStatsTelemetry(d) {
+      try {
+        const gid = String(d.gameId || '');
+        const ev = String(d.event || '');
+        const val = Number(d.value);
+        if (!GAMES.some(x => x.id === gid)) return;
+        if (!/^[a-zA-Z0-9_]{1,48}$/.test(ev) || !Number.isFinite(val) || val < 0 || val > 1e12) return;
+        launcherState.gameStats = launcherState.gameStats || {};
+        launcherState.gameStats[gid] = launcherState.gameStats[gid] || {};
+        const prev = Number(launcherState.gameStats[gid][ev]) || 0;
+        launcherState.gameStats[gid][ev] = (d.mode === 'add') ? Math.min(1e12, prev + val) : Math.max(prev, val);
+        const cur = launcherState.gameStats[gid][ev];
+
+        if (gid === 'spearhead' && ev === 'headshots' && cur >= 10) unlockAchievement('spearhead_sharpshooter');
+        if (gid === 'bank' && ev === 'netWorth' && cur >= 1000) unlockAchievement('bank_mogul');
+        if (gid === 'omnichess' && ev === 'wins' && cur >= 1) unlockAchievement('omnichess_victor');
+        if (gid === 'flight' && ev === 'bestRingTime' && cur > 0) unlockAchievement('flight_ace_time');
+        saveState();
+      } catch (_) {}
+    }
+
+    // 8. 7-Day Playtime Activity Chart & Genre Share Bar
+    function trackDailyPlaytime(sec) {
+      const add = Math.floor(Number(sec) || 0);
+      if (add <= 0) return;
+      const key = getTodayDateKey();
+      launcherState.dailyPlaytime = launcherState.dailyPlaytime || {};
+      launcherState.dailyPlaytime[key] = (Number(launcherState.dailyPlaytime[key]) || 0) + add;
+    }
+
+    function renderDossierAnalytics() {
+      const chartWrap = document.getElementById('dossier7DayChart');
+      const barWrap = document.getElementById('dossierGenreBar');
+      const legWrap = document.getElementById('dossierGenreLegend');
+      if (!chartWrap || !barWrap || !legWrap) return;
+
+      const isRu = launcherState.lang === 'ru';
+      const days = [];
+      const dp = launcherState.dailyPlaytime || {};
+      for (let i = 6; i >= 0; i--) {
+        const dt = new Date();
+        dt.setDate(dt.getDate() - i);
+        const key = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+        const label = dt.toLocaleDateString(isRu ? 'ru-RU' : 'en-US', { weekday: 'short' }).slice(0, 2);
+        days.push({ key, label, mins: Math.round((Number(dp[key]) || 0) / 60) });
+      }
+      const maxM = Math.max(10, ...days.map(d => d.mins));
+      const W = 280, H = 82, bw = 28, gap = 10;
+      const bars = days.map((d, i) => {
+        const h = d.mins > 0 ? Math.max(4, Math.round((d.mins / maxM) * 50)) : 2;
+        const x = 8 + i * (bw + gap);
+        const y = 60 - h;
+        const fill = d.mins > 0 ? 'var(--accent-color)' : 'rgba(148,163,184,0.22)';
+        return '<rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + h + '" rx="4" fill="' + fill + '"><title>' + d.key + ': ' + d.mins + 'm</title></rect>' +
+               '<text x="' + (x + bw / 2) + '" y="76" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="var(--font-mono)">' + d.label + '</text>' +
+               (d.mins > 0 ? '<text x="' + (x + bw / 2) + '" y="' + (y - 3) + '" text-anchor="middle" fill="#e2e8f0" font-size="8" font-family="var(--font-mono)">' + d.mins + '</text>' : '');
+      }).join('');
+      chartWrap.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="82" role="img" aria-label="7-day playtime chart">' + bars + '</svg>';
+
+      const buckets = { Simulation: 0, Strategy: 0, Action: 0, Puzzle: 0 };
+      let totalPlay = 0;
+      GAMES.forEach(g => {
+        const sec = Number(launcherState.games[g.id]?.playtimeSeconds) || 0;
+        totalPlay += sec;
+      });
+      GAMES.forEach(g => {
+        const w = totalPlay > 0 ? (Number(launcherState.games[g.id]?.playtimeSeconds) || 0) : (Number(launcherState.games[g.id]?.launchCount) || 1);
+        const gs = Array.isArray(g.genres) ? g.genres : [g.category];
+        if (gs.includes('Puzzle')) buckets.Puzzle += w;
+        else if (gs.includes('Action')) buckets.Action += w;
+        else if (gs.some(x => /4X|Strategy|RTS|Board/i.test(x))) buckets.Strategy += w;
+        else buckets.Simulation += w;
+      });
+      const sum = Math.max(1, buckets.Simulation + buckets.Strategy + buckets.Action + buckets.Puzzle);
+      const meta = [
+        { key: 'Simulation', lbl: isRu ? 'Симуляция' : 'Simulation', clr: '#38bdf8' },
+        { key: 'Strategy', lbl: isRu ? 'Стратегия' : 'Strategy', clr: '#a855f7' },
+        { key: 'Action', lbl: isRu ? 'Экшен' : 'Action', clr: '#4ade80' },
+        { key: 'Puzzle', lbl: isRu ? 'Головоломка' : 'Puzzle', clr: '#f59e0b' }
+      ];
+      barWrap.innerHTML = meta.map(m => {
+        const pct = (buckets[m.key] / sum) * 100;
+        return pct > 0 ? '<div style="width:' + pct.toFixed(1) + '%; background:' + m.clr + ';" title="' + m.lbl + ': ' + Math.round(pct) + '%"></div>' : '';
+      }).join('');
+      legWrap.innerHTML = meta.map(m => {
+        const pct = Math.round((buckets[m.key] / sum) * 100);
+        return '<span><span class="v3-genre-dot" style="background:' + m.clr + '"></span>' + m.lbl + ' ' + pct + '%</span>';
+      }).join('');
+    }
+
+    // 9. Independent CRT / Particles / Hero Hover Motion Toggles
+    function applyVisualPrefs() {
+      const vp = Object.assign({ scanlines: true, particles: true, animatedHero: true }, launcherState.visualPrefs || {});
+      document.body.classList.toggle('v3-no-scanlines', !vp.scanlines);
+      document.body.classList.toggle('v3-no-particles', !vp.particles);
+      document.body.classList.toggle('v3-anim-hero', !!vp.animatedHero);
+      if (!vp.particles) {
+        stopAmbientParticles();
+        if (particleCtx && particleCanvas) particleCtx.clearRect(0, 0, particleCanvas.width, particleCanvas.height);
+      } else if (!launcherState.ecoMode && !document.hidden) {
+        startAmbientParticles();
+      }
+      const onOff = (b) => b ? (launcherState.lang === 'ru' ? 'ВКЛ' : 'ON') : (launcherState.lang === 'ru' ? 'ВЫКЛ' : 'OFF');
+      const sBtn = document.getElementById('toggleScanlinesBtn');
+      const pBtn = document.getElementById('toggleParticlesBtn');
+      const hBtn = document.getElementById('toggleAnimatedHeroBtn');
+      if (sBtn) sBtn.classList.toggle('active', !!vp.scanlines);
+      if (pBtn) pBtn.classList.toggle('active', !!vp.particles);
+      if (hBtn) hBtn.classList.toggle('active', !!vp.animatedHero);
+      const sLbl = document.getElementById('lblToggleScanlines');
+      const pLbl = document.getElementById('lblToggleParticles');
+      const hLbl = document.getElementById('lblToggleAnimHero');
+      if (sLbl) sLbl.textContent = t('v3_scanlines_lbl') + ': ' + onOff(vp.scanlines);
+      if (pLbl) pLbl.textContent = t('v3_particles_lbl') + ': ' + onOff(vp.particles);
+      if (hLbl) hLbl.textContent = t('v3_anim_hero_lbl') + ': ' + onOff(vp.animatedHero);
+    }
+
+    function toggleVisualPref(key) {
+      if (!['scanlines', 'particles', 'animatedHero'].includes(key)) return;
+      SoundFX.playSelect();
+      launcherState.visualPrefs = Object.assign({ scanlines: true, particles: true, animatedHero: true }, launcherState.visualPrefs || {});
+      launcherState.visualPrefs[key] = !launcherState.visualPrefs[key];
+      saveState();
+      applyVisualPrefs();
+    }
+
+    // 10. Offline / Service Worker Status Badge
+    function updateSwStatusBadges(forceReady) {
+      const apply = (ready) => {
+        const cls = 'v3-sw-pill ' + (ready ? 'ready' : 'online');
+        const txt = ready ? t('v3_sw_ready') : t('v3_sw_online');
+        ['swStatusBadgeSys', 'swStatusBadgeDossier'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) { el.className = cls; el.textContent = txt; }
+        });
+      };
+      if (typeof forceReady === 'boolean') { apply(forceReady); return; }
+      const hasCtrl = Boolean(navigator.serviceWorker && navigator.serviceWorker.controller);
+      if (hasCtrl) { apply(true); return; }
+      apply(false);
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
+        navigator.serviceWorker.getRegistration('./sw.js').then(reg => {
+          if (reg && (reg.active || reg.waiting)) apply(true);
+        }).catch(() => {});
+      }
+    }
+
+    window.addEventListener('online', () => updateSwStatusBadges());
+    window.addEventListener('offline', () => updateSwStatusBadges());
+    setTimeout(() => {
+      try {
+        const sbBtn = document.getElementById('btnSearchBuildsToggle');
+        if (sbBtn) sbBtn.classList.toggle('active', !!launcherState.searchBuilds);
+        renderCollectionChips();
+        applyVisualPrefs();
+        updateSwStatusBadges();
+        const cur = GAMES.find(g => g.id === launcherState.activeGameId) || GAMES[0];
+        if (cur) renderGameNoteCard(cur);
+      } catch (_) {}
+    }, 0);
+
   </script>
 
   <!-- Firebase v11 Modular SDK Integration -->
@@ -16795,5 +18340,92 @@ color: var(--text-muted);
       initPetPlacement();
     })();
   </script>
+
+  <!-- GameHub v3.0: Compare Build vs Active Modal -->
+  <div class="passport-modal-backdrop" id="buildCompareModal" onclick="if(event.target===this) closeBuildCompareModal()">
+    <div class="passport-modal-card" style="max-width:640px;">
+      <div class="passport-header">
+        <div class="passport-profile-strip">
+          <div class="passport-avatar-lg" style="font-size:1.25rem;">⚖️</div>
+          <div class="passport-user-info">
+            <span class="passport-username" id="buildCompareTitle">Compare vs. Active Build</span>
+            <span class="passport-rank" id="buildCompareSub">Side-by-side milestone comparison</span>
+          </div>
+        </div>
+        <button type="button" class="win-btn close" onclick="closeBuildCompareModal()">✕</button>
+      </div>
+      <div class="passport-body">
+        <div class="v3-compare-grid" id="buildCompareGrid"></div>
+        <div id="buildCompareDiffWrap" style="margin-top:12px;">
+          <span class="v3-analytics-title" id="buildCompareDiffTitle">Keyword Highlights</span>
+          <div class="v3-diff-pills" id="buildCompareDiffPills"></div>
+        </div>
+      </div>
+      <div class="passport-footer">
+        <div class="passport-footer-row" style="justify-content:flex-end;">
+          <button type="button" class="btn-secondary-action" id="btnBuildCompareSelect" onclick="selectComparedBuild()">Select Archived Build</button>
+          <button type="button" class="btn-secondary-action" style="background:#0284c7; color:#fff" onclick="closeBuildCompareModal()" id="btnBuildCompareClose">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GameHub v3.0: Random Challenge Generator Modal -->
+  <div class="passport-modal-backdrop" id="randomChallengeModal" onclick="if(event.target===this) closeRandomChallengeModal()">
+    <div class="passport-modal-card" style="max-width:480px;">
+      <div class="passport-header">
+        <div class="passport-profile-strip">
+          <div class="passport-avatar-lg" style="font-size:1.3rem;">🎲</div>
+          <div class="passport-user-info">
+            <span class="passport-username" id="randChallTitle">Random Challenge</span>
+            <span class="passport-rank" id="randChallSub">Cross-game Game + Modifier + Goal</span>
+          </div>
+        </div>
+        <button type="button" class="win-btn close" onclick="closeRandomChallengeModal()">✕</button>
+      </div>
+      <div class="passport-body">
+        <div class="v3-challenge-card" id="randChallCard">
+          <div class="v3-challenge-game" id="randChallGame">—</div>
+          <div class="v3-challenge-mod" id="randChallMod">—</div>
+          <div class="v3-challenge-goal" id="randChallGoal">—</div>
+        </div>
+      </div>
+      <div class="passport-footer">
+        <div class="passport-footer-row" style="justify-content:space-between;">
+          <button type="button" class="btn-secondary-action" onclick="rollRandomChallenge()" id="btnRandChallReroll">🎲 Re-Roll</button>
+          <button type="button" class="btn-secondary-action" style="background:#0284c7; color:#fff" onclick="acceptRandomChallenge()" id="btnRandChallAccept">▶ Accept &amp; Launch</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GameHub v3.0: Custom Collections Manager Modal -->
+  <div class="passport-modal-backdrop" id="collectionModal" onclick="if(event.target===this) closeCollectionModal()">
+    <div class="passport-modal-card" style="max-width:540px;">
+      <div class="passport-header">
+        <div class="passport-profile-strip">
+          <div class="passport-avatar-lg" style="font-size:1.25rem;">🗂️</div>
+          <div class="passport-user-info">
+            <span class="passport-username" id="colModalTitle">Manage Collections</span>
+            <span class="passport-rank" id="colModalSub">Group games into custom playlists</span>
+          </div>
+        </div>
+        <button type="button" class="win-btn close" onclick="closeCollectionModal()">✕</button>
+      </div>
+      <div class="passport-body">
+        <div id="colMgrList"></div>
+        <div style="margin-top:12px; border-top:1px solid var(--border-subtle); padding-top:12px;">
+          <span class="v3-analytics-title" id="colCreateHeading">Create / Edit Collection</span>
+          <input type="text" class="dropdown-search-input" id="colNameInput" maxlength="32" placeholder="Collection name..." style="margin-top:6px;" />
+          <div class="v3-col-game-checks" id="colGameChecks"></div>
+          <div style="display:flex; gap:8px; justify-content:flex-end;">
+            <button type="button" class="btn-secondary-action" onclick="clearCollectionForm()" id="btnColFormClear">Clear</button>
+            <button type="button" class="btn-secondary-action" style="background:#0284c7; color:#fff" onclick="saveCollectionFromForm()" id="btnColFormSave">Save Collection</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>
