@@ -3680,7 +3680,11 @@ function applyFoliageAndAmbient() {
   if (typeof trees !== 'undefined') {
     trees.forEach(tr => {
       if (!tr.mesh) return;
-      for (let c = 1; c < tr.mesh.children.length; c++) tr.mesh.children[c].visible = showFol;
+      if (tr.mesh.userData && tr.mesh.userData.foliageGrp) {
+        tr.mesh.userData.foliageGrp.visible = showFol;
+      } else {
+        for (let c = 1; c < tr.mesh.children.length; c++) tr.mesh.children[c].visible = showFol;
+      }
     });
   }
   const showAmb = Settings.data.ambientFx !== false;
@@ -5619,6 +5623,51 @@ function buildBasesAndProps() {
     { x: bases[3].x - 10, z: bases[3].z + 11 }
   ];
   let placed = 0, tries = 0;
+  // Shared cached geometries & biome-varied materials for richer low-poly pines & palms (low draw-call overhead)
+  if (!window._treeGeo) {
+    // Build a curved, tapered 3-segment drooping palm frond BufferGeometry
+    const fPos = [], fSeg = 3, fLen = 3.0;
+    const widthAt = u => u < 0.15 ? 0.14 + u * 1.8 : Math.max(0.02, 0.42 * (1 - (u - 0.15) / 0.85));
+    const droopAt = u => Math.sin(u * Math.PI * 0.72) * 0.62 - u * u * 1.25;
+    for (let s = 0; s < fSeg; s++) {
+      const u0 = s / fSeg, u1 = (s + 1) / fSeg;
+      const z0 = u0 * fLen, z1 = u1 * fLen;
+      const y0 = droopAt(u0), y1 = droopAt(u1);
+      const w0 = widthAt(u0), w1 = widthAt(u1);
+      const dr0 = -0.10 * w0, dr1 = -0.10 * w1; // slight V-fold spine
+      // Left leaflet strip
+      fPos.push(-w0, y0 + dr0, z0, 0, y0, z0, 0, y1, z1, -w0, y0 + dr0, z0, 0, y1, z1, -w1, y1 + dr1, z1);
+      // Right leaflet strip
+      fPos.push(0, y0, z0, w0, y0 + dr0, z0, w1, y1 + dr1, z1, 0, y0, z0, w1, y1 + dr1, z1, 0, y1, z1);
+    }
+    const fGeo = new THREE.BufferGeometry();
+    fGeo.setAttribute('position', new THREE.Float32BufferAttribute(fPos, 3));
+    fGeo.computeVertexNormals();
+    window._treeGeo = {
+      root: new THREE.CylinderGeometry(0.42, 0.68, 1.0, 6),
+      trunk: new THREE.CylinderGeometry(0.28, 0.45, 1.0, 6),
+      trunkTop: new THREE.CylinderGeometry(0.18, 0.30, 1.0, 5),
+      palmSeg: new THREE.CylinderGeometry(0.24, 0.31, 1.0, 6),
+      pineTier: new THREE.ConeGeometry(1.0, 1.0, 7),
+      branch: new THREE.CylinderGeometry(0.06, 0.12, 1.0, 4),
+      frond: fGeo,
+      nut: new THREE.DodecahedronGeometry(0.18, 0)
+    };
+  }
+  const tGeo = window._treeGeo;
+  const isWinterTrees = (activeMap.biome === 'kaltwald' || activeMap.biome === 'mountains' || (WEATHER_PRESETS[selectedWeather] || WEATHER_PRESETS.overcast).frost > 0.3);
+  const baseC1 = new THREE.Color(MAT.pine1.color.getHex());
+  const baseC2 = new THREE.Color(MAT.pine2.color.getHex());
+  const pineLowMat = new THREE.MeshStandardMaterial({ color: baseC1.clone().multiplyScalar(0.76), flatShading: true, roughness: 0.94 });
+  const pineMidMat = new THREE.MeshStandardMaterial({ color: baseC1.clone().lerp(baseC2, 0.55), flatShading: true, roughness: 0.92 });
+  const pineTopMat = new THREE.MeshStandardMaterial({ color: baseC2.clone().multiplyScalar(1.16), flatShading: true, roughness: 0.88 });
+  const snowCapMat = new THREE.MeshStandardMaterial({ color: 0xecf3f8, flatShading: true, roughness: 0.90 });
+  const barkDkMat = new THREE.MeshStandardMaterial({ color: 0x3b2c1e, flatShading: true, roughness: 0.95 });
+  const palmBarkA = new THREE.MeshStandardMaterial({ color: 0x70563c, flatShading: true, roughness: 0.95 });
+  const palmBarkB = new THREE.MeshStandardMaterial({ color: 0x5c4630, flatShading: true, roughness: 0.95 });
+  const frondMatA = new THREE.MeshStandardMaterial({ color: activeMap.biome === 'pacific' ? 0x297336 : 0x4f7332, flatShading: true, roughness: 0.86, side: THREE.DoubleSide });
+  const frondMatB = new THREE.MeshStandardMaterial({ color: activeMap.biome === 'pacific' ? 0x3c8f43 : 0x678a44, flatShading: true, roughness: 0.84, side: THREE.DoubleSide });
+
   while (placed < activeMap.treeCount && tries < maxTries) {
     tries++;
     const x = activeMap.biome === 'desert' ? (-92 + (Math.random() - 0.5) * 26) : ((Math.random() - 0.5) * (WORLD_W - 14));
@@ -5640,37 +5689,126 @@ function buildBasesAndProps() {
     const scale = 0.85 + Math.random() * 0.65;
     const tg = new THREE.Group();
     tg.position.set(x, y, z);
+    const folGrp = new THREE.Group();
+    tg.userData.foliageGrp = folGrp;
 
+    // Ground AO contact shadow disc (keeps trunks visually seated on terrain)
     const isPalm = activeMap.biome === 'desert' || activeMap.biome === 'pacific';
-    const trunk = new THREE.Mesh(GEO.cyl, MAT.bark);
-    trunk.scale.set(0.45 * scale, (isPalm ? 4.4 : 2.8) * scale, 0.45 * scale);
-    trunk.position.y = (isPalm ? 2.2 : 1.4) * scale;
-    trunk.castShadow = !isMobile;
-    tg.add(trunk);
+    const aoDisc = new THREE.Mesh(GEO.crater, MAT.aoDisc);
+    aoDisc.scale.set((isPalm ? 1.7 : 2.3) * scale, 1, (isPalm ? 1.7 : 2.3) * scale);
+    aoDisc.position.y = 0.05;
+    tg.add(aoDisc);
 
-    const fMat = Math.random() < 0.5 ? MAT.pine1 : MAT.pine2;
     if (isPalm) {
-      // Stylized tropical / desert palm fronds
-      for (let f = 0; f < 5; f++) {
-        const frond = new THREE.Mesh(GEO.box, fMat);
-        frond.scale.set(0.55 * scale, 0.16 * scale, 2.5 * scale);
-        frond.position.set(0, 4.3 * scale, 0);
-        frond.rotation.y = (f / 5) * Math.PI * 2;
-        frond.rotation.x = 0.42;
-        frond.translateZ(1.0 * scale);
-        tg.add(frond);
+      // Gently curved, segmented tapered palm trunk with natural lean
+      const leanYaw = Math.random() * Math.PI * 2;
+      const leanDirX = Math.cos(leanYaw), leanDirZ = Math.sin(leanYaw);
+      const curveAmt = 0.22 + Math.random() * 0.22;
+      const rootP = new THREE.Mesh(tGeo.root, palmBarkB);
+      rootP.scale.set(0.85 * scale, 0.72 * scale, 0.85 * scale);
+      rootP.position.y = 0.14 * scale;
+      tg.add(rootP);
+      let cx = 0, cy = 0.35 * scale, cz = 0;
+      const segs = 4, segH = 1.18 * scale;
+      for (let s = 0; s < segs; s++) {
+        const u = (s + 0.5) / segs;
+        const tkr = new THREE.Mesh(tGeo.palmSeg, s % 2 === 0 ? palmBarkA : palmBarkB);
+        const rad = (1.12 - u * 0.42) * scale;
+        tkr.scale.set(rad, segH * 1.12, rad);
+        const pitchTilt = (0.06 + u * curveAmt);
+        const nx = cx + leanDirX * Math.sin(pitchTilt) * segH * 0.5;
+        const nz = cz + leanDirZ * Math.sin(pitchTilt) * segH * 0.5;
+        tkr.position.set(nx, cy + segH * 0.46, nz);
+        tkr.rotation.z = -leanDirX * pitchTilt;
+        tkr.rotation.x = leanDirZ * pitchTilt;
+        tkr.castShadow = !isMobile && s < 2;
+        tg.add(tkr);
+        cx += leanDirX * Math.sin(pitchTilt) * segH * 0.92;
+        cz += leanDirZ * Math.sin(pitchTilt) * segH * 0.92;
+        cy += Math.cos(pitchTilt) * segH * 0.95;
+      }
+      // Small coconuts under the palm crown
+      for (let cn = 0; cn < 2; cn++) {
+        const ca = cn * 2.4 + Math.random();
+        const nut = new THREE.Mesh(tGeo.nut, barkDkMat);
+        nut.scale.setScalar(scale * 0.95);
+        nut.position.set(cx + Math.cos(ca) * 0.24 * scale, cy - 0.16 * scale, cz + Math.sin(ca) * 0.24 * scale);
+        folGrp.add(nut);
+      }
+      // 7 arched, tapered drooping palm fronds with uneven natural angles
+      const frondCount = 7;
+      for (let f = 0; f < frondCount; f++) {
+        const fg = new THREE.Group();
+        fg.position.set(cx, cy, cz);
+        fg.rotation.y = (f / frondCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.28;
+        fg.rotation.x = (f % 2 === 0 ? -0.28 : 0.04) + (Math.random() - 0.5) * 0.14;
+        const fMesh = new THREE.Mesh(tGeo.frond, f % 2 === 0 ? frondMatA : frondMatB);
+        const fls = scale * (0.86 + Math.random() * 0.26);
+        fMesh.scale.set(fls, fls, fls);
+        fMesh.castShadow = !isMobile;
+        fg.add(fMesh);
+        folGrp.add(fg);
       }
     } else {
-      const c1 = new THREE.Mesh(GEO.cone, fMat);
-      c1.scale.set(3.4 * scale, 3.6 * scale, 3.4 * scale);
-      c1.position.y = 3.2 * scale; c1.castShadow = !isMobile; tg.add(c1);
-      const c2 = new THREE.Mesh(GEO.cone, fMat);
-      c2.scale.set(2.5 * scale, 3.0 * scale, 2.5 * scale);
-      c2.position.y = 5.0 * scale; tg.add(c2);
-      const c3 = new THREE.Mesh(GEO.cone, fMat);
-      c3.scale.set(1.5 * scale, 2.2 * scale, 1.5 * scale);
-      c3.position.y = 6.5 * scale; tg.add(c3);
+      // Tapered multi-segment pine / temperate trunk w/ flared root base & bark variation
+      const bMat = Math.random() < 0.5 ? MAT.bark : barkDkMat;
+      const rootM = new THREE.Mesh(tGeo.root, bMat);
+      rootM.scale.set(0.95 * scale, 0.85 * scale, 0.95 * scale);
+      rootM.position.y = 0.18 * scale; // sinks bottom below y so zero floating on slopes
+      tg.add(rootM);
+
+      const lowerT = new THREE.Mesh(tGeo.trunk, bMat);
+      lowerT.scale.set(1.05 * scale, 2.35 * scale, 1.05 * scale);
+      lowerT.position.y = 1.45 * scale;
+      lowerT.rotation.z = (Math.random() - 0.5) * 0.05;
+      lowerT.castShadow = !isMobile;
+      tg.add(lowerT);
+
+      const upperT = new THREE.Mesh(tGeo.trunkTop, bMat);
+      upperT.scale.set(0.95 * scale, 2.6 * scale, 0.95 * scale);
+      upperT.position.set((Math.random() - 0.5) * 0.08 * scale, 3.6 * scale, (Math.random() - 0.5) * 0.08 * scale);
+      tg.add(upperT);
+
+      // Subtle low-poly branch stubs peeking beneath canopy
+      const stubCnt = 2;
+      for (let b = 0; b < stubCnt; b++) {
+        const sb = new THREE.Mesh(tGeo.branch, barkDkMat);
+        sb.scale.set(scale, (0.95 + Math.random() * 0.45) * scale, scale);
+        const ba = b * 2.9 + Math.random() * 1.4;
+        sb.position.set(Math.cos(ba) * 0.25 * scale, (1.55 + b * 0.5) * scale, Math.sin(ba) * 0.25 * scale);
+        sb.rotation.z = -Math.cos(ba) * 1.15;
+        sb.rotation.x = Math.sin(ba) * 1.15;
+        tg.add(sb);
+      }
+
+      // 5 asymmetrical, rotated & tilted foliage tiers (dark lower -> mid -> sunlit crown)
+      const tiers = [
+        { y: 2.55, r: 2.35, h: 2.35, m: pineLowMat },
+        { y: 3.70, r: 1.98, h: 2.25, m: pineLowMat },
+        { y: 4.82, r: 1.62, h: 2.05, m: pineMidMat },
+        { y: 5.82, r: 1.24, h: 1.85, m: pineMidMat },
+        { y: 6.72, r: 0.80, h: 1.65, m: pineTopMat }
+      ];
+      const baseRot = Math.random() * Math.PI * 2;
+      tiers.forEach((trDef, idx) => {
+        const jx = (Math.random() - 0.5) * 0.26 * scale;
+        const jz = (Math.random() - 0.5) * 0.26 * scale;
+        const c = new THREE.Mesh(tGeo.pineTier, trDef.m);
+        c.scale.set(trDef.r * scale * (0.94 + Math.random() * 0.14), trDef.h * scale, trDef.r * scale * (0.94 + Math.random() * 0.14));
+        c.position.set(jx, trDef.y * scale, jz);
+        c.rotation.set((Math.random() - 0.5) * 0.09, baseRot + idx * 0.92 + (Math.random() - 0.5) * 0.25, (Math.random() - 0.5) * 0.09);
+        c.castShadow = !isMobile && idx < 2;
+        folGrp.add(c);
+        if (isWinterTrees && idx >= 1) {
+          const sc = new THREE.Mesh(tGeo.pineTier, snowCapMat);
+          sc.scale.set(c.scale.x * 0.78, c.scale.y * 0.42, c.scale.z * 0.78);
+          sc.position.set(jx, (trDef.y + trDef.h * 0.26) * scale, jz);
+          sc.rotation.copy(c.rotation);
+          folGrp.add(sc);
+        }
+      });
     }
+    tg.add(folGrp);
 
     worldGroup.add(tg);
     trees.push({ x, y, z, r: 0.46 * scale, alive: true, mesh: tg, fallT: 0, fallYaw: Math.random() * Math.PI * 2 });
@@ -7152,7 +7290,12 @@ function enterPlayerDowned() {
   playerSelfReviveT = 0;
   playerGiveUpT = 0;
   playerHp = 1;
-  playerADS = false; playerBino = false; playerReloadT = 0; firingHeld = false;
+  playerADS = false; playerBino = false; breathSteady = false; playerReloadT = 0; firingHeld = false;
+  currentFov = Settings.data.fov || 75;
+  camera.fov = currentFov; camera.updateProjectionMatrix();
+  ['sniper-scope', 'tank-optic', 'bino-overlay', 'bino-bar', 'm-breath', 'steady-indicator'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.style.display = 'none';
+  });
   playerStance = 2; playerCrouch = true;
   const ov = document.getElementById('downed-overlay');
   if (ov) ov.style.display = 'flex';
@@ -7172,6 +7315,7 @@ function revivePlayerDowned(rescuer = null) {
   playerDownedRescuer = null;
   playerHp = Math.max(1, Math.round(playerMaxHp * 0.5));
   playerStance = 1; playerCrouch = true;
+  if (typeof vmRoot !== 'undefined') vmRoot.visible = true;
   bloodAlpha = 0.25;
   const ov = document.getElementById('downed-overlay');
   if (ov) ov.style.display = 'none';
@@ -9680,13 +9824,13 @@ function updateHUD(dt) {
   document.getElementById('ch-l').style.transform = `translateX(${-chOff}px)`;
   document.getElementById('ch-r').style.transform = `translateX(${chOff}px)`;
 
-  const isSniperScopedUI = (gameState === 'playing' && playerADS && !playerMounted && !playerBino && playerSlot === 1 && playerClass === 'sniper');
+  const isSniperScopedUI = (gameState === 'playing' && !playerDowned && playerADS && !playerMounted && !playerBino && playerSlot === 1 && playerClass === 'sniper');
   document.getElementById('sniper-scope').style.display = isSniperScopedUI ? 'block' : 'none';
   document.getElementById('m-breath').style.display = (isMobile && isSniperScopedUI) ? 'flex' : 'none';
-  document.getElementById('steady-indicator').style.display = breathSteady ? 'block' : 'none';
-  document.getElementById('tank-optic').style.display = (gameState === 'playing' && playerADS && playerMounted) ? 'block' : 'none';
-  document.getElementById('bino-overlay').style.display = (gameState === 'playing' && playerBino) ? 'block' : 'none';
-  document.getElementById('bino-bar').style.display = (gameState === 'playing' && playerBino) ? 'flex' : 'none';
+  document.getElementById('steady-indicator').style.display = (breathSteady && isSniperScopedUI) ? 'block' : 'none';
+  document.getElementById('tank-optic').style.display = (gameState === 'playing' && !playerDowned && playerADS && playerMounted) ? 'block' : 'none';
+  document.getElementById('bino-overlay').style.display = (gameState === 'playing' && !playerDowned && playerBino) ? 'block' : 'none';
+  document.getElementById('bino-bar').style.display = (gameState === 'playing' && !playerDowned && playerBino) ? 'flex' : 'none';
 
   if (gameState === 'playing') {
     const lowHpA = clamp((45 - playerHp) / 45, 0, 0.72);
@@ -10441,7 +10585,12 @@ function onPlayerDeath() {
   clearScreenEffects();
   if (document.pointerLockElement === canvas && document.exitPointerLock) document.exitPointerLock();
   resetInput();
-  playerBino = false; playerADS = false;
+  playerBino = false; playerADS = false; breathSteady = false;
+  currentFov = Settings.data.fov || 75;
+  camera.fov = currentFov; camera.updateProjectionMatrix();
+  ['sniper-scope', 'tank-optic', 'bino-overlay', 'bino-bar', 'm-breath', 'steady-indicator'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.style.display = 'none';
+  });
   gameState = 'dead';
   respawnCountdown = 4.0;
 
